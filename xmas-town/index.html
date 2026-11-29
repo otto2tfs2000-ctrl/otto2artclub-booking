@@ -1448,7 +1448,7 @@ function rkDraw(){const E=$('#eRank');if(!RK){E.innerHTML='';return}const b=RK[r
 async function xtSendScore(){if(G.preview||G.xtSent)return;G.xtSent=true;RK=null;$('#eRank').innerHTML='<p class="rkNote">排行榜讀取中…</p>';
   try{const tok=await getTok();
     if(!tok){RK=await xtCall('/xt/state');RK.note='從 LINE 打開玩，成績才會上排行榜';rkDraw();return}
-    RK=await xtCall('/xt/end',{accessToken:tok,sec:Math.floor(G.runT||0),dist:G.runD||0,small:G.small||0,mult:G.mult||1,char:charThumb()});
+    RK=await xtCall('/xt/end',{accessToken:tok,sec:Math.floor(G.runT||0),dist:G.runD||0,small:G.small||0,mult:G.mult||1,hits:G.hits||0,tanks:G.tanks||0,thrown:G.thrown||0,char:charThumb()});
     if(RK.bad)RK.note='這局成績怪怪的，沒有記錄';else if(RK.newBest)RK.note='🎉 刷新你的最高分！'+(RK.all.me?'全部排行第 '+RK.all.me+' 名':'');rkDraw()}
   catch(e){RK=null;$('#eRank').innerHTML='<p class="rkNote">'+xEsc(tokMsg(e))+'</p>'}}
 /* ───────── 主迴圈 ───────── */

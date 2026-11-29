@@ -31,6 +31,7 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:n
 <button type="button" id="btnMusic" aria-label="關掉音樂" aria-pressed="true">🔊</button>
 <div id="acts" hidden><div id="joy" aria-label="移動搖桿"><div id="knob"></div></div><div class="rbtn"><button type="button" id="bFix" hidden title="接電線">接<small>電線</small></button><button type="button" id="bJump" title="跳">跳</button><button type="button" id="bPick" hidden title="從禮物堆拿回來">拿<small>回來</small></button><button type="button" id="bDrop" title="放禮物">放<small>禮物</small><span id="nCarry" hidden>0</span></button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
 <!-- 背景音樂：正式網站用網站共用的 bgm.js；預覽版用同一份的複本 -->
 <script>document.write('<script src="'+(/github\.io$/.test(location.hostname)?"../../":"")+'bgm.js?v=20261129a"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -699,7 +700,7 @@ function plugIn(){if(TS.some(t=>!t.fixed)){B.msg='還有燈串沒接好';B.msgT=
   s.done=true;s.plug.position.set(s.p.x+s.d*.62,s.p.y+.45,s.p.z-.1);
   if(SOCKS.some(x=>!x.done)){B.msg='插好一個！還有另一個插座';B.msgT=2.2;face('face-happy');[0,1].forEach(k=>setTreeSection(k,true));return}
   [0,1,2,3].forEach(k=>setTreeSection(k,false));TS.forEach(t=>t.bulbs.forEach(b=>{b.material.color.set(DIMB);b.userData.on=false}));makeVillagers();B.endTree=[];
-  B.state='end';B.end=0;B.doneT=B.t;B.stars=B.doneT<=200&&B.zap<=2?3:B.doneT<=330?2:1;try{const k='ayuki-best',o=+localStorage.getItem(k)||0;B.best=o;if(!o||B.doneT<o)localStorage.setItem(k,B.doneT.toFixed(1))}catch(_){}B.msg='兩個都插上了！電要回來了……';B.msgT=2.4;face('face-surprise');yView('yeti-front');B.stand=0;B.onStack=null;MICE.forEach(m=>m.st='cheer')}
+  B.state='end';B.end=0;B.doneT=B.t;B.stars=B.doneT<=200&&B.zap<=2?3:B.doneT<=330?2:1;try{const k='ayuki-best',o=+localStorage.getItem(k)||0;B.best=o;if(!o||B.doneT<o)localStorage.setItem(k,B.doneT.toFixed(1))}catch(_){}ayEnd();B.msg='兩個都插上了！電要回來了……';B.msgT=2.4;face('face-surprise');yView('yeti-front');B.stand=0;B.onStack=null;MICE.forEach(m=>m.st='cheer')}
 
 /* ═══ 蛙蛙叫：修好 3 條以後會跑出來，想跳上修好的燈串盪鞦韆，結果把線扯斷（最多 2 次）。
    被阿雪撞到就嚇一跳跑走，還會掉一個禮物 ═══ */
@@ -718,11 +719,11 @@ function frogTick(dt,T){if(!FROG)frogInit();const F=FROG,g=F.g;
   if(F.st==='go'){F.t+=dt;const t=F.target,p=Math.min(1,F.t/F.dur),x=lerp(F.from.x,t.ground.x,p),z=lerp(F.from.z,t.ground.z,p);
     g.position.set(x,groundY(x,z)+Math.abs(Math.sin(F.t*7))*.45,z);g.rotation.y=Math.atan2(t.ground.x-F.from.x,t.ground.z-F.from.z);
     if(B.state==='walk'&&Math.hypot(x-B.pos.x,z-B.pos.z)<1.5){F.st='flee';F.t=0;F.fy=0;looseGifts(x,z,1);B.pops.push({v:g.position.clone().add(new THREE.Vector3(0,1.4,0)),t:0,txt:'+1 禮物'});
-      face('face-happy','攔住了！蛙蛙叫嚇一跳跑走，還掉了一個禮物');F.cd=22;F.fleeDir=new THREE.Vector3(x-B.pos.x,0,z-B.pos.z).normalize();return}
+      face('face-happy','攔住了！蛙蛙叫嚇一跳跑走，還掉了一個禮物');B.frogStop=(B.frogStop||0)+1;F.cd=22;F.fleeDir=new THREE.Vector3(x-B.pos.x,0,z-B.pos.z).normalize();return}
     if(p>=1){F.st='swing';F.t=0}return}
   if(F.st==='swing'){F.t+=dt;const t=F.target,gy=groundY(t.ground.x,t.ground.z),p=Math.min(1,F.t/.6);F.fy=(t.hot.y-gy-.4)*Math.sin(p*Math.PI/2);
     g.position.set(t.ground.x,gy+F.fy,t.ground.z);g.rotation.z=p>=1?Math.sin(F.t*10)*.4:0;
-    if(F.t>1.4){unfixString(t);F.st='flee';F.t=0;g.rotation.z=0;F.fleeDir=new THREE.Vector3(rnd(-1,1),0,rnd(-1,1)).normalize();F.cd=22;B.msg='蛙蛙叫把燈串扯斷了！要再接一次';B.msgT=2.6;face('face-panic')}return}
+    if(F.t>1.4){unfixString(t);B.frogBreak=(B.frogBreak||0)+1;F.st='flee';F.t=0;g.rotation.z=0;F.fleeDir=new THREE.Vector3(rnd(-1,1),0,rnd(-1,1)).normalize();F.cd=22;B.msg='蛙蛙叫把燈串扯斷了！要再接一次';B.msgT=2.6;face('face-panic')}return}
   if(F.st==='flee'){F.t+=dt;g.position.addScaledVector(F.fleeDir,dt*6);F.fy=Math.max(0,F.fy-dt*7);g.position.y=groundY(g.position.x,g.position.z)+F.fy+Math.abs(Math.sin(F.t*9))*.3;
     g.rotation.y=Math.atan2(F.fleeDir.x,F.fleeDir.z);if(F.t>2.2){F.st='off';g.visible=false}return}
   if(F.st==='party'){g.visible=true;g.rotation.z=0;const a=T*1.2+Math.PI,c=yeti.position;g.position.set(c.x+Math.cos(a)*2.7,groundY(c.x,c.z)+Math.abs(Math.sin(T*6))*.5,c.z+Math.sin(a)*2.7);g.rotation.y=-a}}
@@ -746,6 +747,14 @@ function makeVillagers(){VILL.forEach(v=>scene.remove(v.s));VILL.length=0;const 
   [-2.1,-1.5,-.9,.9,1.5,2.1].forEach((a,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:villTex(i),transparent:true,opacity:0,depthWrite:false}));s.center.set(.5,0);s.scale.set(1.75*128/224,1.75,1);
     const to=new THREE.Vector3(c.x+Math.sin(a)*3.1,0,c.z+Math.cos(a)*3.1),from=to.clone().add(new THREE.Vector3(Math.sin(a)*7,0,Math.cos(a)*7));s.position.copy(from);s.visible=false;scene.add(s);VILL.push({s,from,to,i})})}
 function litHouse(h){h.lit=true;h.wm.color.set(0xffd27a);if(!h.glow){const gw=glowS('#ffc46a',1.3);gw.material.opacity=.6;gw.position.copy(L(h,0,1.1,h.d/2+.35));scene.add(gw);h.glow=gw}}
+/* 2026-11-29 大熊：第二關成績送伺服器（/ay/end），後台「小遊戲成績」看得到；要從 LINE 打開才記錄。預覽版沒有 LINE，就不送 */
+const NOTIFY_URL='https://otto2-notify-production.up.railway.app',LIFF_ID='2010906803-FMDYktUN';
+let upTok='',liffReady=null;try{upTok=sessionStorage.getItem('otto2-liff-tk')||''}catch(_){}
+function liffInit(){if(!liffReady)liffReady=(async()=>{try{if(!window.liff)return false;await Promise.race([liff.init({liffId:LIFF_ID}),new Promise((_,no)=>setTimeout(()=>no(),6000))]);return true}catch(_){return false}})();return liffReady}
+async function getTok(){if(upTok)return upTok;if(await liffInit()&&liff.isLoggedIn())upTok=liff.getAccessToken()||'';return upTok}
+async function ayEnd(){if(DEMO||B.sent)return;B.sent=true;try{const tok=await getTok();if(!tok)return;
+  const r=await fetch(NOTIFY_URL+'/ay/end',{method:'POST',body:JSON.stringify({accessToken:tok,sec:Math.round(B.doneT||B.t),stars:B.stars||1,zap:B.zap||0,got:B.got||0,fell:B.fell||0,frogStop:B.frogStop||0,frogBreak:B.frogBreak||0})});
+  B.sentRes=await r.json()}catch(_){}}
 function endTick(dt,T){B.end+=dt;const e=B.end;
   for(let k=0;k<4;k++)if(e>.4+k*.6&&!B.endTree[k]){B.endTree[k]=1;setTreeSection(k,true)}
   if(e>3&&!B.endStar){B.endStar=1;starM.material.color.set(0xffd84a);starGlow.visible=true;B.msg='電回來了！大聖誕樹亮起來了！';B.msgT=2.4}
