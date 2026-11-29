@@ -22,11 +22,16 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:n
 #nCarry[hidden]{display:none}
 .rbtn button:focus-visible,#joy:focus-visible{outline:2px solid #ffcf75;outline-offset:2px}
 #again:focus-visible{outline:2px solid #ffcf75;outline-offset:2px}
+#btnMusic{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(112px + env(safe-area-inset-top,0px));width:40px;height:40px;border-radius:50%;border:1px solid #2b3a63;background:rgba(16,26,51,.8);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+#btnMusic:focus-visible{outline:2px solid #ffcf75;outline-offset:2px}
 </style>
 <canvas id="gl" aria-label="阿雪的停電夜立體試玩"></canvas><canvas id="ui"></canvas>
 <button type="button" id="again">重來</button>
+<button type="button" id="btnMusic" aria-label="關掉音樂" aria-pressed="true">🔊</button>
 <div id="acts" hidden><div id="joy" aria-label="移動搖桿"><div id="knob"></div></div><div class="rbtn"><button type="button" id="bFix" hidden title="接電線">接<small>電線</small></button><button type="button" id="bJump" title="跳">跳</button><button type="button" id="bPick" hidden title="從禮物堆拿回來">拿<small>回來</small></button><button type="button" id="bDrop" title="放禮物">放<small>禮物</small><span id="nCarry" hidden>0</span></button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- 背景音樂：正式網站用網站共用的 bgm.js；預覽版用同一份的複本 -->
+<script>document.write('<script src="'+(/github\.io$/.test(location.hostname)?"../../":"")+'bgm.js?v=20261129a"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (function(){
@@ -504,7 +509,7 @@ function step(dt){if(MODE==='p2'){stepP2(dt);return}A.T+=dt;A.idle+=dt;A.msgT=Ma
   if(A.pen){A.pen.t+=dt;if(A.pen.t>=1)A.pen=null}
   if(A.fly){A.fly.t+=dt;if(A.fly.t>=.8){A.fly=null;lightHouses(yeti.position,6)}}
   /* 對準 */
-  if(A.state==='play'){let best=null,bd=60;
+  if(A.state==='play'&&(A.touched||DEMO)){let best=null,bd=60;
     yetiCues().forEach(c=>{const p=toScreen(c.v);if(!p.ok)return;const d=Math.hypot(A.px-p.x,A.py-p.y);if(d<bd&&d<(c.what==='run'?60:40)&&(c.what==='stand'||c.what==='run'||visible(c.v))){bd=d;best={yeti:1,what:c.what,v:c.v}}});
     A.dec.forEach(tg=>{if(tg.r>A.round||tg.rev)return;const p=toScreen(tg.eye);if(!p.ok)return;const d=Math.hypot(A.px-p.x,A.py-p.y);if(d<bd&&d<40&&visible(tg.eye)){bd=d;best=tg}});
     A.dolls.forEach(dl=>{if(dl.down)return;const p=toScreen(dl.v);if(!p.ok)return;const d=Math.hypot(A.px-p.x,A.py-p.y);if(d<bd&&d<40){bd=d;best={doll:dl,eye:dl.v}}});
@@ -934,17 +939,27 @@ addEventListener('resize',()=>{resize();if(!BOOTED)boot()});
 addEventListener('hashchange',()=>{if(!BOOTED)return;if(location.hash==='#p2')enterP2();else reset()});
 boot();
 let DRAG=null,lastDt=.016;
-gl.addEventListener('pointerdown',e=>{if(!BOOTED)return;try{gl.setPointerCapture(e.pointerId)}catch(_){}if(MODE==='p2'){p2Down(e);return}DRAG={x:e.clientX,y:e.clientY};A.idle=0;A.fx=e.clientX;const up=e.pointerType==='mouse'?0:FINGER_UP;A.tx=e.clientX;A.ty=clamp(e.clientY-up,H*.12,H*.9);if(up){A.px=A.tx;A.py=A.ty}});
+gl.addEventListener('pointerdown',e=>{if(!BOOTED)return;try{gl.setPointerCapture(e.pointerId)}catch(_){}if(MODE==='p2'){p2Down(e);return}DRAG={x:e.clientX,y:e.clientY};A.idle=0;A.touched=true;A.fx=e.clientX;const up=e.pointerType==='mouse'?0:FINGER_UP;A.tx=e.clientX;A.ty=clamp(e.clientY-up,H*.12,H*.9);if(up){A.px=A.tx;A.py=A.ty}});
 /* 手指點哪裡、手電筒就照哪裡（光圈在手指上方一點，不會被手指擋住）；手指移到螢幕最左、最右邊村子才捲動。滑鼠不按的時候，手電筒跟著滑鼠 */
 const FINGER_UP=56;
 gl.addEventListener('pointermove',e=>{if(!BOOTED)return;if(MODE==='p2'){p2Move(e);return}const mouse=e.pointerType==='mouse';if(!DRAG&&!mouse)return;A.idle=0;
   if(DRAG){const dx=e.clientX-DRAG.x,dy=e.clientY-DRAG.y;DRAG.x=e.clientX;DRAG.y=e.clientY;
     /* 手指拖＝移動手電筒（像觸控板，手指不會擋住光圈）；照到邊緣村子才跟著捲 */
     A.fx=e.clientX;A.tx=e.clientX;A.ty=clamp(e.clientY-(mouse?0:FINGER_UP),H*.12,H*.9)}
-  else{A.fx=e.clientX;A.tx=e.clientX;A.ty=e.clientY}});
+  else{A.touched=true;A.fx=e.clientX;A.tx=e.clientX;A.ty=e.clientY}});
 ['pointerup','pointercancel'].forEach(n=>gl.addEventListener(n,e=>{DRAG=null;if(A&&e.pointerType!=='mouse')A.fx=W/2;if(!BOOTED)return;if(MODE==='p2')p2Up(e)}));
 $('#again').onclick=()=>{if(!BOOTED)return;if(MODE==='p2'){enterP2();B.idle=0}else{reset();A.idle=0}};
-let last=0;function loop(ts){const dt=last?Math.min(.05,(ts-last)/1000):.016;last=ts;lastDt=dt;
+/* 2026-11-29 背景音樂（bgm.js 原創小曲）：找阿雪〈誰在房子後面〉、修燈串〈拖著禮物去修燈〉、結局 We Wish You a Merry Christmas（電回來、大樹亮了才開始）。右上角按鈕可以關 */
+let AC=null,MUSIC_ON=(()=>{try{return localStorage.getItem('ayuki-music')!=='0'}catch(_){return true}})();
+if(window.OttoBGM)OttoBGM.init(()=>{try{return AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(_){return null}});
+function musicBtn(){const b=document.getElementById('btnMusic');b.textContent=MUSIC_ON?'🔊':'🔇';b.setAttribute('aria-pressed',String(MUSIC_ON));b.setAttribute('aria-label',MUSIC_ON?'關掉音樂':'打開音樂')}
+document.getElementById('btnMusic').onclick=()=>{MUSIC_ON=!MUSIC_ON;try{localStorage.setItem('ayuki-music',MUSIC_ON?'1':'0')}catch(_){}musicBtn();bgmTick()};musicBtn();
+addEventListener('pointerdown',()=>{if(AC&&AC.state==='suspended')AC.resume()},true);
+function bgmTick(){if(!window.OttoBGM||!BOOTED)return;let id=null;
+  if(MODE==='p1'&&A)id=A.state==='timeup'?null:'aySearch';
+  else if(MODE==='p2'&&B)id=B.state==='walk'?'ayFix':B.state==='end'&&B.end>3?'ayEnd':null;
+  OttoBGM.update(id,MUSIC_ON&&!!id,false)}
+let last=0;function loop(ts){const dt=last?Math.min(.05,(ts-last)/1000):.016;last=ts;lastDt=dt;try{bgmTick()}catch(_){}
   if(BOOTED&&A){try{step(dt);R.render(scene,cam);if(MODE==='p2')drawUI2();else drawUI()}catch(e){console.error(e)}}
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
