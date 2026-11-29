@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>阿雪的停電夜 立體試玩</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -7,6 +7,7 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:n
 #gl,#ui{position:fixed;inset:0;width:100%;height:100%;display:block}
 #gl{touch-action:none;cursor:crosshair}
 #ui{pointer-events:none}
+#again,#btnMusic{touch-action:manipulation}
 #again{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(70px + env(safe-area-inset-top,0px));font:600 14px "PingFang TC","Noto Sans TC",sans-serif;color:#edf1fb;background:rgba(16,26,51,.8);border:1px solid #2b3a63;border-radius:10px;padding:7px 14px;cursor:pointer}
 #acts{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px));pointer-events:none}
 #acts[hidden]{display:none}
@@ -368,6 +369,10 @@ const L2LOCK=(()=>{const host=location.hostname||'';if(!/github\.io$/.test(host)
   const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 0,#7a1f1a,#0b1a12 65%);color:#f3ead9;font-family:"PingFang TC","Noto Sans TC",sans-serif;text-align:center;padding:20px';
   d.innerHTML='<div style="font-size:46px" aria-hidden="true">🔦</div><h1 style="margin:0;color:#ffd84a;font-size:24px">第二關「阿雪的停電夜」</h1><p style="margin:0;font-size:17px">'+(+L2_OPEN.slice(5,7))+'/'+(+L2_OPEN.slice(8))+' 開放，敬請期待！</p><a href="../" style="color:#1b2340;background:#ffd84a;border-radius:99px;padding:10px 22px;text-decoration:none;font-weight:700">先去玩第一關</a>';
   document.body.appendChild(d);return true})();
+/* 2026-11-29 大熊：關掉「點兩下放大」。iPhone 不理會 user-scalable=no，所以兩次點擊太近就擋掉第二次的放大；
+   按鈕、連結、輸入框不擋（按鈕本身已設 touch-action:manipulation，連點「跳」不會被吃掉） */
+(function(){let lastTap=0;document.addEventListener('touchend',e=>{const t=Date.now(),el=e.target;if(t-lastTap<350&&!(el.closest&&el.closest('button,a,input,textarea,select,label')))e.preventDefault();lastTap=t},{passive:false});
+  document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault())})();
 /* 自動示範：只有網址加 ?demo=1 才會自己玩（2026-11-29 大熊：放著不動會自己開始玩很奇怪） */
 const DEMO=/[?&]demo=1/.test(location.search||'')||!!window.__DEMO;
 const TIME=75,MOVE_EVERY=[9,7,5.5];

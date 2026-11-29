@@ -88,7 +88,8 @@
 
 /* 2026-11-19 粗試玩 v2（荷蘭風小鎮版）：畫角色→單排屋頂跑酷（收集/損失禮物）→鐘樓廣場丟禮物（AB 二選一）＋蛙蛙叫躲雪堆搶禮物＋魚缸→四隻動物跳舞。不連伺服器。 */
 :root{--night:#10162e;--paper:#fffaf0;--gold:#f2c14e;--red:#d6453d;--ink:#2a2340;color-scheme:dark}
-html,body{height:100%;overscroll-behavior:none}
+html,body{height:100%;overscroll-behavior:none;touch-action:manipulation}
+button,a{touch-action:manipulation}
 body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 #ovBook{position:fixed;inset:0;z-index:20;background:#000;display:flex;align-items:flex-start;justify-content:center;overflow:hidden}
@@ -1379,6 +1380,10 @@ gl.addEventListener('pointercancel',()=>{pd=null;hideAim();handGlow.visible=fals
 addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();jump()}});
 
 
+/* 2026-11-29 大熊：關掉「點兩下放大」。iPhone 不理會 user-scalable=no，所以兩次點擊太近就擋掉第二次的放大；
+   按鈕、連結、輸入框不擋（按鈕本身已設 touch-action:manipulation，連點「跳」不會被吃掉） */
+(function(){let lastTap=0;document.addEventListener('touchend',e=>{const t=Date.now(),el=e.target;if(t-lastTap<350&&!(el.closest&&el.closest('button,a,input,textarea,select,label')))e.preventDefault();lastTap=t},{passive:false});
+  document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault())})();
 /* ═══════ 2026-11-29 大熊：線索、「大眼睛是誰？」投票賽跑、排行榜（伺服器 otto2-notify 的 /xt/*）═══════
    線索：跑屋頂時撿（薄荷綠的毛 70 公尺、薑餅 190、小金星 320、超大毛毛腳印 700 要跑很遠才有），停電時看到粉紅尖尖的影子自動拿到；
          撿過的存在這支手機（xt-clues），下一局還在。
