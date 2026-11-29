@@ -260,6 +260,7 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
 <div id="ovClue" hidden><h2>🔍 停電那晚，大家看到了這些……</h2><div id="cpList"></div><button class="btn" id="btnClueGo">看完了，去猜猜看！</button></div>
 <div class="ov" id="ovVote" hidden><h1>停電的時候，山上那雙大眼睛是誰？</h1>
   <p class="vq" id="vSub">點一下你覺得是誰，他就會往前跑！</p>
+  <p class="vq" id="vNote">答案 12/15 第二關揭曉<br><b style="color:#ffd84a">得票最高的人會獲得小驚喜！</b></p>
   <div class="vrace" id="vRace" aria-label="全店投票進度"></div>
   <div class="vmsg" id="vMsg" role="status"></div>
   <div class="vclues" id="vClues"></div>
@@ -1437,7 +1438,7 @@ async function vVote(c){if(vBusy||(XT&&XT.revealed)||vMine===c.id)return;const t
   catch(e){$('#vMsg').textContent='沒投成功：'+e.message}finally{vBusy=false}}
 async function showVote(){phase='vote';$('#ovVote').hidden=false;vClues();vDraw();$('#vMsg').textContent='讀取大家的投票…';
   try{const tok=await getTok();XT=tok?await xtCall('/xt/me',{accessToken:tok}):await xtCall('/xt/state');vMine=XT.my&&XT.my.p||null;vDraw();
-    if(XT.revealed){const a=VCH.find(c=>c.id===XT.answer);$('#vSub').textContent='答案揭曉：是「'+(a?a.nm:'')+'」！';$('#vMsg').textContent=XT.my?(XT.my.right?'🎉 你猜對了！':'你猜的是「'+(VCH.find(c=>c.id===XT.my.p)||{}).nm+'」，下次再猜猜看'):''}
+    if(XT.revealed){$('#vNote').hidden=true;const a=VCH.find(c=>c.id===XT.answer);$('#vSub').textContent='答案揭曉：是「'+(a?a.nm:'')+'」！';$('#vMsg').textContent=XT.my?(XT.my.right?'🎉 你猜對了！':'你猜的是「'+(VCH.find(c=>c.id===XT.my.p)||{}).nm+'」，下次再猜猜看'):''}
     else $('#vMsg').textContent=(XT.voters?'全店已經有 '+XT.voters+' 人投票':'還沒有人投票，你來當第一個！')+(vMine?'；你投給了「'+(VCH.find(c=>c.id===vMine)||{}).nm+'」':'')+(tok?'':'（從 LINE 打開才能投票）')}
   catch(e){$('#vMsg').textContent=tokMsg(e)}}
 function tokMsg(e){return '現在連不到伺服器，投票和排行榜等一下再看（'+e.message+'）'}
