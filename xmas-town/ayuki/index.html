@@ -1,0 +1,953 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>阿雪的停電夜 立體試玩</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#gl,#ui{position:fixed;inset:0;width:100%;height:100%;display:block}
+#gl{touch-action:none;cursor:crosshair}
+#ui{pointer-events:none}
+#again{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(70px + env(safe-area-inset-top,0px));font:600 14px "PingFang TC","Noto Sans TC",sans-serif;color:#edf1fb;background:rgba(16,26,51,.8);border:1px solid #2b3a63;border-radius:10px;padding:7px 14px;cursor:pointer}
+#acts{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px));pointer-events:none}
+#acts[hidden]{display:none}
+#joy{pointer-events:auto;width:132px;height:132px;border-radius:50%;background:rgba(16,26,51,.55);border:2px solid rgba(255,226,166,.45);position:relative;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,226,166,.9);box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none}
+.rbtn{display:grid;grid-template-columns:auto;grid-template-areas:"fix" "jump" "drop";gap:10px 14px;align-items:end;justify-items:center;pointer-events:none}
+.rbtn button{pointer-events:auto;width:70px;height:70px;border-radius:50%;font:800 22px "PingFang TC","Noto Sans TC",sans-serif;color:#ffe2a6;background:rgba(16,26,51,.86);border:2px solid #4a5a8a;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;cursor:pointer;touch-action:manipulation;position:relative}
+.rbtn button small{font-size:11px;font-weight:600;opacity:.85}
+#bPick{grid-area:fix;width:82px;height:82px;background:#ffcf75;color:#1b2340;border-color:#fff2c8}#bDrop{grid-area:drop}#bJump{grid-area:jump}#bPick[hidden]{display:none}#bFix{grid-area:fix;width:82px;height:82px;background:#ffcf75;color:#1b2340;border-color:#fff2c8}
+#bFix[hidden]{display:none}
+.rbtn button.hot{border-color:#ffcf75;box-shadow:0 0 14px rgba(255,207,117,.6)}
+#nCarry{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#de4b44;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+#nCarry[hidden]{display:none}
+.rbtn button:focus-visible,#joy:focus-visible{outline:2px solid #ffcf75;outline-offset:2px}
+#again:focus-visible{outline:2px solid #ffcf75;outline-offset:2px}
+</style>
+<canvas id="gl" aria-label="阿雪的停電夜立體試玩"></canvas><canvas id="ui"></canvas>
+<button type="button" id="again">重來</button>
+<div id="acts" hidden><div id="joy" aria-label="移動搖桿"><div id="knob"></div></div><div class="rbtn"><button type="button" id="bFix" hidden title="接電線">接<small>電線</small></button><button type="button" id="bJump" title="跳">跳</button><button type="button" id="bPick" hidden title="從禮物堆拿回來">拿<small>回來</small></button><button type="button" id="bDrop" title="放禮物">放<small>禮物</small><span id="nCarry" hidden>0</span></button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*Math.min(1,Math.max(0,t));
+let seed=23;const srnd=(a,b)=>{seed=(seed*16807)%2147483647;return a+(seed/2147483647)*(b-a)};const rnd=(a,b)=>a+Math.random()*(b-a);
+const M={},P={};
+function mat(c,e){return new THREE.MeshLambertMaterial({color:c,emissive:e||0})}
+let gradMap=null,glowTex=null;
+function toon(c,ex){return new THREE.MeshToonMaterial(Object.assign({color:c,gradientMap:gradMap},ex||{}))}
+function mesh(geo,m,x,y,z,p){const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);if(p)p.add(o);return o}
+const SG=(r,a,b)=>new THREE.SphereGeometry(r,a||18,b||12);
+const pick=a=>a[(Math.random()*a.length)|0];
+function bake(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),B={},keep=[],c=new THREE.Color();
+  g.traverse(o=>{if(o===g)return;const rel=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+    if(o.isSprite||(o.isMesh&&(o.material.map||o.material.transparent))){keep.push([o,rel]);return}
+    if(!o.isMesh)return;const m=o.material,k=[m.type,m.flatShading?1:0,m.emissive?m.emissive.getHexString():''].join('|'),b=B[k]||(B[k]={m,p:[],n:[],c:[]});
+    const ge=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();ge.applyMatrix4(rel);const A=ge.attributes.position.array,N=ge.attributes.normal.array;c.copy(m.color);
+    for(let i=0;i<A.length;i+=3){b.p.push(A[i],A[i+1],A[i+2]);b.n.push(N[i],N[i+1],N[i+2]);b.c.push(c.r,c.g,c.b)}ge.dispose()});
+  while(g.children.length)g.remove(g.children[0]);
+  Object.keys(B).forEach(k=>{const b=B[k],ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));ge.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));ge.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));
+    const m=b.m.clone();m.color.set('#ffffff');m.vertexColors=true;g.add(new THREE.Mesh(ge,m))});
+  keep.forEach(a=>{a[1].decompose(a[0].position,a[0].quaternion,a[0].scale);g.add(a[0])});return g}
+function santaHat(y,s){const g=new THREE.Group(),c=mesh(new THREE.ConeGeometry(.22,.46,16),toon('#d63a2f'),.05,.2,0);c.rotation.z=-.35;g.add(c);
+  const b=mesh(new THREE.TorusGeometry(.2,.06,8,20),toon('#ffffff'));b.rotation.x=Math.PI/2;g.add(b);g.add(mesh(new THREE.SphereGeometry(.07,10,8),toon('#ffffff'),.2,.4,0));g.position.y=y;g.scale.setScalar(s);return g}
+function makeXmasTree(){const g=new THREE.Group(),gm=[toon('#1f6b45'),toon('#2a7d50')],sm=toon('#eef4fa');
+  mesh(new THREE.CylinderGeometry(.14,.18,.4,8),toon('#6b4128'),0,.2,0,g);
+  [[1.0,1.0,.75],[.82,.9,1.25],[.62,.8,1.72],[.42,.7,2.13]].forEach((a,i)=>{const [r,h,y]=a;mesh(new THREE.ConeGeometry(r,h,9),gm[i%2],0,y,0,g);mesh(new THREE.ConeGeometry(r*1.01,h*.22,9,1,true),sm,0,y+h*.06-h*.39,0,g);mesh(new THREE.ConeGeometry(r*.42,h*.3,9),sm,0,y+h*.36,0,g)});
+  const cols=['#ffe9a3','#fff4cf','#ffe9a3','#ffd27a','#fff4cf','#ff8a6a'];
+  for(let k=0;k<20;k++){const t=k/20,a=k*2.4,y=.45+t*1.9,r=1.0*(1-t*.72)+.03;mesh(new THREE.SphereGeometry(.065,8,6),new THREE.MeshBasicMaterial({color:cols[k%6]}),Math.cos(a)*r,y,Math.sin(a)*r,g)}
+  mesh(new THREE.OctahedronGeometry(.22),new THREE.MeshBasicMaterial({color:'#ffd84a'}),0,2.62,0,g);return g}
+function makeSnowman(){const g=new THREE.Group(),w=toon('#ffffff');mesh(new THREE.SphereGeometry(.36,16,12),w,0,.32,0,g);mesh(new THREE.SphereGeometry(.25,16,12),w,0,.8,0,g);
+  const n=mesh(new THREE.ConeGeometry(.05,.22,8),toon('#f08a2c'),0,.8,.3,g);n.rotation.x=Math.PI/2;[-.08,.08].forEach(x=>mesh(new THREE.SphereGeometry(.03,6,6),toon('#2b2320'),x,.88,.22,g));
+  const s=mesh(new THREE.TorusGeometry(.2,.05,8,16),toon('#d63a2f'),0,.6,0,g);s.rotation.x=Math.PI/2;g.add(santaHat(1.02,.9));return g}
+function glowS(col,s){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(s);return sp}
+function makeLamp(){const g=new THREE.Group();mesh(new THREE.CylinderGeometry(.07,.09,2.4,8),toon('#2b2f45'),0,1.2,0,g);mesh(new THREE.BoxGeometry(.5,.08,.08),toon('#2b2f45'),.2,2.4,0,g);
+  mesh(new THREE.SphereGeometry(.18,10,8),new THREE.MeshBasicMaterial({color:'#ffe9a3'}),.42,2.25,0,g);mesh(new THREE.TorusGeometry(.16,.05,6,12),toon('#d63a2f'),0,1.6,0,g);
+  const gw=glowS('#ffd27a',1.8);gw.position.set(.42,2.25,0);g.add(gw);return g}
+function makePile(){const g=new THREE.Group(),C=['#d63a2f','#2f8f5b','#3f6fd6','#f2c14e','#b05fd0'];
+  [[0,.25,0,.5],[.45,.18,.15,.36],[-.4,.2,.2,.4],[.1,.62,.05,.32]].forEach((a,i)=>{const b=mesh(new THREE.BoxGeometry(a[3],a[3],a[3]),toon(C[i]),a[0],a[1],a[2],g);b.rotation.y=i*.7;mesh(new THREE.BoxGeometry(a[3]*1.04,a[3]*1.04,a[3]*.2),toon('#ffffff'),a[0],a[1],a[2],g).rotation.y=i*.7});return g}
+function makeLights(){const g=new THREE.Group(),C=['#ffe9a3','#ffd27a','#fff4cf'];
+  for(let i=0;i<8;i++)mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:C[i%3]}),-1.4+i*.4,2.42+Math.sin(i*1.6)*.04,1.56,g);return g}
+function petHat(s){const g=new THREE.Group(),c=new THREE.ConeGeometry(.24,.46,14,4),pa=c.attributes.position;c.translate(0,.23,0);
+  for(let i=0;i<pa.count;i++){const t=pa.getY(i)/.46;pa.setX(i,pa.getX(i)+t*t*.16)}c.computeVertexNormals();
+  g.add(mesh(c,toon('#d0342c'),0,.02,0));const b=mesh(new THREE.TorusGeometry(.23,.07,8,18),toon('#f6f2ea'),0,.03,0);b.rotation.x=Math.PI/2;g.add(b);
+  g.add(mesh(SG(.08,10,8),toon('#f6f2ea'),.17,.45,0));g.scale.setScalar(s);return g}
+const PETD={gabi:{body:'#d98a2b',face:'#5e3a22',top:'#e39a35',capLen:1.42,ear:'#e8a28c',rump:'#6a4228',chin:'#f4ece0',tufts:true},
+  kabu:{body:'#e29a38',ear:'#e7a08a',patch:'#fbf5ea',bib:'#fbf5ea',chin:'#f3c88e'},
+  moka:{body:'#4a4038',face:'#3a322b',top:'#9a9288',capLen:.8,ear:'#5a4a40',hair:'#6b6258',backc:'#52483f',long:true,chin:'#5a5048'}};
+function petHead(p,id){const k=1.04,g=new THREE.Group(),fc=p.face||p.body;const head=mesh(SG(.36*k,22,16),toon(fc));head.scale.set(1,.95,1.06);g.add(head);
+  if(p.top){const cap=mesh(new THREE.SphereGeometry(.366*k,22,12,0,Math.PI*2,0,p.capLen||1.12),toon(p.top));cap.scale.copy(head.scale);g.add(cap)}
+  if(id==='gabi'){const bl=mesh(SG(.08*k,10,8),toon('#ffffff'),0,.262*k,.252*k);bl.scale.set(.55,.22,1.7);bl.rotation.x=.7;g.add(bl)}
+  [-1,1].forEach(d=>{g.add(mesh(SG(.062,12,10),toon('#16110f'),d*.18,.045,.33));g.add(mesh(SG(.022,8,6),new THREE.MeshBasicMaterial({color:0xffffff}),d*.18+.02,.078,.385))});
+  if(p.chin)[-1,1].forEach(d=>{const m=mesh(SG(.1,12,9),toon(p.chin),d*.075,-.15,.33);m.scale.set(1,.8,.9);g.add(m)});
+  g.add(mesh(SG(.048,10,8),toon('#e59a98'),0,-.1,.4));
+  [-1,1].forEach(d=>{const e=mesh(SG(.12*k,12,10),toon(p.ear),d*.28,.2,-.03);e.scale.set(1,.85,.4);e.rotation.z=d*-.7;e.rotation.y=d*.5;g.add(e)});
+  const h=petHat(.95);h.position.set(0,.3,-.06);h.rotation.set(-.3,0,.1);g.add(h);return g}
+function makePet(id){const p=PETD[id],g=new THREE.Group();
+  const body=mesh(SG(.5,22,16),toon(p.body),0,.42,-.05);body.scale.set(.88,.78,1.2);g.add(body);
+  if(p.patch){const pt=mesh(SG(.3,14,10),toon(p.patch),0,.745,-.1);pt.scale.set(.95,.42,1.25);g.add(pt)}
+  if(p.rump){const r=mesh(SG(.33,14,10),toon(p.rump),0,.46,-.5);r.scale.set(1.05,.9,.85);g.add(r)}
+  if(p.long){const sk=mesh(SG(.5,20,10),toon(p.hair),0,.24,-.12);sk.scale.set(1.25,.46,1.5);g.add(sk);const bk=mesh(new THREE.SphereGeometry(.52,20,10,0,Math.PI*2,0,1.25),toon(p.backc),0,.42,-.08);bk.scale.set(.92,.82,1.25);g.add(bk);
+    [-1,1].forEach(d=>[.15,-.18].forEach((z,i)=>{const h=mesh(SG(.2,10,8),toon(i%2?p.hair:p.top),d*.42,.26,z);h.scale.set(.55,.75,.9);h.rotation.z=d*.25;g.add(h)}))}
+  if(p.bib){const b=mesh(SG(.27,14,10),toon(p.bib),0,.34,.4);b.scale.set(1,.85,.5);g.add(b)}
+  if(p.tufts){const up=new THREE.Vector3(0,1,0),C=new THREE.Vector3(0,.42,-.05),Rr=new THREE.Vector3(.44,.39,.6);
+    [[0,.95,.25],[.55,.75,0],[-.55,.75,0],[.35,.8,-.45],[-.35,.8,-.45],[0,.85,-.7]].forEach(([x,y,z],i)=>{const d=new THREE.Vector3(x,y,z).normalize(),t=mesh(new THREE.ConeGeometry(.11,.24,6),toon(i%3===2?p.rump:p.body));
+      t.position.copy(C).add(new THREE.Vector3(d.x*Rr.x,d.y*Rr.y,d.z*Rr.z).multiplyScalar(.93));t.quaternion.setFromUnitVectors(up,d);g.add(t)})}
+  const head=petHead(p,id);head.position.set(0,.5,.52);g.add(head);return g}
+function makeFrog(){const g=new THREE.Group(),Pp=new THREE.Group(),Y='#f3d43a',O='#ee8a4c';g.add(Pp);
+  const surf=(x,z)=>.36+.363*Math.sqrt(Math.max(0,1-(x/.63)**2-(z/.58)**2));
+  const body=mesh(SG(.55,22,16),toon(Y),0,.36,0);body.scale.set(1.15,.66,1.05);Pp.add(body);
+  const bel=mesh(SG(.5,18,10),toon('#f6e5d8'),0,.2,.06);bel.scale.set(1.1,.42,1);Pp.add(bel);
+  const mo=mesh(new THREE.TorusGeometry(.52,.03,6,30,Math.PI),toon('#c98a6a'),0,.27,0);mo.rotation.x=Math.PI/2;mo.scale.set(1.2,1.08,1);Pp.add(mo);
+  [[-.18,-.05],[.2,-.12],[0,.12],[-.38,.08],[.4,.06],[-.1,-.32],[.25,-.35]].forEach(([x,z],i)=>{const s=mesh(SG(.075+(i%3)*.02,10,6),toon(O),x,surf(x,z)-.025,z);s.scale.set(1.2,.35,1);Pp.add(s)});
+  const eyes=[-1,1].map(d=>{const e=new THREE.Group();e.position.set(d*.25,surf(.25,.2)-.03,.2);
+    e.add(mesh(SG(.15,14,10),toon('#f6e47a')));e.add(mesh(SG(.1,12,9),toon('#d8461c'),d*.04,.04,.08));e.add(mesh(SG(.045,8,6),toon('#1a0e0a'),d*.05,.05,.17));
+    e.add(mesh(SG(.02,6,5),new THREE.MeshBasicMaterial({color:0xffffff}),d*.03,.09,.17));
+    const h=mesh(new THREE.ConeGeometry(.06,.14,6),toon('#e9c22e'),0,.15,-.05);h.rotation.x=-.3;e.add(h);Pp.add(e);return e});
+  [-1,1].forEach(d=>{const b=mesh(SG(.17,10,8),toon('#e9c22e'),d*.58,.15,-.2);b.scale.set(.8,.6,1.3);Pp.add(b)});
+  const sh=petHat(.85);sh.position.set(0,.68,-.12);sh.rotation.x=-.2;Pp.add(sh);
+  const sc=mesh(new THREE.TorusGeometry(.5,.07,8,24),toon('#2f8f5b'),0,.4,.02);sc.rotation.x=Math.PI/2;sc.scale.set(1.15,1.05,1);Pp.add(sc);
+  [-.3,0,.3].forEach(a=>{const st=mesh(new THREE.BoxGeometry(.1,.15,.05),toon('#d0342c'));st.position.set(Math.sin(a)*.58,.4,Math.cos(a)*.55);st.rotation.y=a;Pp.add(st)});
+  const tail=mesh(new THREE.BoxGeometry(.14,.32,.05),toon('#2f8f5b'),.32,.26,.56);tail.rotation.z=.25;Pp.add(tail);
+  /* 前腳抱著一大袋禮物 */
+  const sack=new THREE.Group();sack.position.set(.08,.2,.66);sack.scale.setScalar(.72);sack.rotation.z=-.15;Pp.add(sack);
+  const sb=mesh(SG(.42,18,14),toon('#c8323a'),0,0,0,sack);sb.scale.set(1,1.05,.85);
+  mesh(new THREE.CylinderGeometry(.11,.2,.18,12),toon('#c8323a'),0,.44,0,sack);const rope=mesh(new THREE.TorusGeometry(.13,.035,6,14),toon('#f2c14e'),0,.44,0,sack);rope.rotation.x=Math.PI/2;
+  [['#3f6fd6',-.12,.6,0,.18],['#2f8f5b',.12,.62,.03,.15],['#f2c14e',0,.68,-.05,.13]].forEach(([c,x,y,z,s])=>{const b=mesh(new THREE.BoxGeometry(s,s,s),toon(c),x,y,z,sack);b.rotation.y=x*4;mesh(new THREE.BoxGeometry(s*1.04,s*1.04,s*.2),toon('#ffffff'),x,y,z,sack).rotation.y=x*4});
+  [-1,1].forEach(d=>{const a=mesh(SG(.13,10,8),toon(Y),d*.32,.3,.7);a.scale.set(.75,.6,1.4);a.rotation.y=d*-.6;Pp.add(a)});
+  const sg=glowS('#ff8080',2.2);sg.material.opacity=.35;sack.add(sg);
+  g.userData={P:Pp,eyes,sack};return g}
+function gableShape(type,w,gh){const s=new THREE.Shape(),w2=w/2;
+  if(type==='step'){const a=gh/4,st=w2*.3;s.moveTo(-w2,0);s.lineTo(-w2,a);s.lineTo(-w2+st,a);s.lineTo(-w2+st,2*a);s.lineTo(-w2+2*st,2*a);s.lineTo(-w2+2*st,3*a);s.lineTo(-w2*.12,3*a);s.lineTo(-w2*.12,4*a);
+    s.lineTo(w2*.12,4*a);s.lineTo(w2*.12,3*a);s.lineTo(w2-2*st,3*a);s.lineTo(w2-2*st,2*a);s.lineTo(w2-st,2*a);s.lineTo(w2-st,a);s.lineTo(w2,a);s.lineTo(w2,0)}
+  else if(type==='bell'){s.moveTo(-w2,0);s.lineTo(-w2,gh*.22);s.bezierCurveTo(-w2,gh*.55,-w2*.42,gh*.45,-w2*.42,gh*.72);s.lineTo(-w2*.42,gh*.82);
+    s.quadraticCurveTo(0,gh*1.12,w2*.42,gh*.82);s.lineTo(w2*.42,gh*.72);s.bezierCurveTo(w2*.42,gh*.45,w2,gh*.55,w2,gh*.22);s.lineTo(w2,0)}
+  else if(type==='neck'){s.moveTo(-w2,0);s.lineTo(-w2,gh*.3);s.quadraticCurveTo(-w2,gh*.58,-w2*.38,gh*.58);s.lineTo(-w2*.38,gh*.95);s.lineTo(w2*.38,gh*.95);s.lineTo(w2*.38,gh*.58);s.quadraticCurveTo(w2,gh*.58,w2,gh*.3);s.lineTo(w2,0)}
+  else{s.moveTo(-w2,0);s.lineTo(0,gh);s.lineTo(w2,0)}return s}
+function doorG(col){const g=new THREE.Group();mesh(new THREE.BoxGeometry(.7,1.25,.08),toon(col),0,.62,0,g);mesh(new THREE.BoxGeometry(.85,.08,.2),WHM,0,1.3,.05,g);
+  mesh(new THREE.TorusGeometry(.18,.07,8,14),toon('#2f7a4a'),0,.95,.08,g);mesh(new THREE.SphereGeometry(.06,8,6),toon('#d63a2f'),0,.78,.12,g);mesh(new THREE.SphereGeometry(.07,8,6),BAS(0xffe9a3),.55,1.2,.12,g);return g}
+
+
+/* ───────── 停電的夜晚 ───────── */
+const gl=$('#gl'),R=new THREE.WebGLRenderer({canvas:gl,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const scene=new THREE.Scene();const BG_DARK=new THREE.Color(0x0a1024),BG_LIT=new THREE.Color(0x1a2448);
+scene.background=BG_DARK.clone();scene.fog=new THREE.Fog(0x0a1024,30,82);
+const cam=new THREE.PerspectiveCamera(60,1,.1,300);
+const hemi=new THREE.HemisphereLight(0x9fb2ec,0x1a1f33,.3);scene.add(hemi);
+const moon=new THREE.DirectionalLight(0xc6d4ff,.24);moon.position.set(-8,18,10);scene.add(moon);
+/* 手電筒：柔和一點，照得到東西但不會白成一片 */
+const spot=new THREE.SpotLight(0xffd9a8,.6,0,.15,1,1);scene.add(spot);scene.add(spot.target);
+gradMap=new THREE.DataTexture(new Uint8Array([90,170,255]),3,1,THREE.LuminanceFormat);gradMap.minFilter=gradMap.magFilter=THREE.NearestFilter;gradMap.generateMipmaps=false;gradMap.needsUpdate=true;
+{const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),g=q.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g;q.fillRect(0,0,64,64);glowTex=new THREE.CanvasTexture(c)}
+const BAS=c=>new THREE.MeshBasicMaterial({color:c});
+const SNOWM=toon('#f4f8ff'),SNOWB=toon('#dfe8f8'),WHM=toon('#ffffff');
+const COLS=['#e9a3b8','#8fcaa6','#7fa6d8','#f0d9a8','#b8584a','#5ea8a2','#b9a0d6','#e8b07a'];
+const DIMB=0x353c58;
+function darken(g){g.traverse(o=>{if(o.isMesh&&o.material&&o.material.type==='MeshBasicMaterial')o.material=BAS(DIMB)});g.children.filter(o=>o.isSprite).forEach(s=>g.remove(s));return g}
+P.tree=bake(darken(makeXmasTree()));P.snowman=bake(makeSnowman());P.lamp=bake(darken(makeLamp()));P.mouse=bake(makePet('gabi'));
+/* 遠方的簡化聖誕樹 */
+{const g=new THREE.Group();mesh(new THREE.CylinderGeometry(.14,.18,.4,6),toon('#6b4128'),0,.2,0,g);[[1,1.3,.95],[.7,1.1,1.7]].forEach(([r,h,y])=>mesh(new THREE.ConeGeometry(r,h,7),toon('#22704a'),0,y,0,g));mesh(new THREE.ConeGeometry(.32,.45,7),SNOWM,0,2.25,0,g);P.treeLow=bake(g)}
+
+/* 地形：前面平、往後慢慢變高，有小山坡；一條彎彎的小路穿過村子 */
+const gH=(x,z)=>{const k=clamp((-z-5)/5,0,1);return Math.max(0,-z-7)*.085+k*(.4*Math.sin(x*.21+1)*Math.cos(z*.17)+.25*Math.sin(x*.07-z*.11)+.25)};
+const pathX=z=>3.6*Math.sin(z*.13+.6)-1;
+const onRoad=(x,z,m)=>(z<-1&&Math.abs(x-pathX(z))<1.3+m)||Math.abs(z+2.2)<1.2+m;
+let GROUND;
+{const g=new THREE.PlaneGeometry(150,100,100,70);g.rotateX(-Math.PI/2);g.translate(0,0,-26);const p=g.attributes.position,cols=[];
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,gH(x,z)+.1*Math.sin(x*1.3+z*.9)*(z<-5?1:.3));const c=onRoad(x,z,0)?[.78,.83,.92]:[.93,.95,.99];cols.push(c[0],c[1],c[2])}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));g.computeVertexNormals();GROUND=new THREE.Mesh(g,toon('#ffffff',{vertexColors:true}));scene.add(GROUND)}
+[[-34,-62,30],[6,-70,36],[40,-60,28]].forEach(([x,z,r])=>{const m=mesh(new THREE.SphereGeometry(r,28,14,0,Math.PI*2,0,Math.PI/2),toon('#1c2748'),x,-2,z,scene);m.scale.set(1.5,.55,1)});
+
+/* 荷蘭風房子（停電版）：有大有小、窗戶全暗、記住每扇窗，之後可以一間一間亮 */
+function winG(w,h){const g=new THREE.Group();mesh(new THREE.BoxGeometry(w+.12,h+.12,.06),WHM,0,0,0,g);
+  mesh(new THREE.BoxGeometry(.04,h,.02),WHM,0,0,.05,g);mesh(new THREE.BoxGeometry(w,.04,.02),WHM,0,0,.05,g);mesh(new THREE.BoxGeometry(w+.25,.1,.22),SNOWM,0,-h/2-.09,.1,g);return g}
+/* 一間房子的所有窗玻璃合成一塊：一間只畫一次，亮燈時整間一起變黃 */
+function paneMesh(list,wm){const pos=[],nor=[];list.forEach(p=>{const x0=p.x-p.w/2,x1=p.x+p.w/2,y0=p.y-p.h/2,y1=p.y+p.h/2,z=p.z;
+  pos.push(x0,y0,z,x1,y0,z,x1,y1,z,x0,y0,z,x1,y1,z,x0,y1,z);for(let i=0;i<6;i++)nor.push(0,0,1)});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return new THREE.Mesh(g,wm)}
+/* o.low：遠方的簡化版（沒有白邊、窗框、門、煙囪，只留外形和窗戶） */
+function makeHouse(o){const low=!!o.low,g=new THREE.Group(),w=o.w,h=o.h,d=o.d,gh=o.gh||w*.95,col=toon(o.col),wm=new THREE.MeshBasicMaterial({color:0x222a46,transparent:true}),wins=[],panes=[];
+  mesh(new THREE.BoxGeometry(w,h,d),col,0,h/2,0,g);
+  const sh=gableShape(o.type,w,gh),gm=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false,curveSegments:low?3:12}),col);gm.position.set(0,h,d/2-.2);g.add(gm);
+  if(!low){const pts=sh.getSpacedPoints(40);for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];if(a.y<.05&&b.y<.05)continue;const len=Math.hypot(b.x-a.x,b.y-a.y);if(len<.01)continue;
+    const t=mesh(new THREE.BoxGeometry(len,.08,.26),WHM,(a.x+b.x)/2,h+(a.y+b.y)/2,d/2-.08,g);t.rotation.z=Math.atan2(b.y-a.y,b.x-a.x);
+    if(Math.abs(b.y-a.y)<.02)mesh(new THREE.BoxGeometry(len,.11,.32),SNOWM,(a.x+b.x)/2,h+a.y+.09,d/2-.1,g)}}
+  const rs=new THREE.Shape();rs.moveTo(-w/2,0);rs.lineTo(0,gh*.85);rs.lineTo(w/2,0);
+  const rm=new THREE.Mesh(new THREE.ExtrudeGeometry(rs,{depth:d-.28,bevelEnabled:false}),toon('#7a4a3e'));rm.position.set(0,h,-d/2);g.add(rm);
+  const sm=new THREE.Mesh(new THREE.ExtrudeGeometry(rs,{depth:d-.33,bevelEnabled:false}),SNOWM);sm.scale.set(1.05,1.05,1);sm.position.set(0,h+.06,-d/2+.02);g.add(sm);
+  const fz=d/2+.01,win=(x,y,ww,hh,big)=>{if(!low){const wg=winG(ww,hh);wg.position.set(x,y,fz);g.add(wg)}panes.push({x,y,z:fz+.036,w:ww,h:hh});wins.push({x,y,z:fz,big})};
+  if(h<2.5){ // 矮矮小小的小屋：一扇門、一扇小窗
+    if(!low){const dr=doorG(o.door);dr.scale.setScalar(.72);dr.position.set(-w*.18,0,fz);g.add(dr)}win(w*.24,h*.58,.36,.4,0)}
+  else{const cols=Math.max(1,Math.round(w/1.05)),rows=Math.max(1,Math.floor((h-1.4)/1.15)),dc=Math.floor(cols/2);
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(r===0&&c===dc&&cols>1)continue;win(-w/2+(c+.5)*w/cols,1.85+r*1.15,.46,.66,1)}
+    if(!low){const dr=doorG(o.door);dr.position.set(cols>1?(-w/2+(dc+.5)*w/cols):0,0,fz);g.add(dr)}}
+  {const y=h+gh*.33;if(!low){const wg=winG(.36,.44);wg.position.set(0,y,d/2);g.add(wg)}panes.push({x:0,y,z:d/2+.036,w:.36,h:.44});wins.push({x:0,y,z:d/2,big:0})}
+  g.traverse(m=>{if(m.isMesh&&m.material.type==='MeshBasicMaterial')m.material=BAS(DIMB)});
+  g.add(paneMesh(panes,wm));
+  if(o.chim&&!low){const ch=gh*.62+.4,cx=w*.28,cz=-d*.18;mesh(new THREE.BoxGeometry(.42,ch,.42),toon('#8a4a3a'),cx,h+gh*.4+ch/2,cz,g);mesh(new THREE.BoxGeometry(.52,.1,.52),SNOWM,cx,h+gh*.4+ch,cz,g)}
+  return {g,w,h,gh,d,top:h+gh,wins,wm}}
+
+/* ───────── 隨性的村子：房子散開、有大有小、方向歪一點；中間有空地只種一棵樹 ───────── */
+let HOUSES=[],TREES=[],OBST=[],PROX=[],VG=scene,HK=1,P2G=null,TREE_PROX=null;const PMAT=new THREE.MeshBasicMaterial();
+const TYPES=['step','bell','neck','tri'];
+const free=(x,z,r)=>OBST.every(o=>Math.hypot(o.x-x,o.z-z)>o.r+r)&&!onRoad(x,z,r+.2);
+function addTree(x,z,s,low){const t=(low?P.treeLow:P.tree).clone();t.scale.setScalar(s);const y=gH(x,z);t.position.set(x,y,z);t.rotation.y=srnd(0,6);VG.add(t);const o={g:t,x,z,y,s,wob:0};TREES.push(o);OBST.push({x,z,r:.85*s});return o}
+/* 空地：中間只有一棵大樹 */
+/* 村子最後面的大聖誕樹（取代鐘樓）：第二段要去把它修好 */
+const clockMat=new THREE.MeshBasicMaterial({color:0x3a4260});
+const BIGTREE={x:-2,z:-21}; /* 放在村子中間，6 條燈串往四面八方拉，像帳篷 */BIGTREE.y=gH(BIGTREE.x,BIGTREE.z);
+const TREE_LIGHTS=[[],[],[],[]],STAR_P=new THREE.Vector3();let starM,starGlow;
+{const s=3.2,g=P.tree.clone();g.scale.setScalar(s);g.position.set(BIGTREE.x,BIGTREE.y,BIGTREE.z);scene.add(g);
+  for(let k=0;k<4;k++)for(let i=0;i<12;i++){const t=(k+(i%3)/3+.15)/4.2,y=lerp(.55,2.2,t)*s,r=(1.0*(1-t*.72)+.1)*s,a=-1.25+(i/11)*2.5+(k%2)*.1;TREE_LIGHTS[k].push(mesh(SG(.13,8,6),BAS(DIMB),BIGTREE.x+Math.sin(a)*r,BIGTREE.y+y,BIGTREE.z+Math.cos(a)*r,scene))}
+  STAR_P.set(BIGTREE.x,BIGTREE.y+2.75*s,BIGTREE.z);starM=mesh(new THREE.OctahedronGeometry(.55),clockMat,STAR_P.x,STAR_P.y,STAR_P.z,scene);
+  starGlow=glowS('#ffe9a0',4);starGlow.material.fog=false;starGlow.position.copy(STAR_P);starGlow.visible=false;scene.add(starGlow);
+  const p=new THREE.Mesh(new THREE.BoxGeometry(4,7.5,4),PMAT);p.position.set(BIGTREE.x,BIGTREE.y+3.75,BIGTREE.z);p.updateMatrixWorld();TREE_PROX=p}
+/* 房子：前面密一點，後面遠的用簡化版，一共 180 間 */
+const FAR_Z=-40,N_HOUSES=160;
+function placeHouses(n,zMin,zMax,gapMax,low,maxTries){let made=0,tries=0;while(made<n&&tries<maxTries){tries++;const x=srnd(-40,40),z=srnd(zMin,zMax),c=srnd(0,1);
+  const sz=c<.36?{w:srnd(1.3,1.7),h:srnd(1.5,2.2),d:1.7,k:'tiny'}:c<.8?{w:srnd(1.8,2.3),h:srnd(2.8,3.8),d:2.3,k:'mid'}:{w:srnd(2.2,2.8),h:srnd(4.6,6.2),d:2.8,k:'tall'};sz.w*=HK;sz.h*=HK;sz.d*=HK;
+  const r=Math.max(sz.w,sz.d)*.62;if(!free(x,z,r+srnd(gapMax*.55,gapMax)))continue;
+  const o=makeHouse({w:sz.w,h:sz.h,d:sz.d,low,type:TYPES[Math.floor(srnd(0,4))],col:COLS[Math.floor(srnd(0,COLS.length))],chim:sz.k!=='tiny'&&srnd(0,1)<.6,door:srnd(0,1)<.5?'#8a2d2d':'#2f5d46'});
+  const g=bake(o.g),y=gH(x,z),rot=srnd(-.42,.42);g.position.set(x,y,z);g.rotation.y=rot;VG.add(g);g.updateMatrixWorld(true);OBST.push({x,z,r});
+  const ph=sz.h+o.gh*.5,p=new THREE.Mesh(new THREE.BoxGeometry(sz.w,ph,sz.d),PMAT);p.position.set(x,y+ph/2,z);p.rotation.y=rot;p.updateMatrixWorld();PROX.push(p);
+  HOUSES.push({g,x,z,y,rot,low,k:sz.k,w:sz.w,h:sz.h,gh:o.gh,d:sz.d,top:o.top,wm:o.wm,lit:false,wob:0,glow:null,
+    wins:o.wins.map(q=>({v:g.localToWorld(new THREE.Vector3(q.x,q.y,q.z)),big:q.big}))});made++}return made}
+/* 兩個村子：第一段（手電筒）房子大、很密，像一開始的小鎮；抓到阿雪三次後換成第二段比較寬的村子 */
+function buildVillage(c){seed=c.seed;HOUSES=[];TREES=[];OBST=[];PROX=[];const grp=new THREE.Group();scene.add(grp);VG=grp;HK=c.k;
+  [[-8,-14,3.2],[11,-11,2.8],[-18,-26,3.4],[5,-28,3.2],[20,-24,3]].forEach(([x,z,r])=>{OBST.push({x,z,r:r-1.9});addTree(x,z,srnd(1.7,2.4));OBST[OBST.length-1].r=r});
+  OBST.push({x:BIGTREE.x,z:BIGTREE.z,r:3.6});PROX.push(TREE_PROX);OBST.push({x:BIGTREE.x,z:BIGTREE.z+3,r:c.clear});
+  const nf=placeHouses(c.front,FAR_Z,c.zFront,c.gap,false,80000);placeHouses(c.total-nf,-62,FAR_Z,1.2,true,60000);
+  {let tries=0;while(TREES.length<c.trees&&tries<30000){tries++;const x=srnd(-44,44),z=srnd(-64,-3.6),cc=srnd(0,1),s=cc<.55?srnd(.45,.95):cc<.88?srnd(1,1.6):srnd(1.9,2.7);if(free(x,z,.85*s+(z>FAR_Z?c.treeGap:.2)))addTree(x,z,s,z<FAR_Z)}}
+  for(let z=-6;z>-40;z-=srnd(3.5,6)){const side=srnd(0,1)<.5?-1:1,x=pathX(z)+side*1.9;if(OBST.every(o=>Math.hypot(o.x-x,o.z-z)>o.r+.3)){const sm=P.snowman.clone(),k=srnd(.45,.75);sm.scale.setScalar(k);sm.position.set(x,gH(x,z),z);sm.rotation.y=srnd(-.6,.6);VG.add(sm);OBST.push({x,z,r:.4})}}
+  for(let x=-26;x<=26;x+=srnd(4,7)){const z=-3.6+srnd(-.3,.2);if(OBST.every(o=>Math.hypot(o.x-x,o.z-z)>o.r+.3)){const sm=P.snowman.clone(),k=srnd(.4,.65);sm.scale.setScalar(k);sm.position.set(x,0,z);sm.rotation.y=srnd(-.6,.6);VG.add(sm);OBST.push({x,z,r:.35})}}
+  for(let z=-8;z>-38;z-=7){const x=pathX(z)-1.6;const l=P.lamp.clone();l.scale.setScalar(.8);l.position.set(x,gH(x,z),z);VG.add(l)}
+  [-22,-10,4,15,25].forEach(x=>{const l=P.lamp.clone();l.position.set(x,0,-1);VG.add(l)});
+  const v={HOUSES,TREES,OBST,PROX,grp};VG=scene;HK=1;return v}
+const VA=buildVillage({seed:23,k:1.3,front:140,total:190,gap:.55,zFront:-4.6,trees:170,treeGap:.15,clear:3.6});
+const VB=buildVillage({seed:23,k:1,front:120,total:160,gap:4.4,zFront:-5.2,trees:130,treeGap:1.8,clear:5.2});
+function setVillage(v){HOUSES=v.HOUSES;TREES=v.TREES;OBST=v.OBST;PROX=v.PROX;VA.grp.visible=v===VA;VB.grp.visible=v===VB;if(P2G)P2G.visible=v===VB}
+setVillage(VB);
+/* 下雪＋星星 */
+const snowG=new THREE.BufferGeometry(),snowA=[];for(let i=0;i<700;i++)snowA.push(rnd(-22,22),rnd(0,18),rnd(-34,8));
+snowG.setAttribute('position',new THREE.Float32BufferAttribute(snowA,3));const snowP=new THREE.Points(snowG,new THREE.PointsMaterial({color:0xffffff,size:.08}));scene.add(snowP);
+{const g=new THREE.BufferGeometry(),a=[];for(let i=0;i<900;i++)a.push(rnd(-150,150),rnd(25,80),rnd(-150,-50));g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.35,fog:false})))}
+/* 房子晃一下時掉下來的雪 */
+const PUFF=[];const puffM=new THREE.PointsMaterial({color:0xffffff,size:.14,transparent:true});
+function snowPuff(x,y,z,n,k){k=k||1;const g=new THREE.BufferGeometry(),a=[],v=[];for(let i=0;i<n;i++){a.push(x+rnd(-.6,.6)*k,y+rnd(0,.3)*k,z+rnd(-.5,.5)*k);v.push(rnd(-.5,.5)*k,rnd(.2,1.2)*(k<1?.35:1),rnd(-.5,.5)*k+(k<1?.4:0))}
+  g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));const pt=new THREE.Points(g,puffM.clone());scene.add(pt);PUFF.push({pt,v,t:0})}
+
+/* ───────── 畫布上的平面角色（站牌、窗戶裡的臉） ───────── */
+function furBlob(c,cx,cy,rx,ry,n,amp){c.beginPath();for(let i=0;i<=n*2;i++){const a=i/(n*2)*Math.PI*2,k=i%2?1:1+amp;c.lineTo(cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k)}c.closePath()}
+function horn2(c,x,y,s,dir){c.beginPath();c.moveTo(x-s*.32,y);c.quadraticCurveTo(x+dir*s*.15,y-s*1.05,x+dir*s*.62,y-s*1.15);c.quadraticCurveTo(x+dir*s*.25,y-s*.55,x+s*.32,y);c.closePath();c.fillStyle='#f3a7ba';c.fill()}
+function yeti2(c,x,by,h){const rx=h*.34,ry=h*.44,cy=by-h*.46;
+  horn2(c,x-h*.15,cy-ry*.86,h*.13,-1);horn2(c,x+h*.15,cy-ry*.86,h*.13,1);
+  c.fillStyle='#8fd9c4';furBlob(c,x,cy,rx,ry,22,.07);c.fill();c.fillStyle='#f7f3ea';furBlob(c,x,by-h*.3,h*.2,h*.2,14,.06);c.fill();
+  const ey=by-h*.73,ex=h*.11,er=h*.07;[-1,1].forEach(s=>{c.fillStyle='#fff';c.beginPath();c.arc(x+s*ex,ey,er,0,7);c.fill();c.fillStyle='#1b2340';c.beginPath();c.arc(x+s*ex,ey+er*.1,er*.52,0,7);c.fill()})}
+const DRAW={
+  cat(c){c.lineCap='round';c.fillStyle='#e7a35c';c.beginPath();c.ellipse(0,15,14,11,0,0,7);c.fill();c.beginPath();c.arc(0,0,11,0,7);c.fill();
+    c.beginPath();c.moveTo(-10,-5);c.lineTo(-8,-17);c.lineTo(-2,-9);c.closePath();c.moveTo(10,-5);c.lineTo(8,-17);c.lineTo(2,-9);c.closePath();c.fill();
+    c.strokeStyle='#e7a35c';c.lineWidth=4;c.beginPath();c.moveTo(12,20);c.quadraticCurveTo(24,14,20,2);c.stroke();
+    [-1,1].forEach(s=>{c.fillStyle='#fff';c.beginPath();c.arc(s*5,0,3.2,0,7);c.fill();c.fillStyle='#1b2340';c.beginPath();c.arc(s*5,0,1.6,0,7);c.fill()})},
+  owl(c){c.fillStyle='#8b6b52';c.beginPath();c.ellipse(0,9,13,18,0,0,7);c.fill();
+    c.beginPath();c.moveTo(-12,-4);c.lineTo(-10,-15);c.lineTo(-4,-7);c.closePath();c.moveTo(12,-4);c.lineTo(10,-15);c.lineTo(4,-7);c.closePath();c.fill();
+    c.fillStyle='#d9c3a5';c.beginPath();c.ellipse(0,14,8,10,0,0,7);c.fill();
+    [-1,1].forEach(s=>{c.fillStyle='#ffb347';c.beginPath();c.arc(s*6,0,4.5,0,7);c.fill();c.fillStyle='#1b2340';c.beginPath();c.arc(s*6,0,1.8,0,7);c.fill()})},
+  ginger(c){c.fillStyle='#b9773e';c.beginPath();c.arc(0,2,20,0,7);c.fill();c.beginPath();c.roundRect(-20,18,40,54,12);c.fill();
+    c.beginPath();c.roundRect(-38,24,22,12,6);c.roundRect(16,24,22,12,6);c.roundRect(-20,64,15,34,7);c.roundRect(5,64,15,34,7);c.fill();
+    c.strokeStyle='#fff';c.lineWidth=2.2;c.beginPath();c.arc(0,8,8,.2*Math.PI,.8*Math.PI);c.stroke();
+    c.fillStyle='#fff';[-7,7].forEach(s=>{c.beginPath();c.arc(s,0,3.2,0,7);c.fill()});c.fillStyle='#e85a5a';[34,46].forEach(y=>{c.beginPath();c.arc(0,y,3,0,7);c.fill()});
+    c.fillStyle='#5b4636';c.fillRect(-2,98,4,30)},
+  minimon(c){c.fillStyle='#8fd9c4';furBlob(c,0,6,18,15,12,.12);c.fill();horn2(c,-8,-6,7,-1);horn2(c,8,-6,7,1);
+    c.fillStyle='#fff';[-6,6].forEach(s=>{c.beginPath();c.arc(s,0,3.4,0,7);c.fill()});c.fillStyle='#1b2340';[-6,6].forEach(s=>{c.beginPath();c.arc(s,.5,1.6,0,7);c.fill()});
+    c.strokeStyle='#ffd27a';c.lineWidth=1.5;c.beginPath();c.moveTo(-16,16);c.lineTo(16,16);c.stroke()}};
+function cvTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return new THREE.CanvasTexture(c)}
+function standee(kind,wpx,hpx,ox,oy,k,worldH){const tex=cvTex(wpx,hpx,q=>{q.translate(ox,oy);q.scale(k,k);DRAW[kind](q)});
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));const s=worldH/hpx;sp.scale.set(wpx*s,hpx*s,1);sp.center.set(ox/wpx,1-oy/hpx);return sp}
+function windowFace(what){return cvTex(92,132,q=>{q.fillStyle='#ffd98a';q.fillRect(0,0,92,132);
+  if(what==='person'){q.fillStyle='#f2c9a5';q.beginPath();q.arc(46,78,26,0,7);q.fill();q.fillStyle='#c0392b';q.beginPath();q.moveTo(16,62);q.lineTo(76,62);q.lineTo(84,20);q.closePath();q.fill();
+    q.fillStyle='#fff';q.beginPath();q.arc(84,20,7,0,7);q.fill();q.fillStyle='#1b2340';[-1,1].forEach(s=>{q.beginPath();q.arc(46+s*10,76,3.4,0,7);q.fill()});
+    q.strokeStyle='#a0522d';q.lineWidth=3;q.beginPath();q.arc(46,86,8,.2*Math.PI,.8*Math.PI);q.stroke();q.fillStyle='#fff3c4';q.fillRect(70,96,8,30);q.fillStyle='#ff9f3f';q.beginPath();q.arc(74,92,5,0,7);q.fill()}
+  else{yeti2(q,46,140,96);q.fillStyle='#fff';q.fillRect(58,104,26,14);q.fillStyle='#d63a2f';q.font='bold 10px sans-serif';q.fillText('$99',60,115)}})}
+
+/* ───────── 立體的阿雪：會縮成小小一隻跑來跑去，被照到會膨起來變超大 ───────── */
+const YEYE={y:2.05,z:.62,dx:.2};
+function makeTail(){const g=new THREE.Group(),m=toon('#8fd9c4');[[.0,.0,.16],[.16,.06,.15],[.31,.15,.14],[.44,.27,.15],[.52,.42,.17]].forEach(([x,y,r])=>mesh(SG(r,10,8),m,x,y,0,g));mesh(SG(.13,10,8),toon('#f7f3ea'),.56,.55,0,g);return g}
+function makeYeti(){const g=new THREE.Group(),fur=toon('#8fd9c4'),furD=toon('#74c7b0'),wh=toon('#f7f3ea');
+  const bg=new THREE.SphereGeometry(1,30,22),pa=bg.attributes.position,v=new THREE.Vector3();
+  for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);const n=1+.06*Math.sin(v.x*11+v.y*7)*Math.cos(v.z*9-v.y*6)+.03*Math.sin(v.y*23);pa.setXYZ(i,v.x*n,v.y*n,v.z*n)}bg.computeVertexNormals();
+  const body=mesh(bg,fur,0,1.25,0,g);body.scale.set(.84,1.2,.74);
+  const belly=mesh(SG(.5,20,14),wh,0,.95,.44,g);belly.scale.set(1,1.12,.5);
+  [-1,1].forEach(d=>{const hg=new THREE.ConeGeometry(.12,.44,10,4);hg.translate(0,.22,0);const p=hg.attributes.position;for(let i=0;i<p.count;i++){const t=p.getY(i)/.44;p.setX(i,p.getX(i)+d*t*t*.18)}hg.computeVertexNormals();
+    const h=mesh(hg,toon('#f3a7ba'),d*.34,2.28,.05,g);h.rotation.z=-d*.25});
+  const eyes=[];[-1,1].forEach(d=>{const e=new THREE.Group();e.position.set(d*YEYE.dx,YEYE.y,YEYE.z-.08);g.add(e);e.add(mesh(SG(.16,14,10),BAS(0xffffff)));const p=mesh(SG(.08,10,8),BAS(0x1b2340),0,0,.11,e);eyes.push({e,p})});
+  mesh(new THREE.BoxGeometry(.07,.09,.04),BAS(0xffffff),-.05,1.76,.68,g);mesh(new THREE.BoxGeometry(.07,.09,.04),BAS(0xffffff),.05,1.76,.68,g);
+  const mo=mesh(new THREE.TorusGeometry(.12,.022,6,14,Math.PI),BAS(0x1b2340),0,1.85,.66,g);mo.rotation.z=Math.PI;
+  const arms=[-1,1].map(d=>{const a=new THREE.Group();a.position.set(d*.8,1.55,0);g.add(a);const m=mesh(SG(.22,12,10),furD,0,-.36,0,a);m.scale.set(.8,1.5,.8);return a});
+  const feet=[-1,1].map(d=>{const f=mesh(SG(.25,12,8),wh,d*.32,.1,.2,g);f.scale.set(1,.45,1.3);return f});
+  const tail=makeTail();tail.position.set(.2,.5,-.65);tail.rotation.y=Math.PI*.6;g.add(tail);
+  g.userData={eyes,arms,body,feet};return g}
+/* 阿雪：用大熊設計的角色圖做成立牌，永遠面向鏡頭（不會有轉頭的難看畫面） */
+const YH=2.7,ART={},TL=new THREE.TextureLoader(),ASP={'yeti-front':338/600,'yeti-back':307/600,'yeti-side':258/600};
+Object.keys(ASP).forEach(n=>{ART[n]=TL.load('ayuki-art/'+n+'.webp')});
+const FACE={};['face-peek','face-surprise','face-panic','face-cover','face-touched','face-happy'].forEach(n=>{const i=new Image();i.src='ayuki-art/'+n+'.webp';FACE[n]=i});
+const yeti=new THREE.Group(),yspr=new THREE.Sprite(new THREE.SpriteMaterial({map:ART['yeti-front'],transparent:true,alphaTest:.1}));yspr.center.set(.5,0);yspr.scale.set(YH*ASP['yeti-front'],YH,1);yeti.add(yspr);
+function yView(n){yspr.material.map=ART[n];yspr.material.needsUpdate=true;yspr.scale.set(YH*ASP[n],YH,1)}
+{const o=()=>new THREE.Object3D();yeti.userData={body:o(),arms:[o(),o()],feet:[o(),o()],eyes:[{e:o(),p:o()},{e:o(),p:o()}]}}
+yeti.visible=false;scene.add(yeti);
+/* 立體的阿雪（大熊用 Meshy 做的模型，簡化成約 4 萬面）：載入成功就換掉平面立牌；腿可以真的拉長 */
+let yModel=null,yBase=null,legIdx=null;const HIP=.15;
+/* 走路時兩隻腳前後擺、張開：把臀部以下的點繞著髖關節轉（越靠近臀部轉越少，接得比較順） */
+function legPose(sw,spread){if(!yModel||!legIdx)return;const a=yModel.geometry.attributes.position.array;
+  for(let k=0;k<legIdx.length;k++){const i=legIdx[k],x=yBase[i],y=yBase[i+1],z=yBase[i+2],side=x<0?-1:1,w=Math.min(1,(HIP-y)/.04),ang=sw*side*w,sp=spread*side*w;
+    const dx=x-side*.08,dy=y-HIP,ny=dy*Math.cos(ang)-z*Math.sin(ang),nz=dy*Math.sin(ang)+z*Math.cos(ang),nx=dx*Math.cos(sp)-ny*Math.sin(sp),ny2=dx*Math.sin(sp)+ny*Math.cos(sp);
+    a[i]=nx+side*.08;a[i+1]=ny2+HIP;a[i+2]=nz}
+  yModel.geometry.attributes.position.needsUpdate=true}
+try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('ayuki-art/ayuki-meshy.json',g=>{let m=null;g.scene.traverse(o=>{if(o.isMesh&&!m)m=o});if(!m)return;const geo=m.geometry;geo.computeVertexNormals();
+  const map=m.material.map;if(map)map.encoding=THREE.LinearEncoding;
+  yModel=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map,roughness:.95,metalness:0,side:THREE.DoubleSide,emissive:0x5a5a5a,emissiveMap:map}));
+  yModel.scale.setScalar(YH);yBase=Float32Array.from(geo.attributes.position.array);legIdx=[];for(let i=0;i<yBase.length;i+=3)if(yBase[i+1]<HIP)legIdx.push(i);yeti.add(yModel);yspr.visible=false;legPose(0,.05)},undefined,()=>{})}catch(_){}
+const tail=makeTail();tail.visible=false;scene.add(tail);
+/* 屋頂後面露出來的粉紅角 */
+function makeHornsCue(){const g=new THREE.Group();const cap=mesh(new THREE.SphereGeometry(.42,16,10,0,Math.PI*2,0,Math.PI/2),toon('#8fd9c4'),0,0,0,g);cap.scale.set(1,.55,.8);
+  [-1,1].forEach(d=>{const hg=new THREE.ConeGeometry(.09,.34,10,4);hg.translate(0,.17,0);const p=hg.attributes.position;for(let i=0;i<p.count;i++){const t=p.getY(i)/.34;p.setX(i,p.getX(i)+d*t*t*.14)}hg.computeVertexNormals();const h=mesh(hg,toon('#f3a7ba'),d*.24,.12,0,g);h.rotation.z=-d*.25});return g}
+const hornsCue=makeHornsCue();hornsCue.visible=false;scene.add(hornsCue);
+/* 雪地上的大腳印：跟著腳印就找得到他 */
+const FOOT=[],footGeo=new THREE.CircleGeometry(.17,12),footMat=toon('#8e9ec6');
+const groundY=(x,z)=>gH(x,z)+.1*Math.sin(x*1.3+z*.9)*(z<-5?1:.3);
+function footprint(x,z,ang,side){const ox=Math.cos(ang)*.15*side,oz=-Math.sin(ang)*.15*side,m=new THREE.Mesh(footGeo,footMat);m.rotation.set(-Math.PI/2,0,ang);m.scale.set(.8,1.35,1);
+  m.position.set(x+ox,groundY(x+ox,z+oz)+.05,z+oz);scene.add(m);FOOT.push({m,t:0})}
+
+/* 發光的眼睛（每一對一樣大） */
+function makeEyes(col){const g=new THREE.Group();[-1,1].forEach(d=>{const o=glowS(col,.6);o.material.fog=false;o.material.opacity=.75;o.position.x=d*.17;g.add(o);
+  const c=glowS('#ffffff',.2);c.material.fog=false;c.position.x=d*.17;g.add(c)});g.visible=false;scene.add(g);return g}
+const peekEyes=makeEyes('#bfffe6');
+
+/* ───────── 看得到嗎（有沒有被房子擋住） ───────── */
+const ray=new THREE.Raycaster(),V2=new THREE.Vector2();let W=0,H=0,DPR=1;
+const CAMX=20;
+function setCamX(x){cam.position.set(x,8.6,6.5);cam.lookAt(x,1.8,-15);cam.updateMatrixWorld()}
+function toScreen(v){const p=v.clone().project(cam);return{x:(p.x+1)/2*W,y:(1-p.y)/2*H,ok:p.z<1&&p.z>-1}}
+function visible(v,skip){const dir=v.clone().sub(cam.position),dist=dir.length();ray.set(cam.position,dir.normalize());const hits=ray.intersectObjects(PROX,false).filter(h=>h.object!==skip);return !hits.length||hits[0].distance>dist-.3}
+function reachable(v,skip){for(let x=-CAMX;x<=CAMX;x+=1){setCamX(x);const p=toScreen(v);if(p.ok&&p.x>W*.12&&p.x<W*.88&&p.y>H*.14&&p.y<H*.86&&visible(v,skip))return true}return false}
+
+/* 阿雪躲的地方：房子後面。尾巴從旁邊露出來、偶爾從屋頂或牆邊探頭 */
+const L=(h,x,y,z)=>h.g.localToWorld(new THREE.Vector3(x,y,z));
+function hideInfo(h,side){return{tail:L(h,side*(h.w/2+.12),.3,-h.d*.28),tailMid:L(h,side*(h.w/2+.45),.62,-h.d*.28),
+  roof:L(h,side*h.w*.22,h.h+h.gh*.62+.28,-h.d/2-.15),wall:L(h,side*(h.w/2+.24),Math.min(h.h*.62,2.2),-h.d*.2),pop:L(h,side*(h.w/2+1.25),0,-h.d*.15),behind:L(h,0,0,-h.d/2-.9),horns:L(h,side*h.w*.2,h.h+h.gh*.5,-h.d/2-.45),sneeze:L(h,0,h.h+h.gh*.4,-h.d/2-.6)}}
+
+/* ───────── 假的眼睛（從村子裡挑地方） ───────── */
+const SAY={cat:'喵～不是我',owl:'咕咕，認錯了',frog:'呱！我是蛙蛙叫',tree:'是燈泡啦！',person:'晚安～我在等聖誕老公公',doll:'是阿雪玩偶',minimon:'我是屋頂裝飾燈',bigsnow:'大雪人的燈籠眼睛',ginger:'薑餅人看板',mouse:'鼠鼠送你 2 秒！'};
+const ECOL={doll:'#bfffe6',minimon:'#bfffe6',bigsnow:'#bfffe6',person:'#ffe1aa',cat:'#d2ff78',owl:'#ffbe5a',frog:'#fff078',tree:'#ffc878',ginger:'#ffafaf',mouse:'#f0f4ff'};
+let HIDES=[],DECOYS=[];
+function planLevel(){ // 找可以藏阿雪的房子、可以放假眼睛的地方（每個都要照得到、彼此不要太近）
+  const used=[];const okSpot=(v,skip,min)=>used.every(u=>u.distanceTo(v)>(min||2.6))&&Math.abs(v.x)<CAMX+6&&reachable(v,skip);
+  HIDES=HOUSES.filter(h=>h.k!=='tiny').map((h,i)=>{const side=i%2?1:-1;return{h,side,info:hideInfo(h,side)}}).filter(o=>reachable(o.info.tailMid)&&reachable(o.info.roof));
+  const order=[['person','win',0],['cat','ledge',0],['tree','bulbs',0],['bigsnow','ground',0],['doll','win',0],['mouse','ground',0],['owl','perch',0],['frog','ground',0],['minimon','roof',0],['person','win',0],['ginger','ground',0],['cat','ledge',0],['person','win',1],['cat','ledge',1],['tree','bulbs',1],['bigsnow','ground',1],['doll','win',1],['mouse','ground',1],['owl','perch',1],['frog','ground',1],['minimon','roof',1],['person','win',1],['ginger','ground',1],['cat','ledge',1],['person','win',2],['cat','ledge',2],['tree','bulbs',2],['bigsnow','ground',2],['doll','win',2],['mouse','ground',2],['owl','perch',2],['frog','ground',2],['minimon','roof',2],['person','win',2],['ginger','ground',2],['cat','ledge',2]];
+  const hs=HOUSES.slice().sort(()=>srnd(-1,1)),ts=TREES.slice().sort(()=>srnd(-1,1));
+  DECOYS=[];
+  order.forEach(([k,how,r])=>{let o=null;
+    if(how==='win'){for(const h of hs){const w=h.wins[h.wins.length-1];const v=w.v.clone().add(new THREE.Vector3(Math.sin(h.rot)*.12,0,Math.cos(h.rot)*.12));if(okSpot(v,null,3)){o={k,how,r,house:h,win:w,eye:v};break}}}
+    else if(how==='ledge'){for(const h of hs){if(h.k==='tiny')continue;const v=L(h,h.w*.28,h.h+.42,h.d/2+.3);if(okSpot(v)){o={k,how,r,house:h,eye:v};break}}}
+    else if(how==='roof'){for(const h of hs){const v=L(h,-h.w*.22,h.h+h.gh*.62+.28,-h.d/2-.15);if(okSpot(v)){o={k,how,r,house:h,eye:v};break}}}
+    else if(how==='bulbs'){for(const t of ts){if(t.s<.7||t.s>1.4)continue;const v=new THREE.Vector3(t.x,t.y+1.15*t.s,t.z+.78*t.s);if(okSpot(v)){o={k,how,r,tree:t,eye:v};break}}}
+    else if(how==='perch'){for(const t of ts){if(t.s<1.3)continue;const v=new THREE.Vector3(t.x-.5*t.s,t.y+1.6*t.s,t.z+.5*t.s);if(okSpot(v)){o={k,how,r,tree:t,eye:v};break}}}
+    else{for(let n=0;n<300&&!o;n++){const x=srnd(-24,24),z=srnd(-24,-3.4);if(!OBST.every(q=>Math.hypot(q.x-x,q.z-z)>q.r+.8))continue;
+      const y=gH(x,z)+(k==='mouse'?.5:k==='frog'?.75:k==='bigsnow'?2.1:2.35);const v=new THREE.Vector3(x,y,z);if(okSpot(v)){o={k,how,r,eye:v}}}}
+    if(o){used.push(o.eye);if(o.k==='mouse')o.bonus=1;DECOYS.push(o)}});
+  setCamX(0)}
+
+/* ───────── 遊戲狀態 ───────── */
+/* 正式網站上：開放日期前先鎖住，顯示「幾月幾號開放」（網址加 ?l2=1 可以先預覽）。預覽連結（claude.ai）不鎖 */
+const L2_OPEN='2026-12-15';
+const L2LOCK=(()=>{const host=location.hostname||'';if(!/github\.io$/.test(host))return false;const t=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);if(t>=L2_OPEN||/[?&]l2=1/.test(location.search))return false;
+  const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 0,#7a1f1a,#0b1a12 65%);color:#f3ead9;font-family:"PingFang TC","Noto Sans TC",sans-serif;text-align:center;padding:20px';
+  d.innerHTML='<div style="font-size:46px" aria-hidden="true">🔦</div><h1 style="margin:0;color:#ffd84a;font-size:24px">第二關「阿雪的停電夜」</h1><p style="margin:0;font-size:17px">'+(+L2_OPEN.slice(5,7))+'/'+(+L2_OPEN.slice(8))+' 開放，敬請期待！</p><a href="../" style="color:#1b2340;background:#ffd84a;border-radius:99px;padding:10px 22px;text-decoration:none;font-weight:700">先去玩第一關</a>';
+  document.body.appendChild(d);return true})();
+/* 自動示範：只有網址加 ?demo=1 才會自己玩（2026-11-29 大熊：放著不動會自己開始玩很奇怪） */
+const DEMO=/[?&]demo=1/.test(location.search||'')||!!window.__DEMO;
+const TIME=75,MOVE_EVERY=[9,7,5.5];
+let A=null;const ui=$('#ui'),U=ui.getContext('2d');
+function mkDecoy(base){const t=Object.assign({},base,{rev:false,revT:0,ph:Math.random()*3.4,obj:null,pop:0});t.eyes=makeEyes(ECOL[t.k]);t.eyes.position.copy(t.eye);return t}
+function clearAll(){if(!A)return;A.dec.forEach(t=>{scene.remove(t.eyes);if(t.obj)scene.remove(t.obj)});(A.dolls||[]).forEach(d=>scene.remove(d.g));A.dolls=[]}
+/* 第 3 次：村子裡出現好多阿雪玩偶，只有會呼出白氣、輕輕晃的才是真的 */
+function dollMesh(){const g=new THREE.Group();if(yModel){const m=new THREE.Mesh(yModel.geometry,yModel.material);m.scale.setScalar(YH);g.add(m)}else{const sp=new THREE.Sprite(yspr.material);sp.center.copy(yspr.center);sp.scale.copy(yspr.scale);g.add(sp)}return g}
+function startStand(){const up=o=>{const v=o.info.pop.clone();v.y=gH(v.x,v.z)+.8;return v};
+  const cand=HIDES.filter(o=>Math.abs(o.info.pop.x)<CAMX+4&&reachable(up(o))).sort(()=>Math.random()-.5),pick=[];setCamX(A.camX);
+  cand.forEach(o=>{if(pick.length<7&&pick.every(q=>q.info.pop.distanceTo(o.info.pop)>4.5))pick.push(o)});if(!pick.length)pick.push(A.hide);
+  A.hide=pick[0];const p0=A.hide.info.pop;yeti.position.set(p0.x,gH(p0.x,p0.z),p0.z);yeti.scale.setScalar(.55);yeti.rotation.set(0,rnd(-.25,.25),0);yeti.visible=true;A.ys='stand';A.breathT=.8;
+  A.dolls=pick.slice(1).map(o=>{const g=dollMesh(),q=o.info.pop;g.position.set(q.x,gH(q.x,q.z),q.z);g.scale.setScalar(.55);g.rotation.y=rnd(-.25,.25);scene.add(g);return{g,v:up(o),down:0,fall:0}})}
+/* 保底：萬一算不出看得到的躲藏點（例如載入時視窗大小還是 0），就先用所有不是小屋的房子 */
+function ensureHides(){if(HIDES.length)return;HIDES=HOUSES.filter(h=>h.k!=='tiny'&&!h.low).slice(0,24).map((h,i)=>{const side=i%2?1:-1;return{h,side,info:hideInfo(h,side)}})}
+function pickHide(near,minD,maxD){if(!HIDES.length)ensureHides();const c=HIDES.filter(o=>o!==A.hide&&(!near||(o.h.g.position.distanceTo(near)>minD&&o.h.g.position.distanceTo(near)<maxD)));return c.length?c[Math.floor(Math.random()*c.length)]:HIDES[Math.floor(Math.random()*HIDES.length)]}
+function reset(){MODE='p1';setVillage(VA);if(typeof partnerSpr!=='undefined')partnerSpr.visible=false;p2Cleanup();yView('yeti-front');clearAll();FOOT.forEach(f=>scene.remove(f.m));FOOT.length=0;HOUSES.forEach(h=>{h.lit=false;h.wm.color.set(0x222a46);if(h.glow){scene.remove(h.glow);h.glow=null}h.wob=0;h.g.rotation.z=0});
+  A={px:W/2,py:H*.45,tx:W/2,ty:H*.45,camX:0,round:0,state:'play',st:0,caught:0,idle:99,msg:'第 1 次：阿雪躲在房子後面，找牆邊的尾巴、屋頂的角！',msgT:3.2,T:0,time:TIME,pen:null,fly:null,
+    dec:DECOYS.map(mkDecoy),lit:0,ys:'hide',yt:0,hide:null,cue:null,cueT:1,vx:0,run:null,lock:0,lockOn:null,demoFaked:false,big:0,dolls:[],nerv:false};
+  A.hide=pickHide(new THREE.Vector3(0,0,-12),0,14);setHide();clockMat.color.set(0x3a4260)}
+function setHide(){yeti.visible=false;tail.visible=false;hornsCue.visible=false;peekEyes.visible=false;const i=A.hide.info;tail.position.copy(i.tail);tail.rotation.set(0,A.hide.h.rot+(A.hide.side>0?0:Math.PI),0);
+  hornsCue.position.copy(i.horns);hornsCue.rotation.y=A.hide.h.rot;A.ys='hide';A.yt=0;A.cue=null;A.cueT=rnd(.4,1);A.lastCue=null;if(A.round===2)startStand()}
+function startRun(to,escape){const from=A.ys==='caught'||A.ys==='big'?yeti.position.clone():A.hide.info.behind.clone();tail.visible=false;hornsCue.visible=false;peekEyes.visible=false;A.cue=null;
+  A.run={from,to,next:to,d:from.distanceTo(to.info.behind),t:0,escape};A.run.to=to.info.behind.clone();A.ys='run';yeti.visible=true;yeti.scale.setScalar(.3);A.nextHide=to}
+function lightHouses(p,rad){HOUSES.forEach(h=>{if(h.lit||Math.hypot(h.x-p.x,h.z-p.z)>rad)return;h.lit=true;h.wm.color.set(0xffd27a);
+  const gw=glowS('#ffc46a',1.1);gw.material.opacity=.55;gw.position.copy(L(h,0,1.1,h.d/2+.35));scene.add(gw);h.glow=gw})}
+function revealDecoy(t){t.rev=true;t.eyes.visible=false;t.pop=0;const e=t.eye;let o;
+  if(t.how==='win'){t.house.wm.color.set(0xffd27a);o=mesh(new THREE.PlaneGeometry(t.win.big?.46:.36,t.win.big?.66:.44),new THREE.MeshBasicMaterial({map:windowFace(t.k),transparent:true}),0,0,0,scene);
+    o.position.copy(t.win.v).add(new THREE.Vector3(Math.sin(t.house.rot)*.075,0,Math.cos(t.house.rot)*.075));o.rotation.y=t.house.rot;t.obj=o;t.objS=null;return}
+  if(t.k==='cat')o=standee('cat',96,96,48,40,2,.62);
+  else if(t.k==='owl')o=standee('owl',80,96,40,36,2,.8);
+  else if(t.k==='minimon')o=standee('minimon',96,96,48,40,2,.9);
+  else if(t.k==='ginger')o=standee('ginger',200,320,100,70,2,3.2);
+  else if(t.k==='bigsnow'){o=P.snowman.clone();o.position.set(e.x,e.y-.88*2.4,e.z-.22*2.4);[-1,1].forEach(d=>mesh(new THREE.BoxGeometry(.09,.12,.06),BAS(0x8fd9c4),d*.08,.88,.24,o));scene.add(o);t.obj=o;t.objS=2.4;return}
+  else if(t.k==='frog'){o=makeFrog();o.position.set(e.x,e.y-.75,e.z-.4);scene.add(o);t.obj=o;t.objS=1.15;return}
+  else if(t.k==='mouse'){o=(MOUSE_PROTO||P.mouse).clone();o.position.set(e.x,e.y-.5,e.z-.5);scene.add(o);t.obj=o;t.objS=.8;return}
+  else if(t.k==='tree'){o=new THREE.Group();[-1,1].forEach(d=>{mesh(SG(.09,10,8),BAS(0xffd27a),d*.17,0,0,o);const gw=glowS('#ffd27a',.5);gw.position.x=d*.17;o.add(gw)});o.position.copy(e);scene.add(o);t.obj=o;t.objS=1;return}
+  o.position.copy(e);scene.add(o);t.obj=o;t.objS=null}
+/* 阿雪現在露出來可以照的地方 */
+function yetiCues(){const c=[];if(A.ys==='hide'&&A.cue){const i=A.hide.info;const v=A.cue==='tail'?i.tailMid:A.cue==='horns'?i.horns.clone().add(new THREE.Vector3(0,.25,0)):A.cue==='eyes'?A.peekV:i.sneeze;c.push({v,what:A.cue})}
+  else if(A.ys==='run'&&!A.run.escape)c.push({v:yeti.position.clone().add(new THREE.Vector3(0,.4,0)),what:'run'});
+  else if(A.ys==='stand')c.push({v:yeti.position.clone().add(new THREE.Vector3(0,.8,0)),what:'stand'});return c}
+/* 假的被照到時各有反應 */
+function animDecoy(d){const o=d.obj,t=d.revT;if(!d.base)d.base=o.position.clone();const b=d.base;
+  if(d.k==='cat'){const u=Math.max(0,t-.5);o.position.set(b.x+u*2.4,b.y+Math.abs(Math.sin(u*9))*.35,b.z);if(t>1.8)o.visible=false}
+  else if(d.k==='owl'){if(t>.5)o.position.set(b.x+(t-.5)*1.2,b.y+(t-.5)*2.6,b.z);if(t>1.9)o.visible=false}
+  else if(d.k==='frog'){o.position.y=b.y+Math.abs(Math.sin(t*7))*.45*Math.max(0,1-t/2)}
+  else if(d.k==='mouse'){o.rotation.y=t*9}
+  else if(d.k==='bigsnow'||d.k==='ginger'||d.k==='minimon'){const w=Math.sin(t*14)*.16*Math.max(0,1-t/1.8);if(o.isSprite)o.material.rotation=w;else o.rotation.z=w}
+  else if(d.k==='tree'){o.visible=Math.sin(t*16)>-.3||t>1.2}}
+/* ───────── 畫面上的提示（平面） ───────── */
+const FONT='"PingFang TC","Noto Sans TC",sans-serif';
+function bubble(x,y,txt,col){U.font='bold 15px '+FONT;const w=U.measureText(txt).width+20;x=clamp(x,w/2+6,W-w/2-6);y=clamp(y,96,H-80);
+  U.fillStyle=col||'rgba(255,255,255,.95)';U.beginPath();U.roundRect(x-w/2,y-16,w,30,12);U.fill();U.fillStyle='#1b2340';U.textAlign='center';U.textBaseline='middle';U.fillText(txt,x,y)}
+function banner(txt,y,a){U.save();U.globalAlpha=a;U.font='bold 17px '+FONT;const w=Math.min(W-24,U.measureText(txt).width+32);U.fillStyle='rgba(16,26,51,.88)';U.beginPath();U.roundRect(W/2-w/2,y-20,w,40,14);U.fill();
+  U.strokeStyle='#ffcf75';U.lineWidth=1.5;U.stroke();U.fillStyle='#ffe2a6';U.textAlign='center';U.textBaseline='middle';U.fillText(txt,W/2,y+1,w-20);U.restore()}
+function hint(txt){U.font='14px '+FONT;U.textAlign='center';U.textBaseline='middle';const w=Math.min(W-24,U.measureText(txt).width+26);U.fillStyle='rgba(0,0,0,.5)';U.beginPath();U.roundRect(W/2-w/2,H-46,w,30,15);U.fill();U.fillStyle='#e8edf8';U.fillText(txt,W/2,H-31,w-16)}
+function bulb(x,y,on){if(on){const g=U.createRadialGradient(x,y-2,1,x,y-2,16);g.addColorStop(0,'rgba(255,214,120,.8)');g.addColorStop(1,'rgba(255,214,120,0)');U.fillStyle=g;U.beginPath();U.arc(x,y-2,16,0,7);U.fill()}
+  U.fillStyle=on?'#ffd36e':'#3a4668';U.beginPath();U.arc(x,y-3,7,0,7);U.fill();U.fillStyle=on?'#c9a25a':'#2a3350';U.fillRect(x-3.5,y+3,7,5)}
+function arrow(x,y,dir,a){U.save();U.globalAlpha=a;U.fillStyle='rgba(0,0,0,.35)';U.beginPath();U.arc(x,y,17,0,7);U.fill();U.strokeStyle='#ffe2a6';U.lineWidth=3;U.lineCap='round';U.lineJoin='round';
+  U.beginPath();U.moveTo(x-dir*4,y-8);U.lineTo(x+dir*5,y);U.lineTo(x-dir*4,y+8);U.stroke();U.restore()}
+const HINTS1=['他不露尾巴了，看雪地上新的腳印','手電筒靠近，他躲的房子會發抖、他會嚇得換地方','趁他跑過去的時候照住他'],HINTS2=['好多阿雪！只有一隻是真的','冷天會呼出白氣、會輕輕晃的才是真的','照錯玩偶會扣 3 秒'];
+const HINTS=['找晃動的房子、掉下來的雪','牆邊的薄荷綠尾巴、屋頂上的粉紅角，都是他','雪地上的大腳印，會帶你找到他','手電筒靠近時，他躲的房子會發抖','連眨兩下的眼睛也是他','跑來跑去的小毛球，照到也算'];
+function drawUI(){U.setTransform(DPR,0,0,DPR,0,0);U.clearRect(0,0,W,H);const t=A.T;
+  if(A.state==='play'){U.strokeStyle='rgba(255,240,200,.16)';U.lineWidth=2;U.beginPath();U.arc(A.px,A.py,48,0,7);U.stroke()}
+  if(A.lockOn&&A.state==='play'){U.strokeStyle='rgba(255,255,255,.25)';U.lineWidth=4;U.beginPath();U.arc(A.px,A.py,40,0,7);U.stroke();
+    U.strokeStyle='#ffcf75';U.beginPath();U.arc(A.px,A.py,40,-Math.PI/2,-Math.PI/2+A.lock*Math.PI*2);U.stroke()}
+  A.dec.forEach(d=>{if(d.rev&&d.revT<1.6){const p=toScreen(d.eye);if(p.ok)bubble(p.x,p.y-38,SAY[d.k],d.bonus?'rgba(200,245,220,.96)':null)}});
+  if(A.ys==='big'||A.ys==='sit'){const p=toScreen(yeti.position.clone().add(new THREE.Vector3(0,2.9*yeti.scale.x,0)));
+    bubble(p.x,p.y-10,A.ys==='sit'?'我只是想看燈……':A.yt<.7?'哇！':'被發現了！');faceBubble(clamp(p.x+84,44,W-44),clamp(p.y+30,110,H-140),A.ys==='sit'?'face-touched':A.yt<.7?'face-surprise':'face-cover',1)}
+  if(A.pen){U.save();U.globalAlpha=1-A.pen.t;U.font='bold 20px '+FONT;U.textAlign='center';U.fillStyle=A.pen.good?'#8ff0b8':'#ff8b84';const p=toScreen(A.pen.v);U.fillText(A.pen.txt,p.x,p.y-60-A.pen.t*30);U.restore()}
+  if(A.fly){const p=clamp(A.fly.t/.8,0,1),q=p*p*(3-2*p);const s=toScreen(A.fly.v);bulb(lerp(s.x,A.fly.tx,q),lerp(s.y,A.fly.ty,q)-Math.sin(p*Math.PI)*60,true)}
+  if(A.state==='play'){const pa=.55+.35*Math.sin(t*4);if(A.camX>-CAMX+.1)arrow(24,H*.5,-1,pa);if(A.camX<CAMX-.1)arrow(W-24,H*.5,1,pa)}
+  const bw=Math.min(240,W-120),bx=W/2-bw/2;U.fillStyle='rgba(255,255,255,.18)';U.beginPath();U.roundRect(bx,70,bw,5,3);U.fill();
+  U.fillStyle='#ffe2a6';U.beginPath();U.roundRect(bx+bw*.72*(A.camX+CAMX)/(2*CAMX),69,bw*.28,7,3);U.fill();
+  const hw=Math.min(W-24,420),hx=W/2-hw/2;U.fillStyle='rgba(0,0,0,.45)';U.beginPath();U.roundRect(hx,14,hw,46,14);U.fill();
+  U.font='14px '+FONT;U.fillStyle='#e8edf8';U.textAlign='left';U.textBaseline='middle';U.fillText('抓到',hx+14,37);
+  const got=A.caught-(A.fly?1:0);for(let k=0;k<3;k++)bulb(hx+62+k*24,39,k<got);
+  U.textAlign='right';U.font='bold 16px '+FONT;U.fillStyle=A.time<10?'#ff8b84':'#ffe2a6';U.fillText('剩 '+Math.ceil(A.time)+' 秒',hx+hw-14,37);
+  if(A.msgT>0)banner(A.msg,112,Math.min(1,A.msgT*2));
+  hint(A.state==='sit'?'阿雪不跑了，接下來坐在他頭上一起去修電！':A.state==='timeup'?'時間到，再試一次':A.time>TIME-5?'手指點哪裡，手電筒就照哪裡；手指移到螢幕最左、最右邊，村子會跟著移':(A.round===1?HINTS1:A.round===2?HINTS2:HINTS)[Math.floor(A.T/5)%(A.round===1?HINTS1:A.round===2?HINTS2:HINTS).length])}
+
+/* ───────── 每一幀 ───────── */
+function wobble(p,r){HOUSES.forEach(h=>{if(h.wob<.25&&Math.hypot(h.x-p.x,h.z-p.z)<r+h.w*.5){h.wob=1;snowPuff(h.x,h.y+h.top,h.z,14)}});
+  TREES.forEach(t=>{if(t.wob<.25&&Math.hypot(t.x-p.x,t.z-p.z)<r+.6*t.s){t.wob=1;snowPuff(t.x,t.y+2.2*t.s,t.z,8)}})}
+function caught(where){A.caught++;A.state='caught';A.st=0;A.ys='big';A.yt=0;tail.visible=false;hornsCue.visible=false;peekEyes.visible=false;A.cue=null;
+  const pos=where==='run'?yeti.position.clone():A.hide.info.pop.clone();pos.y=gH(pos.x,pos.z);yeti.position.copy(pos);yeti.rotation.y=0;yeti.visible=true;A.big=0;
+  wobble(pos,2.2);A.fly={v:pos.clone().add(new THREE.Vector3(0,2,0)),tx:W/2-Math.min(W-24,420)/2+62+(A.caught-1)*24,ty:39,t:0};A.msg='抓到第 '+A.caught+' 次！';A.msgT=1.6}
+function step(dt){if(MODE==='p2'){stepP2(dt);return}A.T+=dt;A.idle+=dt;A.msgT=Math.max(0,A.msgT-dt);A.st+=dt;A.yt+=dt;
+  if(A.state==='play'){A.time-=dt;if(A.time<=0){A.time=0;A.state='timeup';A.st=0;A.msg='時間到！阿雪溜走了';A.msgT=2.5}}
+  /* 阿雪 */
+  if(A.ys==='hide'){const hh=A.hide.h,i=A.hide.info;tail.rotation.z=Math.sin(A.T*6)*.3;tail.rotation.x=Math.sin(A.T*3)*.2;hornsCue.position.y=i.horns.y+Math.max(0,Math.sin(A.T*2.2))*.12;
+    A.cueT-=dt;
+    if(A.cueT<=0&&A.round!==1){if(A.cue){A.cue=null;tail.visible=hornsCue.visible=peekEyes.visible=false;A.cueT=rnd(.5,1.2)}
+      else{const opts=['tail','horns','eyes','sneeze'].filter(o=>o!==A.lastCue),c=opts[Math.floor(Math.random()*opts.length)];A.cue=A.lastCue=c;
+        A.cueT=c==='tail'?3.2:c==='horns'?2.6:c==='eyes'?2:1.4;
+        if(c==='tail')tail.visible=true;else if(c==='horns')hornsCue.visible=true;
+        else if(c==='eyes'){A.peekV=(Math.random()<.5?i.roof:i.wall).clone();peekEyes.position.copy(A.peekV)}
+        else{hh.wob=Math.max(hh.wob,.8);snowPuff(i.sneeze.x,i.sneeze.y,i.sneeze.z,26)}
+        if(c!=='sneeze'&&Math.random()<.5){hh.wob=Math.max(hh.wob,.4);snowPuff(hh.x,hh.y+hh.top,hh.z,8)}}}
+    if(A.cue==='eyes'){const ph=A.cueT%1.2;peekEyes.visible=A.state==='play'&&!(ph<.1||(ph>.22&&ph<.32))}
+    /* 手電筒靠近時他會緊張，躲的房子微微發抖 */
+    {const p=toScreen(i.behind.clone().add(new THREE.Vector3(0,hh.h*.6,0)));A.nerv=A.state==='play'&&p.ok&&Math.hypot(p.x-A.px,p.y-A.py)<130;if(A.nerv)hh.wob=Math.max(hh.wob,.22)}
+    if(A.round===1&&A.state==='play'&&A.yt>(A.nerv?1.2:4.2)){startRun(pickHide(hh.g.position,5,12),false)}
+    if(A.state==='play'&&A.yt>MOVE_EVERY[A.round]){startRun(pickHide(hh.g.position,5,13),false)}}
+  else if(A.ys==='run'){const r=A.run;r.t+=dt*(r.escape?9:A.round===1?4.2:6)/Math.max(1,r.d);const p=Math.min(1,r.t);const x=lerp(r.from.x,r.to.x,p),z=lerp(r.from.z,r.to.z,p);
+    if(r.escape&&p<.12){yeti.scale.setScalar(lerp(yeti.scale.x,.3,dt*10))}else yeti.scale.setScalar(.3);
+    yeti.position.set(x,gH(x,z)+Math.abs(Math.sin(p*r.d*2.2))*.35,z);yeti.rotation.y=Math.atan2(r.to.x-r.from.x,r.to.z-r.from.z);if(!r.lastF||Math.hypot(x-r.lastF.x,z-r.lastF.z)>.55){r.lastF={x,z};r.fs=-(r.fs||1);footprint(x,z,yeti.rotation.y,r.fs)}
+    yeti.userData.feet.forEach((f,i)=>f.position.y=.1+Math.max(0,Math.sin(A.T*18+i*Math.PI))*.15);wobble(yeti.position,1.6);
+    if(p>=1){A.hide=A.nextHide;if(r.escape){A.round++;A.state='play';A.msg=A.round===1?'第 2 次：他學乖了，不露尾巴！跟著腳印，趁他換房子跑的時候照住他':'第 3 次：村子裡多了好多阿雪玩偶，會呼出白氣的才是真的！';A.msgT=3.4;A.lockOn=null;A.lock=0}setHide()}}
+  else if(A.ys==='big'){/* 膨起來變超大 */A.big+=dt;const p=Math.min(1,A.big/.55),s=.45+(2.3-.45)*(1-Math.pow(1-p,3))+Math.sin(p*Math.PI*2)*.25*(1-p);yeti.scale.setScalar(s);
+    const b=yeti.userData.body;b.scale.set(.84*(1+.12*Math.sin(A.T*20)*(1-p)),1.2,.74);yeti.userData.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*2.5);
+    yeti.userData.eyes.forEach(o=>{o.e.scale.setScalar(1.3);o.p.scale.setScalar(.5)});
+    if(A.big>1.9){yeti.userData.eyes.forEach(o=>{o.e.scale.setScalar(1);o.p.scale.setScalar(1)});
+      if(A.caught>=3){A.ys='sit';A.state='sit';A.st=0;A.msg='抓到 3 次！還剩 '+Math.ceil(A.time)+' 秒';A.msgT=3}
+      else startRun(pickHide(yeti.position,8,22),true)}}
+  else if(A.ys==='stand'){A.breathT-=dt;if(A.breathT<=0){A.breathT=rnd(1.3,2.3);const p=yeti.position;snowPuff(p.x+Math.sin(yeti.rotation.y)*.3,p.y+.95,p.z+Math.cos(yeti.rotation.y)*.3,8,.3)}yeti.rotation.z=Math.sin(A.T*2.6)*.04}
+  else if(A.ys==='sit'){yeti.userData.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*(.3+Math.sin(A.T*3)*.25))}
+  HOUSES.forEach(h=>{if(h.wob>0){h.wob=Math.max(0,h.wob-dt*1.3);h.g.rotation.z=Math.sin(A.T*30)*.045*h.wob;h.g.rotation.x=Math.cos(A.T*26)*.02*h.wob}else if(h.g.rotation.z){h.g.rotation.z=0;h.g.rotation.x=0}});
+  TREES.forEach(t=>{if(t.wob>0){t.wob=Math.max(0,t.wob-dt*1.2);t.g.rotation.z=Math.sin(A.T*24)*.08*t.wob}});
+  for(let i=FOOT.length-1;i>=0;i--){const f=FOOT[i];f.t+=dt;if(f.t>16){scene.remove(f.m);FOOT.splice(i,1)}}
+  for(let i=PUFF.length-1;i>=0;i--){const f=PUFF[i];f.t+=dt;const a=f.pt.geometry.attributes.position;for(let k=0;k<a.count;k++){a.setXYZ(k,a.getX(k)+f.v[k*3]*dt,a.getY(k)+f.v[k*3+1]*dt,a.getZ(k)+f.v[k*3+2]*dt);f.v[k*3+1]-=4*dt}
+    a.needsUpdate=true;f.pt.material.opacity=1-f.t;if(f.t>1){scene.remove(f.pt);PUFF.splice(i,1)}}
+  /* 示範 / 鏡頭 */
+  if(DEMO&&A.idle>3){let T=null;if(A.state==='play'){const cues=yetiCues();const live=A.dec.filter(d=>d.r<=A.round&&!d.rev&&!d.bonus);
+      if(!A.demoFaked&&live.length){const ref=A.hide.info.tailMid;live.sort((a,b)=>Math.abs(a.eye.x-ref.x)-Math.abs(b.eye.x-ref.x));T=live[0].eye}else if(cues.length)T=cues[cues.length-1].v}
+    if(T){A.camX=lerp(A.camX,clamp(T.x,-CAMX,CAMX),dt*(A.ys==='run'?4:1.4));setCamX(A.camX);const s=toScreen(T);A.tx=s.x+Math.sin(A.T*2)*4;A.ty=s.y}
+    else{A.tx=W/2+Math.cos(A.T*.7)*W*.25;A.ty=H*.5+Math.sin(A.T)*H*.1}}
+  else if(A.state==='play'){/* 手指移到螢幕最左、最右邊，村子才往那邊移；在中間就只動手電筒，看得清楚細節 */
+    const fx=A.fx===undefined?W/2:A.fx,e=fx>W*.86?(fx-W*.86)/(W*.12):fx<W*.14?-(W*.14-fx)/(W*.12):0;A.vx=lerp(A.vx,clamp(e,-1,1)*8,Math.min(1,dt*6));A.camX+=A.vx*dt}
+  A.camX=clamp(A.camX,-CAMX,CAMX);setCamX(A.camX);
+  const k=DEMO&&A.idle>3?(A.ys==='run'&&!A.run.escape?16:3):18;A.px=lerp(A.px,A.tx,dt*k);A.py=lerp(A.py,A.ty,dt*k);
+  V2.set(A.px/W*2-1,-(A.py/H)*2+1);ray.setFromCamera(V2,cam);const hit=ray.intersectObjects(PROX.concat([GROUND]),false)[0];
+  spot.position.copy(cam.position).add(new THREE.Vector3(0,-1.2,0));spot.target.position.copy(hit?hit.point:ray.ray.at(40,new THREE.Vector3()));spot.target.updateMatrixWorld();
+  /* 假眼睛 */
+  A.dec.forEach(d=>{d.eyes.visible=A.state==='play'&&d.r<=A.round&&!d.rev&&((A.T+d.ph)%3.4>.13);if(d.rev)d.revT+=dt;if(d.rev&&d.obj)animDecoy(d);
+    if(d.obj&&d.pop<1){d.pop=Math.min(1,d.pop+dt*4);const f=.2+.8*d.pop;if(d.obj.isSprite){if(!d.obj.userData.s0)d.obj.userData.s0=d.obj.scale.clone();d.obj.scale.copy(d.obj.userData.s0).multiplyScalar(f)}else if(d.objS)d.obj.scale.setScalar(d.objS*f)}});
+  A.dolls.forEach(dl=>{if(dl.down&&dl.fall<1){dl.fall=Math.min(1,dl.fall+dt*3);dl.g.rotation.x=-1.45*dl.fall*dl.fall}});
+  if(A.pen){A.pen.t+=dt;if(A.pen.t>=1)A.pen=null}
+  if(A.fly){A.fly.t+=dt;if(A.fly.t>=.8){A.fly=null;lightHouses(yeti.position,6)}}
+  /* 對準 */
+  if(A.state==='play'){let best=null,bd=60;
+    yetiCues().forEach(c=>{const p=toScreen(c.v);if(!p.ok)return;const d=Math.hypot(A.px-p.x,A.py-p.y);if(d<bd&&d<(c.what==='run'?60:40)&&(c.what==='stand'||c.what==='run'||visible(c.v))){bd=d;best={yeti:1,what:c.what,v:c.v}}});
+    A.dec.forEach(tg=>{if(tg.r>A.round||tg.rev)return;const p=toScreen(tg.eye);if(!p.ok)return;const d=Math.hypot(A.px-p.x,A.py-p.y);if(d<bd&&d<40&&visible(tg.eye)){bd=d;best=tg}});
+    A.dolls.forEach(dl=>{if(dl.down)return;const p=toScreen(dl.v);if(!p.ok)return;const d=Math.hypot(A.px-p.x,A.py-p.y);if(d<bd&&d<40){bd=d;best={doll:dl,eye:dl.v}}});
+    const key=best?(best.yeti?'yeti':best.doll||best):null;if(key!==A.lockOn){A.lockOn=key;A.lock=0}
+    if(best){A.lock+=dt/(best.what==='run'?.35:.55);if(A.lock>=1){A.lock=0;A.lockOn=null;
+      if(best.doll){best.doll.down=1;A.time=Math.max(0,A.time-3);A.pen={v:best.eye.clone(),t:0,txt:'-3 秒'};A.msg='是玩偶！看誰會呼出白氣、輕輕晃';A.msgT=1.8;A.demoFaked=true}
+      else if(best.yeti)caught(best.what);
+      else{revealDecoy(best);if(best.bonus){A.time+=2;A.pen={v:best.eye.clone(),t:0,txt:'+2 秒',good:1}}else{A.time=Math.max(0,A.time-3);A.pen={v:best.eye.clone(),t:0,txt:'-3 秒'};A.demoFaked=true}}}}}
+  else if(A.state==='sit'&&A.st>5)enterP2();else if(A.state==='timeup'&&A.st>3)reset();
+  const tgt=0;A.lit=lerp(A.lit,tgt,dt*.8);hemi.intensity=.3+.45*A.lit;moon.intensity=.24+.25*A.lit;spot.intensity=.6*(1-A.lit*.7);
+  scene.background.copy(BG_DARK).lerp(BG_LIT,A.lit);scene.fog.color.copy(scene.background);
+  const sp=snowG.attributes.position;for(let i=0;i<sp.count;i++){let y=sp.getY(i)-dt*.9;if(y<0)y=18;sp.setY(i,y)}sp.needsUpdate=true;snowP.position.x=A.camX}
+const __n0=scene.children.length;
+/* ═════════ 第二段：大聖誕樹在村子中間，樹頂拉 6 條燈串到四周的房子（像帳篷）；阿雪撿禮物、在斷掉的地方疊高禮物爬上去接電線 ═════════ */
+let MODE='p1',B=null;
+const GIFT_H=.55,REACH=YH+.75,DIRV=yaw=>new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
+const strideOf=()=>1.35;
+/* 走路時腳會張開、前後擺（把模型腳那一段的點拿來轉） */
+function setLeg(){}
+/* 6 條燈串，往四面八方拉 */
+const TOP_P=new THREE.Vector3(BIGTREE.x,BIGTREE.y+2.5*3.2,BIGTREE.z);
+const TS=[];
+{const used=[],secs=[[-180,-135],[-135,-90],[-90,-45],[-45,0],[0,45],[45,90],[90,135],[135,180]];
+  secs.forEach(([a0,a1])=>{let best=null;HOUSES.forEach(h=>{if(h.low)return;const dx=h.x-BIGTREE.x,dz=h.z-BIGTREE.z,d=Math.hypot(dx,dz),a=Math.atan2(dx,dz)*180/Math.PI;
+      if(a<a0||a>a1||d<8||d>20||used.includes(h))return;const sc=Math.abs(d-13)+(h.k==='tiny'?3:0);if(!best||sc<best.sc)best={h,sc}});if(best)used.push(best.h)});
+  if(used.length<8)HOUSES.filter(h=>!h.low&&!used.includes(h)).sort((a,b)=>Math.abs(Math.hypot(a.x-BIGTREE.x,a.z-BIGTREE.z)-13)-Math.abs(Math.hypot(b.x-BIGTREE.x,b.z-BIGTREE.z)-13)).forEach(h=>{if(used.length<8&&used.every(u=>Math.hypot(u.x-h.x,u.z-h.z)>6))used.push(h)});
+  used.forEach((h,i)=>{const kind=['stack','spark','high','stack','spark','high','stack','spark'][i],hi=kind==='high',end=L(h,0,h.h+h.gh*.75+(hi?1.2:0),0),pt=t=>new THREE.Vector3(lerp(TOP_P.x,end.x,t),lerp(TOP_P.y,end.y,t)-Math.sin(t*Math.PI)*(hi?.25:1.4),lerp(TOP_P.z,end.z,t));
+    const want=[3.2,4.4,7.2,3.8,4.6,7.4,3.6,4.2][i];let tb=.6,bd=1e9;for(let t=hi?.42:.35;t<=.85;t+=.02){const q=pt(t),y=q.y-1-groundY(q.x,q.z);if(Math.abs(y-want)<bd){bd=Math.abs(y-want);tb=t}}
+    const g=new THREE.Group();scene.add(g);const mat=new THREE.LineBasicMaterial({color:0x2a2f45});
+    const seg=(t0,t1)=>{const ps=[];for(let k=0;k<=12;k++)ps.push(pt(lerp(t0,t1,k/12)));g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ps),mat))};
+    seg(0,tb-.025);seg(tb+.025,1);
+    const pa=pt(tb-.025),pb=pt(tb+.025),da=pa.clone().add(new THREE.Vector3(.15,hi?-.3:-.9,0)),db=pb.clone().add(new THREE.Vector3(-.15,hi?-.35:-1,0));
+    const dang=[new THREE.Line(new THREE.BufferGeometry().setFromPoints([pa,da]),mat),new THREE.Line(new THREE.BufferGeometry().setFromPoints([pb,db]),mat)];dang.forEach(l=>g.add(l));
+    const bulbs=[];for(let t=.04;t<.98;t+=.045){if(Math.abs(t-tb)<.04)continue;const p=pt(t);{const b=mesh(SG(.06,6,5),BAS(DIMB),p.x,p.y-.07,p.z,g);b.userData.t=t;bulbs.push(b)}}
+    const hot=da.clone().lerp(db,.5),sp=glowS('#ffe58a',.9);sp.material.fog=false;sp.position.copy(hot);scene.add(sp);
+    TS.push({kind,h,tb,pa,pb,da,db,dang,bulbs,hot,sp,fixed:false,bridge:null,ground:new THREE.Vector3(hot.x,groundY(hot.x,hot.z),hot.z)})})}
+/* 禮物：散在村子各處，走過去就撿起來（頭上最多頂 6 個） */
+const GIFT_COLS=['#d63a2f','#2f8f5b','#3f6fd6','#f2c14e','#b05fd0','#ef8697'];
+/* 禮物的形狀和顏色共用，撿起來、放下去時不用重新做（之前每撿一個就重做一次，會卡一下） */
+const GMAT={},GGEO={};function gMat(c){return GMAT[c]||(GMAT[c]=toon(c))}
+function gGeo(s){if(GGEO[s])return GGEO[s];return GGEO[s]={box:new THREE.BoxGeometry(s,s,s),r1:new THREE.BoxGeometry(s*1.02,s*1.02,s*.18),r2:new THREE.BoxGeometry(s*.18,s*1.02,s*1.02),bow:new THREE.TorusGeometry(s*.16,s*.05,6,12)}}
+function giftMesh(c,s){const g=new THREE.Group(),G=gGeo(s),w=gMat('#ffffff');mesh(G.box,gMat(c),0,s/2,0,g);mesh(G.r1,w,0,s/2,0,g);mesh(G.r2,w,0,s/2,0,g);
+  [-1,1].forEach(d=>{const b=mesh(G.bow,w,d*s*.14,s+s*.08,0,g);b.rotation.y=Math.PI/2});return g}
+const MAXC=12;
+const GIFTS=[];
+function giftSpotOK(x,z){return OBST.every(o=>Math.hypot(o.x-x,o.z-z)>o.r+1.6)&&GIFTS.every(q=>Math.hypot(q.x-x,q.z-z)>1.7)&&Math.hypot(x-BIGTREE.x,z-BIGTREE.z)>4.8&&Math.abs(x)<30&&z<-4.5&&z>-40}
+function addGift(x,z){const g=giftMesh(GIFT_COLS[GIFTS.length%6],.5);g.position.set(x,groundY(x,z),z);g.rotation.y=srnd(0,6);scene.add(g);GIFTS.push({x,z,g,st:'wait',t:0})}
+TS.forEach(t=>{let n=0;for(let k=0;k<400&&n<4;k++){const a=srnd(0,Math.PI*2),r=srnd(2.5,6.5),x=t.ground.x+Math.cos(a)*r,z=t.ground.z+Math.sin(a)*r;if(giftSpotOK(x,z)){addGift(x,z);n++}}});
+{let tries=0;while(GIFTS.length<64&&tries<8000){tries++;const z=srnd(-36,-5),x=(tries%3?pathX(z):srnd(-26,22))+srnd(-5,5);if(giftSpotOK(x,z))addGift(x,z)}}
+/* 拿到的禮物用繩子拖在阿雪後面，排成一串 */
+const CARRY=[],ropeGeo=new THREE.BufferGeometry().setFromPoints(Array.from({length:MAXC+2},()=>new THREE.Vector3())),rope=new THREE.Line(ropeGeo,new THREE.LineBasicMaterial({color:0xd63a2f}));rope.visible=false;scene.add(rope);
+const CPOOL=Array.from({length:MAXC},(_,i)=>{const g=giftMesh(GIFT_COLS[(i+3)%6],.42);g.visible=false;scene.add(g);return g});
+function drawCarry(n){CARRY.length=0;CPOOL.forEach((g,i)=>{g.visible=i<n;if(i<n)CARRY.push(g)})}
+function trailPoint(dist){const tr=B.trail;let acc=0;for(let i=tr.length-1;i>0;i--){const a=tr[i],b=tr[i-1],d=a.distanceTo(b);if(acc+d>=dist)return a.clone().lerp(b,(dist-acc)/d);acc+=d}
+  const last=tr[0]||B.pos,back=DIRV(B.yaw).multiplyScalar(-(dist-acc));return last.clone().add(back)}
+const STACKS=[];
+/* 地上冒火花的斷電線、路邊的鼠鼠 */
+/* 火花燈串：斷掉的電線掉在地上，藍色火花沿著電線來回跑；站在地上被碰到會麻、掉 2 個禮物。站在禮物堆上就安全 */
+const SPARKS=[];TS.forEach(t=>{if(t.kind!=='spark')return;const dir=new THREE.Vector3(t.ground.x-BIGTREE.x,0,t.ground.z-BIGTREE.z).normalize(),side=new THREE.Vector3(-dir.z,0,dir.x);
+  const a=t.ground.clone().addScaledVector(side,-3.4),b=t.ground.clone().addScaledVector(side,3.4),ps=[];
+  for(let k=0;k<=16;k++){const q=a.clone().lerp(b,k/16).addScaledVector(dir,Math.sin(k*.9)*.3);q.y=groundY(q.x,q.z)+.05;ps.push(q)}
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ps),new THREE.LineBasicMaterial({color:0x10131f})));
+  const sp=glowS('#8fd8ff',1.4);sp.material.fog=false;scene.add(sp);const core=glowS('#ffffff',.5);core.material.fog=false;scene.add(core);
+  SPARKS.push({t,ps,sp,core,u:Math.random(),dir:1,spd:.2+Math.random()*.05})});
+/* 掉在地上的禮物（被電到、禮物堆倒了）：走過去就能再撿起來；重來時會清掉 */
+function looseGifts(x,z,n){for(let k=0;k<n;k++)for(let tr=0;tr<30;tr++){const a=rnd(0,7),r=rnd(1.6,3),px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
+  if(!OBST.every(o=>Math.hypot(o.x-px,o.z-pz)>o.r+.5))continue;addGift(px,pz);const g=GIFTS[GIFTS.length-1];g.tmp=true;g.drop=0;break}}
+function sparkHit(p){B.zap++;B.bump=.5;B.zapCD=1.6;const lose=Math.min(2,B.carry);B.carry-=lose;drawCarry(B.carry);if(lose)looseGifts(B.pos.x,B.pos.z,lose);
+  const away=new THREE.Vector3(B.pos.x-p.x,0,B.pos.z-p.z);if(away.lengthSq()<1e-4)away.set(1,0,0);away.normalize().multiplyScalar(.9);const np=B.pos.clone().add(away);if(canMove(np))B.pos.copy(np);
+  B.pops.push({v:B.pos.clone().add(new THREE.Vector3(0,YH,0)),t:0,txt:lose?'-'+lose+' 禮物':'好麻！'});face('face-panic',lose?'被火花電到！掉了 '+lose+' 個禮物':'被火花電到了！站在禮物堆上就不會被電')}
+/* 疊到 5 個以上站上去會搖，太久就倒 */
+const WOBT=6;
+function topple(st){const n=st.n;scene.remove(st.g);STACKS.splice(STACKS.indexOf(st),1);looseGifts(st.x,st.z,n);B.onStack=null;B.stand=0;B.hopT=.3;B.bump=.4;B.wob=0;B.wobMsg=0;B.fell=(B.fell||0)+1;
+  face('face-panic','禮物堆倒了！'+n+' 個禮物散了一地');B.msgT=2.2}
+const ZAPS=[];{let n=0,tries=0;while(n<5&&tries<800){tries++;const x=srnd(-22,18),z=srnd(-32,-6);if(!OBST.every(o=>Math.hypot(o.x-x,o.z-z)>o.r+.6)||ZAPS.some(q=>Math.hypot(q.x-x,q.z-z)<5)||GIFTS.some(q=>Math.hypot(q.x-x,q.z-z)<2))continue;const y=groundY(x,z),g=new THREE.Group();g.position.set(x,y+.05,z);scene.add(g);
+  [-1,1].forEach(d=>{const m=mesh(new THREE.CylinderGeometry(.04,.04,.9,6),BAS(0x1b1f2e),d*.5,0,0,g);m.rotation.z=Math.PI/2});const sp=glowS('#ffe58a',.9);sp.material.fog=false;g.add(sp);ZAPS.push({x,z,g,sp,hit:false});n++}}
+/* 小熊（倉鼠）：從第一關搬過來的造型 */
+function makeXiong(){const g=new THREE.Group(),fur='#a9835f',lt='#dcc6aa';
+  const body=mesh(SG(.5),toon(fur),0,.42,-.05);body.scale.set(1,.85,1.08);g.add(body);
+  const sk=mesh(SG(.52,18,10),toon(lt),0,.3,-.12);sk.scale.set(1.12,.55,1.15);g.add(sk);
+  const head=new THREE.Group();head.position.set(0,.55,.36);g.add(head);const hd=mesh(SG(.36),toon(fur));hd.scale.set(1,.92,.95);head.add(hd);
+  head.add(mesh(SG(.16,12,9),toon('#ecdcc6'),0,-.1,.27));[-1,1].forEach(d=>head.add(mesh(SG(.2,12,9),toon(lt),d*.22,-.08,.14)));
+  head.add(mesh(SG(.05,8,6),toon('#eaa0a0'),0,-.02,.42));
+  [-1,1].forEach(d=>{head.add(mesh(SG(.065,10,8),toon('#120e0c'),d*.17,.07,.28));head.add(mesh(SG(.022,6,5),new THREE.MeshBasicMaterial({color:0xffffff}),d*.17+.02,.1,.335));
+    const e=mesh(SG(.11,10,8),toon('#5e4535'),d*.22,.27,-.04);e.scale.set(1,1,.35);head.add(e)});
+  const sh=petHat(.9);sh.position.set(0,.28,-.05);sh.rotation.set(-.25,0,.12);head.add(sh);return g}
+P.pets=[bake(makePet('gabi')),bake(makePet('kabu')),bake(makePet('moka')),bake(makeXiong())];
+const MOUSE_NAMES=['嘎逼','卡布','摩卡','小熊'];
+const MICE=[];{let tries=0;while(MICE.length<4&&tries<4000){tries++;const a=srnd(0,Math.PI*2),r=srnd(8,17),x=BIGTREE.x+Math.sin(a)*r,z=BIGTREE.z+Math.cos(a)*r;
+  if(z>-6||z<-38||Math.abs(x)>28||!OBST.every(o=>Math.hypot(o.x-x,o.z-z)>o.r+1)||MICE.some(m=>Math.hypot(m.x-x,m.z-z)<7))continue;
+  const m=P.pets[MICE.length].clone();m.scale.setScalar(.9);m.position.set(x,groundY(x,z),z);m.rotation.y=srnd(0,6);scene.add(m);MICE.push({x,z,m,st:'hide',t:0,queue:[],name:MOUSE_NAMES[MICE.length],sock:MICE.length<2?0:1})}}
+/* 大熊用 Meshy 做的真實鼠鼠（模型本身沒戴帽子，聖誕帽用程式戴上去，之後別的活動也能直接用）。載入前先用原本的卡通鼠鼠 */
+let MOUSE_PROTO=null;
+function loadMouse(file,cb,zmin){if(zmin===undefined)zmin=.12;try{if(!THREE.GLTFLoader)return;new THREE.GLTFLoader().load('ayuki-art/'+file+'.json',g=>{let m=null;g.scene.traverse(o=>{if(o.isMesh&&!m)m=o});if(!m)return;
+  /* 模型用壓縮的整數存位置，要換回一般數字、套上原本的縮放，才會是「高度 1、站在地上」 */
+  g.scene.updateMatrixWorld(true);const src=m.geometry,sp=src.attributes.position,arr=new Float32Array(sp.count*3);const A=sp.array,K=!sp.normalized?1:A instanceof Int16Array?1/32767:A instanceof Uint16Array?1/65535:A instanceof Int8Array?1/127:1/255;for(let i=0;i<sp.count;i++){arr[i*3]=Math.max(-1,sp.getX(i)*K);arr[i*3+1]=Math.max(-1,sp.getY(i)*K);arr[i*3+2]=Math.max(-1,sp.getZ(i)*K)}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(arr,3));geo.setAttribute('uv',src.attributes.uv);geo.setIndex(src.index);geo.applyMatrix4(m.matrixWorld);geo.computeVertexNormals();const map=m.material.map;if(map)map.encoding=THREE.LinearEncoding;
+  const me=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map,roughness:.95,metalness:0,side:THREE.DoubleSide,emissive:0x5a5a5a,emissiveMap:map}));
+  const pa=geo.attributes.position;let top={x:0,y:-1,z:.25};for(let i=0;i<pa.count;i++){const z=pa.getZ(i),y=pa.getY(i);if(z>zmin&&y>top.y)top={x:pa.getX(i),y,z}}
+  const grp=new THREE.Group();grp.add(me);const h=petHat(.62);h.position.set(top.x,top.y-.07,top.z-.04);h.rotation.set(-.3,0,.14);grp.add(h);cb(grp)},undefined,()=>{})}catch(_){}}
+[['mouse-gabi',1],['mouse-kabu',1],['mouse-moka',1],['mouse-xiong',.78,-1]].forEach(([f,sc,zm],k)=>loadMouse(f,grp=>{grp.scale.setScalar(sc);const mm=MICE[k];if(k===0)MOUSE_PROTO=grp.clone();if(!mm)return;mm.m.children.forEach(c=>c.visible=false);mm.m.add(grp)},zm));
+/* 每隻鼠鼠負責 2 條燈串（照距離分） */
+{const left=TS.slice();MICE.forEach(m=>m.queue=[]);for(let r=0;r<2;r++)MICE.forEach(m=>{if(!left.length)return;left.sort((a,b)=>Math.hypot(a.ground.x-m.x,a.ground.z-m.z)-Math.hypot(b.ground.x-m.x,b.ground.z-m.z));m.queue.push(left.shift())});
+  left.forEach((t,i)=>MICE[i%MICE.length].queue.push(t))}
+function mouseTarget(m){const t=m.queue.find(t=>!t.fixed);if(t)return{v:new THREE.Vector3(t.ground.x+.9,0,t.ground.z+.9),t};const s=SOCKS[m.sock];return{v:new THREE.Vector3(s.p.x+(m===MICE[m.sock*2]?-.9:.9),0,s.p.z+1.1),sock:s}}
+function updateMice(dt,T){MICE.forEach((m,k)=>{m.t+=dt;const o=m.m;
+  if(m.st==='hide'){o.position.y=groundY(m.x,m.z)+Math.max(0,Math.sin(T*2+k))*.12;o.rotation.y+=Math.sin(T*.7+k)*dt}
+  else if(m.st==='lead'){const g=mouseTarget(m),dx=g.v.x-o.position.x,dz=g.v.z-o.position.z,d=Math.hypot(dx,dz);
+    if(d>.15){const sp=Math.min(d,dt*4.5);o.position.x+=dx/d*sp;o.position.z+=dz/d*sp;o.rotation.y=Math.atan2(dx,dz);o.position.y=groundY(o.position.x,o.position.z)+Math.abs(Math.sin(T*12+k))*.2}
+    else{o.position.y=groundY(o.position.x,o.position.z)+Math.abs(Math.sin(T*5+k))*.28;o.rotation.y=Math.atan2(B.pos.x-o.position.x,B.pos.z-o.position.z)}}
+  else if(m.st==='cheer'){const c=yeti.position,push=B.end>14.6&&B.end<16.4,off=[[-1.5,-1.1],[-.55,-1.5],[.55,-1.5],[1.5,-1.1]][k],tx=c.x+off[0]*(push?.7:1),tz=c.z+off[1]*(push?.55:1);
+    o.position.x=lerp(o.position.x,tx,Math.min(1,dt*4));o.position.z=lerp(o.position.z,tz,Math.min(1,dt*4));o.position.y=groundY(o.position.x,o.position.z)+Math.abs(Math.sin(T*(push?10:4)+k))*(push?.25:.12);o.rotation.y=Math.atan2(c.x-o.position.x,c.z-o.position.z)}
+  else if(m.st==='party'){const a=T*1.5+k*Math.PI/2,c=yeti.position;o.position.set(c.x+Math.cos(a)*1.8,groundY(c.x,c.z)+Math.abs(Math.sin(T*7+k))*.4,c.z+Math.sin(a)*1.8);o.rotation.y=-a}})}
+/* 兩個插座：最後鼠鼠會在這裡等，兩個都插上全村才會亮 */
+const SOCKS=[-1,1].map(d=>{const p=new THREE.Vector3(BIGTREE.x+d*4.6,0,BIGTREE.z+3.6);p.y=groundY(p.x,p.z);const box=mesh(new THREE.BoxGeometry(.6,.9,.4),toon('#6b5a4a'),p.x+d*.9,p.y+.45,p.z-.3,scene),plug=mesh(new THREE.BoxGeometry(.32,.24,.42),toon('#2b2f40'),p.x,p.y+.12,p.z,scene);
+  return{p,box,plug,d,done:false}});
+const aimRing=new THREE.Mesh(new THREE.RingGeometry(.32,.48,28),new THREE.MeshBasicMaterial({color:0x7ee0b0,transparent:true,opacity:.85,depthWrite:false,fog:false}));aimRing.rotation.x=-Math.PI/2;aimRing.visible=false;scene.add(aimRing);
+const lantern=new THREE.PointLight(0xffd59a,0,12,1.3);scene.add(lantern);
+let PLUG=SOCKS[0].p,plugM=SOCKS[0].plug;
+function curSock(){const s=SOCKS.filter(s=>!s.done).sort((a,b)=>Math.hypot(a.p.x-B.pos.x,a.p.z-B.pos.z)-Math.hypot(b.p.x-B.pos.x,b.p.z-B.pos.z))[0]||SOCKS[0];PLUG=s.p;plugM=s.plug;return s}
+function setTreeSection(k,on){TREE_LIGHTS[k].forEach((m,i)=>m.material.color.set(on?['#ffe08a','#ff8a6a','#9fe0ff','#b6ff9a'][(i+k)%4]:DIMB))}
+const FW=[];function firework(p){const n=70,g=new THREE.BufferGeometry(),a=[],c=[],v=[],C=[[1,.45,.6],[1,.85,.3],[.5,.85,1],[.6,1,.6],[1,1,1]],col=C[Math.floor(Math.random()*C.length)];
+  for(let i=0;i<n;i++){a.push(p.x,p.y,p.z);c.push(col[0],col[1],col[2]);const th=Math.random()*Math.PI*2,ph=Math.acos(rnd(-1,1)),sp=rnd(3,6);v.push(Math.sin(ph)*Math.cos(th)*sp,Math.cos(ph)*sp,Math.sin(ph)*Math.sin(th)*sp)}
+  g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+  const pt=new THREE.Points(g,new THREE.PointsMaterial({size:.35,map:glowTex,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));scene.add(pt);FW.push({pt,v,t:0})}
+
+/* 碰撞：房子、樹都會擋住（不會再踩扁房子） */
+function inBox(p,h,rad){const c=Math.cos(h.rot),s=Math.sin(h.rot),dx=p.x-h.x,dz=p.z-h.z,lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<h.w/2+rad&&Math.abs(lz)<h.d/2+rad}
+function planStep(from,yaw){const to=from.clone().addScaledVector(DIRV(yaw),strideOf()),r={to,block:null,zap:null,flee:null,mice:[],gifts:[]};
+  if(Math.abs(to.x)>40||to.z>-2.4||to.z<-60){r.block='村子外面了，轉個方向';return r}
+  if(Math.hypot(to.x-BIGTREE.x,to.z-BIGTREE.z)<3.6){r.block='前面就是大聖誕樹';return r}
+  const pts=[];for(let i=1;i<=6;i++)pts.push(from.clone().lerp(to,i/6));
+  for(const h of HOUSES){if(Math.abs(h.x-from.x)>8||Math.abs(h.z-from.z)>8)continue;if(pts.some(p=>inBox(p,h,.4))){r.block='被房子擋住了，轉個方向';return r}}
+  for(const t of TREES){if(Math.abs(t.x-from.x)>8||Math.abs(t.z-from.z)>8)continue;if(pts.some(p=>Math.hypot(p.x-t.x,p.z-t.z)<.55*t.s+.3)){r.block='被樹擋住了';return r}}
+  for(const s of STACKS){if(Math.hypot(s.x-from.x,s.z-from.z)<.6)continue;if(pts.some(p=>Math.hypot(p.x-s.x,p.z-s.z)<.5)){r.block='前面是疊好的禮物';return r}}
+  ZAPS.forEach(q=>{if(!q.hit&&Math.hypot(q.x-to.x,q.z-to.z)<.75)r.zap=q});
+  MICE.forEach(m=>{if(m.st!=='wait')return;if(Math.hypot(m.x-to.x,m.z-to.z)<.7)r.flee=m;else if(pts.some(p=>Math.hypot(p.x-m.x,p.z-m.z)<1.4)||Math.hypot(m.x-to.x,m.z-to.z)<1.6)r.mice.push(m)});
+  GIFTS.forEach(g=>{if(g.st==='wait'&&pts.some(p=>Math.hypot(p.x-g.x,p.z-g.z)<1.1))r.gifts.push(g)});
+  r.bad=r.zap||r.flee;r.label=r.zap?'會踩到冒火花的電線':r.flee?'會踩到鼠鼠':r.gifts.length?'旁邊有禮物':r.mice.length?'鼠鼠會爬上來':'';return r}
+function face(name,msg){B.face=name;B.faceT=1.6;if(msg){B.msg=msg;B.msgT=1.8}}
+function doStep(){if(!B||B.anim||B.state!=='walk')return;const p=planStep(B.pos,B.yaw);if(p.block){B.bump=.35;face('face-panic',p.block);return}B.anim={from:B.pos.clone(),p,t:0,dur:.42,h0:B.stand}}
+function finishStep(){const p=B.anim.p;B.pos.copy(p.to);B.anim=null;B.steps++;B.stand=0;B.onStack=null;
+  if(p.zap){p.zap.hit=true;B.zap++}if(p.flee){p.flee.st='flee';p.flee.t=0}p.mice.forEach(m=>{if(m.st==='wait'){m.st='hop';m.t=0}});
+
+  if(p.zap)face('face-panic','好麻！踩到冒火花的電線');else if(p.flee)face('face-surprise','差點踩到鼠鼠，牠嚇跑了');else if(p.mice.length)face('face-touched','鼠鼠跟上來了！');
+  snowPuff(B.pos.x,groundY(B.pos.x,B.pos.z)+.1,B.pos.z,6)}
+/* 疊禮物：站在斷掉的地方下面，把頭上的禮物一個個放下來疊高，爬上去 */
+const headTop=()=>groundY(B.pos.x,B.pos.z)+B.stand+REACH;
+const needGifts=t=>Math.max(0,Math.ceil((t.hot.y-(groundY(B.pos.x,B.pos.z)+REACH))/GIFT_H));
+function nearBreak(t){return Math.hypot(B.pos.x-t.ground.x,B.pos.z-t.ground.z)<2.6}
+function tapBreak(t){if(t.fixed)return;if(!nearBreak(t)){B.msg='走近一點，到斷掉的地方下面';B.msgT=1.5;return}
+  if(headTop()>=t.hot.y){fixString(t);return}
+  const left=Math.ceil((t.hot.y-headTop())/GIFT_H);B.msg=B.carry?'按「放」疊禮物、按「跳」爬上去，還差 '+left+' 個高度':'還搆不到，先去撿 '+left+' 個禮物來疊';B.msgT=1.8;face('face-panic')}
+/* 拿回來：站在禮物堆旁邊（不是站在上面），按「拿」把最上面那個拿回來拖著走 */
+function nearStack(){return STACKS.filter(st=>st!==B.onStack&&st.n>0).map(st=>({st,d:Math.hypot(st.x-B.pos.x,st.z-B.pos.z)})).filter(c=>c.d<2.2).sort((a,b)=>a.d-b.d)[0]}
+function takeBack(){if(!B||B.state!=='walk')return;const c=nearStack();if(!c){B.msg='走到禮物堆旁邊才拿得回來';B.msgT=1.4;return}
+  if(B.carry>=MAXC){B.msg='最多拖 '+MAXC+' 個禮物';B.msgT=1.4;return}
+  const st=c.st,top=st.g.children[st.g.children.length-1];st.g.remove(top);st.n--;B.carry++;drawCarry(B.carry);
+  if(st.n<=0){scene.remove(st.g);STACKS.splice(STACKS.indexOf(st),1)}
+  face('face-surprise',st.n?'拿回 1 個，這堆還有 '+st.n+' 個':'整堆都拿回來了');B.msgT=1.4}
+function pickGift(){if(!B||B.state!=='walk'||B.anim)return;if(B.carry>=MAXC){B.msg='最多拖 '+MAXC+' 個禮物';B.msgT=1.4;return}
+  const c=GIFTS.filter(g=>g.st==='wait').map(g=>({g,d:Math.hypot(g.x-B.pos.x,g.z-B.pos.z)})).sort((a,b)=>a.d-b.d)[0];
+  if(!c||c.d>2.3){B.msg='旁邊沒有禮物，走近一點再按';B.msgT=1.5;return}c.g.st='pick';c.g.t=0;B.carry++;B.got++;drawCarry(B.carry);face('face-touched','撿到禮物！後面拖著 '+B.carry+' 個')}
+function nearestStack(r){let best=null,bd=r;STACKS.forEach(s=>{if(s===B.onStack)return;const d=Math.hypot(s.x-B.pos.x,s.z-B.pos.z);if(d<bd){bd=d;best=s}});return best}
+function dropGift(){if(!B||B.state!=='walk')return;if(B.carry<=0){B.msg='沒有禮物可以放，走過禮物就會撿起來';B.msgT=1.5;return}
+  let st=B.onStack||nearestStack(2.4);
+  if(!st){const f=B.pos.clone().addScaledVector(DIRV(B.yaw),1.05);if(!canMove(f)){f.copy(B.pos).addScaledVector(DIRV(B.yaw),-1.05)}
+    st={x:f.x,z:f.z,n:0,g:new THREE.Group()};st.g.position.set(f.x,groundY(f.x,f.z),f.z);scene.add(st.g);STACKS.push(st)}
+  const gm=giftMesh(GIFT_COLS[(st.n+B.got)%6],GIFT_H*.98);gm.position.y=st.n*GIFT_H;gm.rotation.y=st.n*.4;st.g.add(gm);st.n++;B.carry--;drawCarry(B.carry);
+  if(B.onStack===st){B.stand=st.n*GIFT_H;B.hopT=.3}
+  const t=TS.find(t=>!t.fixed&&nearBreak(t));
+  if(B.onStack){const left=t?Math.max(0,Math.ceil((t.hot.y-headTop())/GIFT_H)):0;B.msg=t?(left?'再疊 '+left+' 個就搆得到了':'搆得到了！按「接」'):'疊了 '+st.n+' 個';B.msgT=1.6;face(t&&!left?'face-happy':'face-surprise')}
+  else{B.msg=st.n<2?'疊了 1 個，再放 1 個才跳得上去':'疊了 '+st.n+' 個，按「跳」爬上去';B.msgT=1.8}}
+function canFixNow(){return TS.find(t=>!t.fixed&&nearBreak(t)&&headTop()>=t.hot.y)}
+function fixAction(){if(!B||B.state!=='walk'||B.anim)return;const t=canFixNow();if(t){fixString(t);return}if(!TS.some(t=>!t.fixed))plugIn()}
+function fixString(t){t.fixed=true;t.dang.forEach(l=>l.visible=false);t.sp.visible=false;const tex=cvTex(64,8,q=>{for(let i=0;i<8;i++){q.fillStyle=i%2?'#fff3ea':'#de4b44';q.fillRect(i*8,0,8,8)}});
+  t.bridge=new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(t.pa,t.pb),4,.07,6,false),new THREE.MeshBasicMaterial({map:tex}));scene.add(t.bridge);
+  t.bulbs.forEach((b,i)=>b.material.color.set(['#ffe08a','#ff8a6a','#9fe0ff','#b6ff9a'][i%4]));t.h.lit=true;t.h.wm.color.set(0xffd27a);
+  const n=TS.filter(x=>x.fixed).length;B.pops.push({v:t.hot.clone(),t:0,txt:'接好了！'+n+'/'+TS.length});setTreeSection(Math.min(3,Math.floor((n-1)*4/TS.length)),true);
+  if(n===TS.length){B.msg=TS.length+' 條都接好了！鼠鼠們在兩個插座等你';B.msgT=3;face('face-happy')}else face('face-touched')}
+function plugIn(){if(TS.some(t=>!t.fixed)){B.msg='還有燈串沒接好';B.msgT=1.4;return}const s=curSock();if(Math.hypot(B.pos.x-s.p.x,B.pos.z-s.p.z)>4){B.msg='走到鼠鼠旁邊的插座';B.msgT=1.4;return}
+  s.done=true;s.plug.position.set(s.p.x+s.d*.62,s.p.y+.45,s.p.z-.1);
+  if(SOCKS.some(x=>!x.done)){B.msg='插好一個！還有另一個插座';B.msgT=2.2;face('face-happy');[0,1].forEach(k=>setTreeSection(k,true));return}
+  [0,1,2,3].forEach(k=>setTreeSection(k,false));TS.forEach(t=>t.bulbs.forEach(b=>{b.material.color.set(DIMB);b.userData.on=false}));makeVillagers();B.endTree=[];
+  B.state='end';B.end=0;B.doneT=B.t;B.stars=B.doneT<=200&&B.zap<=2?3:B.doneT<=330?2:1;try{const k='ayuki-best',o=+localStorage.getItem(k)||0;B.best=o;if(!o||B.doneT<o)localStorage.setItem(k,B.doneT.toFixed(1))}catch(_){}B.msg='兩個都插上了！電要回來了……';B.msgT=2.4;face('face-surprise');yView('yeti-front');B.stand=0;B.onStack=null;MICE.forEach(m=>m.st='cheer')}
+
+/* ═══ 蛙蛙叫：修好 3 條以後會跑出來，想跳上修好的燈串盪鞦韆，結果把線扯斷（最多 2 次）。
+   被阿雪撞到就嚇一跳跑走，還會掉一個禮物 ═══ */
+let FROG=null;
+function frogInit(){if(FROG)return;const g=makeFrog();g.scale.setScalar(.9);g.visible=false;scene.add(g);FROG={g,st:'off',t:0,n:0,cd:8,target:null,fy:0}}
+function unfixString(t){if(!t.fixed)return;t.fixed=false;t.dang.forEach(l=>l.visible=true);t.sp.visible=true;if(t.bridge){scene.remove(t.bridge);t.bridge=null}
+  t.bulbs.forEach(b=>b.material.color.set(DIMB));t.h.lit=false;t.h.wm.color.set(0x222a46);
+  const n=TS.filter(x=>x.fixed).length;[0,1,2,3].forEach(k=>setTreeSection(k,n>0&&k<=Math.floor((n-1)*4/TS.length)));snowPuff(t.hot.x,t.hot.y,t.hot.z,14)}
+function frogTick(dt,T){if(!FROG)frogInit();const F=FROG,g=F.g;
+  if(F.st==='off'){if(B.state!=='walk')return;const fixed=TS.filter(t=>t.fixed);if(F.n>=2||fixed.length<3||!TS.some(t=>!t.fixed))return;F.cd-=dt;if(F.cd>0)return;
+    const far=fixed.filter(t=>Math.hypot(t.ground.x-B.pos.x,t.ground.z-B.pos.z)>5),pool=far.length?far:fixed,t=pool[Math.floor(Math.random()*pool.length)];
+    let from=null;for(let k=0;k<30&&!from;k++){const a=rnd(0,7),q=new THREE.Vector3(t.ground.x+Math.cos(a)*9,0,t.ground.z+Math.sin(a)*9);if(Math.abs(q.x)<34&&q.z<-3&&q.z>-42&&Math.hypot(q.x-B.pos.x,q.z-B.pos.z)>4)from=q}
+    if(!from)from=t.ground.clone().add(new THREE.Vector3(8,0,0));
+    F.st='go';F.t=0;F.n++;F.target=t;F.from=from;F.dur=6.5;g.position.set(from.x,groundY(from.x,from.z),from.z);g.rotation.set(0,0,0);g.visible=true;
+    B.msg='呱！蛙蛙叫想去盪修好的燈串！快去攔住他';B.msgT=2.8;face('face-surprise');return}
+  if(F.st==='go'){F.t+=dt;const t=F.target,p=Math.min(1,F.t/F.dur),x=lerp(F.from.x,t.ground.x,p),z=lerp(F.from.z,t.ground.z,p);
+    g.position.set(x,groundY(x,z)+Math.abs(Math.sin(F.t*7))*.45,z);g.rotation.y=Math.atan2(t.ground.x-F.from.x,t.ground.z-F.from.z);
+    if(B.state==='walk'&&Math.hypot(x-B.pos.x,z-B.pos.z)<1.5){F.st='flee';F.t=0;F.fy=0;looseGifts(x,z,1);B.pops.push({v:g.position.clone().add(new THREE.Vector3(0,1.4,0)),t:0,txt:'+1 禮物'});
+      face('face-happy','攔住了！蛙蛙叫嚇一跳跑走，還掉了一個禮物');F.cd=22;F.fleeDir=new THREE.Vector3(x-B.pos.x,0,z-B.pos.z).normalize();return}
+    if(p>=1){F.st='swing';F.t=0}return}
+  if(F.st==='swing'){F.t+=dt;const t=F.target,gy=groundY(t.ground.x,t.ground.z),p=Math.min(1,F.t/.6);F.fy=(t.hot.y-gy-.4)*Math.sin(p*Math.PI/2);
+    g.position.set(t.ground.x,gy+F.fy,t.ground.z);g.rotation.z=p>=1?Math.sin(F.t*10)*.4:0;
+    if(F.t>1.4){unfixString(t);F.st='flee';F.t=0;g.rotation.z=0;F.fleeDir=new THREE.Vector3(rnd(-1,1),0,rnd(-1,1)).normalize();F.cd=22;B.msg='蛙蛙叫把燈串扯斷了！要再接一次';B.msgT=2.6;face('face-panic')}return}
+  if(F.st==='flee'){F.t+=dt;g.position.addScaledVector(F.fleeDir,dt*6);F.fy=Math.max(0,F.fy-dt*7);g.position.y=groundY(g.position.x,g.position.z)+F.fy+Math.abs(Math.sin(F.t*9))*.3;
+    g.rotation.y=Math.atan2(F.fleeDir.x,F.fleeDir.z);if(F.t>2.2){F.st='off';g.visible=false}return}
+  if(F.st==='party'){g.visible=true;g.rotation.z=0;const a=T*1.2+Math.PI,c=yeti.position;g.position.set(c.x+Math.cos(a)*2.7,groundY(c.x,c.z)+Math.abs(Math.sin(T*6))*.5,c.z+Math.sin(a)*2.7);g.rotation.y=-a}}
+
+/* ═══ 結局：電回來了 → 大樹由下往上亮、星星最後亮 → 燈串從樹一路亮到房子 → 全村像波紋一樣亮起來
+   → 村民走出來 → 阿雪想躲（停電是他弄的），鼠鼠把他推出來 → 村民送他聖誕禮物 → 煙火、大家跳舞 → 結局畫。點畫面可以跳過 ═══ */
+const END_ART=23,END_OVER=36,BULBC=['#ffe08a','#ff8a6a','#9fe0ff','#b6ff9a'],VILL=[];
+function villTex(i){const coat=['#c0392b','#2f7a4a','#3f6fd6','#b05fd0','#e8964a','#5ea8a2'][i%6],skin=['#f2c9a5','#e0b08a','#f6d5b8'][i%3];
+  return cvTex(128,224,q=>{q.translate(64,0);q.lineCap='round';
+    q.fillStyle='#2b2f45';q.fillRect(-20,180,14,40);q.fillRect(6,180,14,40);
+    q.fillStyle=coat;q.beginPath();q.roundRect(-34,100,68,90,20);q.fill();q.fillStyle='#f6f2ea';q.fillRect(-30,98,60,12);
+    q.strokeStyle=coat;q.lineWidth=14;q.beginPath();q.moveTo(-28,116);q.lineTo(-50,84);q.moveTo(28,116);q.lineTo(46,150);q.stroke();
+    q.fillStyle=skin;q.beginPath();q.arc(-51,79,8,0,7);q.fill();
+    q.strokeStyle='#5b4636';q.lineWidth=2;q.beginPath();q.moveTo(46,150);q.lineTo(46,160);q.stroke();q.fillStyle='#ffd27a';q.beginPath();q.roundRect(38,160,16,20,4);q.fill();
+    q.fillStyle=skin;q.beginPath();q.arc(0,70,30,0,7);q.fill();q.fillStyle='#1b2340';[-11,11].forEach(x=>{q.beginPath();q.arc(x,70,3.6,0,7);q.fill()});
+    q.fillStyle='rgba(230,120,120,.5)';[-18,18].forEach(x=>{q.beginPath();q.arc(x,80,5,0,7);q.fill()});
+    q.strokeStyle='#8a3b2b';q.lineWidth=2.5;q.beginPath();q.arc(0,80,8,.15*Math.PI,.85*Math.PI);q.stroke();
+    if(i%2){q.fillStyle='#d63a2f';q.beginPath();q.moveTo(-30,56);q.lineTo(30,56);q.lineTo(26,14);q.closePath();q.fill();q.fillStyle='#fff';q.fillRect(-32,50,64,12);q.beginPath();q.arc(28,14,8,0,7);q.fill()}
+    else{q.fillStyle=coat;q.beginPath();q.arc(0,56,28,Math.PI,0);q.fill();q.fillStyle='#fff';q.fillRect(-29,52,58,9);q.beginPath();q.arc(0,26,7,0,7);q.fill()}})}
+function makeVillagers(){VILL.forEach(v=>scene.remove(v.s));VILL.length=0;const c=new THREE.Vector3(BIGTREE.x-3.2,0,BIGTREE.z+5);
+  [-2.1,-1.5,-.9,.9,1.5,2.1].forEach((a,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:villTex(i),transparent:true,opacity:0,depthWrite:false}));s.center.set(.5,0);s.scale.set(1.75*128/224,1.75,1);
+    const to=new THREE.Vector3(c.x+Math.sin(a)*3.1,0,c.z+Math.cos(a)*3.1),from=to.clone().add(new THREE.Vector3(Math.sin(a)*7,0,Math.cos(a)*7));s.position.copy(from);s.visible=false;scene.add(s);VILL.push({s,from,to,i})})}
+function litHouse(h){h.lit=true;h.wm.color.set(0xffd27a);if(!h.glow){const gw=glowS('#ffc46a',1.3);gw.material.opacity=.6;gw.position.copy(L(h,0,1.1,h.d/2+.35));scene.add(gw);h.glow=gw}}
+function endTick(dt,T){B.end+=dt;const e=B.end;
+  for(let k=0;k<4;k++)if(e>.4+k*.6&&!B.endTree[k]){B.endTree[k]=1;setTreeSection(k,true)}
+  if(e>3&&!B.endStar){B.endStar=1;starM.material.color.set(0xffd84a);starGlow.visible=true;B.msg='電回來了！大聖誕樹亮起來了！';B.msgT=2.4}
+  if(starGlow.visible)starGlow.scale.setScalar(4+Math.max(0,1.5-(e-3))*3+Math.sin(T*3)*.3);
+  const sp=(e-3.4)/2.2;TS.forEach(t=>{t.bulbs.forEach((b,i)=>{const on=sp>b.userData.t;if(on!==!!b.userData.on){b.userData.on=on;b.material.color.set(on?BULBC[i%4]:DIMB)}});if(sp>1&&!t.h.endLit){t.h.endLit=1;litHouse(t.h)}});
+  if(e>5.8){if(!B.endWave){B.endWave=1;B.msg='光從大樹傳出去，整個村子都亮了！';B.msgT=2.6}const r=(e-5.8)*7;HOUSES.forEach(h=>{if(!h.glow&&Math.hypot(h.x-BIGTREE.x,h.z-BIGTREE.z)<r)litHouse(h)})}
+  if(e>9.5){if(!B.endVill){B.endVill=1;B.msg='村民們走出來了……';B.msgT=2.2}
+    VILL.forEach(v=>{const p=Math.min(1,(e-9.5-v.i*.15)/2.6);if(p<=0)return;v.s.visible=true;v.s.material.opacity=Math.min(1,p*3);v.s.position.lerpVectors(v.from,v.to,1-Math.pow(1-p,2));
+      v.s.position.y=groundY(v.s.position.x,v.s.position.z)+(p<1?Math.abs(Math.sin(T*9+v.i))*.12:e>19?Math.abs(Math.sin(T*6+v.i))*.35:0);v.s.material.rotation=e>19?Math.sin(T*5+v.i)*.12:0})}
+  if(e>12.2&&!B.endShy){B.endShy=1;B.msg='阿雪嚇得想躲起來……停電是他弄的';B.msgT=2.6;face('face-cover');B.faceT=2.6}
+  if(e>14.6&&!B.endPush){B.endPush=1;B.msg='鼠鼠們把阿雪推出去：「快去呀！」';B.msgT=2.2;face('face-panic');B.faceT=2}
+  if(e>16.6&&!B.endGift){B.endGift=1;B.msg='村民：「謝謝你把燈修好！這是送你的聖誕禮物」';B.msgT=3;face('face-touched');B.faceT=3;B.endGiftM=giftMesh('#d63a2f',.55);scene.add(B.endGiftM);B.endGiftT=0}
+  if(B.endGiftM){B.endGiftT+=dt;const v0=VILL[3]?VILL[3].to:yeti.position,p=Math.min(1,B.endGiftT/1.1),y=yeti.position;B.endGiftM.position.set(lerp(v0.x,y.x,p),y.y+1.1+Math.sin(p*Math.PI)*1.6,lerp(v0.z,y.z+.6,p));B.endGiftM.rotation.y+=dt*3}
+  if(e>19&&!B.endParty){B.endParty=1;B.msg='這是阿雪第一次過聖誕節！';B.msgT=4;face('face-happy');B.faceT=4;MICE.forEach(m=>m.st='party');if(FROG)FROG.st='party'}
+  if(e>18.5){B.fwT-=dt;if(B.fwT<=0){B.fwT=rnd(.3,.7);firework(new THREE.Vector3(BIGTREE.x+rnd(-14,14),BIGTREE.y+rnd(10,16),BIGTREE.z+rnd(-6,4)))}}
+  if(e>END_OVER&&DEMO){if(location.hash==='#p2')enterP2();else reset()}}
+function p2Cleanup(){HOUSES.forEach(h=>{h.crush=0;h.g.scale.set(1,1,1)});for(let i=GIFTS.length-1;i>=0;i--)if(GIFTS[i].tmp){scene.remove(GIFTS[i].g);GIFTS.splice(i,1)}SPARKS.forEach(q=>{q.u=Math.random();q.sp.visible=q.core.visible=true});if(FROG){FROG.st='off';FROG.n=0;FROG.cd=8;FROG.g.visible=false;FROG.g.rotation.set(0,0,0)}VILL.forEach(v=>scene.remove(v.s));VILL.length=0;HOUSES.forEach(h=>h.endLit=0);starGlow.scale.setScalar(4);
+  TS.forEach(t=>{t.fixed=false;t.dang.forEach(l=>l.visible=true);t.sp.visible=true;t.bulbs.forEach(b=>{b.material.color.set(DIMB);b.userData.on=false});if(t.bridge){scene.remove(t.bridge);t.bridge=null}});
+  ZAPS.forEach(q=>{q.hit=false;q.sp.visible=true});MICE.forEach(m=>{m.st='hide';m.t=0;m.m.visible=true;m.m.position.set(m.x,groundY(m.x,m.z),m.z)});SOCKS.forEach(s=>{s.done=false;s.plug.position.set(s.p.x,s.p.y+.12,s.p.z)});headMice.forEach(m=>m.visible=false);
+  GIFTS.forEach(g=>{g.st='wait';g.g.visible=true;g.g.position.set(g.x,groundY(g.x,g.z),g.z);g.g.scale.setScalar(1)});STACKS.forEach(s=>scene.remove(s.g));STACKS.length=0;drawCarry(0);
+  aimRing.visible=false;lantern.intensity=0;[0,1,2,3].forEach(k=>setTreeSection(k,false));starM.material.color.set(0x3a4260);starGlow.visible=false;yspr.material.color.set(0xffffff);legPose(0,0)}
+const headMice=[-1,0,1].map(d=>{const m=P.mouse.clone();m.scale.setScalar(.28);m.position.set(d*.36,YH-.05,.1);m.visible=false;yeti.add(m);return m});
+/* 玩家在第一關畫的夥伴：做成立牌坐在阿雪頭上（試玩先用一隻蠟筆貓；正式版換成玩家自己畫的圖） */
+const partnerSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:cvTex(160,160,q=>{q.translate(80,96);q.scale(2.6,2.6);q.lineCap=q.lineJoin='round';
+  q.fillStyle='#f39a4a';q.strokeStyle='#7a3b12';q.lineWidth=2;q.beginPath();q.ellipse(0,0,13,10,0,0,7);q.fill();q.stroke();q.beginPath();q.ellipse(0,-15,11,10,0,0,7);q.fill();q.stroke();
+  q.beginPath();q.moveTo(-9,-21);q.lineTo(-7,-31);q.lineTo(-2,-24);q.moveTo(9,-21);q.lineTo(7,-31);q.lineTo(2,-24);q.fill();q.stroke();
+  q.fillStyle='#222';q.beginPath();q.arc(-4,-16,1.8,0,7);q.arc(4,-16,1.8,0,7);q.fill();q.strokeStyle='#c0392b';q.lineWidth=3;q.beginPath();q.moveTo(-10,-7);q.quadraticCurveTo(0,-3,10,-7);q.stroke();
+  q.strokeStyle='#5b4636';q.lineWidth=1.5;q.beginPath();q.moveTo(12,-2);q.lineTo(16,6);q.stroke();q.fillStyle='#ffd27a';q.beginPath();q.roundRect(12,6,9,11,3);q.fill();
+  q.strokeStyle='#7a3b12';q.lineWidth=2;q.beginPath();q.moveTo(-12,2);q.quadraticCurveTo(-22,-2,-20,-12);q.stroke()}),transparent:true,depthWrite:false}));
+const PARTNER_Y=YH*.93;/* 頭頂（兩個角中間）的高度 */partnerSpr.center.set(.5,.22);partnerSpr.scale.set(.95,.95,1);partnerSpr.position.set(0,PARTNER_Y,-.08);partnerSpr.visible=false;yeti.add(partnerSpr);
+function enterP2(){MODE='p2';setVillage(VB);partnerSpr.visible=true;if(A)clearAll();FOOT.forEach(f=>scene.remove(f.m));FOOT.length=0;tail.visible=hornsCue.visible=peekEyes.visible=false;spot.intensity=0;
+  HOUSES.forEach(h=>{h.lit=false;h.wob=0;h.wm.color.set(0x222a46);if(h.glow){scene.remove(h.glow);h.glow=null}h.g.rotation.z=h.g.rotation.x=0});p2Cleanup();
+  const z0=-3.6;B={joy:{x:0,y:0},joyAuto:null,walkD:0,walkPh:0,moving:false,trail:[],pos:new THREE.Vector3(pathX(z0),0,z0),yaw:0,t:0,state:'walk',idle:99,msg:'大聖誕樹的 '+TS.length+' 條燈串都斷了！有的很高、有的地上有火花，越快修好越多星星',msgT:4,anim:null,bump:0,steps:0,zap:0,carry:0,got:0,stand:0,onStack:null,hopT:0,
+    pops:[],face:'face-peek',faceT:2,camP:null,fwT:0,demo:{t:0,ph:0,stuck:0}};
+  yeti.visible=true;yeti.scale.setScalar(1);yView('yeti-back');lantern.intensity=1.1;if(A)A.lit=0}
+function nextGoal(){const left=TS.filter(t=>!t.fixed);if(!left.length){const s=curSock();return{v:s.p,plug:true}}
+  const led=MICE.filter(m=>m.st==='lead').map(m=>mouseTarget(m).t).filter(Boolean);
+  if(!led.length){const h=MICE.filter(m=>m.st==='hide').sort((a,b)=>Math.hypot(a.x-B.pos.x,a.z-B.pos.z)-Math.hypot(b.x-B.pos.x,b.z-B.pos.z))[0];if(h)return{v:new THREE.Vector3(h.x,0,h.z),mouse:h}}
+  const pool=led.length?led:left;pool.sort((a,b)=>a.ground.distanceTo(B.pos)-b.ground.distanceTo(B.pos));const t=pool[0];
+  const need=Math.max(0,Math.ceil((t.hot.y-(t.ground.y+REACH))/GIFT_H)),here=STACKS.find(s=>Math.hypot(s.x-t.ground.x,s.z-t.ground.z)<2.6),have=B.carry+(here?here.n:0);
+  if(have<need){const gs=GIFTS.filter(g=>g.st==='wait').sort((a,b)=>Math.hypot(a.x-B.pos.x,a.z-B.pos.z)-Math.hypot(b.x-B.pos.x,b.z-B.pos.z));if(gs.length)return{v:new THREE.Vector3(gs[0].x,0,gs[0].z),gift:gs[0]}}
+  return{v:t.ground,t}}
+/* 鏡頭：在阿雪後上方，被房子擋住就自動拉近，不會鑽進房子裡 */
+function camTarget(dt){/* 鏡頭慢慢轉：方向、遠近、高度都平滑地跟，不會一直跳 */
+  if(B.camYaw===undefined){B.camYaw=0;B.camK=7.6;B.camY=groundY(B.pos.x,B.pos.z)+B.stand}
+  B.camY=lerp(B.camY,groundY(B.pos.x,B.pos.z)+B.stand,dt*2);
+  if(B.camYawT===undefined)B.camYawT=0;{let dy=B.camYawT-B.camYaw;B.camYaw+=dy*Math.min(1,dt*7)}const d=DIRV(B.camYaw),y=B.camY; /* 鏡頭固定朝村子裡面看，不會跟著阿雪轉 */
+  if(B.state==='end'){const e=B.end,y=yeti.position,gy=groundY(y.x,y.z);
+    if(e<5.8)return{p:new THREE.Vector3(BIGTREE.x+.5,BIGTREE.y+5.5,BIGTREE.z+17),l:new THREE.Vector3(BIGTREE.x-.4,BIGTREE.y+4.5,BIGTREE.z)};
+    if(e<9.6)return{p:new THREE.Vector3(BIGTREE.x,BIGTREE.y+13,BIGTREE.z+27),l:new THREE.Vector3(BIGTREE.x,BIGTREE.y+2,BIGTREE.z-6)};
+    if(e<19)return{p:new THREE.Vector3(y.x+.6,gy+3.6,y.z+8.4),l:new THREE.Vector3(y.x,gy+1.6,y.z)};
+    return{p:new THREE.Vector3(y.x+1.5,gy+5,y.z+11.5),l:new THREE.Vector3(y.x,gy+3,y.z-3)}}
+  const look=B.pos.clone().add(new THREE.Vector3(0,y+1.8,0)),pit=(B.camPitch=lerp(B.camPitch===undefined?.75:B.camPitch,B.camPitchT===undefined?.75:B.camPitchT,Math.min(1,dt*7))),want=B.pos.clone().addScaledVector(d,-9.6*Math.cos(pit)).add(new THREE.Vector3(0,y+1.8+9.6*Math.sin(pit),0)),dir=want.clone().sub(look),dist=dir.length();dir.normalize();
+  ray.set(look,dir);const hit=ray.intersectObjects(PROX,false)[0],k=hit&&hit.distance<dist?Math.max(1.8,hit.distance-.6):dist;
+  B.camK=k<B.camK?lerp(B.camK,k,dt*5):lerp(B.camK,k,dt*.9);   /* 被擋住時拉近快一點，離開後慢慢退回去 */
+  return{p:look.clone().addScaledVector(dir,B.camK),l:B.pos.clone().addScaledVector(d,3.5).add(new THREE.Vector3(0,y+.9,0))}}
+/* 示範 */
+function p2Demo(dt){const d=B.demo;d.t+=dt;B.joyAuto=null;if(B.state!=='walk')return;let g=nextGoal();
+  /* 示範：火花靠近時先躲開 */
+  if(B.stand<.1){const sk=SPARKS.find(q=>!q.t.fixed&&Math.hypot(q.sp.position.x-B.pos.x,q.sp.position.z-B.pos.z)<1.8);if(sk){const wd=DIRV(Math.atan2(B.pos.x-sk.sp.position.x,-(B.pos.z-sk.sp.position.z))),cy=B.camYaw||0;B.joyAuto={x:wd.x*Math.cos(cy)+wd.z*Math.sin(cy),y:wd.x*Math.sin(cy)-wd.z*Math.cos(cy)};return}}
+  if(d.needGift&&B.carry===0){const gs=GIFTS.filter(q=>q.st==='wait').sort((a,b)=>Math.hypot(a.x-B.pos.x,a.z-B.pos.z)-Math.hypot(b.x-B.pos.x,b.z-B.pos.z));if(gs.length)g={v:new THREE.Vector3(gs[0].x,0,gs[0].z),gift:gs[0]}}
+  if(g.gift&&Math.hypot(B.pos.x-g.gift.x,B.pos.z-g.gift.z)<2.0){if(d.t>.5){pickGift();d.t=0;if(B.carry>=2)d.needGift=false}return}
+  if(g.t&&Math.hypot(B.pos.x-g.t.ground.x,B.pos.z-g.t.ground.z)<2.1){if(d.t>.55){if(headTop()>=g.t.hot.y)fixString(g.t);else if(B.onStack){if(B.carry>0)dropGift();else d.needGift=true}else{const near=nearestStack(1.9);if(near&&near.n>=2)jumpAct();else if(B.carry>0)dropGift();else d.needGift=true}d.t=0}return}
+  if(g.plug&&Math.hypot(B.pos.x-PLUG.x,B.pos.z-PLUG.z)<3.4){if(d.t>.6)plugIn();return}
+  d.chk=(d.chk||0)+dt;if(d.chk>1.5){if(d.last&&d.last.distanceTo(B.pos)<.4)d.bias=(d.bias||0)+rnd(.8,1.5)*(Math.random()<.5?-1:1);else d.bias=(d.bias||0)*.5;d.last=B.pos.clone();d.chk=0}
+  const want=Math.atan2(g.v.x-B.pos.x,-(g.v.z-B.pos.z))+(d.bias||0);let best=null;
+  for(const off of [0,.3,-.3,.6,-.6,.9,-.9,1.2,-1.2,1.6,-1.6,2.1,-2.1,2.6,-2.6]){const a=want+off,dir=DIRV(a);if(canMove(B.pos.clone().addScaledVector(dir,.5))&&canMove(B.pos.clone().addScaledVector(dir,1.1))){best=a;break}}
+  if(best!==null){const cy=B.camYaw||0,wd=DIRV(best);B.joyAuto={x:wd.x*Math.cos(cy)+wd.z*Math.sin(cy),y:wd.x*Math.sin(cy)-wd.z*Math.cos(cy)}}}
+/* 走路：搖桿往哪推就往哪走（上＝往村子裡面），撞到房子會沿著牆滑過去 */
+function canMove(p){if(Math.abs(p.x)>40||p.z>-2.4||p.z<-60)return false;if(Math.hypot(p.x-BIGTREE.x,p.z-BIGTREE.z)<3.6)return false;
+  for(const h of HOUSES){if(Math.abs(h.x-p.x)>6||Math.abs(h.z-p.z)>6)continue;if(inBox(p,h,.45))return false}
+  for(const t of TREES){if(Math.abs(t.x-p.x)>6||Math.abs(t.z-p.z)>6)continue;if(Math.hypot(p.x-t.x,p.z-t.z)<.55*t.s+.3)return false}
+  for(const s of STACKS){if(s===B.onStack)continue;const dn=Math.hypot(p.x-s.x,p.z-s.z);if(dn<.55&&dn<Math.hypot(B.pos.x-s.x,B.pos.z-s.z))return false}return true} /* 已經貼著禮物堆時，往外走不會被卡住 */
+function onWalk(){B.steps=Math.round(B.walkD/1.35);B.fullT=Math.max(0,(B.fullT||0)-.016);
+  GIFTS.forEach(g=>{if(g.st!=='wait'||Math.hypot(g.x-B.pos.x,g.z-B.pos.z)>1.3)return;
+    if(B.carry>=MAXC){if(!B.fullT){B.msg='拖不動了！先去疊禮物';B.msgT=1.6;B.fullT=3}return}
+    g.st='pick';g.t=0;B.carry++;B.got++;drawCarry(B.carry);face('face-touched',B.carry===4?'拖 4 個了，走路變慢一點':B.carry===6?'拖 6 個好重，走更慢了！':'撿到禮物！後面拖著 '+B.carry+' 個')});
+  ZAPS.forEach(q=>{if(!q.hit&&Math.hypot(q.x-B.pos.x,q.z-B.pos.z)<.6){q.hit=true;B.zap++;B.bump=.4;face('face-panic','好麻！踩到冒火花的電線')}});
+  MICE.forEach(m=>{if(m.st==='hide'&&Math.hypot(m.m.position.x-B.pos.x,m.m.position.z-B.pos.z)<2.3){m.st='lead';face('face-touched','找到'+m.name+'了！牠會帶你去斷掉的燈串');B.msgT=2.6}})}
+/* 走路速度：拖 0～3 個禮物都一樣快；4、5 個慢一點；6 個以上更慢（2026-11-29 大熊） */
+function carrySpeed(){const c=B.carry||0;return c<=3?3.6:c<=5?3:2.4}
+function stepP2(dt){B.t+=dt;B.idle+=dt;B.msgT-=dt;B.faceT-=dt;B.bump=Math.max(0,B.bump-dt);B.hopT=Math.max(0,B.hopT-dt);const T=(A?A.T:0)+dt;if(A)A.T=T;
+  if(DEMO&&B.idle>3)p2Demo(dt);else B.joyAuto=null;
+  if(!JOY.on)B.joy={x:(KEYS.r?1:0)-(KEYS.l?1:0),y:(KEYS.u?1:0)-(KEYS.d?1:0)};
+  {const j=B.joyAuto||B.joy,m=Math.min(1,Math.hypot(j.x,j.y));B.moving=false;
+    B.lockT=Math.max(0,(B.lockT||0)-dt);
+    if(B.state==='walk'&&m>.15&&B.lockT<=0){const cy=B.camYaw||0,fw=DIRV(cy),rt=new THREE.Vector3(Math.cos(cy),0,Math.sin(cy)),dir=fw.clone().multiplyScalar(j.y).addScaledVector(rt,j.x).normalize(),step=dir.clone().multiplyScalar(carrySpeed()*m*dt);
+      /* 從禮物堆上往外走就會跳下來 */
+      const toSt=null; /* 不會自動跳，要按「跳」 */
+      if(toSt){B.onStack=toSt;B.pos.set(toSt.x,0,toSt.z);B.stand=toSt.n*GIFT_H;B.hopT=.35;B.lockT=.6;face('face-happy','跳上禮物堆了！');}
+      let np=toSt?null:B.pos.clone().add(step);if(np&&!canMove(np)){const a=B.pos.clone().add(new THREE.Vector3(step.x,0,0)),c=B.pos.clone().add(new THREE.Vector3(0,0,step.z));np=canMove(a)?a:canMove(c)?c:null}
+      let dy=Math.atan2(dir.x,-dir.z)-B.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;B.yaw+=dy*Math.min(1,dt*9);
+      if(np){const dd=np.distanceTo(B.pos);B.pos.copy(np);B.walkD+=dd;B.walkPh+=dd*3.4;B.moving=dd>1e-4;
+        if(B.onStack&&Math.hypot(B.pos.x-B.onStack.x,B.pos.z-B.onStack.z)>.5){B.onStack=null;B.stand=0;B.hopT=.3}onWalk()}}}
+  if(B.state==='end')endTick(dt,T);
+  B.jumpT=Math.max(0,(B.jumpT||0)-dt);let pos=B.pos.clone(),hop=B.stand+(B.hopT>0?Math.sin(B.hopT/.35*Math.PI)*.4:0)+(B.jumpT>0?Math.sin((1-B.jumpT/.55)*Math.PI)*1:0)+(B.moving?Math.abs(Math.sin(B.walkPh))*.07:0);B.swing=lerp(B.swing||0,B.moving?Math.sin(B.walkPh):0,Math.min(1,dt*12));let swing=B.swing;
+  if(B.state==='end'){const e=B.end,shy=e>12.2&&e<14.6,party=e>19,tp=new THREE.Vector3(BIGTREE.x-3.2,0,BIGTREE.z+5+(shy?-1.3:e>=14.6&&!party?.4:0));B.pos.lerp(tp,dt*(shy?1.5:2.5));pos=B.pos.clone();
+    hop=party?Math.abs(Math.sin(T*4))*.25:shy?0:Math.abs(Math.sin(T*2))*.05;swing=party?Math.sin(T*8)*.6:shy?Math.sin(T*30)*.08:0}
+  yeti.position.set(pos.x+(B.bump>0?Math.sin(T*60)*.05:0),groundY(pos.x,pos.z)+hop,pos.z);
+  {const tp=new THREE.Vector3(pos.x,0,pos.z);if(!B.trail.length||B.trail[B.trail.length-1].distanceTo(tp)>.08){B.trail.push(tp);if(B.trail.length>260)B.trail.shift()}
+    const rp=ropeGeo.attributes.position;rp.setXYZ(0,yeti.position.x,yeti.position.y+.5,yeti.position.z);
+    CARRY.forEach((g,i)=>{const q=trailPoint(1.05+i*.62);g.position.set(q.x,groundY(q.x,q.z)+Math.abs(Math.sin(T*8+i))*(B.moving?.06:0),q.z);g.rotation.y=-B.yaw+i*.3;rp.setXYZ(i+1,q.x,g.position.y+.25,q.z)});
+    for(let i=CARRY.length+1;i<MAXC+2;i++){const k=Math.max(0,CARRY.length);rp.setXYZ(i,rp.getX(k),rp.getY(k),rp.getZ(k))}rp.needsUpdate=true;rope.visible=CARRY.length>0}
+  updateActs();
+  if(yModel){yeti.rotation.y=B.state==='end'?0:Math.PI-B.yaw;yeti.rotation.z=swing*.05}
+  legPose(swing*.55,B.moving||B.state==='end'?.12:.05);
+  lantern.position.copy(yeti.position).add(new THREE.Vector3(0,YH+.8,0));
+  GIFTS.forEach(g=>{if(g.st==='pick'){g.t+=dt;const p=Math.min(1,g.t/.4);g.g.position.y=groundY(g.x,g.z)+Math.sin(p*Math.PI)*1.2;g.g.scale.setScalar(1-p*.9);if(p>=1){g.st='gone';g.g.visible=false}}else if(g.st==='wait'){g.g.rotation.y+=dt*.6}});
+  updateMice(dt,T);frogTick(dt,T);
+  B.zapCD=Math.max(0,(B.zapCD||0)-dt);
+  SPARKS.forEach(q=>{if(q.t.fixed){q.sp.visible=q.core.visible=false;return}q.u+=q.dir*q.spd*dt;if(q.u>1){q.u=1;q.dir=-1}if(q.u<0){q.u=0;q.dir=1}
+    const f=q.u*(q.ps.length-1),i=Math.min(q.ps.length-2,Math.floor(f)),p=q.ps[i].clone().lerp(q.ps[i+1],f-i);p.y+=.18+Math.abs(Math.sin(T*30))*.1;
+    q.sp.position.copy(p);q.core.position.copy(p);q.sp.scale.setScalar(1.2+Math.sin(T*40)*.35);
+    if(B.state==='walk'&&B.stand<.1&&!(B.zapCD>0)&&Math.hypot(p.x-B.pos.x,p.z-B.pos.z)<.75)sparkHit(p)});
+  if(B.state==='walk'&&B.onStack&&B.onStack.n>=5){B.wob=(B.wob||0)+dt;const k=Math.min(1,B.wob/WOBT),st=B.onStack;st.g.rotation.z=Math.sin(T*9)*.06*k;st.g.rotation.x=Math.cos(T*7)*.035*k;yeti.rotation.x=st.g.rotation.x;
+    if(!B.wobMsg&&B.wob>1.2){B.wobMsg=1;B.msg='禮物堆太高，開始搖了！快接！';B.msgT=2;face('face-panic')}if(B.wob>=WOBT)topple(st)}
+  else if(B.wob){B.wob=0;B.wobMsg=0;yeti.rotation.x=0;STACKS.forEach(q=>{q.g.rotation.z=q.g.rotation.x=0})}
+  /* 頭上的夥伴跟著阿雪走路、跳起來時一起晃 */
+  partnerSpr.position.y=PARTNER_Y+(B.moving?Math.abs(Math.sin(B.walkPh*1.1))*.12:0)+(B.state==='end'?Math.abs(Math.sin(T*6))*.25:0);partnerSpr.material.rotation=B.moving?Math.sin(B.walkPh)*.08:0;
+  headMice.forEach(m=>m.visible=false);
+  aimRing.visible=false;B.preview=null;
+  ZAPS.forEach(q=>{q.sp.visible=!q.hit&&Math.sin(T*28+q.x)>-.1});TS.forEach(t=>{if(!t.fixed)t.sp.visible=Math.sin(T*23+t.hot.x)>-.2});
+  HOUSES.forEach(h=>{if(h.wob>0){h.wob=Math.max(0,h.wob-dt*1.3);h.g.rotation.z=Math.sin(T*30)*.045*h.wob}else if(h.g.rotation.z){h.g.rotation.z=0;h.g.rotation.x=0}});
+  for(let i=PUFF.length-1;i>=0;i--){const f=PUFF[i];f.t+=dt;const a=f.pt.geometry.attributes.position;for(let k=0;k<a.count;k++){a.setXYZ(k,a.getX(k)+f.v[k*3]*dt,a.getY(k)+f.v[k*3+1]*dt,a.getZ(k)+f.v[k*3+2]*dt);f.v[k*3+1]-=4*dt}
+    a.needsUpdate=true;f.pt.material.opacity=1-f.t;if(f.t>1){scene.remove(f.pt);PUFF.splice(i,1)}}
+  for(let i=FW.length-1;i>=0;i--){const f=FW[i];f.t+=dt;const a=f.pt.geometry.attributes.position;for(let k=0;k<a.count;k++){a.setXYZ(k,a.getX(k)+f.v[k*3]*dt,a.getY(k)+f.v[k*3+1]*dt,a.getZ(k)+f.v[k*3+2]*dt);f.v[k*3+1]-=3*dt;f.v[k*3]*=.985;f.v[k*3+2]*=.985}
+    a.needsUpdate=true;f.pt.material.opacity=Math.max(0,1-f.t/1.6);if(f.t>1.6){scene.remove(f.pt);FW.splice(i,1)}}
+  B.pops.forEach(p=>p.t+=dt);B.pops=B.pops.filter(p=>p.t<1.4);
+  const ct=camTarget(dt);if(!B.camP)B.camP={p:ct.p.clone(),l:ct.l.clone()};B.camP.p.lerp(ct.p,Math.min(1,dt*2.2));B.camP.l.lerp(ct.l,Math.min(1,dt*2.2));cam.position.copy(B.camP.p);cam.lookAt(B.camP.l);cam.updateMatrixWorld();
+  const lt=B.state==='end'?Math.min(1,Math.max(0,(B.end-3)/6)):0;hemi.intensity=.3+.45*lt;moon.intensity=.24+.25*lt;scene.background.copy(BG_DARK).lerp(BG_LIT,lt);scene.fog.color.copy(scene.background);
+  const sp=snowG.attributes.position;for(let i=0;i<sp.count;i++){let y=sp.getY(i)-dt*.9;if(y<0)y=18;sp.setY(i,y)}sp.needsUpdate=true;snowP.position.set(B.pos.x,0,B.pos.z+4)}
+function faceBubble(x,y,name,s){const img=FACE[name];if(!img||!img.complete||!img.naturalWidth)return;const r=34*s;U.save();U.fillStyle='rgba(255,255,255,.95)';U.beginPath();U.arc(x,y,r+4,0,7);U.fill();U.beginPath();U.arc(x,y,r,0,7);U.clip();
+  U.fillStyle='#f6e7c8';U.fillRect(x-r,y-r,r*2,r*2);const k=(r*2.2)/Math.max(img.naturalWidth,img.naturalHeight);U.drawImage(img,x-img.naturalWidth*k/2,y-img.naturalHeight*k/2+r*.12,img.naturalWidth*k,img.naturalHeight*k);U.restore()}
+const fmtT=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const ENDING=new Image();ENDING.src='ayuki-art/ending.jpg';
+function drawUI2(){U.setTransform(DPR,0,0,DPR,0,0);U.clearRect(0,0,W,H);const T=A?A.T:0;
+  const hp=toScreen(yeti.position.clone().add(new THREE.Vector3(0,YH+.3,0)));
+  if(B.faceT>0&&hp.ok&&B.state!=='end')faceBubble(clamp(hp.x+62,44,W-44),clamp(hp.y-10,110,H-140),B.face,Math.min(1,B.faceT*3));
+  /* 鼠鼠頭上的名字：找到的會寫「跟我來！」，在斷線下等的寫「這裡壞了！」 */
+  MICE.forEach(m=>{if(m.st==='party'||m.st==='cheer')return;const p=toScreen(m.m.position.clone().add(new THREE.Vector3(0,1.3,0)));if(!p.ok||p.x<0||p.x>W)return;
+    if(m.st==='hide'){U.font='bold 12px '+FONT;U.textAlign='center';U.fillStyle='rgba(255,226,166,.85)';U.fillText('？',p.x,p.y);return}
+    const g=mouseTarget(m),at=Math.hypot(g.v.x-m.m.position.x,g.v.z-m.m.position.z)<.3;bubble(p.x,p.y,m.name+(at?(g.sock?'：插座在這裡！':'：這裡壞了！'):'：跟我來！'),'rgba(255,242,205,.95)')});
+  if(B.preview){const p=toScreen(B.preview.to);if(p.ok){const P=B.preview,txt=P.block?'過不去':P.label;if(txt){U.font='bold 13px '+FONT;U.textAlign='center';U.fillStyle=P.block||P.bad?'#ff9e97':'#ffcf75';U.fillText(txt,p.x,p.y+26)}}}
+  if(B.state==='walk'){const pul=6+Math.sin(T*5)*3;TS.forEach(t=>{if(t.fixed)return;const p=toScreen(t.hot);if(!p.ok||p.x<-20||p.x>W+20)return;const near=nearBreak(t),reach=near&&headTop()>=t.hot.y;
+      U.strokeStyle=reach?'#ffcf75':near?'#9fe0ff':'rgba(255,139,132,.8)';U.lineWidth=3;U.beginPath();U.arc(p.x,p.y,16+pul,0,7);U.stroke();
+      if(near){U.font='bold 13px '+FONT;U.textAlign='center';U.fillStyle='#ffe2a6';const left=Math.max(0,Math.ceil((t.hot.y-headTop())/GIFT_H));U.fillText(reach?'按「接」':B.carry?'按「放」疊高（還要 '+left+' 個）':'還要 '+left+' 個禮物才搆得到',p.x,p.y-30)}});
+    if(!TS.some(t=>!t.fixed)){const p=toScreen(plugM.position);if(p.ok){U.strokeStyle='#ffcf75';U.lineWidth=3;U.beginPath();U.arc(p.x,p.y,18+pul,0,7);U.stroke();U.font='bold 13px '+FONT;U.textAlign='center';U.fillStyle='#ffe2a6';U.fillText('走過來按「插」',p.x,p.y-32)}}}
+  B.pops.forEach(o=>{const p=toScreen(o.v);if(!p.ok)return;U.save();U.globalAlpha=Math.min(1,1.4-o.t);U.font='bold 16px '+FONT;U.textAlign='center';U.fillStyle='#ffe2a6';U.fillText(o.txt,p.x,p.y-20-o.t*26);U.restore()});
+  const hw=Math.min(W-24,420),hx=W/2-hw/2;U.fillStyle='rgba(0,0,0,.45)';U.beginPath();U.roundRect(hx,14,hw,46,14);U.fill();U.textBaseline='middle';U.font='14px '+FONT;U.textAlign='left';
+  const fixedN=TS.filter(t=>t.fixed).length,riders=MICE.filter(m=>m.st!=='hide').length;U.fillStyle='#ffe2a6';U.fillText('燈串 '+fixedN+'/'+TS.length,hx+12,37);U.fillStyle='#e8edf8';U.fillText('禮物 '+B.carry,hx+90,37);U.fillText('鼠鼠 '+riders+'/'+MICE.length,hx+150,37);
+  U.fillStyle='#ff9e97';U.textAlign='right';U.fillText(fmtT(B.doneT||B.t)+'・麻 '+B.zap,hx+hw-12,37);
+  if(FROG&&(FROG.st==='go'||FROG.st==='swing')){const p=toScreen(FROG.g.position.clone().add(new THREE.Vector3(0,1.5,0)));if(p.ok){bubble(p.x,p.y,FROG.st==='go'?'蛙蛙叫：呱～我要盪鞦韆！':'呱哈哈！',  'rgba(255,214,205,.96)');U.strokeStyle='#ff8b84';U.lineWidth=3;U.beginPath();U.arc(p.x,p.y+40,26+Math.sin(T*8)*4,0,7);U.stroke()}}
+  if(B.state==='walk'){const g=FROG&&FROG.st==='go'?{v:FROG.g.position,frog:1}:nextGoal(),ang=Math.atan2(g.v.x-B.pos.x,-(g.v.z-B.pos.z))-(B.camYaw||0);U.save();U.translate(W/2,90);U.rotate(ang);U.fillStyle='rgba(0,0,0,.4)';U.beginPath();U.arc(0,0,17,0,7);U.fill();U.fillStyle='#ffcf75';U.beginPath();U.moveTo(0,-12);U.lineTo(8,6);U.lineTo(0,2);U.lineTo(-8,6);U.closePath();U.fill();U.restore();
+    U.font='12px '+FONT;U.textAlign='center';U.fillStyle='#e8edf8';U.fillText(g.frog?'攔住蛙蛙叫！':g.plug?'去插座':g.mouse?'去找'+g.mouse.name:g.gift?'去撿禮物':'鼠鼠在等你 '+Math.round(Math.hypot(g.v.x-B.pos.x,g.v.z-B.pos.z)/1.35)+' 步',W/2,118)}
+  if(B.state==='end'&&B.end>END_ART){const a=Math.min(1,(B.end-END_ART)*1.5);U.save();U.globalAlpha=a;U.fillStyle='#000';U.fillRect(0,0,W,H);const img=ENDING;if(img.complete&&img.naturalWidth){const k=Math.max(W/img.naturalWidth,H/img.naturalHeight);U.drawImage(img,(W-img.naturalWidth*k)/2,(H-img.naturalHeight*k)/2,img.naturalWidth*k,img.naturalHeight*k)}
+    const gg=U.createLinearGradient(0,H*.6,0,H);gg.addColorStop(0,'rgba(5,8,20,0)');gg.addColorStop(1,'rgba(5,8,20,.92)');U.fillStyle=gg;U.fillRect(0,H*.6,W,H*.4);U.textAlign='center';U.fillStyle='#ffe2a6';U.font='bold 22px '+FONT;U.fillText('村子又亮起來了！',W/2,H-118);
+    U.font='14px '+FONT;U.fillStyle='#e8edf8';U.fillText('撿了 '+B.got+' 個禮物・接好 '+TS.length+' 條燈串・麻到 '+B.zap+' 次',W/2,H-86,W-30);U.fillText('用了 '+fmtT(B.doneT)+'・走了 '+B.steps+' 步'+(B.best&&B.best<B.doneT?'・最快 '+fmtT(B.best):B.best?'・新紀錄！':''),W/2,H-62,W-30);U.font='bold 26px '+FONT;U.fillStyle='#ffcf75';U.fillText('★'.repeat(B.stars)+'☆'.repeat(3-B.stars),W/2,H-150);U.restore();return}
+  if(B.msgT>0&&B.state!=='end')banner(B.msg,150,Math.min(1,B.msgT*2));
+  hint(B.state==='walk'?['左下搖桿走路・手指在畫面上拖曳轉動視角（左右轉方向、上下調高低）','走過禮物就會自動拖在後面','到斷線下面按「放」疊禮物，疊到 2 個以上按「跳」爬上去','搆得到了就按「接」','藍色火花會沿著地上的電線跑，站在禮物堆上就不會被電','疊到 5 個以上會搖，要快點接，不然會倒','放錯了？走到禮物堆旁邊按「拿回來」','蛙蛙叫跑出來時，快去撞他一下，不然他會把燈串扯斷'][Math.floor(B.t/4)%8]:B.end<END_ART?'點一下畫面可以直接看結局':'鼠鼠們跟著阿雪一起跳舞！')}
+function p2Down(e){if(B.state==='end'&&B.end>2&&B.end<END_ART){B.end=END_ART;return}B.idle=0;B.d0={x:e.clientX,y:e.clientY,py:e.clientY,moved:0}}
+function p2Move(e){const d=B.d0;if(!d)return;B.idle=0;const dx=e.clientX-d.x;d.moved+=Math.abs(dx)+Math.abs(e.clientY-d.y);d.x=e.clientX;d.y=e.clientY;B.camYawT=(B.camYawT||0)+dx*.0065;B.camPitchT=clamp((B.camPitchT===undefined?.75:B.camPitchT)+(e.clientY-d.py)*.005,.2,1.25);d.py=e.clientY} /* 手指左右拖曳轉方向、上下拖曳調高低 */
+function p2Up(e){const d=B.d0;B.d0=null;if(!d||d.moved>12||B.state!=='walk')return;const near=(v,r)=>{const p=toScreen(v);return p.ok&&Math.hypot(p.x-e.clientX,p.y-e.clientY)<r};
+  const t=TS.find(t=>!t.fixed&&near(t.hot,54));if(t){tapBreak(t);return}if(!TS.some(t=>!t.fixed)&&near(plugM.position,60))plugIn()}
+const KEYS={};const KMAP={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
+addEventListener('keydown',e=>{if(MODE!=='p2'||!B)return;B.idle=0;if(KMAP[e.code]){KEYS[KMAP[e.code]]=1;e.preventDefault()}if(e.code==='KeyQ')pickGift();if(e.code==='Space'){dropGift();e.preventDefault()}if(e.code==='KeyE')fixAction();if(e.code==='KeyJ')jumpAct()});
+addEventListener('keyup',e=>{if(KMAP[e.code])KEYS[KMAP[e.code]]=0});
+/* 左下搖桿；右邊圓形按鈕：拿、放、接（搆得到才會出現） */
+const JOY={on:false,id:null},joyEl=document.getElementById('joy'),knob=document.getElementById('knob');
+function joySet(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=r.width/2-12;let dx=e.clientX-cx,dy=e.clientY-cy;const l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l}
+  knob.style.transform='translate('+dx+'px,'+dy+'px)';if(B){B.joy={x:dx/R,y:-dy/R};B.idle=0}}
+joyEl.addEventListener('pointerdown',e=>{JOY.on=true;JOY.id=e.pointerId;try{joyEl.setPointerCapture(e.pointerId)}catch(_){}joySet(e);e.preventDefault()});
+joyEl.addEventListener('pointermove',e=>{if(JOY.on&&e.pointerId===JOY.id)joySet(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>joyEl.addEventListener(n,e=>{if(e.pointerId!==JOY.id)return;JOY.on=false;knob.style.transform='';if(B)B.joy={x:0,y:0}}));
+const ACTS=document.getElementById('acts'),bPick=document.getElementById('bPick'),bDrop=document.getElementById('bDrop'),bFix=document.getElementById('bFix');
+bPick.addEventListener('click',()=>{if(B){B.idle=0;takeBack()}});document.getElementById('bJump').addEventListener('click',()=>{if(B){B.idle=0;jumpAct()}});
+/* 跳：旁邊有禮物堆就跳上去；沒有就原地跳一下 */
+function jumpAct(){if(!B||B.state!=='walk')return;const c=STACKS.filter(st=>st!==B.onStack).map(st=>({st,d:Math.hypot(st.x-B.pos.x,st.z-B.pos.z)})).sort((a,b)=>a.d-b.d)[0];
+  if(c&&c.d<1.9&&c.st.n<2){B.msg='只有 1 個禮物太矮了，疊到 2 個才跳得上去';B.msgT=1.8;face('face-surprise');B.jumpT=.55;return}
+  if(c&&c.d<1.9){B.onStack=c.st;B.pos.set(c.st.x,0,c.st.z);B.stand=c.st.n*GIFT_H;B.hopT=.35;B.lockT=.5;face('face-happy','跳上禮物堆了！');return}
+  if(!(B.jumpT>0))B.jumpT=.55}bDrop.addEventListener('click',()=>{if(B){B.idle=0;dropGift()}});bFix.addEventListener('click',()=>{if(B){B.idle=0;fixAction()}});
+function updateActs(){const on=MODE==='p2'&&B&&B.state==='walk';ACTS.hidden=!on;if(!on)return;
+  const nearGift=GIFTS.some(g=>g.st==='wait'&&Math.hypot(g.x-B.pos.x,g.z-B.pos.z)<2.3);bPick.classList.toggle('hot',nearGift);
+  document.getElementById('nCarry').textContent=B.carry;document.getElementById('nCarry').hidden=!B.carry;bDrop.classList.toggle('hot',B.carry>0&&TS.some(t=>!t.fixed&&nearBreak(t)));
+  curSock();const fix=canFixNow(),plug=!TS.some(t=>!t.fixed)&&Math.hypot(B.pos.x-PLUG.x,B.pos.z-PLUG.z)<4;bFix.hidden=!(fix||plug);bPick.hidden=!bFix.hidden||!nearStack();bFix.firstChild.textContent=fix?'接':'插';bFix.title=fix?'接電線':'插插頭'}
+
+P2G=new THREE.Group();scene.children.slice(__n0).forEach(o=>{if(o!==yeti&&o!==P2G&&!o.isLight)P2G.add(o)});scene.add(P2G);
+function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(2,devicePixelRatio||1);R.setSize(W,H,false);ui.width=W*DPR;ui.height=H*DPR;
+  const a=W/H,half=Math.atan(Math.tan(27*Math.PI/180)/a)*180/Math.PI;cam.fov=clamp(half*2,46,84);cam.aspect=a;cam.updateProjectionMatrix()}
+/* 啟動：等視窗有正常大小再算躲藏點、開始遊戲（剛開分頁、App 內建瀏覽器有時一開始寬高是 0） */
+let BOOTED=false,bootTries=0;
+function boot(){if(BOOTED||L2LOCK)return;resize();bootTries++;
+  if((W<50||H<50)&&bootTries<40){setTimeout(boot,150);return}
+  setVillage(VA);planLevel();if(!HIDES.length&&bootTries<40){setTimeout(boot,250);return}ensureHides();
+  reset();if(location.hash==='#p2')enterP2();BOOTED=true}
+addEventListener('resize',()=>{resize();if(!BOOTED)boot()});
+addEventListener('hashchange',()=>{if(!BOOTED)return;if(location.hash==='#p2')enterP2();else reset()});
+boot();
+let DRAG=null,lastDt=.016;
+gl.addEventListener('pointerdown',e=>{if(!BOOTED)return;try{gl.setPointerCapture(e.pointerId)}catch(_){}if(MODE==='p2'){p2Down(e);return}DRAG={x:e.clientX,y:e.clientY};A.idle=0;A.fx=e.clientX;const up=e.pointerType==='mouse'?0:FINGER_UP;A.tx=e.clientX;A.ty=clamp(e.clientY-up,H*.12,H*.9);if(up){A.px=A.tx;A.py=A.ty}});
+/* 手指點哪裡、手電筒就照哪裡（光圈在手指上方一點，不會被手指擋住）；手指移到螢幕最左、最右邊村子才捲動。滑鼠不按的時候，手電筒跟著滑鼠 */
+const FINGER_UP=56;
+gl.addEventListener('pointermove',e=>{if(!BOOTED)return;if(MODE==='p2'){p2Move(e);return}const mouse=e.pointerType==='mouse';if(!DRAG&&!mouse)return;A.idle=0;
+  if(DRAG){const dx=e.clientX-DRAG.x,dy=e.clientY-DRAG.y;DRAG.x=e.clientX;DRAG.y=e.clientY;
+    /* 手指拖＝移動手電筒（像觸控板，手指不會擋住光圈）；照到邊緣村子才跟著捲 */
+    A.fx=e.clientX;A.tx=e.clientX;A.ty=clamp(e.clientY-(mouse?0:FINGER_UP),H*.12,H*.9)}
+  else{A.fx=e.clientX;A.tx=e.clientX;A.ty=e.clientY}});
+['pointerup','pointercancel'].forEach(n=>gl.addEventListener(n,e=>{DRAG=null;if(A&&e.pointerType!=='mouse')A.fx=W/2;if(!BOOTED)return;if(MODE==='p2')p2Up(e)}));
+$('#again').onclick=()=>{if(!BOOTED)return;if(MODE==='p2'){enterP2();B.idle=0}else{reset();A.idle=0}};
+let last=0;function loop(ts){const dt=last?Math.min(.05,(ts-last)/1000):.016;last=ts;lastDt=dt;
+  if(BOOTED&&A){try{step(dt);R.render(scene,cam);if(MODE==='p2')drawUI2();else drawUI()}catch(e){console.error(e)}}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+window.__g={get FROG(){return FROG},VILL,get A(){return A},get B(){return B},TS,GIFTS,STACKS,MICE,HOUSES_:HOUSES,BIGTREE,get MODE(){return MODE},enterP2,HOUSES,TREES,get HIDES(){return HIDES},get DECOYS(){return DECOYS},toScreen,visible,setCamX,cam,dropGift,takeBack,CPOOL};
+})();
+</script>
