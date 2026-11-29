@@ -8,6 +8,10 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:n
 #gl{touch-action:none;cursor:crosshair}
 #ui{pointer-events:none}
 #again,#btnMusic{touch-action:manipulation}
+#endVid{position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#endVid[hidden]{display:none}
+#endVid video{width:100%;height:100%;object-fit:contain}
+#endVid span{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));color:#fff9;font:13px "PingFang TC",sans-serif}
 #again{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(70px + env(safe-area-inset-top,0px));font:600 14px "PingFang TC","Noto Sans TC",sans-serif;color:#edf1fb;background:rgba(16,26,51,.8);border:1px solid #2b3a63;border-radius:10px;padding:7px 14px;cursor:pointer}
 #acts{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px));pointer-events:none}
 #acts[hidden]{display:none}
@@ -27,6 +31,7 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:n
 #btnMusic:focus-visible{outline:2px solid #ffcf75;outline-offset:2px}
 </style>
 <canvas id="gl" aria-label="阿雪的停電夜立體試玩"></canvas><canvas id="ui"></canvas>
+<div id="endVid" hidden><video playsinline webkit-playsinline preload="none" src="ayuki-art/ending.mp4"></video><span>點一下跳過</span></div>
 <button type="button" id="again">重來</button>
 <button type="button" id="btnMusic" aria-label="關掉音樂" aria-pressed="true">🔊</button>
 <div id="acts" hidden><div id="joy" aria-label="移動搖桿"><div id="knob"></div></div><div class="rbtn"><button type="button" id="bFix" hidden title="接電線">接<small>電線</small></button><button type="button" id="bJump" title="跳">跳</button><button type="button" id="bPick" hidden title="從禮物堆拿回來">拿<small>回來</small></button><button type="button" id="bDrop" title="放禮物">放<small>禮物</small><span id="nCarry" hidden>0</span></button></div></div>
@@ -699,7 +704,7 @@ function fixString(t){t.fixed=true;t.dang.forEach(l=>l.visible=false);t.sp.visib
 function plugIn(){if(TS.some(t=>!t.fixed)){B.msg='還有燈串沒接好';B.msgT=1.4;return}const s=curSock();if(Math.hypot(B.pos.x-s.p.x,B.pos.z-s.p.z)>4){B.msg='走到鼠鼠旁邊的插座';B.msgT=1.4;return}
   s.done=true;s.plug.position.set(s.p.x+s.d*.62,s.p.y+.45,s.p.z-.1);
   if(SOCKS.some(x=>!x.done)){B.msg='插好一個！還有另一個插座';B.msgT=2.2;face('face-happy');[0,1].forEach(k=>setTreeSection(k,true));return}
-  [0,1,2,3].forEach(k=>setTreeSection(k,false));TS.forEach(t=>t.bulbs.forEach(b=>{b.material.color.set(DIMB);b.userData.on=false}));makeVillagers();B.endTree=[];
+  [0,1,2,3].forEach(k=>setTreeSection(k,false));TS.forEach(t=>t.bulbs.forEach(b=>{b.material.color.set(DIMB);b.userData.on=false}));makeVillagers();B.endTree=[];B.treeOrder=null;{const v=document.querySelector('#endVid video');if(v&&v.preload!=='auto'){v.preload='auto';try{v.load()}catch(_){}}}
   B.state='end';B.end=0;B.doneT=B.t;B.stars=B.doneT<=200&&B.zap<=2?3:B.doneT<=330?2:1;try{const k='ayuki-best',o=+localStorage.getItem(k)||0;B.best=o;if(!o||B.doneT<o)localStorage.setItem(k,B.doneT.toFixed(1))}catch(_){}ayEnd();B.msg='兩個都插上了！電要回來了……';B.msgT=2.4;face('face-surprise');yView('yeti-front');B.stand=0;B.onStack=null;MICE.forEach(m=>m.st='cheer')}
 
 /* ═══ 蛙蛙叫：修好 3 條以後會跑出來，想跳上修好的燈串盪鞦韆，結果把線扯斷（最多 2 次）。
@@ -755,23 +760,68 @@ async function getTok(){if(upTok)return upTok;if(await liffInit()&&liff.isLogged
 async function ayEnd(){if(DEMO||B.sent)return;B.sent=true;try{const tok=await getTok();if(!tok)return;
   const r=await fetch(NOTIFY_URL+'/ay/end',{method:'POST',body:JSON.stringify({accessToken:tok,sec:Math.round(B.doneT||B.t),stars:B.stars||1,zap:B.zap||0,got:B.got||0,fell:B.fell||0,frogStop:B.frogStop||0,frogBreak:B.frogBreak||0})});
   B.sentRes=await r.json()}catch(_){}}
-function endTick(dt,T){B.end+=dt;const e=B.end;
-  for(let k=0;k<4;k++)if(e>.4+k*.6&&!B.endTree[k]){B.endTree[k]=1;setTreeSection(k,true)}
-  if(e>3&&!B.endStar){B.endStar=1;starM.material.color.set(0xffd84a);starGlow.visible=true;B.msg='電回來了！大聖誕樹亮起來了！';B.msgT=2.4}
-  if(starGlow.visible)starGlow.scale.setScalar(4+Math.max(0,1.5-(e-3))*3+Math.sin(T*3)*.3);
-  const sp=(e-3.4)/2.2;TS.forEach(t=>{t.bulbs.forEach((b,i)=>{const on=sp>b.userData.t;if(on!==!!b.userData.on){b.userData.on=on;b.material.color.set(on?BULBC[i%4]:DIMB)}});if(sp>1&&!t.h.endLit){t.h.endLit=1;litHouse(t.h)}});
-  if(e>5.8){if(!B.endWave){B.endWave=1;B.msg='光從大樹傳出去，整個村子都亮了！';B.msgT=2.6}const r=(e-5.8)*7;HOUSES.forEach(h=>{if(!h.glow&&Math.hypot(h.x-BIGTREE.x,h.z-BIGTREE.z)<r)litHouse(h)})}
-  if(e>9.5){if(!B.endVill){B.endVill=1;B.msg='村民們走出來了……';B.msgT=2.2}
-    VILL.forEach(v=>{const p=Math.min(1,(e-9.5-v.i*.15)/2.6);if(p<=0)return;v.s.visible=true;v.s.material.opacity=Math.min(1,p*3);v.s.position.lerpVectors(v.from,v.to,1-Math.pow(1-p,2));
-      v.s.position.y=groundY(v.s.position.x,v.s.position.z)+(p<1?Math.abs(Math.sin(T*9+v.i))*.12:e>19?Math.abs(Math.sin(T*6+v.i))*.35:0);v.s.material.rotation=e>19?Math.sin(T*5+v.i)*.12:0})}
-  if(e>12.2&&!B.endShy){B.endShy=1;B.msg='阿雪嚇得想躲起來……停電是他弄的';B.msgT=2.6;face('face-cover');B.faceT=2.6}
-  if(e>14.6&&!B.endPush){B.endPush=1;B.msg='鼠鼠們把阿雪推出去：「快去呀！」';B.msgT=2.2;face('face-panic');B.faceT=2}
-  if(e>16.6&&!B.endGift){B.endGift=1;B.msg='村民：「謝謝你把燈修好！這是送你的聖誕禮物」';B.msgT=3;face('face-touched');B.faceT=3;B.endGiftM=giftMesh('#d63a2f',.55);scene.add(B.endGiftM);B.endGiftT=0}
+/* ═══ 2026-11-29 大熊：結局點燈要有驚喜感、遠景不要空 ═══
+   0～1.4 秒：兩顆電光從插座沿地面跑到大樹 → 畫面一閃
+   1.4～2.8：大樹的燈由下往上一圈一圈亮（每顆都會發光）→ 3 秒星星爆亮、地上一圈燈、第一波煙火
+   3.2～4.8：燈串從樹頂一路亮到 8 間房子
+   5 秒起：光像波紋往外擴散，房子亮起來，經過的地方一棵棵聖誕樹「蹦」出來；煙火一直放
+   之後村民出來、阿雪害羞、鼠鼠推他、收到禮物、大家跳舞 → 23 秒播結尾影片（點一下可以跳過）→ 成績 */
+let XTREES=null,EFX=null;
+function buildEndFX(){if(EFX)return EFX;EFX={glows:[],ring:[],orbs:[]};
+  /* 每顆燈泡一個光暈（亮了才顯示） */
+  TREE_LIGHTS.flat().forEach(m=>{const g=glowS('#ffe9a0',.95);g.material.fog=false;g.position.copy(m.position);g.visible=false;scene.add(g);m.userData.gl=g;EFX.glows.push(g)});
+  TS.forEach(t=>t.bulbs.forEach(b=>{const g=glowS('#ffe9a0',.55);g.material.fog=false;b.getWorldPosition(g.position);g.visible=false;scene.add(g);b.userData.gl=g;EFX.glows.push(g)}));
+  /* 大樹腳下一圈燈 */
+  for(let i=0;i<28;i++){const a=i/28*Math.PI*2,x=BIGTREE.x+Math.cos(a)*4.3,z=BIGTREE.z+Math.sin(a)*4.3,y=groundY(x,z)+.15;
+    const b=mesh(SG(.11,8,6),BAS(BULBC[i%4]),x,y,z,scene),g=glowS(BULBC[i%4],.9);g.material.fog=false;g.position.set(x,y,z);scene.add(g);b.visible=g.visible=false;EFX.ring.push({b,g,i})}
+  /* 從插座跑到大樹的電光 */
+  SOCKS.forEach(sk=>{const o=glowS('#bff4ff',2.2);o.material.fog=false;o.visible=false;scene.add(o);const c=glowS('#ffffff',.7);c.material.fog=false;c.visible=false;scene.add(c);EFX.orbs.push({o,c,from:sk.p.clone()})});
+  /* 聖誕樹：光波經過時一棵棵蹦出來（避開房子、阿雪站的地方、拍阿雪的鏡頭前面） */
+  XTREES=[];const proto=bake(makeXmasTree()),yx=BIGTREE.x-3.2,yz=BIGTREE.z+5;let tries=0;
+  while(XTREES.length<56&&tries<5000){tries++;const a=Math.random()*Math.PI*2,r=rnd(5.6,24),x=BIGTREE.x+Math.cos(a)*r,z=BIGTREE.z+Math.sin(a)*r;
+    if(Math.abs(x)>34||z>-3.5||z<-46)continue;if(Math.hypot(x-yx,z-yz)<5.2)continue;if(Math.abs(x-yx)<3.6&&z>yz&&z<yz+14)continue;
+    if(!OBST.every(o=>Math.hypot(o.x-x,o.z-z)>o.r+.9))continue;if(XTREES.some(q=>Math.hypot(q.x-x,q.z-z)<2.1))continue;
+    const s=rnd(.75,1.45),g=new THREE.Group(),t=proto.clone();t.scale.setScalar(s);g.add(t);
+    const st=glowS('#fff1b0',1.5*s);st.material.fog=false;st.position.y=2.65*s;g.add(st);const w=glowS('#ffcf7a',3*s);w.material.opacity=.3;w.position.y=1.2*s;g.add(w);
+    g.position.set(x,groundY(x,z),z);g.rotation.y=Math.random()*6;g.visible=false;scene.add(g);XTREES.push({g,x,z,d:Math.hypot(x-BIGTREE.x,z-BIGTREE.z),pop:-1,s})}
+  return EFX}
+function endTick(dt,T){B.end+=dt;const e=B.end;buildEndFX();B.flash=Math.max(0,(B.flash||0)-dt*1.6);
+  /* 電光從兩個插座跑到大樹 */
+  EFX.orbs.forEach((q,k)=>{const p=Math.min(1,e/1.35),on=e<1.45;q.o.visible=q.c.visible=on;if(!on)return;const to=new THREE.Vector3(BIGTREE.x+(k?1:-1)*1.2,0,BIGTREE.z+1.4);
+    const x=lerp(q.from.x,to.x,p*p),z=lerp(q.from.z,to.z,p*p),y=groundY(x,z)+.35+Math.abs(Math.sin(e*30+k))*.15;q.o.position.set(x,y,z);q.c.position.set(x,y,z);q.o.scale.setScalar(2+Math.sin(T*40)*.6);
+    if(Math.random()<dt*14)snowPuff(x,y,z,4,.25)});
+  if(e>1.4&&!B.endFlash){B.endFlash=1;B.flash=1;snowPuff(BIGTREE.x,BIGTREE.y+1,BIGTREE.z+2,30)}
+  /* 大樹由下往上一圈一圈亮 */
+  if(e>1.4){const all=B.treeOrder||(B.treeOrder=TREE_LIGHTS.flat().slice().sort((a,b)=>a.position.y-b.position.y)),n=Math.floor(Math.min(1,(e-1.4)/1.4)*all.length);
+    for(let i=0;i<n;i++){const m=all[i];if(!m.userData.on){m.userData.on=1;m.material.color.set(BULBC[i%4]);if(m.userData.gl){m.userData.gl.visible=true;m.userData.gl.material.color.set(BULBC[i%4])}}}}
+  if(e>3&&!B.endStar){B.endStar=1;starM.material.color.set(0xffd84a);starGlow.visible=true;B.flash=.55;
+    [0,1,2].forEach(k=>firework(new THREE.Vector3(BIGTREE.x+[-6,0,6][k],BIGTREE.y+rnd(12,15),BIGTREE.z+rnd(-3,2))));snowPuff(STAR_P.x,STAR_P.y,STAR_P.z,40)}
+  if(starGlow.visible)starGlow.scale.setScalar(4+Math.max(0,1.6-(e-3))*7+Math.sin(T*3)*.4);
+  EFX.ring.forEach(r=>{const on=e>3+r.i*.03;r.b.visible=r.g.visible=on;if(on)r.g.scale.setScalar(.8+Math.sin(T*4+r.i)*.25)});
+  /* 燈串從樹頂一路亮到房子 */
+  const sp=(e-3.2)/1.6;TS.forEach(t=>{t.bulbs.forEach((b,i)=>{const on=sp>b.userData.t;if(on!==!!b.userData.on){b.userData.on=on;b.material.color.set(on?BULBC[i%4]:DIMB);if(b.userData.gl){b.userData.gl.visible=on;b.userData.gl.material.color.set(BULBC[i%4])}}});if(sp>1&&!t.h.endLit){t.h.endLit=1;litHouse(t.h)}});
+  /* 光波：房子亮、聖誕樹蹦出來 */
+  if(e>5){const r=(e-5)*8;HOUSES.forEach(h=>{if(!h.glow&&Math.hypot(h.x-BIGTREE.x,h.z-BIGTREE.z)<r)litHouse(h)});
+    XTREES.forEach(q=>{if(q.pop<0&&q.d<r){q.pop=0;q.g.visible=true;snowPuff(q.x,groundY(q.x,q.z)+1.2*q.s,q.z,10,.6)}
+      if(q.pop>=0&&q.pop<1){q.pop=Math.min(1,q.pop+dt*2.2);const k=q.pop,el=1+Math.sin(k*Math.PI*2.5)*(1-k)*.35;q.g.scale.setScalar(Math.max(.01,k*el))}})}
+  if(e>9.5)VILL.forEach(v=>{const p=Math.min(1,(e-9.5-v.i*.15)/2.6);if(p<=0)return;v.s.visible=true;v.s.material.opacity=Math.min(1,p*3);v.s.position.lerpVectors(v.from,v.to,1-Math.pow(1-p,2));
+      v.s.position.y=groundY(v.s.position.x,v.s.position.z)+(p<1?Math.abs(Math.sin(T*9+v.i))*.12:e>19?Math.abs(Math.sin(T*6+v.i))*.35:0);v.s.material.rotation=e>19?Math.sin(T*5+v.i)*.12:0});
+  if(e>12.2&&!B.endShy){B.endShy=1;face('face-cover');B.faceT=2.6}
+  if(e>14.6&&!B.endPush){B.endPush=1;face('face-panic');B.faceT=2}
+  if(e>16.6&&!B.endGift){B.endGift=1;face('face-touched');B.faceT=3;B.endGiftM=giftMesh('#d63a2f',.55);scene.add(B.endGiftM);B.endGiftT=0}
   if(B.endGiftM){B.endGiftT+=dt;const v0=VILL[3]?VILL[3].to:yeti.position,p=Math.min(1,B.endGiftT/1.1),y=yeti.position;B.endGiftM.position.set(lerp(v0.x,y.x,p),y.y+1.1+Math.sin(p*Math.PI)*1.6,lerp(v0.z,y.z+.6,p));B.endGiftM.rotation.y+=dt*3}
-  if(e>19&&!B.endParty){B.endParty=1;B.msg='這是阿雪第一次過聖誕節！';B.msgT=4;face('face-happy');B.faceT=4;MICE.forEach(m=>m.st='party');if(FROG)FROG.st='party'}
-  if(e>18.5){B.fwT-=dt;if(B.fwT<=0){B.fwT=rnd(.3,.7);firework(new THREE.Vector3(BIGTREE.x+rnd(-14,14),BIGTREE.y+rnd(10,16),BIGTREE.z+rnd(-6,4)))}}
+  if(e>19&&!B.endParty){B.endParty=1;face('face-happy');B.faceT=4;MICE.forEach(m=>m.st='party');if(FROG)FROG.st='party'}
+  /* 煙火：星星亮了之後一直放，跳舞時更多 */
+  if(e>5.5){B.fwT-=dt;if(B.fwT<=0){B.fwT=e>19?rnd(.25,.55):rnd(.7,1.3);firework(new THREE.Vector3(BIGTREE.x+rnd(-18,18),BIGTREE.y+rnd(10,17),BIGTREE.z+rnd(-8,4)))}}
+  if(e>END_ART&&!B.vid){B.vid=1;playEndVideo()}
   if(e>END_OVER&&DEMO){if(location.hash==='#p2')enterP2();else reset()}}
-function p2Cleanup(){HOUSES.forEach(h=>{h.crush=0;h.g.scale.set(1,1,1)});for(let i=GIFTS.length-1;i>=0;i--)if(GIFTS[i].tmp){scene.remove(GIFTS[i].g);GIFTS.splice(i,1)}SPARKS.forEach(q=>{q.u=Math.random();q.sp.visible=q.core.visible=true});if(FROG){FROG.st='off';FROG.n=0;FROG.cd=8;FROG.g.visible=false;FROG.g.rotation.set(0,0,0)}VILL.forEach(v=>scene.remove(v.s));VILL.length=0;HOUSES.forEach(h=>h.endLit=0);starGlow.scale.setScalar(4);
+/* 結尾影片（大熊做的故事書闔上）：播完或點一下就看成績 */
+function playEndVideo(){const box=document.getElementById('endVid'),v=box&&box.querySelector&&box.querySelector('video');if(!v||DEMO){B.vidDone=true;return}
+  B.vidOn=true;box.hidden=false;try{v.currentTime=0}catch(_){}v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
+  const done=()=>{if(!B.vidOn)return;B.vidOn=false;B.vidDone=true;box.hidden=true;try{v.pause()}catch(_){}};v.onended=done;box.onclick=done}
+function stopEndVideo(){const box=document.getElementById('endVid');if(!box||!box.querySelector)return;box.hidden=true;const v=box.querySelector('video');try{v&&v.pause()}catch(_){}}
+function p2Cleanup(){stopEndVideo();if(EFX){EFX.glows.forEach(g=>g.visible=false);EFX.ring.forEach(r=>{r.b.visible=r.g.visible=false});EFX.orbs.forEach(q=>{q.o.visible=q.c.visible=false})}TREE_LIGHTS.flat().forEach(m=>{m.userData.on=0});if(XTREES)XTREES.forEach(q=>{q.g.visible=false;q.pop=-1});
+  HOUSES.forEach(h=>{h.crush=0;h.g.scale.set(1,1,1)});for(let i=GIFTS.length-1;i>=0;i--)if(GIFTS[i].tmp){scene.remove(GIFTS[i].g);GIFTS.splice(i,1)}SPARKS.forEach(q=>{q.u=Math.random();q.sp.visible=q.core.visible=true});if(FROG){FROG.st='off';FROG.n=0;FROG.cd=8;FROG.g.visible=false;FROG.g.rotation.set(0,0,0)}VILL.forEach(v=>scene.remove(v.s));VILL.length=0;HOUSES.forEach(h=>h.endLit=0);starGlow.scale.setScalar(4);
   TS.forEach(t=>{t.fixed=false;t.dang.forEach(l=>l.visible=true);t.sp.visible=true;t.bulbs.forEach(b=>{b.material.color.set(DIMB);b.userData.on=false});if(t.bridge){scene.remove(t.bridge);t.bridge=null}});
   ZAPS.forEach(q=>{q.hit=false;q.sp.visible=true});MICE.forEach(m=>{m.st='hide';m.t=0;m.m.visible=true;m.m.position.set(m.x,groundY(m.x,m.z),m.z)});SOCKS.forEach(s=>{s.done=false;s.plug.position.set(s.p.x,s.p.y+.12,s.p.z)});headMice.forEach(m=>m.visible=false);
   GIFTS.forEach(g=>{g.st='wait';g.g.visible=true;g.g.position.set(g.x,groundY(g.x,g.z),g.z);g.g.scale.setScalar(1)});STACKS.forEach(s=>scene.remove(s.g));STACKS.length=0;drawCarry(0);
@@ -804,9 +854,9 @@ function camTarget(dt){/* 鏡頭慢慢轉：方向、遠近、高度都平滑地
   if(B.camYawT===undefined)B.camYawT=0;{let dy=B.camYawT-B.camYaw;B.camYaw+=dy*Math.min(1,dt*7)}const d=DIRV(B.camYaw),y=B.camY; /* 鏡頭固定朝村子裡面看，不會跟著阿雪轉 */
   if(B.state==='end'){const e=B.end,y=yeti.position,gy=groundY(y.x,y.z);
     if(e<5.8)return{p:new THREE.Vector3(BIGTREE.x+.5,BIGTREE.y+5.5,BIGTREE.z+17),l:new THREE.Vector3(BIGTREE.x-.4,BIGTREE.y+4.5,BIGTREE.z)};
-    if(e<9.6)return{p:new THREE.Vector3(BIGTREE.x,BIGTREE.y+13,BIGTREE.z+27),l:new THREE.Vector3(BIGTREE.x,BIGTREE.y+2,BIGTREE.z-6)};
+    if(e<9.6){const a=(e-5.8)*.11-.18;return{p:new THREE.Vector3(BIGTREE.x+Math.sin(a)*27,BIGTREE.y+12+(e-5.8)*.5,BIGTREE.z+Math.cos(a)*27),l:new THREE.Vector3(BIGTREE.x,BIGTREE.y+3,BIGTREE.z-2)}}
     if(e<19)return{p:new THREE.Vector3(y.x+.6,gy+3.6,y.z+8.4),l:new THREE.Vector3(y.x,gy+1.6,y.z)};
-    return{p:new THREE.Vector3(y.x+1.5,gy+5,y.z+11.5),l:new THREE.Vector3(y.x,gy+3,y.z-3)}}
+    return{p:new THREE.Vector3(y.x+2.5,gy+7.5,y.z+16),l:new THREE.Vector3(y.x+1,gy+3.5,y.z-5)}}
   const look=B.pos.clone().add(new THREE.Vector3(0,y+1.8,0)),pit=(B.camPitch=lerp(B.camPitch===undefined?.75:B.camPitch,B.camPitchT===undefined?.75:B.camPitchT,Math.min(1,dt*7))),want=B.pos.clone().addScaledVector(d,-9.6*Math.cos(pit)).add(new THREE.Vector3(0,y+1.8+9.6*Math.sin(pit),0)),dir=want.clone().sub(look),dist=dir.length();dir.normalize();
   ray.set(look,dir);const hit=ray.intersectObjects(PROX,false)[0],k=hit&&hit.distance<dist?Math.max(1.8,hit.distance-.6):dist;
   B.camK=k<B.camK?lerp(B.camK,k,dt*5):lerp(B.camK,k,dt*.9);   /* 被擋住時拉近快一點，離開後慢慢退回去 */
@@ -890,7 +940,7 @@ function faceBubble(x,y,name,s){const img=FACE[name];if(!img||!img.complete||!im
   U.fillStyle='#f6e7c8';U.fillRect(x-r,y-r,r*2,r*2);const k=(r*2.2)/Math.max(img.naturalWidth,img.naturalHeight);U.drawImage(img,x-img.naturalWidth*k/2,y-img.naturalHeight*k/2+r*.12,img.naturalWidth*k,img.naturalHeight*k);U.restore()}
 const fmtT=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const ENDING=new Image();ENDING.src='ayuki-art/ending.jpg';
-function drawUI2(){U.setTransform(DPR,0,0,DPR,0,0);U.clearRect(0,0,W,H);const T=A?A.T:0;
+function drawUI2(){U.setTransform(DPR,0,0,DPR,0,0);U.clearRect(0,0,W,H);if(B&&B.flash>0){U.fillStyle='rgba(255,250,225,'+Math.min(.85,B.flash)+')';U.fillRect(0,0,W,H)}const T=A?A.T:0;
   const hp=toScreen(yeti.position.clone().add(new THREE.Vector3(0,YH+.3,0)));
   if(B.faceT>0&&hp.ok&&B.state!=='end')faceBubble(clamp(hp.x+62,44,W-44),clamp(hp.y-10,110,H-140),B.face,Math.min(1,B.faceT*3));
   /* 鼠鼠頭上的名字：找到的會寫「跟我來！」，在斷線下等的寫「這裡壞了！」 */
@@ -971,12 +1021,12 @@ document.getElementById('btnMusic').onclick=()=>{MUSIC_ON=!MUSIC_ON;try{localSto
 addEventListener('pointerdown',()=>{if(AC&&AC.state==='suspended')AC.resume()},true);
 function bgmTick(){if(!window.OttoBGM||!BOOTED)return;let id=null;
   if(MODE==='p1'&&A)id=A.state==='timeup'?null:'aySearch';
-  else if(MODE==='p2'&&B)id=B.state==='walk'?'ayFix':B.state==='end'&&B.end>3?'ayEnd':null;
+  else if(MODE==='p2'&&B)id=B.state==='walk'?'ayFix':B.state==='end'&&B.end>3&&!B.vidOn?'ayEnd':null;
   OttoBGM.update(id,MUSIC_ON&&!!id,false)}
 let last=0;function loop(ts){const dt=last?Math.min(.05,(ts-last)/1000):.016;last=ts;lastDt=dt;try{bgmTick()}catch(_){}
   if(BOOTED&&A){try{step(dt);R.render(scene,cam);if(MODE==='p2')drawUI2();else drawUI()}catch(e){console.error(e)}}
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-window.__g={get FROG(){return FROG},VILL,get A(){return A},get B(){return B},TS,GIFTS,STACKS,MICE,HOUSES_:HOUSES,BIGTREE,get MODE(){return MODE},enterP2,HOUSES,TREES,get HIDES(){return HIDES},get DECOYS(){return DECOYS},toScreen,visible,setCamX,cam,dropGift,takeBack,CPOOL};
+window.__g={endNow(){TS.forEach(t=>{if(!t.fixed)fixString(t)});SOCKS[0].done=true;SOCKS[1].done=false;B.pos.set(SOCKS[1].p.x,0,SOCKS[1].p.z);plugIn()},get XTREES(){return XTREES},get FROG(){return FROG},VILL,get A(){return A},get B(){return B},TS,GIFTS,STACKS,MICE,HOUSES_:HOUSES,BIGTREE,get MODE(){return MODE},enterP2,HOUSES,TREES,get HIDES(){return HIDES},get DECOYS(){return DECOYS},toScreen,visible,setCamX,cam,dropGift,takeBack,CPOOL};
 })();
 </script>
