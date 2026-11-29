@@ -124,6 +124,45 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
 #fade.on{opacity:1}
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0a0e20d0;padding:16px max(16px,env(safe-area-inset-left,0px));text-align:center;overflow:auto}
 .ov h1{margin:0;font-size:24px;letter-spacing:.04em;text-wrap:balance}
+/* 2026-11-29 大熊：「大眼睛是誰？」投票賽跑＋排行榜 */
+#ovVote{justify-content:flex-start;padding-top:calc(18px + env(safe-area-inset-top,0px));background:radial-gradient(circle at 50% 0,#7a1f1acc,#0b1a12f0 65%)}
+#ovVote h1{color:#ffd84a;text-shadow:0 2px 0 #7a1f1a}
+#ovVote .vq{color:#c9cfe6;font-size:14px;margin:-4px 0 4px;line-height:1.6}
+.vrace{width:min(520px,100%);background:linear-gradient(#173a26,#10291b);border:3px solid #c0392b;box-shadow:0 0 0 3px #f3ead9 inset;border-radius:18px;padding:12px 14px 6px}
+.vlane{display:grid;grid-template-columns:1fr 62px;gap:8px;align-items:end;padding:4px 0 8px;border-bottom:1px dashed #f3ead933}
+.vlane:last-child{border-bottom:0}
+.vtrack{position:relative;height:84px;border:0;background:none;padding:0;width:100%;cursor:pointer;color:inherit;font:inherit;text-align:left}
+.vtrack:focus-visible{outline:2px solid #ffcf75;outline-offset:3px;border-radius:10px}
+.vtrack:disabled{cursor:default}
+.vbar{position:absolute;left:0;right:26px;bottom:6px;height:12px;border-radius:7px;background:repeating-linear-gradient(-45deg,#d63a2f 0 8px,#fff6ec 8px 16px);overflow:hidden;box-shadow:0 0 0 2px #f3ead9}
+.vfill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#4fb36e,#2a7d47);border-radius:7px;box-shadow:inset 0 -3px 0 #1f5e36;transition:width 1.2s cubic-bezier(.3,.9,.3,1)}
+.vflag{position:absolute;right:0;bottom:4px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:34px solid #2f8f5b}
+.vflag::before{content:"★";position:absolute;left:-8px;top:-14px;color:#ffd84a;font-size:16px;line-height:1;text-shadow:0 0 6px #ffd84a}
+.vflag::after{content:"";position:absolute;left:-3px;top:34px;width:6px;height:5px;background:#7a4a2a}
+.vrun{position:absolute;bottom:12px;height:66px;transform:translateX(-50%);transition:left 1.2s cubic-bezier(.3,.9,.3,1);pointer-events:none}
+.vrun img{height:100%;display:block;transform-origin:50% 100%;animation:vrun .42s infinite alternate ease-in-out}
+.vlane.go .vrun img{animation-duration:.18s}
+@keyframes vrun{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}
+.vname{position:absolute;left:0;top:0;font-size:13px;color:#f3ead9}
+.vlane.mine .vname{color:#ffd84a;font-weight:800}
+.vlane.ans .vname{color:#9ff5d2;font-weight:800}
+.vpct{font-size:20px;font-weight:800;color:#ffd84a;text-align:right;font-variant-numeric:tabular-nums}
+.vpct small{display:block;font-size:11px;color:#f3ead9cc;font-weight:500}
+.vmsg{min-height:1.4em;font-size:14px;color:#ffe2a6}
+.vclues{width:min(520px,100%);display:grid;gap:6px;text-align:left}
+.vclue{display:flex;gap:10px;align-items:flex-start;background:#173a26;border:2px solid #c0392b;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5}
+.vclue b{color:#ffd84a}.vclue .ic{flex:0 0 26px;text-align:center;font-size:18px}.vclue.lock{opacity:.5}
+#eRank{width:min(420px,100%)}
+.rkTabs{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
+.rkTabs button{font:inherit;font-size:13px;color:#e8edf8;background:#173a26;border:1px solid #2f8f5b;border-radius:99px;padding:4px 12px;cursor:pointer}
+.rkTabs button[aria-pressed=true]{background:#c0392b;color:#fff;border-color:#f3ead9}
+.rkList{list-style:none;margin:0;padding:0;display:grid;gap:4px;text-align:left}
+.rkList li{display:grid;grid-template-columns:24px 34px 1fr auto;gap:8px;align-items:center;background:#173a26;border:2px solid #c0392b;border-radius:10px;padding:4px 10px;font-size:14px}
+.rkList li.me{border-color:#ffd84a;box-shadow:0 0 10px #ffd84a66}
+.rkList img{width:34px;height:34px;object-fit:contain;border-radius:8px;background:#fff1}
+.rkList em{font-style:normal;color:#ffcf75;font-variant-numeric:tabular-nums}
+.rkNote{font-size:12px;color:#aab3d4;margin-top:6px}
+
 .card{background:var(--paper);color:var(--ink);border-radius:18px;padding:12px 16px;max-width:340px;font-size:14.5px;line-height:1.7;box-shadow:0 10px 30px #0008;text-align:left}
 .card b{color:var(--red)}
 .btn{border:0;border-radius:26px;height:50px;padding:0 30px;font:900 18px inherit;font-family:inherit;background:var(--red);color:#fff;box-shadow:0 4px 0 #8b241e;cursor:pointer}
@@ -197,6 +236,7 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
   <button id="btnTest" style="position:fixed;bottom:10px;right:12px;background:none;border:0;color:#ffffff40;font-size:12px;padding:6px;cursor:pointer">測試</button></div>
 <script>document.getElementById('btnTest').onclick=function(){var t=document.getElementById('testBtns');t.hidden=!t.hidden;t.style.display=t.hidden?'none':'contents'};document.getElementById('testBtns').style.display='none'</script>
 
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
 <div id="ab" hidden>
   <button id="pickA"><b>A 滑動丟</b><span>沒有搗蛋鬼・可以丟曲球</span></button>
   <button id="pickB" class="b2"><b>B 瞄準丟</b><span>有瞄準線・但有搗蛋鬼</span></button>
@@ -206,10 +246,17 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
   <div class="bookUI" id="bookUI"><h1>書闔上了</h1><p class="bookTxt">外面的雪白小鎮，窗戶也一盞一盞亮起來了。<br>想把這座小鎮帶回家？來 Otto2 畫一座。</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn" href="https://liff.line.me/2010906803-FMDYktUN" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">預約這堂課</a><button class="btn sec" id="btnScore">看成績</button></div></div>
 </div>
+<div class="ov" id="ovVote" hidden><h1>停電的時候，山上那雙大眼睛是誰？</h1>
+  <p class="vq" id="vSub">點一下你覺得是誰，他就會往前跑！</p>
+  <div class="vrace" id="vRace" aria-label="全店投票進度"></div>
+  <div class="vmsg" id="vMsg" role="status"></div>
+  <div class="vclues" id="vClues"></div>
+  <button class="btn" id="btnVoteDone">看成績</button></div>
 <div class="ov" id="ovEnd" hidden><h1 id="eT">聖誕夜送完了！</h1>
   <div class="stat" id="eStat"></div>
   <div class="who" id="eWho"></div>
   <div id="eAch" class="ach"></div>
+  <div id="eRank"></div>
   <button class="btn" id="btnAgain">再玩一次</button><a class="btn sec" id="btnBook" href="https://liff.line.me/2010906803-FMDYktUN" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">預約聖誕小鎮相框課</a><button class="btn sec" id="btnMenu">回到選單</button></div>
 <div id="ovDraw" hidden>
 <section class="scr" id="dDraw">
@@ -605,7 +652,7 @@ function buildRun(){while(runG.children.length)runG.remove(runG.children[0]);RH=
   for(let zz=zmax;zz>zmin;){const r=Math.random();if(r<.55){sideHouse(rnd(10.2,12.5),zz,-Math.PI/2);zz-=rnd(4.5,8)}else{sideTree(rnd(9.2,13),zz,rnd(.7,2));if(Math.random()<.5)sideTree(rnd(9.5,13),zz-1.6,rnd(.6,1.4));zz-=rnd(3,5)}}
   for(let zz=zmax-2;zz>zmin;){const r=Math.random();if(r<.4){sideHouse(-rnd(8,11),zz,Math.PI/2);zz-=rnd(6,10)}else{sideTree(-rnd(3.8,7.5),zz,rnd(.6,2.1));if(Math.random()<.4)mound(-rnd(4,7),0,zz-2,rnd(.5,.8),runG);zz-=rnd(3.5,6)}}
   for(let zz=zmax;zz>zmin;zz-=rnd(6,10))sideTree(-rnd(12,18),zz,rnd(1.2,2.4));
-  G.runEndZ=LAST_Z1;G.runStartZ=RH[0].z0-1;
+  G.runEndZ=LAST_Z1;G.runStartZ=RH[0].z0-1;addClues();
   const bd=getBest().d;G.bestD=bd;G.bestFlagZ=null;if(bd>40&&G.runStartZ-bd>LAST_Z1+20){const fz=G.runStartZ-bd,fg=new THREE.Group(),fh=houseAt(fz);fg.position.set(-1.1,fh?fh.top:0,fz);
     mesh(new THREE.CylinderGeometry(.05,.05,2.6,6),toon('#f3ead9'),0,1.3,0,fg);mesh(new THREE.BoxGeometry(.05,.6,.9),toon('#e7a956'),0,2.25,-.45,fg);const lb=label('你的最佳','#8a6a1a',2.4);lb.position.set(0,3.2,0);fg.add(lb);runG.add(fg);G.bestFlagZ=fz}}
 function addItem(z,y,v){const g=v>1?giftMesh(true):giftMesh(false,stackCols[(Math.random()*5)|0]);g.position.set(0,y,z);if(v>1){g.scale.setScalar(1.35);g.add(glowS('#ffe9a0',2.2))}runG.add(g);ITEMS.push({g,z,y,v,got:false})}
@@ -647,6 +694,7 @@ const sledM=new THREE.Group();hero.add(sledM);mesh(new THREE.BoxGeometry(1.7,.45
 function addPower(z,y,kind){const g=kind==='mag'?makeMag():kind==='star'?makeStar():makeSledIcon();g.position.set(0,y,z);g.scale.setScalar(1.15);runG.add(g);ITEMS.push({g,z,y,v:0,kind,got:false})}
 function addDrop(z,kind,ty){const g=kind==='bomb'?makeBomb():makeBig();g.position.set(0,santa.position.y,z);runG.add(g);ITEMS.push({g,z,y:santa.position.y,v:kind==='big'?5:0,kind,got:false,fall:{ty}})}
 function collect(it){it.got=true;runG.remove(it.g);const p=new THREE.Vector3(0,C.y+1.9,C.z);
+  if(it.kind==='clue'){const nw=clueGet(it.clue.id);G.clues=(G.clues||0)+1;pop(p,'🔍 發現線索：'+it.clue.t,'gold');if(nw)say('🔍 線索：'+it.clue.t+'\n'+it.clue.s,2600);beep(1040,.18,'triangle',.06);setTimeout(()=>beep(1320,.18,'triangle',.05),140);return}
   if(it.kind==='mag'){C.mag=6;pop(p,'🧲 磁鐵！禮物自己飛過來','gold');beep(700,.25,'triangle',.06);return}
   if(it.kind==='star'){C.star=6;pop(p,'⭐ 無敵星星！撞到也不怕','gold');beep(990,.3,'triangle',.06);return}
   if(it.kind==='sled'){C.sled=4.5;sledM.visible=true;pop(p,'🛷 坐雪橇飛過去！','gold');beep(620,.3,'triangle',.06);return}
@@ -1066,6 +1114,9 @@ function buildBO(){BO_UNITS=[];const zF=-46,zN=-2.6;
     const wm=new THREE.MeshBasicMaterial({color:0xfff1b8,fog:false,transparent:true,opacity:0}),pm=new THREE.MeshBasicMaterial({color:0x1a1206,fog:false,transparent:true,opacity:0});
     const w=mesh(new THREE.SphereGeometry(2.6,24,16),wm,0,0,0,e);w.scale.set(1,.72,.5);const p=mesh(new THREE.SphereGeometry(1.15,18,12),pm,d*-.35,-.15,1.1,e);p.scale.set(1,1.1,.5);
     const gl=glowS('#ffe49a',13);gl.material.opacity=0;gl.material.fog=false;e.add(gl);bigEyes.userData.eyes.push({e,wm,pm,gl})});
+  /* 線索 4：大眼睛上面隱約有一對粉紅色尖尖的影子（角） */
+  const hm=new THREE.MeshBasicMaterial({color:0xf3a7ba,fog:false,transparent:true,opacity:0});bigEyes.userData.horn=hm;
+  [-1,1].forEach(d=>{const h=mesh(new THREE.ConeGeometry(1.6,5.5,10),hm,2+d*6.8,27.5,9,bigEyes);h.rotation.z=-d*.35});
   bigEyes.visible=false}
 function lightsOn(){if(!BO_UNITS)return;BO_UNITS.forEach(u=>u.parts.forEach(p=>{if(p.userData.v0!==undefined){p.visible=p.userData.v0;delete p.userData.v0}}));if(decoG)decoG.traverse(m=>{if(m.isMesh)m.visible=true});LIGHTS.forEach(o=>o.l.intensity=o.i);scene.background.set(0x1a2448);scene.fog.color.set(0x1a2448);bigEyes.visible=false}
 function startBlackout(){if(G.bo)return;if(!BO_UNITS)buildBO();BO_UNITS.forEach(u=>u.parts.forEach(p=>{if(p.userData.v0===undefined)p.userData.v0=p.visible}));const deco=decoG&&decoG.visible?litParts(decoG).concat(decoG.children.filter(m=>m.isMesh&&m.geometry.type==='SphereGeometry')):[];
@@ -1079,9 +1130,9 @@ function boFrame(dt){const B=G.bo;B.t+=dt;const t=B.t;let done=0;
   const ck=ease(Math.min(1,t/3));cam.position.lerpVectors(B.cam0,new THREE.Vector3(0,LAST_TOP+4.6,LAST_Z1+9.2),ck);cam.lookAt(new THREE.Vector3().lerpVectors(B.look0,new THREE.Vector3(0,5.5,-40),ck));
   if(!B.dark&&t>B.end){B.dark=true;say('',10)}
   const et=t-B.end-1;if(et>0){const a=Math.min(1,et/1.4);bigEyes.userData.eyes.forEach(o=>{o.wm.opacity=a;o.pm.opacity=a;o.gl.material.opacity=a*.55;
-      const bl=et>2.4&&et<2.62||et>3.2&&et<3.42;o.e.scale.y=bl?.1:1.3;o.e.children[1].position.x=Math.sin(et*.8)*.5})}
-  if(et>1&&!B.ask){B.ask=true;$('#say').style.whiteSpace='pre-line';say('……那個大眼睛是誰？',4200);beep(70,1.2,'sine',.08)}
-  if(et>5.2&&!B.fin){B.fin=true;say('',10);if(G.preview){phase='menu';$('#ovStart').hidden=false;$('.hud').hidden=true;return}showResults()}}
+      const bl=et>2.4&&et<2.62||et>3.2&&et<3.42;if(bigEyes.userData.horn)bigEyes.userData.horn.opacity=Math.max(0,Math.sin(Math.min(1,Math.max(0,(et-.8)/2.2))*Math.PI))*.55;o.e.scale.y=bl?.1:1.3;o.e.children[1].position.x=Math.sin(et*.8)*.5})}
+  if(et>1&&!B.ask){B.ask=true;if(!G.preview&&clueGet('horn'))setTimeout(()=>pop(new THREE.Vector3(0,LAST_TOP+3,LAST_Z1),'🔍 發現線索：粉紅色、尖尖的影子','gold'),1600);$('#say').style.whiteSpace='pre-line';say('……那個大眼睛是誰？',4200);beep(70,1.2,'sine',.08)}
+  if(et>5.2&&!B.fin){B.fin=true;say('',10);if(G.preview){phase='menu';$('#ovStart').hidden=false;$('.hud').hidden=true;return}showVote()}}
 function showEnd(){if(phase==='end')return;phase='end';
   if(G.ach&&G.ach.length&&!G.preview){const O=$('#ovBook'),L=$('#bookLights');L.innerHTML='';O.className='';O.hidden=false;
     setTimeout(()=>O.classList.add('closed'),1300);
@@ -1096,7 +1147,7 @@ function showResults(){$('#ovBook').hidden=true;
     rows.map(r=>'<span>'+r[0]+'</span><b>'+r[1]+'</b>').join('');
   const w=$('#eWho');w.innerHTML='';const got=Object.entries(G.got).sort((a,b)=>b[1]-a[1]);if(!got.length)w.innerHTML='<span>這次沒有送進任何一家</span>';
   got.forEach(([n,c])=>{const s=document.createElement('span');s.textContent=n+' ×'+c;w.appendChild(s)});
-  $('#eAch').textContent=(G.ach&&G.ach.length)?G.ach.join('　'):'這次一顆都沒投進去，下次投進煙囪鼠鼠就會出來跳舞';$('#ovEnd').hidden=false}
+  $('#eAch').textContent=(G.ach&&G.ach.length)?G.ach.join('　'):'這次一顆都沒投進去，下次投進煙囪鼠鼠就會出來跳舞';$('#ovEnd').hidden=false;xtSendScore()}
 
 /* ───────── 畫角色（從 gift-demo.html 搬過來）：畫完評 C/B/A/S，決定出發背幾份禮物、丟禮物輔助 ───────── */
 (function(){
@@ -1270,7 +1321,7 @@ window.DRAW={open(cb){CB=cb;$('#ovDraw').hidden=false;show('#dDraw');requestAnim
 function resetTown(){lightsOn();$('.hud').hidden=false;if(towerStar)towerStar.children[1].scale.setScalar(1.8);HOUSES.forEach(h=>{clearMouse(h);h.hop=0});projs.forEach(p=>scene.remove(p.m));projs.length=0;DANCERS.forEach(d=>scene.remove(d.g));DANCERS.length=0;if(typeof yetiEyes!=='undefined'&&yetiEyes)yetiEyes.visible=false;if(typeof frogBox!=='undefined'&&frogBox)frogBox.visible=false;if(typeof decoG!=='undefined'&&decoG)decoG.visible=false;if(frog.userData.P)frog.userData.P.rotation.z=0;
   TANKS.forEach(t=>{t.full=false;t.lb.visible=true;t.fishes.forEach(o=>o.f.visible=false)});tongue.visible=false;if(frog.parent!==townG){scene.remove(frog);townG.add(frog)}frog.scale.setScalar(1.4);frog.rotation.set(0,0,0);frog.userData.st='hide';frogTo(SPOTS[0]);
   if(crowS.carry){scene.remove(crowS.carry);crowS.carry=null}crow.visible=false;crowS.on=false}
-function start(){G={gifts:LVD[lv].g,picked:0,lost:0,falls:0,stomp:0,bump:0,hits:0,curveHits:0,score:0,got:{},thrown:0,stolen:0,bounced:0,crowed:0,tank:false,wind:0,windT:7,mouseT:3,frogT:2,endT:0,mode:null,arrived:false};
+function start(){$('#ovVote').hidden=true;G={xtSent:false,gifts:LVD[lv].g,picked:0,lost:0,falls:0,stomp:0,bump:0,hits:0,curveHits:0,score:0,got:{},thrown:0,stolen:0,bounced:0,crowed:0,tank:false,wind:0,windT:7,mouseT:3,frogT:2,endT:0,mode:null,arrived:false};
   resetTown();buildRun();setHeroArt();updStack();shadow.visible=true;
   if(lastLabel)lastLabel.visible=true;stack.scale.setScalar(1);if(heroS)heroSc(1.5);
   C.mag=C.star=C.sled=0;sledM.visible=false;santa.visible=false;santa.scale.setScalar(1.7);raid=null;G.raidT=20;C.lastH=null;C.stumble=0;C.hist=[];PALS.forEach(o=>{if(o.m.parent)o.m.parent.remove(o.m)});PALS.length=0;LOSTP.length=0;['gabi','kabu','moka'].forEach(addPal);C.z=G.runStartZ;C.y=3.2;C.vy=0;C.j=0;C.st='run';C.camY=3.2;C.sp=SPEED0;runG.visible=true;hero.visible=true;hand.visible=false;
@@ -1323,6 +1374,73 @@ gl.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passiv
 gl.addEventListener('pointercancel',()=>{pd=null;hideAim();handGlow.visible=false;hand.position.copy(START)});
 addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();jump()}});
 
+
+/* ═══════ 2026-11-29 大熊：線索、「大眼睛是誰？」投票賽跑、排行榜（伺服器 otto2-notify 的 /xt/*）═══════
+   線索：跑屋頂時撿（薄荷綠的毛 70 公尺、薑餅 190、小金星 320、超大毛毛腳印 700 要跑很遠才有），停電時看到粉紅尖尖的影子自動拿到；
+         撿過的存在這支手機（xt-clues），下一局還在。
+   投票：停電、大眼睛出現後跳出來，五位聖誕角色選一位，可以改票；12/15 第二關公布答案。沒從 LINE 打開只能看、不能投。
+   排行榜：每局成績送伺服器，分「今天」「全部」，名字旁邊放你畫的角色。沒從 LINE 打開就不記錄。 */
+const NOTIFY_URL='https://otto2-notify-production.up.railway.app',LIFF_ID='2010906803-FMDYktUN';
+let upTok='';try{upTok=sessionStorage.getItem('otto2-liff-tk')||''}catch(_){}
+let liffReady=null;
+function liffInit(){if(!liffReady)liffReady=(async()=>{try{if(!window.liff)return false;await Promise.race([liff.init({liffId:LIFF_ID}),new Promise((_,no)=>setTimeout(()=>no(),6000))]);return true}catch(_){return false}})();return liffReady}
+async function getTok(){if(upTok)return upTok;if(await liffInit()&&liff.isLoggedIn())upTok=liff.getAccessToken()||'';return upTok}
+async function xtCall(path,body){const r=await fetch(NOTIFY_URL+path,body?{method:'POST',body:JSON.stringify(body)}:{});const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.error)||'連不到伺服器');return j}
+const xEsc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CLUES=[
+  {id:'fur',ic:'🧶',d:70,t:'煙囪上勾到一撮薄荷綠的毛',s:'咦，五個人身上都有薄荷綠……'},
+  {id:'cookie',ic:'🍪',d:190,t:'屋頂上掉了一塊薑餅',s:'可是薑餅一口都沒被咬過。'},
+  {id:'star',ic:'⭐',d:320,t:'雪地上有一顆小金星',s:'但金星旁邊的雪很平，沒人站過。'},
+  {id:'horn',ic:'🔺',d:0,t:'停電那一刻，看到粉紅色、尖尖的影子',s:'是皇冠？還是……角？'},
+  {id:'foot',ic:'🐾',d:700,t:'雪地上有超大、毛毛的腳印',s:'比鼠鼠的腳大好幾十倍！'}];
+const CLUE_KEY='xt-clues';
+function cluesGot(){try{return JSON.parse(localStorage.getItem(CLUE_KEY))||{}}catch(_){return{}}}
+function clueGet(id){const g=cluesGot(),nw=!g[id];g[id]=1;try{localStorage.setItem(CLUE_KEY,JSON.stringify(g))}catch(_){}return nw}
+function clueSprite(ic){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#fff7dc';x.strokeStyle='#e7a956';x.lineWidth=8;x.beginPath();x.arc(64,64,54,0,7);x.fill();x.stroke();
+  x.font='62px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ic,64,70);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));sp.scale.set(1.05,1.05,1);return sp}
+function addClues(){CLUES.forEach(c=>{if(!c.d)return;const z0=G.runStartZ-c.d;if(z0<LAST_Z1+12)return;
+  let H=houseAt(z0);if(!H)H=RH.filter(h=>!h.last).reduce((a,h)=>Math.abs(h.z0-z0)<Math.abs(a.z0-z0)?h:a,RH[1]);
+  const z=H.z0-Math.min(1.6,H.L*.25),g=new THREE.Group();const gw=glowS('#9ff5d2',2.2);g.add(gw);g.add(clueSprite(c.ic));g.position.set(0,H.top+1,z);runG.add(g);
+  ITEMS.push({g,z,y:H.top+1,v:0,kind:'clue',clue:c,got:false})})}
+/* ── 投票賽跑 ── */
+const VCH=[{id:'baker',nm:'薑餅烘焙師'},{id:'giftelf',nm:'禮物精靈'},{id:'yeti',nm:'薄荷雪怪'},{id:'paintelf',nm:'彩繪精靈'},{id:'queen',nm:'粉雪女王'}];
+let XT=null,vMine=null,vBusy=false;
+function vDraw(moved){const R=$('#vRace');if(!R.children.length)VCH.forEach(c=>{const d=document.createElement('div');d.className='vlane';d.id='vl-'+c.id;
+    d.innerHTML='<button type="button" class="vtrack" aria-label="投給'+c.nm+'"><span class="vname">'+c.nm+'</span><span class="vbar"><span class="vfill"></span></span><span class="vflag"></span><span class="vrun"><img alt="" src="vote/'+c.id+'-side.webp"></span></button><div class="vpct"><span class="p">–</span><small class="n"></small></div>';
+    d.querySelector('button').onclick=()=>vVote(c);R.appendChild(d)});
+  const T=(XT&&XT.tally)||{},tot=VCH.reduce((s,c)=>s+(T[c.id]||0),0),mx=Math.max(1,...VCH.map(c=>T[c.id]||0)),rev=XT&&XT.revealed;
+  VCH.forEach(c=>{const d=$('#vl-'+c.id),n=T[c.id]||0,pos=tot?n/mx:.04;d.querySelector('.vfill').style.width=(pos*100)+'%';d.querySelector('.vrun').style.left='calc('+pos+' * (100% - 84px) + 22px)';
+    d.querySelector('.p').textContent=tot?Math.round(n/tot*100)+'%':'–';d.querySelector('.n').textContent=tot?n+' 票':'';d.classList.toggle('mine',vMine===c.id);d.classList.toggle('ans',!!rev&&XT.answer===c.id);d.querySelector('button').disabled=!!rev;
+    if(c.id===moved){d.classList.add('go');setTimeout(()=>d.classList.remove('go'),1300)}})}
+function vClues(){const g=cluesGot();$('#vClues').innerHTML='<b style="color:#ffe2a6;font-size:14px">你找到的線索 '+CLUES.filter(c=>g[c.id]).length+' / '+CLUES.length+'</b>'+
+  CLUES.map(c=>g[c.id]?'<div class="vclue"><span class="ic" aria-hidden="true">'+c.ic+'</span><div><b>'+c.t+'</b><br>'+c.s+'</div></div>':'<div class="vclue lock"><span class="ic" aria-hidden="true">🔒</span><div>還沒找到'+(c.id==='foot'?'（要跑很遠才找得到）':'')+'</div></div>').join('')}
+async function vVote(c){if(vBusy||(XT&&XT.revealed)||vMine===c.id)return;const tok=await getTok();
+  if(!tok){$('#vMsg').textContent='要從 LINE 打開才能投票喔（現在只能看大家的投票）';return}
+  vBusy=true;$('#vMsg').textContent='投票中…';
+  try{XT=await xtCall('/xt/vote',{accessToken:tok,pick:c.id});vMine=c.id;vDraw(c.id);$('#vMsg').textContent='你投給了「'+c.nm+'」，12/15 前都可以改';}
+  catch(e){$('#vMsg').textContent='沒投成功：'+e.message}finally{vBusy=false}}
+async function showVote(){phase='vote';$('#ovVote').hidden=false;vClues();vDraw();$('#vMsg').textContent='讀取大家的投票…';
+  try{const tok=await getTok();XT=tok?await xtCall('/xt/me',{accessToken:tok}):await xtCall('/xt/state');vMine=XT.my&&XT.my.p||null;vDraw();
+    if(XT.revealed){const a=VCH.find(c=>c.id===XT.answer);$('#vSub').textContent='答案揭曉：是「'+(a?a.nm:'')+'」！';$('#vMsg').textContent=XT.my?(XT.my.right?'🎉 你猜對了！':'你猜的是「'+(VCH.find(c=>c.id===XT.my.p)||{}).nm+'」，下次再猜猜看'):''}
+    else $('#vMsg').textContent=(XT.voters?'全店已經有 '+XT.voters+' 人投票':'還沒有人投票，你來當第一個！')+(vMine?'；你投給了「'+(VCH.find(c=>c.id===vMine)||{}).nm+'」':'')+(tok?'':'（從 LINE 打開才能投票）')}
+  catch(e){$('#vMsg').textContent=tokMsg(e)}}
+function tokMsg(e){return '現在連不到伺服器，投票和排行榜等一下再看（'+e.message+'）'}
+$('#btnVoteDone').onclick=()=>{$('#ovVote').hidden=true;showResults()};
+/* ── 成績、排行榜 ── */
+let rkTab='today',RK=null;
+function charThumb(){try{if(!MYART)return'';const h=160,w=Math.max(8,Math.round(MYART.width*h/MYART.height)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(MYART,0,0,w,h);return c.toDataURL('image/png')}catch(_){return''}}
+function rkDraw(){const E=$('#eRank');if(!RK){E.innerHTML='';return}const b=RK[rkTab]||{top:[],me:0};
+  E.innerHTML='<div class="rkTabs"><button type="button" data-t="today" aria-pressed="'+(rkTab==='today')+'">今天排行</button><button type="button" data-t="all" aria-pressed="'+(rkTab==='all')+'">全部排行</button></div>'+
+    (b.top.length?'<ol class="rkList">'+b.top.map((x,i)=>'<li'+(x.me?' class="me"':'')+'><span>'+(i+1)+'</span>'+(x.ch?'<img alt="" src="'+xEsc(x.ch)+'">':'<span></span>')+'<span>'+xEsc(x.n)+'</span><em>'+x.s+'</em></li>').join('')+'</ol>':'<p class="rkNote">還沒有人上榜</p>')+
+    '<p class="rkNote">'+(RK.note||(b.me?'你現在第 '+b.me+' 名':''))+'</p>';
+  E.querySelectorAll('.rkTabs button').forEach(x=>x.onclick=()=>{rkTab=x.dataset.t;rkDraw()})}
+async function xtSendScore(){if(G.preview||G.xtSent)return;G.xtSent=true;RK=null;$('#eRank').innerHTML='<p class="rkNote">排行榜讀取中…</p>';
+  try{const tok=await getTok();
+    if(!tok){RK=await xtCall('/xt/state');RK.note='從 LINE 打開玩，成績才會上排行榜';rkDraw();return}
+    RK=await xtCall('/xt/end',{accessToken:tok,sec:Math.floor(G.runT||0),dist:G.runD||0,small:G.small||0,mult:G.mult||1,char:charThumb()});
+    if(RK.bad)RK.note='這局成績怪怪的，沒有記錄';else if(RK.newBest)RK.note='🎉 刷新你的最高分！'+(RK.all.me?'全部排行第 '+RK.all.me+' 名':'');rkDraw()}
+  catch(e){RK=null;$('#eRank').innerHTML='<p class="rkNote">'+xEsc(tokMsg(e))+'</p>'}}
 /* ───────── 主迴圈 ───────── */
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;if(phase==='throw'||phase==='pick'){setTownFov();cam.position.copy(TCAM.p);cam.lookAt(TCAM.l)}else cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
