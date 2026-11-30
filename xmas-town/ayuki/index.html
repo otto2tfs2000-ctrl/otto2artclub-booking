@@ -488,7 +488,7 @@ function drawUI(){U.setTransform(DPR,0,0,DPR,0,0);U.clearRect(0,0,W,H);const t=A
   const got=A.caught-(A.fly?1:0);for(let k=0;k<3;k++)bulb(hx+62+k*24,39,k<got);
   U.textAlign='right';U.font='bold 16px '+FONT;U.fillStyle=A.time<10?'#ff8b84':'#ffe2a6';U.fillText('剩 '+Math.ceil(A.time)+' 秒',hx+hw-14,37);
   if(A.msgT>0)banner(A.msg,112,Math.min(1,A.msgT*2));
-  hint(A.state==='sit'?'阿雪不跑了，接下來坐在他頭上一起去修電！':A.state==='timeup'?'時間到，再試一次':A.time>TIME-5?'手指滑動快速移動村子，停下來手電筒就會亮；點一下照那裡':(A.round===1?HINTS1:A.round===2?HINTS2:HINTS)[Math.floor(A.T/5)%(A.round===1?HINTS1:A.round===2?HINTS2:HINTS).length])}
+  hint(A.state==='sit'?'阿雪不跑了，接下來坐在他頭上一起去修電！':A.state==='timeup'?'時間到，再試一次':A.time>TIME-5?'左右滑移動村子、上下滑移動手電筒；點一下照那裡':(A.round===1?HINTS1:A.round===2?HINTS2:HINTS)[Math.floor(A.T/5)%(A.round===1?HINTS1:A.round===2?HINTS2:HINTS).length])}
 
 /* ───────── 每一幀 ───────── */
 function wobble(p,r){HOUSES.forEach(h=>{if(h.wob<.25&&Math.hypot(h.x-p.x,h.z-p.z)<r+h.w*.5){h.wob=1;snowPuff(h.x,h.y+h.top,h.z,14)}});
@@ -537,7 +537,9 @@ function step(dt){if(MODE==='p2'){stepP2(dt);return}A.T+=dt;A.idle+=dt;A.msgT=Ma
     if(T){A.camX=lerp(A.camX,clamp(T.x,-CAMX,CAMX),dt*(A.ys==='run'?4:1.4));setCamX(A.camX);const s=toScreen(T);A.tx=s.x+Math.sin(A.T*2)*4;A.ty=s.y}
     else{A.tx=W/2+Math.cos(A.T*.7)*W*.25;A.ty=H*.5+Math.sin(A.T)*H*.1}}
   else if(!DRAG){/* 2026-11-30 大熊：手指滑動＝快速拖著村子走（放手還會滑一小段），停下來手電筒才亮 */A.camX+=A.vx*dt;A.vx*=Math.exp(-dt*3.2);if(Math.abs(A.vx)<.4&&A.pan){A.pan=false}}
-  A.bf=lerp(A.bf===undefined?1:A.bf,(DRAG&&DRAG.moved>12)||Math.abs(A.vx)>1.2?.08:1,Math.min(1,dt*8));
+  else A.vx*=Math.exp(-dt*10);   /* 手指按著不動，村子就停，手電筒馬上亮 */
+  /* 2026-11-30 晚 大熊：手電筒要自由一點 → 只有村子左右拖得很快的時候才暗，上下移手電筒、慢慢拖都亮著 */
+  A.bf=lerp(A.bf===undefined?1:A.bf,Math.abs(A.vx)>3.5?.15:1,Math.min(1,dt*8));
   A.camX=clamp(A.camX,-CAMX,CAMX);setCamX(A.camX);
   const k=DEMO&&A.idle>3?(A.ys==='run'&&!A.run.escape?16:3):18;A.px=lerp(A.px,A.tx,dt*k);A.py=lerp(A.py,A.ty,dt*k);
   V2.set(A.px/W*2-1,-(A.py/H)*2+1);ray.setFromCamera(V2,cam);const hit=ray.intersectObjects(PROX.concat([GROUND]),false)[0];
@@ -1073,13 +1075,15 @@ boot();
 let DRAG=null,lastDt=.016;
 gl.addEventListener('pointerdown',e=>{if(!BOOTED)return;try{gl.setPointerCapture(e.pointerId)}catch(_){}if(MODE==='p2'){p2Down(e);return}
   DRAG={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:0};A.idle=0;A.touched=true;A.vx=0});
-/* 2026-11-30 大熊：手指滑動＝快速拖著村子左右走（手電筒先暗），停下來或放開＝手電筒亮在畫面中間的準星，點一下＝照那裡。電腦滑鼠不按的時候，手電筒跟著滑鼠 */
+/* 2026-11-30 大熊：手指左右滑＝拖著村子走，上下滑＝手電筒往上、往下移（同時斜著滑兩個一起動）；放開後手電筒留在原地不跳回中間；點一下＝照那裡。電腦滑鼠不按的時候，手電筒跟著滑鼠 */
 gl.addEventListener('pointermove',e=>{if(!BOOTED)return;if(MODE==='p2'){p2Move(e);return}const mouse=e.pointerType==='mouse';A.idle=0;
   if(DRAG){const dx=e.clientX-DRAG.x,dy=e.clientY-DRAG.y;DRAG.x=e.clientX;DRAG.y=e.clientY;DRAG.moved+=Math.abs(dx)+Math.abs(dy);if(DRAG.moved<12)return;
-    const k=30/W;A.camX=clamp(A.camX-dx*k,-CAMX,CAMX);A.vx=lerp(A.vx,-dx*k/Math.max(.008,lastDt),.45);A.tx=W/2;A.ty=H*.5}
+    const k=30/W;A.camX=clamp(A.camX-dx*k,-CAMX,CAMX);A.vx=lerp(A.vx,-dx*k/Math.max(.008,lastDt),.45);
+    A.ty=clamp((A.ty===undefined?H*.5:A.ty)+dy*1.4,H*.12,H*.9);   /* 上下滑：手電筒跟著手指上下，動得比手指多一點，小朋友不用滑很長 */
+    if(A.tx===undefined)A.tx=W/2}
   else if(mouse){A.touched=true;A.tx=e.clientX;A.ty=e.clientY}});
 ['pointerup','pointercancel'].forEach(n=>gl.addEventListener(n,e=>{const d=DRAG;DRAG=null;if(!BOOTED)return;if(MODE==='p2'){p2Up(e);return}
-  if(!A||!d)return;if(d.moved<12){A.vx=0;A.tx=e.clientX;A.ty=clamp(e.clientY,H*.12,H*.9)}else{A.tx=W/2;A.ty=H*.5}}));
+  if(!A||!d)return;if(d.moved<12){A.vx=0;A.tx=e.clientX;A.ty=clamp(e.clientY,H*.12,H*.9)}}));   /* 滑完放開：手電筒留在原地 */
 $('#again').onclick=()=>{if(!BOOTED)return;if(MODE==='p2'){enterP2();B.idle=0}else{reset();A.idle=0}};
 /* 2026-11-29 背景音樂（bgm.js 原創小曲）：找阿雪〈誰在房子後面〉、修燈串〈拖著禮物去修燈〉、結局 We Wish You a Merry Christmas（電回來、大樹亮了才開始）。右上角按鈕可以關 */
 let AC=null,MUSIC_ON=(()=>{try{return localStorage.getItem('ayuki-music')!=='0'}catch(_){return true}})();
