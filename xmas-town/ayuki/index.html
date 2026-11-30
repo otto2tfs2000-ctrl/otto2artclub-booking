@@ -974,6 +974,10 @@ function endTick(dt,T){
   if(e>END_OVER&&DEMO){if(location.hash==='#p2')enterP2();else reset()}}
 /* 結尾影片（大熊做的故事書闔上）：播完或點一下就看成績 */
 function playEndVideo(){const box=document.getElementById('endVid'),v=box&&box.querySelector&&box.querySelector('video');if(!v||DEMO){B.vidDone=true;showAyRank();return}
+  /* 12-01 網址加 ?debug=1：影片左上角即時顯示播放狀態（手機上影片沒播完時截圖用） */
+  if(/[?&]debug=1/.test(location.search)&&!box.querySelector('pre')){const d=document.createElement('pre'),ev=[];d.style.cssText='position:absolute;left:6px;top:6px;z-index:9;margin:0;font:11px/1.35 ui-monospace,monospace;color:#9f9;background:#000c;padding:6px;border-radius:6px;pointer-events:none;white-space:pre-wrap;max-width:70%';box.appendChild(d);
+    ['loadstart','loadeddata','canplay','canplaythrough','play','playing','waiting','stalled','pause','suspend','error','ended','emptied','abort'].forEach(k=>v.addEventListener(k,()=>{ev.push(k+'@'+v.currentTime.toFixed(1));if(ev.length>12)ev.shift()}));
+    setInterval(()=>{const b=v.buffered;d.textContent='結尾影片 1080p\nreadyState '+v.readyState+' network '+v.networkState+'\ntime '+v.currentTime.toFixed(1)+' / '+(v.duration||0).toFixed(1)+'\npaused '+v.paused+' muted '+v.muted+'\nbuffered '+(b.length?b.end(b.length-1).toFixed(1):'無')+'\nerror '+(v.error?v.error.code:'無')+'\n'+ev.join('\n')},500)}
   B.vidOn=true;box.hidden=false;try{v.currentTime=0}catch(_){}v.muted=false;v.play().catch(()=>{v.muted=true;document.getElementById('endSnd').hidden=false;v.play().catch(()=>{})});
   const snd=document.getElementById('endSnd');snd.hidden=!v.muted;snd.onclick=e=>{e.stopPropagation();v.muted=false;snd.hidden=true;v.play().catch(()=>{})};
   v.onvolumechange=()=>{snd.hidden=!v.muted};
@@ -1220,13 +1224,16 @@ function bgmTick(){if(!window.OttoBGM||!BOOTED)return;let id=null;
   else if(MODE==='p2'&&B)id=B.state==='walk'?'ayFix':B.state==='end'&&B.end>3&&!B.vidOn?'ayEnd':null;
   OttoBGM.update(id,MUSIC_ON&&!!id,!!(MODE==='p2'&&B&&B.vUntil&&AC&&AC.currentTime<B.vUntil+.3))}
 let last=0;function loop(ts){const dt=last?Math.min(.05,(ts-last)/1000):.016;last=ts;lastDt=dt;try{bgmTick()}catch(_){}
-  if(BOOTED&&A){try{step(dt);R.render(scene,cam);if(MODE==='p2')drawUI2();else drawUI()}catch(e){console.error(e)}}
+  if(BOOTED&&A){try{step(dt);if(!(MODE==='p2'&&B&&B.vidOn)){R.render(scene,cam);if(MODE==='p2')drawUI2();else drawUI()}}catch(e){console.error(e)}}   /* 12-01 結尾影片播放時不畫 3D：手機才跑得動 1080p 影片，不會中途卡住 */
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 /* 12-01 不小心從邊緣滑到「回上一頁」不會直接離開遊戲：第一次留在原地並提醒，2.5 秒內再滑一次才真的離開 */
 (function(){try{history.pushState({ayg:1},'')}catch(_){return}let warned=0;
   addEventListener('popstate',()=>{const now=Date.now();if(now-warned<2500){history.back();return}warned=now;try{history.pushState({ayg:1},'')}catch(_){}
     const m='要離開遊戲嗎？再滑一次返回就離開';if(MODE==='p2'&&B){B.msg=m;B.msgT=2.4}else if(A){A.msg=m;A.msgT=2.4}})})();
+/* 12-01 網址加 ?endtest=1：左上角出現「直接測結局」，一按就把燈串全接好、插上插座，直接看結局（在 LINE 上測結局用，不用整關玩完） */
+if(/[?&]endtest=1/.test(location.search)){const b=document.createElement('button');b.type='button';b.textContent='🎬 直接測結局';b.style.cssText='position:fixed;left:12px;top:calc(76px + env(safe-area-inset-top,0px));z-index:70;font:800 15px "PingFang TC",sans-serif;padding:10px 14px;border-radius:999px;border:2px solid #ffe08a;background:#0b1026e6;color:#ffe08a';
+  b.onclick=()=>{if(!BOOTED)return;b.remove();if(MODE!=='p2')enterP2();TS.forEach(t=>{if(!t.fixed)fixString(t)});SOCKS[0].done=true;SOCKS[1].done=false;B.pos.set(SOCKS[1].p.x,0,SOCKS[1].p.z);plugIn()};document.body.appendChild(b)}
 window.__g={FISHES,SNOWF,dropFish,ayScore,ayRankDraw,endNow(){TS.forEach(t=>{if(!t.fixed)fixString(t)});SOCKS[0].done=true;SOCKS[1].done=false;B.pos.set(SOCKS[1].p.x,0,SOCKS[1].p.z);plugIn()},get XTREES(){return XTREES},get FROG(){return FROG},VILL,get A(){return A},get B(){return B},TS,GIFTS,STACKS,MICE,HOUSES_:HOUSES,BIGTREE,get MODE(){return MODE},enterP2,HOUSES,TREES,get HIDES(){return HIDES},get DECOYS(){return DECOYS},toScreen,visible,setCamX,cam,dropGift,takeBack,CPOOL};
 })();
 </script>
