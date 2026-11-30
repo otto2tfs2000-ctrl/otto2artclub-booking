@@ -422,7 +422,7 @@ const L2LOCK=(()=>{const host=location.hostname||'';if(!/github\.io$/.test(host)
 const DEMO=/[?&]demo=1/.test(location.search||'')||!!window.__DEMO;
 /* 12-01 大熊：改成 77 秒要抓 5 次。第 1、2 次找尾巴／腳／角，第 3、4 次他不露線索要跟腳印，第 5 次混在彩色玩偶裡 */
 const NEED=5,STAGES=[0,0,1,1,2];
-const TIME=77,MOVE_EVERY=[9,7,5.5];
+const TIME=77,MOVE_EVERY=[5,4.2,5];   /* 12-01 大熊：一個地方不可以躲超過 5 秒 */
 let A=null;const COARSE=matchMedia('(pointer:coarse)').matches;const ui=$('#ui'),U=ui.getContext('2d');
 function mkDecoy(base){const t=Object.assign({},base,{rev:false,revT:0,ph:Math.random()*3.4,obj:null,pop:0});t.eyes=makeEyes(ECOL[t.k]);t.eyes.position.copy(t.eye);return t}
 function clearAll(){if(!A)return;A.dec.forEach(t=>{scene.remove(t.eyes);if(t.obj)scene.remove(t.obj)});(A.dolls||[]).forEach(d=>scene.remove(d.g));A.dolls=[]}
@@ -485,7 +485,7 @@ function bulb(x,y,on){if(on){const g=U.createRadialGradient(x,y-2,1,x,y-2,16);g.
 function arrow(x,y,dir,a,r){r=r||17;const s=r/17;U.save();U.globalAlpha=a;U.fillStyle='rgba(0,0,0,.45)';U.beginPath();U.arc(x,y,r,0,7);U.fill();U.strokeStyle='rgba(255,226,166,.5)';U.lineWidth=1.5;U.stroke();U.strokeStyle='#ffe2a6';U.lineWidth=3*s;U.lineCap='round';U.lineJoin='round';
   U.beginPath();U.moveTo(x-dir*4*s,y-8*s);U.lineTo(x+dir*5*s,y);U.lineTo(x-dir*4*s,y+8*s);U.stroke();U.restore()}
 const ARX=34,ARR=27,ARY=()=>H*.76;
-const HINTS1=['他不露尾巴了，看雪地上新的腳印','手電筒靠近，他躲的房子會發抖、他會嚇得換地方','趁他跑過去的時候照住他'],HINTS2=['好多阿雪！只有一隻是真的','顏色不一樣的都是玩偶，薄荷綠的才是真的','照錯玩偶會扣 3 秒'];
+const HINTS1=['他一直換地方！看雪地上新的腳印','手電筒靠近，他躲的房子會發抖、他會嚇得換地方','趁他跑過去的時候照住他'],HINTS2=['好多阿雪！只有一隻是真的','顏色不一樣的都是玩偶，薄荷綠的才是真的','照錯玩偶會扣 3 秒'];
 const HINTS=['找晃動的房子、掉下來的雪','牆邊的薄荷綠尾巴、屋頂上的粉紅角，都是他','雪地上的大腳印，會帶你找到他','手電筒靠近時，他躲的房子會發抖','連眨兩下的眼睛也是他','跑來跑去的小毛球，照到也算'];
 function drawUI(){U.setTransform(DPR,0,0,DPR,0,0);U.clearRect(0,0,W,H);const t=A.T;
   if(A.state==='play'&&(A.bf||0)>.5){U.strokeStyle='rgba(255,240,200,'+(.22*(A.bf||1))+')';U.lineWidth=2;U.beginPath();U.arc(A.px,A.py,48,0,7);U.stroke();U.beginPath();U.moveTo(A.px-8,A.py);U.lineTo(A.px+8,A.py);U.moveTo(A.px,A.py-8);U.lineTo(A.px,A.py+8);U.stroke()}
@@ -522,7 +522,7 @@ function step(dt){if(MODE==='p2'){stepP2(dt);return}A.T+=dt;A.idle+=dt;A.msgT=Ma
   /* 阿雪 */
   if(A.ys==='hide'){const hh=A.hide.h,i=A.hide.info;tail.rotation.z=Math.sin(A.T*6)*.3;tail.rotation.x=Math.sin(A.T*3)*.2;hornsCue.position.y=i.horns.y+Math.max(0,Math.sin(A.T*2.2))*.12;
     A.cueT-=dt;
-    if(A.cueT<=0&&A.round!==1){if(A.cue){A.cue=null;tail.visible=hornsCue.visible=peekEyes.visible=false;A.cueT=rnd(.5,1.2)}
+    if(A.cueT<=0){   /* 12-01 跟腳印那兩次也要有線索（尾巴、腳、角、房子晃） */if(A.cue){A.cue=null;tail.visible=hornsCue.visible=peekEyes.visible=false;A.cueT=rnd(.5,1.2)}
       else{const opts=['feet','tail','horns','eyes','feet','sneeze'].filter(o=>o!==A.lastCue),c=opts[Math.floor(Math.random()*opts.length)];A.cue=A.lastCue=c;
         A.cueT=c==='feet'?3.4:c==='tail'?3.2:c==='horns'?2.6:c==='eyes'?2:1.4;
         if(c==='feet'){feetCue.position.copy(i.feet);feetCue.rotation.y=A.hide.h.rot}else if(c==='tail')tail.visible=true;else if(c==='horns')hornsCue.visible=true;
@@ -538,14 +538,16 @@ function step(dt){if(MODE==='p2'){stepP2(dt);return}A.T+=dt;A.idle+=dt;A.msgT=Ma
     if(r.escape&&p<.12){yeti.scale.setScalar(lerp(yeti.scale.x,.3,dt*10))}else yeti.scale.setScalar(.3);
     yeti.position.set(x,gH(x,z)+Math.abs(Math.sin(p*r.d*2.2))*.35,z);yeti.rotation.y=Math.atan2(r.to.x-r.from.x,r.to.z-r.from.z);if(!r.lastF||Math.hypot(x-r.lastF.x,z-r.lastF.z)>.55){r.lastF={x,z};r.fs=-(r.fs||1);footprint(x,z,yeti.rotation.y,r.fs)}
     yeti.userData.feet.forEach((f,i)=>f.position.y=.1+Math.max(0,Math.sin(A.T*18+i*Math.PI))*.15);wobble(yeti.position,1.6);
-    if(p>=1){A.hide=A.nextHide;if(r.escape){A.stage=(A.stage||0)+1;A.round=STAGES[Math.min(A.stage,STAGES.length-1)];A.state='play';const nth='第 '+(A.stage+1)+' 次：';A.msg=nth+(A.round===0?'他換地方躲了，找尾巴、腳、角！':A.round===1?'他學乖了，不露尾巴！跟著腳印，趁他換房子跑的時候照住他':'村子裡多了好多彩色阿雪玩偶，薄荷綠的才是真的！');A.msgT=3.4;A.lockOn=null;A.lock=0}setHide()}}
+    if(p>=1){A.hide=A.nextHide;if(r.escape){A.stage=(A.stage||0)+1;A.round=STAGES[Math.min(A.stage,STAGES.length-1)];A.state='play';const nth='第 '+(A.stage+1)+' 次：';A.msg=nth+(A.round===0?'他換地方躲了，找尾巴、腳、角！':A.round===1?'他跑得更勤了！跟著腳印，趁他換房子跑的時候照住他':'村子裡多了好多彩色阿雪玩偶，薄荷綠的才是真的！');A.msgT=3.4;A.lockOn=null;A.lock=0}setHide()}}
   else if(A.ys==='big'){/* 膨起來變超大 */A.big+=dt;const p=Math.min(1,A.big/.55),s=.45+(2.3-.45)*(1-Math.pow(1-p,3))+Math.sin(p*Math.PI*2)*.25*(1-p);yeti.scale.setScalar(s);
     const b=yeti.userData.body;b.scale.set(.84*(1+.12*Math.sin(A.T*20)*(1-p)),1.2,.74);yeti.userData.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*2.5);
     yeti.userData.eyes.forEach(o=>{o.e.scale.setScalar(1.3);o.p.scale.setScalar(.5)});
     if(A.big>1.9){yeti.userData.eyes.forEach(o=>{o.e.scale.setScalar(1);o.p.scale.setScalar(1)});
       if(A.caught>=NEED){A.ys='sit';A.state='sit';A.st=0;A.msg='抓到 '+NEED+' 次！還剩 '+Math.ceil(A.time)+' 秒';A.msgT=3;if(!DEMO)setTimeout(()=>{if(A.state==='sit'){const c=document.getElementById('storyCard');if(c&&c.querySelector)c.hidden=false}},900)}
       else startRun(pickHide(yeti.position,8,22),true)}}
-  else if(A.ys==='stand'){A.breathT-=dt;if(A.breathT<=0){A.breathT=rnd(1.3,2.3);const p=yeti.position;snowPuff(p.x+Math.sin(yeti.rotation.y)*.3,p.y+.95,p.z+Math.cos(yeti.rotation.y)*.3,8,.3)}yeti.rotation.z=Math.sin(A.T*2.6)*.04}
+  else if(A.ys==='stand'){A.breathT-=dt;if(A.breathT<=0){A.breathT=rnd(1.3,2.3);const p=yeti.position;snowPuff(p.x+Math.sin(yeti.rotation.y)*.3,p.y+.95,p.z+Math.cos(yeti.rotation.y)*.3,8,.3)}yeti.rotation.z=Math.sin(A.T*2.6)*.04;
+    /* 12-01 混在玩偶裡也不能一直站同一個地方：每 5 秒跟一隻玩偶換位置，兩邊都噴雪 */
+    if(A.state==='play'&&A.yt>5){const al=A.dolls.filter(d=>!d.down);A.yt=0;if(al.length){const d=al[Math.floor(Math.random()*al.length)],p=yeti.position.clone(),q=d.g.position.clone();yeti.position.copy(q);d.g.position.copy(p);d.v=p.clone().add(new THREE.Vector3(0,.8,0));snowPuff(p.x,p.y+.6,p.z,18);snowPuff(q.x,q.y+.6,q.z,18)}}}
   else if(A.ys==='sit'){yeti.userData.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*(.3+Math.sin(A.T*3)*.25))}
   HOUSES.forEach(h=>{if(h.wob>0){h.wob=Math.max(0,h.wob-dt*1.3);h.g.rotation.z=Math.sin(A.T*30)*.045*h.wob;h.g.rotation.x=Math.cos(A.T*26)*.02*h.wob}else if(h.g.rotation.z){h.g.rotation.z=0;h.g.rotation.x=0}});
   TREES.forEach(t=>{if(t.wob>0){t.wob=Math.max(0,t.wob-dt*1.2);t.g.rotation.z=Math.sin(A.T*24)*.08*t.wob}});
