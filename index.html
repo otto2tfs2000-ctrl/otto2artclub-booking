@@ -724,7 +724,7 @@ async function initLiff(){
     if(liff.isLoggedIn()){
       const p=await liff.getProfile();
       lineUser={userId:p.userId,displayName:p.displayName};
-      goldCheck();
+      goldCheck();staffCheck();
       /* 2026-11-26 大熊：打開首頁會先閃「查詢點數」那張再跳成會員畫面。
          上次查到的會員資料記在這支手機，一打開先顯示，背景再去伺服器更新。 */
       const mc=memCacheGet();
@@ -1691,12 +1691,17 @@ const XL_OPEN=false;
 /* 2026-11-30 大熊：第一關 12/7 開放（台灣時間 0 點自動解鎖，不用再改 XL_OPEN） */
 const XL_FROM='2026-12-07';
 function xlOpen(){ return XL_OPEN||new Date(Date.now()+8*3600e3).toISOString().slice(0,10)>=XL_FROM||/[?&]xl(=|%3D)1/i.test(location.href) }
+/* 2026-12-01 大熊：工作人員（後台員工名單裡的 LINE 帳號）可以先點小鎮格子測試，連第二關都能玩；客人照開放日期 */
+let isStaff=false;
+async function staffCheck(){ try{ if(!(window.liff&&liff.isLoggedIn&&liff.isLoggedIn()))return; const tk=liff.getAccessToken(); if(!tk)return;
+  const j=await fetch(NOTIFY_URL+"/pets/me",{method:"POST",body:JSON.stringify({accessToken:tk})}).then(r=>r.json());
+  if(j&&j.ok&&j.staff){ isStaff=true; if(document.getElementById("hmXl"))renderHome() } }catch(e){} }
 function hmTilesHtml(g){
   const T=[], bonus=myMember&&myMember.bonus>0&&!g.jp?myMember.bonus:0;
   if(tgOn())T.push(`<button type="button" class="ht ht-tg" id="hmTg"><b class="ht-t">幫梵谷接火雞</b><span class="ht-p" id="tgPct">${tgLast}</span><small id="tgMe">收藏 0 / 4 款</small><span class="ht-go">🦃 去接火雞</span><img src="catch-video/vg/v4.webp?v=20261115b" alt=""></button>`);
   T.push(`<button type="button" class="ht ht-gm" id="hmGacha"><b class="ht-t">${esc(g.t)}</b><span class="ht-p">${bonus?"紅利累積 "+bonus+" 點":esc(g.tag)}</span><small>${bonus?esc(hmBonusTip()):g.jp||g.hw?esc(g.s):"走格子・轉扭蛋<br>賺紅利換好禮"}</small><span class="ht-go">${g.hw?"🎃 點南瓜":g.jp?"🐻 去跳跳":"🎄 去玩"}</span><img src="mascot-elf-still.webp" alt=""></button>`);
-  T.push(xlOpen()
-    ? `<button type="button" class="ht ht-xl" id="hmXl"><b class="ht-t">庫斯馬斯小鎮</b><span class="ht-p">聖誕限定</span><small>跑屋頂<br>丟禮物</small><span class="ht-go">🎁 去玩</span></button>`
+  T.push(xlOpen()||isStaff
+    ? `<button type="button" class="ht ht-xl" id="hmXl"><b class="ht-t">庫斯馬斯小鎮</b><span class="ht-p">${xlOpen()?"聖誕限定":"員工先玩"}</span><small>跑屋頂<br>丟禮物</small><span class="ht-go">${xlOpen()?"🎁 去玩":"🔑 員工測試"}</span></button>`
     : `<button type="button" class="ht ht-xl lock" id="hmXl"><b class="ht-t">庫斯馬斯小鎮</b><span class="ht-p">12/7 開放</span><small>敬請期待</small><span class="ht-go">🔒 還沒開放</span></button>`);
   T.push(`<button type="button" class="ht ht-hl" id="hmHall"><b class="ht-t">畫框背後</b><span class="ht-p">大師開講</span><small>梵谷展間<br>語音導覽</small><img src="hall/statue/vangogh.webp" alt=""></button>`);
   T.push(`<button type="button" class="ht ht-oc" id="hmOc"><b class="ht-t">在家自己做</b><span class="ht-p">線上課程</span><small>材料包<br>＋影片教學</small><span class="clap">🎬</span></button>`);
@@ -1730,8 +1735,8 @@ function renderHome(){
   document.getElementById("hmHall").onclick=()=>{ parkToken(); location.href="art.html?v=20261101c&hall=1" };
   document.getElementById("hmOc").onclick=()=>{ parkToken(); location.href="course.html?v="+Date.now() };
   const hx=document.getElementById("hmXl");
-  hx.onclick=xlOpen()
-    ? ()=>{ location.href="xmas-town/?v="+Date.now() }
+  hx.onclick=xlOpen()||isStaff
+    ? ()=>{ parkToken(); location.href="xmas-town/?v="+Date.now()+(isStaff?"&l2=1":"") }
     : ()=>{ hx.classList.remove("shake"); void hx.offsetWidth; hx.classList.add("shake") };
   const hg=document.getElementById("hmGold"); if(hg)hg.onclick=openGold;
   if(myMember&&myMember.bonus>0)loadHmShop();
