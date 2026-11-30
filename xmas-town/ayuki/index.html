@@ -391,7 +391,8 @@ function goodHide(o){const h=o.h;if(h.low||h.z<-27||Math.abs(h.x)>CAMX+3)return 
   setCamX(A?A.camX:0);return ok}
 function planLevel(){ // 找可以藏阿雪的房子、可以放假眼睛的地方（每個都要照得到、彼此不要太近）
   const used=[];const okSpot=(v,skip,min)=>used.every(u=>u.distanceTo(v)>(min||2.6))&&Math.abs(v.x)<CAMX+6&&reachable(v,skip);
-  HIDES=HOUSES.filter(h=>h.k!=='tiny').map((h,i)=>{const side=i%2?1:-1;return{h,side,info:hideInfo(h,side)}}).filter(goodHide);
+  /* 12-01 大熊：躲藏點太少 → 每間房子左右兩邊都可以躲、小房子也算（還是只限前段、畫面中間照得到的） */
+  HIDES=HOUSES.flatMap(h=>[-1,1].map(side=>({h,side,info:hideInfo(h,side)}))).filter(goodHide);
   const order=[['person','win',0],['cat','ledge',0],['tree','bulbs',0],['bigsnow','ground',0],['doll','win',0],['mouse','ground',0],['owl','perch',0],['frog','ground',0],['minimon','roof',0],['person','win',0],['ginger','ground',0],['cat','ledge',0],['person','win',1],['cat','ledge',1],['tree','bulbs',1],['bigsnow','ground',1],['doll','win',1],['mouse','ground',1],['owl','perch',1],['frog','ground',1],['minimon','roof',1],['person','win',1],['ginger','ground',1],['cat','ledge',1],['person','win',2],['cat','ledge',2],['tree','bulbs',2],['bigsnow','ground',2],['doll','win',2],['mouse','ground',2],['owl','perch',2],['frog','ground',2],['minimon','roof',2],['person','win',2],['ginger','ground',2],['cat','ledge',2]];
   const hs=HOUSES.slice().sort(()=>srnd(-1,1)),ts=TREES.slice().sort(()=>srnd(-1,1));
   DECOYS=[];
