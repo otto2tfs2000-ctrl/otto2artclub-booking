@@ -195,6 +195,7 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
 /* 說明頁：一區一區放大，其他變暗 */
 #introBody .isec{width:100%;max-width:380px;border-radius:16px;padding:4px 6px 8px;transition:transform .45s,opacity .45s,box-shadow .45s}
 #introBody.tour .isec{opacity:.22}
+#introBody.tour{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #introBody.tour .isec.on{opacity:1;transform:scale(1.04);box-shadow:0 0 0 3px #ffd84a,0 0 24px #ffd84a66;background:#0b1130cc}
 #introNav{display:flex;gap:10px;align-items:center;justify-content:center;font-size:13px;color:#dfe4f7}
 #introNav button{font:inherit;color:#f3ead9;background:#ffffff22;border:1px solid #ffffff44;border-radius:99px;padding:6px 12px;cursor:pointer}
@@ -279,6 +280,7 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
     <button data-v="S"><b>假裝認真畫</b><br><small>出發背 15 個小禮物、吸進去範圍大、每 4 份有一份金色禮物</small></button>
   </div>
   <button class="btn" id="btnGo">開始故事</button>
+  <a class="btn" id="btnGoL2" hidden href="ayuki/?l2=1" style="font:600 16px 'Noto Serif TC',serif;letter-spacing:.12em;padding:11px 30px;border-radius:999px;background:#2f8f5bee;color:#f3ead9;border:1px solid #e7a956;text-decoration:none;margin:0">🔦 直接玩第二關 ▶</a>
   <div id="testBtns" hidden style="display:contents"><button class="btn sec" id="btnSkipDraw">跳過畫畫（測試用）</button><button class="btn sec" id="btnThrow">直接試丟禮物（跳過跑酷）</button><button class="btn sec" id="btnDance">看結局示範（跳舞＋停電）</button></div></div>
   <button id="btnTest" style="position:fixed;bottom:10px;right:12px;background:none;border:0;color:#ffffff40;font-size:12px;padding:6px;cursor:pointer">測試</button></div>
 <script>document.getElementById('btnTest').onclick=function(){var t=document.getElementById('testBtns');t.hidden=!t.hidden;t.style.display=t.hidden?'none':'contents'};document.getElementById('testBtns').style.display='none'</script>
@@ -1401,9 +1403,10 @@ function buildIntro(){const SR=new THREE.WebGLRenderer({alpha:true,antialias:tru
 /* 2026-11-30 大熊：說明頁一區一區看：放大的那區亮、其他變暗，每區 5 秒，看完才出現「開始跑！」 */
 let introT=null;
 function introTour(){const B=$('#introBody'),secs=[...B.querySelectorAll('.isec')];let i=0;clearInterval(introT);let seen=false;try{seen=localStorage.getItem('xt-intro')==='1'}catch(_){}if(seen){B.classList.remove('tour');$('#btnRun').hidden=false;$('#introNav').hidden=true;return}B.classList.add('tour');$('#btnRun').hidden=true;$('#introNav').hidden=false;
-  const show=()=>{secs.forEach((x,k)=>x.classList.toggle('on',k===i));$('#introStep').textContent=(i+1)+' / '+secs.length;try{secs[i].scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}};
+  const show=()=>{secs.forEach((x,k)=>x.classList.toggle('on',k===i));$('#introStep').textContent=(i+1)+' / '+secs.length+'　👆 點一下看下一個';try{secs[i].scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}};
   const end=()=>{clearInterval(introT);B.classList.remove('tour');secs.forEach(x=>x.classList.remove('on'));$('#btnRun').hidden=false;$('#introNav').hidden=true;try{localStorage.setItem('xt-intro','1')}catch(_){}};
-  show();introT=setInterval(()=>{i++;if(i>=secs.length)end();else show()},5000);$('#introSkip').onclick=end}
+  const next=()=>{i++;if(i>=secs.length)end();else show()};
+  show();B.onclick=e=>{if(!B.classList.contains('tour')||e.target.closest('#introSkip'))return;next()};$('#introSkip').onclick=e=>{e.stopPropagation();end()}}
 function showIntro(){$('#ovStart').hidden=true;if(!introBuilt)buildIntro();$('#ovIntro').hidden=false;introTour()}
 function dancePreview(){start();G.preview=true;C.st='done';$('#hint').hidden=false;$('#hint').textContent='示範：跳舞 4 秒後停電（點畫面可以提早停電）';setupDance([])}
 function throwPreview(){start();const L=RH[RH.length-1];G.gifts=80;G.picked=0;G.rescuing=true;G.runD=0;C.z=L.z1+3;C.y=L.top;C.vy=0;C.j=0;C.camY=L.top;feed('試玩：假裝跑酷撿到 80 份禮物','ok')}
@@ -1500,6 +1503,7 @@ $('#btnVoteDone').onclick=()=>{$('#ovVote').hidden=true;showResults()};
 /* 繼續第二關：把你畫的夥伴帶過去（第二關坐在阿雪頭上）；測試網址有 ?l2=1 就一起帶過去 */
 /* 2026-11-30 大熊：第二關 12/20 才開放 → 之前不出現「繼續第二關」，改成一行「第二關 12/20 開放」（測試網址 ?l2=1 一樣可以進） */
 const L2_FROM='2026-12-20',l2Open=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10)>=L2_FROM||/[?&]l2=1/.test(location.search);
+if(l2Open()){const g=$('#btnGoL2');g.hidden=false;g.style.display='inline-flex'}
 if(!l2Open()){const b=$('#btnL2');b.removeAttribute('href');b.className='';b.style.cssText='font-size:14px;color:#ffd84a;opacity:.9';b.textContent='🔦 第二關 12/20 開放，敬請期待！'}
 $('#btnL2').onclick=e=>{if(!l2Open()){e.preventDefault();return}try{if(MYART){const h=256,w=Math.max(8,Math.round(MYART.width*h/MYART.height)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(MYART,0,0,w,h);sessionStorage.setItem('xt-art',c.toDataURL('image/png'))}}catch(_){}
   if(/[?&]l2=1/.test(location.search)){e.preventDefault();location.href='ayuki/?l2=1'}};
