@@ -776,7 +776,7 @@ function fixString(t){t.fixed=true;t.dang.forEach(l=>l.visible=false);t.sp.visib
 function plugIn(){if(TS.some(t=>!t.fixed)){B.msg='還有燈串沒接好';B.msgT=1.4;return}const s=curSock();if(Math.hypot(B.pos.x-s.p.x,B.pos.z-s.p.z)>4){B.msg='走到鼠鼠旁邊的插座';B.msgT=1.4;return}
   s.done=true;s.plug.position.set(s.p.x+s.d*.62,s.p.y+.45,s.p.z-.1);
   if(SOCKS.some(x=>!x.done)){B.msg='插好一個！還有另一個插座';B.msgT=2.2;face('face-happy');[0,1].forEach(k=>setTreeSection(k,true));return}
-  [0,1,2,3].forEach(k=>setTreeSection(k,false));TS.forEach(t=>t.bulbs.forEach(b=>{b.material.color.set(DIMB);b.userData.on=false}));makeVillagers();B.endTree=[];B.treeOrder=null;{const v=document.querySelector('#endVid video');if(v){if(v.preload!=='auto'){v.preload='auto';try{v.load()}catch(_){}}
+  [0,1,2,3].forEach(k=>setTreeSection(k,false));TS.forEach(t=>t.bulbs.forEach(b=>{b.material.color.set(DIMB);b.userData.on=false}));makeVillagers();B.endTree=[];B.treeOrder=null;endVoiceLoad();{const v=document.querySelector('#endVid video');if(v){if(v.preload!=='auto'){v.preload='auto';try{v.load()}catch(_){}}
     /* 12-01 這一下是客人自己按的 → 趁現在讓影片「被按過一次」，23 秒後自動播的時候 iPhone 才肯出聲音 */
     try{v.muted=true;const pp=v.play();if(pp&&pp.then)pp.then(()=>{v.pause();try{v.currentTime=0}catch(_){}}).catch(()=>{})}catch(_){}}}
   B.state='end';B.end=0;B.doneT=B.t;B.stars=B.doneT<=200&&B.zap<=2?3:B.doneT<=330?2:1;try{const k='ayuki-best',o=+localStorage.getItem(k)||0;B.best=o;if(!o||B.doneT<o)localStorage.setItem(k,B.doneT.toFixed(1))}catch(_){}ayEnd();B.msg='兩個都插上了！電要回來了……';B.msgT=2.4;face('face-surprise');yView('yeti-front');B.stand=0;B.onStack=null;MICE.forEach(m=>m.st='cheer')}
@@ -882,10 +882,20 @@ function buildEndFX(){if(EFX)return EFX;EFX={glows:[],ring:[],orbs:[]};
     const st=glowS('#fff1b0',1.5*s);st.material.fog=false;st.position.y=2.65*s;g.add(st);const w=glowS('#ffcf7a',3*s);w.material.opacity=.3;w.position.y=1.2*s;g.add(w);
     g.position.set(x,groundY(x,z),z);g.rotation.y=Math.random()*6;g.visible=false;scene.add(g);XTREES.push({g,x,z,d:Math.hypot(x-BIGTREE.x,z-BIGTREE.z),pop:-1,s})}
   return EFX}
-/* 12-01 大熊：結局沒人說話看不懂 → 每一段配一句故事字幕（金色大字，跟開場影片同一種感覺） */
-const ENDCAP=[[.2,'電回來了！'],[1.6,'大樹從下往上，一圈一圈亮了起來'],[3.1,'樹頂的星星也亮了！'],[5,'燈串一路亮到每一戶人家，整個小鎮都醒了'],[9.4,'村民們一個一個走了出來'],[12.2,'阿雪想躲起來……因為停電是他不小心弄的'],[14.6,'鼠鼠們把他推了出去：「沒關係啦！」'],[16.6,'村民們送給阿雪一份聖誕禮物'],[19,'大家一起跳舞——今年的聖誕夜，阿雪不再是一個人']];
-function endCap(e){const el=document.getElementById('endCap');if(!el)return;let s='';ENDCAP.forEach(c=>{if(e>=c[0])s=c[1]});if(B.vidOn||B.vidDone||e>=END_ART)s='';if(el.dataset.s!==s){el.dataset.s=s;el.classList.remove('on');if(s){el.textContent=s;void el.offsetWidth;el.classList.add('on')}}}
-function endTick(dt,T){B.end+=dt;const e=B.end;endCap(e);buildEndFX();B.flash=Math.max(0,(B.flash||0)-dt*1.6);
+/* 12-01 大熊錄的結局旁白（ayuki-art/end-voice.m4a，16 秒六句）：每一幕開始時念對應那句，字幕跟著語音出現；
+   一句念完才接下一句（不會疊在一起），念的時候背景音樂壓低。[幕開始的秒數, 字幕, 錄音裡從第幾秒開始, 長度] */
+const ENDCAP=[[.2,'哇～電終於回來啦！',.2,2.05],[1.6,'聖誕樹上的燈也從下面一圈一圈亮起來了',2.9,3.05],[3.1,'好美的聖誕星星',6.8,1.4],[5,'讓整個庫斯馬斯小鎮都醒了',8.85,1.9],[9.4,'村民一個一個走出來了',11.4,1.7],[14.6,'拉著雪怪一起欣賞美麗的聖誕樹',13.75,2.4]];
+const ENDV={buf:null,loading:false};
+function endVoiceLoad(){if(ENDV.buf||ENDV.loading)return;ENDV.loading=true;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(_){return}
+  fetch('ayuki-art/end-voice.m4a').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{ENDV.buf=buf}).catch(()=>{})}
+function endCapShow(s){const el=document.getElementById('endCap');if(!el||el.dataset.s===s)return;el.dataset.s=s;el.classList.remove('on');if(s){el.textContent=s;void el.offsetWidth;el.classList.add('on')}else el.textContent=''}
+function endCap(e){if(B.vidOn||B.vidDone){endCapShow('');return}
+  B.vq=B.vq||0;while(B.vq<ENDCAP.length&&e>=ENDCAP[B.vq][0]){const c=ENDCAP[B.vq++];let wait=0;
+    if(ENDV.buf&&AC&&MUSIC_ON!==null){const now=AC.currentTime,st=Math.max(now+.02,B.vNext||0);try{const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1;s.buffer=ENDV.buf;s.connect(g);g.connect(AC.destination);s.start(st,c[2],c[3])}catch(_){}
+      B.vNext=st+c[3]+.25;B.vUntil=st+c[3];wait=Math.max(0,st-now)}
+    const txt=c[1];setTimeout(()=>{if(B&&B.state==='end'&&!B.vidOn&&!B.vidDone){endCapShow(txt);B.capT=performance.now()}},wait*1000)}
+  if(B.vq>=ENDCAP.length&&B.capT&&performance.now()-B.capT>4200)endCapShow('')}
+function endTick(dt,T){B.end+=dt*(B.end<5?.6:1);const e=B.end;endCap(e);   /* 前 5 秒（電回來→樹亮→星星→燈串）放慢，旁白才念得完 */buildEndFX();B.flash=Math.max(0,(B.flash||0)-dt*1.6);
   /* 電光從兩個插座跑到大樹 */
   EFX.orbs.forEach((q,k)=>{const p=Math.min(1,e/1.35),on=e<1.45;q.o.visible=q.c.visible=on;if(!on)return;const to=new THREE.Vector3(BIGTREE.x+(k?1:-1)*1.2,0,BIGTREE.z+1.4);
     const x=lerp(q.from.x,to.x,p*p),z=lerp(q.from.z,to.z,p*p),y=groundY(x,z)+.35+Math.abs(Math.sin(e*30+k))*.15;q.o.position.set(x,y,z);q.c.position.set(x,y,z);q.o.scale.setScalar(2+Math.sin(T*40)*.6);
@@ -1154,7 +1164,7 @@ addEventListener('pointerdown',()=>{if(AC&&AC.state==='suspended')AC.resume()},t
 function bgmTick(){if(!window.OttoBGM||!BOOTED)return;let id=null;
   if(MODE==='p1'&&A)id=A.state==='timeup'?null:'aySearch';
   else if(MODE==='p2'&&B)id=B.state==='walk'?'ayFix':B.state==='end'&&B.end>3&&!B.vidOn?'ayEnd':null;
-  OttoBGM.update(id,MUSIC_ON&&!!id,false)}
+  OttoBGM.update(id,MUSIC_ON&&!!id,!!(MODE==='p2'&&B&&B.vUntil&&AC&&AC.currentTime<B.vUntil+.3))}
 let last=0;function loop(ts){const dt=last?Math.min(.05,(ts-last)/1000):.016;last=ts;lastDt=dt;try{bgmTick()}catch(_){}
   if(BOOTED&&A){try{step(dt);R.render(scene,cam);if(MODE==='p2')drawUI2();else drawUI()}catch(e){console.error(e)}}
   requestAnimationFrame(loop)}
