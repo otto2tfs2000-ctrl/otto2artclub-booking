@@ -288,7 +288,7 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
 <script>document.getElementById('btnTest').onclick=function(){var t=document.getElementById('testBtns');t.hidden=!t.hidden;t.style.display=t.hidden?'none':'contents'};document.getElementById('testBtns').style.display='none'</script>
 
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
-<script src="../bgm.js?v=20261129a"></script>
+<script src="../bgm.js?v=20261130a"></script>
 <button type="button" id="btnMusic" aria-label="關掉音樂" aria-pressed="true">🔊</button>
 <div id="ab" hidden>
   <button id="pickA"><b>A 滑動丟</b><span>沒有搗蛋鬼・可以丟曲球</span></button>
@@ -1573,7 +1573,7 @@ if(window.OttoBGM)OttoBGM.init(()=>{try{return AC=AC||new (window.AudioContext||
 function musicBtn(){const b=$('#btnMusic');b.textContent=MUSIC_ON?'🔊':'🔇';b.setAttribute('aria-pressed',String(MUSIC_ON));b.setAttribute('aria-label',MUSIC_ON?'關掉音樂':'打開音樂')}
 $('#btnMusic').onclick=()=>{MUSIC_ON=!MUSIC_ON;try{localStorage.setItem('xt-music',MUSIC_ON?'1':'0')}catch(_){}musicBtn();bgmTick()};musicBtn();
 addEventListener('pointerdown',()=>{if(AC&&AC.state==='suspended')AC.resume()},true);
-function bgmTick(){if(!window.OttoBGM)return;const id=phase==='run'||phase==='swing'?'xtRun':phase==='pick'||phase==='throw'?'walk':phase==='dance'&&!(G&&G.bo)?'ayEnd':null;
+function bgmTick(){if(!window.OttoBGM)return;const id=phase==='run'||phase==='swing'?'xtRun':phase==='pick'||phase==='throw'?'xtThrow':phase==='dance'&&!(G&&G.bo)?'ayEnd':null;
   OttoBGM.update(id,MUSIC_ON&&!!id,false)}
 /* 2026-11-30 影片、畫畫、開始畫面都是整片不透明蓋住 3D，蓋住的時候不畫村子（原本每秒照畫 60 次、二十幾萬個三角形，手機會卡、影片也會停格） */
 const COVERS=['#ovVid','#ovDraw','#ovStart'].map(s=>$(s));
