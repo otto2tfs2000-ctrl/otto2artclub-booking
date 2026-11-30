@@ -38,7 +38,7 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:n
 #endCap{position:fixed;left:50%;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;padding:8px 16px;border-radius:16px;background:#0b1026b8;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;text-align:center;font:900 21px/1.45 "Noto Serif TC","PingFang TC",serif;color:#ffe08a;text-shadow:0 2px 6px #000,0 0 18px #000a;letter-spacing:.06em;pointer-events:none;opacity:0;transform:translate(-50%,8px);transition:opacity .6s,transform .6s}
 #endCap.on{opacity:1;transform:translate(-50%,0)}#endCap:empty{display:none}
 #endVid video{width:100%;height:100%;object-fit:contain}
-#endSnd{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));border:1px solid #ffffff55;background:#00000080;color:#f3ead9;font:600 15px "PingFang TC",system-ui,sans-serif;border-radius:999px;padding:9px 16px}#endSnd[hidden]{display:none}
+#endSnd{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));border:1px solid #ffffff55;background:#00000080;color:#f3ead9;font:600 15px "PingFang TC",system-ui,sans-serif;border-radius:999px;padding:9px 16px}#endSnd[hidden]{display:none}#endPlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid #ffe08a;background:#0b1026d9;color:#ffe08a;font:900 20px "Noto Serif TC","PingFang TC",serif;border-radius:999px;padding:16px 28px;letter-spacing:.06em;box-shadow:0 8px 30px #000a}#endPlay[hidden]{display:none}
 #again{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(70px + env(safe-area-inset-top,0px));font:600 14px "PingFang TC","Noto Sans TC",sans-serif;color:#edf1fb;background:rgba(16,26,51,.8);border:1px solid #2b3a63;border-radius:10px;padding:7px 14px;cursor:pointer}
 #acts{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px));pointer-events:none}
 #acts[hidden]{display:none}
@@ -61,7 +61,7 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:n
 <div id="storyCard" hidden><div class="scIn"><div id="scFig"><img id="scImg" alt="阿雪坐在雪地上，手上拿著斷掉的電線" src="ayuki-art/story-card.jpg"><div class="scTx"><p class="scT">「我只是想看燈……<br>卻把電線踩斷了。」</p><p class="scS">阿雪害羞地說。全村的燈都暗了，一起幫他修好吧！</p></div></div><button type="button" id="btnStory">幫阿雪把燈修好 ▶</button></div></div>
 <div id="ayRank" hidden><h3>🏆 最快修好全村</h3><div class="rkTabs"><button type="button" data-t="today" aria-pressed="true">今天排行</button><button type="button" data-t="all" aria-pressed="false">全部排行</button></div><ol id="ayList"></ol><p id="ayNote"></p></div>
 <div id="endCap" aria-live="polite"></div>
-<div id="endVid" hidden><video playsinline webkit-playsinline preload="none" src="ayuki-art/ending-1080.mp4"></video><button type="button" id="endSnd" hidden>🔊 點一下開聲音</button></div>
+<div id="endVid" hidden><video playsinline webkit-playsinline preload="none" src="ayuki-art/ending-1080.mp4"></video><button type="button" id="endSnd" hidden>🔊 點一下開聲音</button><button type="button" id="endPlay" hidden>▶ 播放故事的結局</button></div>
 <button type="button" id="again">重來</button>
 <button type="button" id="btnMusic" aria-label="關掉音樂" aria-pressed="true">🔊</button>
 <div id="acts" hidden><div id="joy" aria-label="移動搖桿"><div id="knob"></div></div><div class="rbtn"><button type="button" id="bFix" hidden title="接電線">接<small>電線</small></button><button type="button" id="bJump" title="跳">跳</button><button type="button" id="bPick" hidden title="從禮物堆拿回來">拿<small>回來</small></button><button type="button" id="bDrop" title="放禮物">放<small>禮物</small><span id="nCarry" hidden>0</span></button></div></div>
@@ -837,7 +837,7 @@ function bakeVillagers(){if(vBaked)return;vBaked=true;
       R.setRenderTarget(prevT);R.setClearColor(pc,pa)}}catch(e){console.warn('villager bake',e)}
   try{fetch(NOTIFY_URL+'/catch/state').then(r=>r.json()).then(d=>{const hs=(d.helpers||[]).filter(x=>x&&/^https:\/\/res\.cloudinary\.com\//.test(x.ch)).slice(0,10);vStud=[];
     const tl=new THREE.TextureLoader();tl.setCrossOrigin('anonymous');hs.forEach(x=>tl.load(x.ch,t=>{const im=t.image;vStud.push({tex:t,ar:im&&im.width?im.width/im.height:.7,H:1.3,stud:1})}))}).catch(()=>{})}catch(_){}}
-function makeVillagers(){VILL.forEach(v=>scene.remove(v.s));VILL.length=0;const c=new THREE.Vector3(BIGTREE.x-3.2,0,BIGTREE.z+5);
+function makeVillagers(){VILL.forEach(v=>scene.remove(v.s));VILL.length=0;const c=END_C();
   bakeVillagers();let L=VCARDS.slice();(vStud||[]).forEach((x,k)=>L.splice(Math.min(L.length,1+k*2),0,x));
   if(L.length<6)for(let i=L.length;i<6;i++)L.push({tex:villTex(i),ar:128/224,H:1.75});
   /* 12-01 大熊：大家全擠在插座前面看不出熱鬧，右邊、前面明明有一大片空地 → 在阿雪四周一圈一圈往外找空位（避開房子、樹、大樹），
@@ -889,13 +889,21 @@ const ENDV={buf:null,loading:false};
 function endVoiceLoad(){if(ENDV.buf||ENDV.loading)return;ENDV.loading=true;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(_){return}
   fetch('ayuki-art/end-voice.m4a').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{ENDV.buf=buf}).catch(()=>{})}
 function endCapShow(s){const el=document.getElementById('endCap');if(!el||el.dataset.s===s)return;el.dataset.s=s;el.classList.remove('on');if(s){el.textContent=s;void el.offsetWidth;el.classList.add('on')}else el.textContent=''}
+/* 12-01 大熊：一句一句切開播停頓太明顯 → 整段錄音從頭連續播，換成「動畫跟著語音走」：
+   語音念到第幾句（錄音裡的秒數），動畫就走到那一幕；念完之後動畫照正常速度繼續 */
+/* 12-01 大熊：結局阿雪站到聖誕樹正前方，大家圍著他散開（原本在樹的左前方插座旁，全擠成一團） */
+const END_C=()=>new THREE.Vector3(BIGTREE.x+.3,0,BIGTREE.z+7.2);
+const VMAP=[[0,0],[.2,.2],[2.9,1.6],[6.8,3.1],[8.85,5],[11.4,9.4],[13.75,12.2]],VEND=16.2;
+function vToE(a){for(let i=1;i<VMAP.length;i++){const p=VMAP[i-1],q=VMAP[i];if(a<=q[0])return p[1]+(q[1]-p[1])*(a-p[0])/(q[0]-p[0])}return VMAP[VMAP.length-1][1]+(a-VMAP[VMAP.length-1][0])}
 function endCap(e){if(B.vidOn||B.vidDone){endCapShow('');return}
-  B.vq=B.vq||0;while(B.vq<ENDCAP.length&&e>=ENDCAP[B.vq][0]){const c=ENDCAP[B.vq++];let wait=0;
-    if(ENDV.buf&&AC&&MUSIC_ON!==null){const now=AC.currentTime,st=Math.max(now+.02,B.vNext||0);try{const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1;s.buffer=ENDV.buf;s.connect(g);g.connect(AC.destination);s.start(st,c[2],c[3])}catch(_){}
-      B.vNext=st+c[3]+.25;B.vUntil=st+c[3];wait=Math.max(0,st-now)}
-    const txt=c[1];setTimeout(()=>{if(B&&B.state==='end'&&!B.vidOn&&!B.vidDone){endCapShow(txt);B.capT=performance.now()}},wait*1000)}
-  if(B.vq>=ENDCAP.length&&B.capT&&performance.now()-B.capT>4200)endCapShow('')}
-function endTick(dt,T){B.end+=dt*(B.end<5?.6:1);const e=B.end;endCap(e);   /* 前 5 秒（電回來→樹亮→星星→燈串）放慢，旁白才念得完 */buildEndFX();B.flash=Math.max(0,(B.flash||0)-dt*1.6);
+  if(B.vSt!=null&&AC){const a=AC.currentTime-B.vSt;let s='';ENDCAP.forEach(c=>{if(a>=c[2]-.05)s=c[1]});if(a>VEND+2.5)s='';endCapShow(s);return}
+  let s='';ENDCAP.forEach(c=>{if(e>=c[0])s=c[1]});if(e>17)s='';endCapShow(s)}
+function endVoiceStart(){if(B.vSt!=null||!ENDV.buf||!AC)return false;try{const s=AC.createBufferSource();s.buffer=ENDV.buf;s.connect(AC.destination);const st=AC.currentTime+.05;s.start(st);B.vSt=st;B.vUntil=st+VEND}catch(_){return false}return true}
+function endTick(dt,T){
+  /* 等旁白載好再開始（最多等 2 秒）；有旁白就照語音時間走，沒有就照原本速度 */
+  B.vWait=(B.vWait||0)+dt;if(B.vSt==null&&!endVoiceStart()&&B.vWait<2&&B.end===0){return}
+  if(B.vSt!=null&&AC){const a=AC.currentTime-B.vSt;if(a<VMAP[VMAP.length-1][0])B.end=Math.max(B.end,vToE(a));else B.end+=dt}else B.end+=dt*(B.end<5?.6:1);
+  const e=B.end;endCap(e);buildEndFX();B.flash=Math.max(0,(B.flash||0)-dt*1.6);
   /* 電光從兩個插座跑到大樹 */
   EFX.orbs.forEach((q,k)=>{const p=Math.min(1,e/1.35),on=e<1.45;q.o.visible=q.c.visible=on;if(!on)return;const to=new THREE.Vector3(BIGTREE.x+(k?1:-1)*1.2,0,BIGTREE.z+1.4);
     const x=lerp(q.from.x,to.x,p*p),z=lerp(q.from.z,to.z,p*p),y=groundY(x,z)+.35+Math.abs(Math.sin(e*30+k))*.15;q.o.position.set(x,y,z);q.c.position.set(x,y,z);q.o.scale.setScalar(2+Math.sin(T*40)*.6);
@@ -930,7 +938,10 @@ function playEndVideo(){const box=document.getElementById('endVid'),v=box&&box.q
   B.vidOn=true;box.hidden=false;try{v.currentTime=0}catch(_){}v.muted=false;v.play().catch(()=>{v.muted=true;document.getElementById('endSnd').hidden=false;v.play().catch(()=>{})});
   const snd=document.getElementById('endSnd');snd.hidden=!v.muted;snd.onclick=e=>{e.stopPropagation();v.muted=false;snd.hidden=true;v.play().catch(()=>{})};
   v.onvolumechange=()=>{snd.hidden=!v.muted};
-  const done=()=>{if(!B.vidOn)return;B.vidOn=false;B.vidDone=true;box.hidden=true;try{v.pause()}catch(_){}showAyRank()};v.onended=done;box.onclick=null;v.onerror=done}   /* 12-01 不能點掉，播完才看成績 */
+  const big=document.getElementById('endPlay');big.hidden=true;big.onclick=e=>{e.stopPropagation();big.hidden=true;v.muted=false;snd.hidden=true;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})};
+  /* 12-01 iPhone 有時不讓影片自己開始播 → 1 秒後還停著，就跳出大大的播放鍵讓客人點一下（點了一定有聲音） */
+  setTimeout(()=>{if(B.vidOn&&(v.paused||v.currentTime<.05)){big.hidden=false;snd.hidden=true}},1000);
+  const done=()=>{if(!B.vidOn)return;B.vidOn=false;big.hidden=true;B.vidDone=true;box.hidden=true;try{v.pause()}catch(_){}showAyRank()};v.onended=done;box.onclick=null;v.onerror=done}   /* 12-01 不能點掉，播完才看成績 */
 /* 第二關排行榜：結尾影片播完（或跳過）後出現；資料是送成績時伺服器回的，沒從 LINE 打開就讀公開的榜 */
 let ayTab='today',AYR=null;
 const ayEsc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1028,7 +1039,7 @@ function stepP2(dt){B.t+=dt;B.idle+=dt;B.msgT-=dt;B.faceT-=dt;B.bump=Math.max(0,
         if(B.onStack&&Math.hypot(B.pos.x-B.onStack.x,B.pos.z-B.onStack.z)>.5){B.onStack=null;B.stand=0;B.hopT=.3}onWalk()}}}
   if(B.state==='end')endTick(dt,T);
   B.jumpT=Math.max(0,(B.jumpT||0)-dt);let pos=B.pos.clone(),hop=B.stand+(B.hopT>0?Math.sin(B.hopT/.35*Math.PI)*.4:0)+(B.jumpT>0?Math.sin((1-B.jumpT/.55)*Math.PI)*1:0)+(B.moving?Math.abs(Math.sin(B.walkPh))*.07:0);B.swing=lerp(B.swing||0,B.moving?Math.sin(B.walkPh):0,Math.min(1,dt*12));let swing=B.swing;
-  if(B.state==='end'){const e=B.end,shy=e>12.2&&e<14.6,party=e>19,tp=new THREE.Vector3(BIGTREE.x-3.2,0,BIGTREE.z+5+(shy?-1.3:e>=14.6&&!party?.4:0));B.pos.lerp(tp,dt*(shy?1.5:2.5));pos=B.pos.clone();
+  if(B.state==='end'){const e=B.end,shy=e>12.2&&e<14.6,party=e>19,tp=END_C().add(new THREE.Vector3(0,0,(shy?-1.3:e>=14.6&&!party?.4:0)));B.pos.lerp(tp,dt*(shy?1.5:2.5));pos=B.pos.clone();
     hop=party?Math.abs(Math.sin(T*4))*.25:shy?0:Math.abs(Math.sin(T*2))*.05;swing=party?Math.sin(T*8)*.6:shy?Math.sin(T*30)*.08:0}
   yeti.position.set(pos.x+(B.bump>0?Math.sin(T*60)*.05:0),groundY(pos.x,pos.z)+hop,pos.z);
   {const tp=new THREE.Vector3(pos.x,0,pos.z);if(!B.trail.length||B.trail[B.trail.length-1].distanceTo(tp)>.08){B.trail.push(tp);if(B.trail.length>260)B.trail.shift()}
