@@ -385,9 +385,12 @@ function hideInfo(h,side){return{tail:L(h,side*(h.w/2+.12),.3,-h.d*.28),tailMid:
 const SAY={cat:'喵～不是我',owl:'咕咕，認錯了',frog:'呱！我是蛙蛙叫',tree:'是燈泡啦！',person:'晚安～我在等聖誕老公公',doll:'是阿雪玩偶',minimon:'我是屋頂裝飾燈',bigsnow:'大雪人的燈籠眼睛',ginger:'薑餅人看板',mouse:'鼠鼠送你 2 秒！'};
 const ECOL={doll:'#bfffe6',minimon:'#bfffe6',bigsnow:'#bfffe6',person:'#ffe1aa',cat:'#d2ff78',owl:'#ffbe5a',frog:'#fff078',tree:'#ffc878',ginger:'#ffafaf',mouse:'#f0f4ff'};
 let HIDES=[],DECOYS=[];
+/* 12-01 大熊：不要躲在遠方、邊邊角角（根本看不到）→ 只挑前半段、左右拖得到的房子，而且鏡頭轉過去時尾巴／腳／屋頂都在畫面中間那塊 */
+function goodHide(o){const h=o.h;if(h.low||h.z<-22||Math.abs(h.x)>CAMX+1)return false;setCamX(clamp(h.x,-CAMX,CAMX));
+  const ok=[o.info.tailMid,o.info.roof,o.info.feet].every(v=>{const p=toScreen(v);return p.ok&&p.x>W*.18&&p.x<W*.82&&p.y>H*.22&&p.y<H*.7});setCamX(A?A.camX:0);return ok}
 function planLevel(){ // 找可以藏阿雪的房子、可以放假眼睛的地方（每個都要照得到、彼此不要太近）
   const used=[];const okSpot=(v,skip,min)=>used.every(u=>u.distanceTo(v)>(min||2.6))&&Math.abs(v.x)<CAMX+6&&reachable(v,skip);
-  HIDES=HOUSES.filter(h=>h.k!=='tiny').map((h,i)=>{const side=i%2?1:-1;return{h,side,info:hideInfo(h,side)}}).filter(o=>reachable(o.info.tailMid)&&reachable(o.info.roof));
+  HIDES=HOUSES.filter(h=>h.k!=='tiny').map((h,i)=>{const side=i%2?1:-1;return{h,side,info:hideInfo(h,side)}}).filter(goodHide);
   const order=[['person','win',0],['cat','ledge',0],['tree','bulbs',0],['bigsnow','ground',0],['doll','win',0],['mouse','ground',0],['owl','perch',0],['frog','ground',0],['minimon','roof',0],['person','win',0],['ginger','ground',0],['cat','ledge',0],['person','win',1],['cat','ledge',1],['tree','bulbs',1],['bigsnow','ground',1],['doll','win',1],['mouse','ground',1],['owl','perch',1],['frog','ground',1],['minimon','roof',1],['person','win',1],['ginger','ground',1],['cat','ledge',1],['person','win',2],['cat','ledge',2],['tree','bulbs',2],['bigsnow','ground',2],['doll','win',2],['mouse','ground',2],['owl','perch',2],['frog','ground',2],['minimon','roof',2],['person','win',2],['ginger','ground',2],['cat','ledge',2]];
   const hs=HOUSES.slice().sort(()=>srnd(-1,1)),ts=TREES.slice().sort(()=>srnd(-1,1));
   DECOYS=[];
@@ -477,8 +480,9 @@ function banner(txt,y,a){U.save();U.globalAlpha=a;U.font='bold 17px '+FONT;const
 function hint(txt){U.font='14px '+FONT;U.textAlign='center';U.textBaseline='middle';const w=Math.min(W-24,U.measureText(txt).width+26);U.fillStyle='rgba(0,0,0,.5)';U.beginPath();U.roundRect(W/2-w/2,H-46,w,30,15);U.fill();U.fillStyle='#e8edf8';U.fillText(txt,W/2,H-31,w-16)}
 function bulb(x,y,on){if(on){const g=U.createRadialGradient(x,y-2,1,x,y-2,16);g.addColorStop(0,'rgba(255,214,120,.8)');g.addColorStop(1,'rgba(255,214,120,0)');U.fillStyle=g;U.beginPath();U.arc(x,y-2,16,0,7);U.fill()}
   U.fillStyle=on?'#ffd36e':'#3a4668';U.beginPath();U.arc(x,y-3,7,0,7);U.fill();U.fillStyle=on?'#c9a25a':'#2a3350';U.fillRect(x-3.5,y+3,7,5)}
-function arrow(x,y,dir,a){U.save();U.globalAlpha=a;U.fillStyle='rgba(0,0,0,.35)';U.beginPath();U.arc(x,y,17,0,7);U.fill();U.strokeStyle='#ffe2a6';U.lineWidth=3;U.lineCap='round';U.lineJoin='round';
-  U.beginPath();U.moveTo(x-dir*4,y-8);U.lineTo(x+dir*5,y);U.lineTo(x-dir*4,y+8);U.stroke();U.restore()}
+function arrow(x,y,dir,a,r){r=r||17;const s=r/17;U.save();U.globalAlpha=a;U.fillStyle='rgba(0,0,0,.45)';U.beginPath();U.arc(x,y,r,0,7);U.fill();U.strokeStyle='rgba(255,226,166,.5)';U.lineWidth=1.5;U.stroke();U.strokeStyle='#ffe2a6';U.lineWidth=3*s;U.lineCap='round';U.lineJoin='round';
+  U.beginPath();U.moveTo(x-dir*4*s,y-8*s);U.lineTo(x+dir*5*s,y);U.lineTo(x-dir*4*s,y+8*s);U.stroke();U.restore()}
+const ARX=34,ARR=27,ARY=()=>H*.76;
 const HINTS1=['他不露尾巴了，看雪地上新的腳印','手電筒靠近，他躲的房子會發抖、他會嚇得換地方','趁他跑過去的時候照住他'],HINTS2=['好多阿雪！只有一隻是真的','顏色不一樣的都是玩偶，薄荷綠的才是真的','照錯玩偶會扣 3 秒'];
 const HINTS=['找晃動的房子、掉下來的雪','牆邊的薄荷綠尾巴、屋頂上的粉紅角，都是他','雪地上的大腳印，會帶你找到他','手電筒靠近時，他躲的房子會發抖','連眨兩下的眼睛也是他','跑來跑去的小毛球，照到也算'];
 function drawUI(){U.setTransform(DPR,0,0,DPR,0,0);U.clearRect(0,0,W,H);const t=A.T;
@@ -491,9 +495,9 @@ function drawUI(){U.setTransform(DPR,0,0,DPR,0,0);U.clearRect(0,0,W,H);const t=A
   if(A.pen){U.save();U.globalAlpha=1-A.pen.t;U.font='bold 20px '+FONT;U.textAlign='center';U.fillStyle=A.pen.good?'#8ff0b8':'#ff8b84';const p=toScreen(A.pen.v);U.fillText(A.pen.txt,p.x,p.y-60-A.pen.t*30);U.restore()}
   if(A.fly){const p=clamp(A.fly.t/.8,0,1),q=p*p*(3-2*p);const s=toScreen(A.fly.v);bulb(lerp(s.x,A.fly.tx,q),lerp(s.y,A.fly.ty,q)-Math.sin(p*Math.PI)*60,true)}
   /* 12-01 大熊：手指在螢幕左邊邊緣一滑，iPhone 會當成「回上一頁」→ 下面畫一塊「滑這裡」的區域，引導手指離邊緣遠一點 */
-  if(A.state==='play'&&COARSE){const x0=W*.14,x1=W*.86,y0=H*.66,y1=H*.86,fresh=A.T<12;U.save();U.fillStyle='rgba(255,255,255,'+(fresh?.07:.04)+')';U.strokeStyle='rgba(255,226,166,'+(fresh?.35:.16)+')';U.lineWidth=1.5;U.setLineDash([6,6]);U.beginPath();U.roundRect(x0,y0,x1-x0,y1-y0,22);U.fill();U.stroke();U.setLineDash([]);
+  if(A.state==='play'&&COARSE){const x0=W*.2,x1=W*.8,y0=H*.66,y1=H*.86,fresh=A.T<12;U.save();U.fillStyle='rgba(255,255,255,'+(fresh?.07:.04)+')';U.strokeStyle='rgba(255,226,166,'+(fresh?.35:.16)+')';U.lineWidth=1.5;U.setLineDash([6,6]);U.beginPath();U.roundRect(x0,y0,x1-x0,y1-y0,22);U.fill();U.stroke();U.setLineDash([]);
     U.fillStyle='rgba(255,240,210,'+(fresh?.6:.28)+')';U.font='bold 14px '+FONT;U.textAlign='center';U.textBaseline='middle';U.fillText('👆 在這裡滑，推著手電筒走',(x0+x1)/2,(y0+y1)/2);U.restore()}
-  if(A.state==='play'){const pa=.55+.35*Math.sin(t*4);if(A.camX>-CAMX+.1)arrow(24,H*.5,-1,pa);if(A.camX<CAMX-.1)arrow(W-24,H*.5,1,pa)}
+  if(A.state==='play'){const pa=.55+.35*Math.sin(t*4);if(A.camX>-CAMX+.1)arrow(ARX,ARY(),-1,A.hold<0?1:pa,ARR);if(A.camX<CAMX-.1)arrow(W-ARX,ARY(),1,A.hold>0?1:pa,ARR)}
   const bw=Math.min(240,W-120),bx=W/2-bw/2;U.fillStyle='rgba(255,255,255,.18)';U.beginPath();U.roundRect(bx,70,bw,5,3);U.fill();
   U.fillStyle='#ffe2a6';U.beginPath();U.roundRect(bx+bw*.72*(A.camX+CAMX)/(2*CAMX),69,bw*.28,7,3);U.fill();
   const hw=Math.min(W-24,420),hx=W/2-hw/2;U.fillStyle='rgba(0,0,0,.45)';U.beginPath();U.roundRect(hx,14,hw,46,14);U.fill();
@@ -556,7 +560,7 @@ function step(dt){if(MODE==='p2'){stepP2(dt);return}A.T+=dt;A.idle+=dt;A.msgT=Ma
       if(!A.demoFaked&&live.length){const ref=A.hide.info.tailMid;live.sort((a,b)=>Math.abs(a.eye.x-ref.x)-Math.abs(b.eye.x-ref.x));T=live[0].eye}else if(cues.length)T=cues[cues.length-1].v}
     if(T){A.camX=lerp(A.camX,clamp(T.x,-CAMX,CAMX),dt*(A.ys==='run'?4:1.4));setCamX(A.camX);const s=toScreen(T);A.tx=s.x+Math.sin(A.T*2)*4;A.ty=s.y}
     else{A.tx=W/2+Math.cos(A.T*.7)*W*.25;A.ty=H*.5+Math.sin(A.T)*H*.1}}
-  else{if(A.panTo!==undefined){A.camX=lerp(A.camX,A.panTo,dt*5);if(Math.abs(A.camX-A.panTo)<.05)A.panTo=undefined}}
+  else{if(A.hold){A.holdT=(A.holdT||0)+dt;if(A.holdT>.22){A.camX=clamp(A.camX+A.hold*14*dt,-CAMX,CAMX);A.panTo=undefined}}if(A.panTo!==undefined){A.camX=lerp(A.camX,A.panTo,dt*5);if(Math.abs(A.camX-A.panTo)<.05)A.panTo=undefined}}
   A.tiltS=lerp(A.tiltS||0,A.tilt||0,Math.min(1,dt*8));
   /* 12-01 兩指移動村子的時候手電筒先暗，停下來才亮 */
   A.bf=lerp(A.bf===undefined?1:A.bf,TWO&&TWO.moving?.25:1,Math.min(1,dt*8));if(TWO)TWO.moving=false;
@@ -1102,20 +1106,19 @@ function twoMid(){const a=[...PTRS.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].
 function lightAt(x,y){A.touched=true;A.tx=x;A.ty=clamp(y,H*.12,H*.92)}
 gl.addEventListener('pointerdown',e=>{if(!BOOTED)return;try{gl.setPointerCapture(e.pointerId)}catch(_){}if(MODE==='p2'){p2Down(e);return}
   PTRS.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()});A.idle=0;
-  if(PTRS.size>=2){TWO={m:twoMid(),moving:false}}else{TWO=null;const arrowL=e.clientX<54&&Math.abs(e.clientY-H*.5)<44,arrowR=e.clientX>W-54&&Math.abs(e.clientY-H*.5)<44;}});   /* 12-01 按下去不馬上移燈：放開沒滑動＝點一下照那裡；有滑動＝像觸控板一樣推著燈走 */
+  if(PTRS.size>=2){TWO={m:twoMid(),moving:false}}else{TWO=null;const onAr=Math.abs(e.clientY-ARY())<48,dir=onAr&&e.clientX<ARX+44?-1:onAr&&e.clientX>W-ARX-44?1:0;if(dir){const p=PTRS.get(e.pointerId);p.arrow=dir;A.hold=dir;A.holdT=0}}});   /* 12-01 按下去不馬上移燈：放開沒滑動＝點一下照那裡；有滑動＝像觸控板一樣推著燈走 */
 gl.addEventListener('pointermove',e=>{if(!BOOTED)return;if(MODE==='p2'){p2Move(e);return}A.idle=0;const mouse=e.pointerType==='mouse';
   const pt=PTRS.get(e.pointerId);let odx=0,ody=0;if(pt){odx=e.clientX-pt.x;ody=e.clientY-pt.y;pt.x=e.clientX;pt.y=e.clientY}
   if(PTRS.size>=2&&TWO){const m=twoMid(),dx=m.x-TWO.m.x,dy=m.y-TWO.m.y;TWO.m=m;A.panTo=undefined;
     A.camX=clamp(A.camX-dx*(34/W),-CAMX,CAMX);A.tilt=clamp((A.tilt||0)-dy/(H*.45),0,1);if(Math.abs(dx)>1.5)TWO.moving=true}
-  else if(PTRS.size===1&&pt&&!TWO){if(!pt.drag&&Math.hypot(e.clientX-pt.sx,e.clientY-pt.sy)>10)pt.drag=true;   /* 12-01 大熊：手指只要在下面 1/3 滑，燈就能走遍整個畫面（移動 2.2 倍），手指不會擋住要找的地方 */
+  else if(PTRS.size===1&&pt&&!TWO&&!pt.arrow){if(!pt.drag&&Math.hypot(e.clientX-pt.sx,e.clientY-pt.sy)>10)pt.drag=true;   /* 12-01 大熊：手指只要在下面 1/3 滑，燈就能走遍整個畫面（移動 2.2 倍），手指不會擋住要找的地方 */
     if(pt.drag){A.touched=true;A.tx=clamp((A.tx===undefined?W/2:A.tx)+odx*2.2,8,W-8);A.ty=clamp((A.ty===undefined?H*.5:A.ty)+ody*2.2,H*.12,H*.92)}}
   else if(mouse&&!PTRS.size)lightAt(e.clientX,e.clientY)});
-['pointerup','pointercancel'].forEach(n=>gl.addEventListener(n,e=>{if(!BOOTED)return;if(MODE==='p2'){p2Up(e);return}const pt=PTRS.get(e.pointerId);PTRS.delete(e.pointerId);
+['pointerup','pointercancel'].forEach(n=>gl.addEventListener(n,e=>{if(!BOOTED)return;if(MODE==='p2'){p2Up(e);return}const pt=PTRS.get(e.pointerId);PTRS.delete(e.pointerId);if(pt&&pt.arrow&&n==='pointercancel'){A.hold=0;return}
   if(PTRS.size<2&&TWO){if(!PTRS.size)TWO=null;return}   /* 兩指放開時不要把手電筒跳到放開的那隻手指 */
   if(!A||!pt||TWO)return;const tap=Math.hypot(e.clientX-pt.sx,e.clientY-pt.sy)<12;
-  if(tap&&e.clientX<54&&Math.abs(e.clientY-H*.5)<44)A.panTo=clamp(A.camX-8,-CAMX,CAMX);
-  else if(tap&&e.clientX>W-54&&Math.abs(e.clientY-H*.5)<44)A.panTo=clamp(A.camX+8,-CAMX,CAMX);
-  else if(tap&&!pt.drag)lightAt(e.clientX,e.clientY)}));
+  if(pt.arrow){if((A.holdT||0)<.22)A.panTo=clamp(A.camX+pt.arrow*7,-CAMX,CAMX);A.hold=0;return}   /* 箭頭：點一下走一段、按住一直走 */
+  if(tap&&!pt.drag)lightAt(e.clientX,e.clientY)}));
 gl.addEventListener('wheel',e=>{if(!BOOTED||MODE!=='p1'||!A)return;e.preventDefault();A.idle=0;if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){A.camX=clamp(A.camX+e.deltaX*.03,-CAMX,CAMX);A.panTo=undefined}else A.tilt=clamp((A.tilt||0)+e.deltaY*-.002,0,1)},{passive:false});
 addEventListener('keydown',e=>{if(!BOOTED||MODE!=='p1'||!A)return;if(e.code==='ArrowLeft'||e.code==='KeyA'){A.panTo=clamp((A.panTo===undefined?A.camX:A.panTo)-4,-CAMX,CAMX);e.preventDefault()}else if(e.code==='ArrowRight'||e.code==='KeyD'){A.panTo=clamp((A.panTo===undefined?A.camX:A.panTo)+4,-CAMX,CAMX);e.preventDefault()}else if(e.code==='ArrowUp'){A.tilt=clamp((A.tilt||0)+.15,0,1);e.preventDefault()}else if(e.code==='ArrowDown'){A.tilt=clamp((A.tilt||0)-.15,0,1);e.preventDefault()}});
 $('#again').onclick=()=>{if(!BOOTED)return;if(MODE==='p2'){enterP2();B.idle=0}else{reset();A.idle=0}};
