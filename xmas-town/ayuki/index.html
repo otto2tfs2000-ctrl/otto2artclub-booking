@@ -33,10 +33,12 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:n
 #ayList img{width:30px;height:30px;object-fit:contain;border-radius:6px;background:#fff1}
 #ayList em{font-style:normal;color:#ffd84a;font-variant-numeric:tabular-nums}
 #ayNote{margin:6px 0 0;font-size:12px;text-align:center;opacity:.85}
-#endVid{position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#endVid{position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center}
 #endVid[hidden]{display:none}
+#endCap{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;text-align:center;font:900 21px/1.45 "Noto Serif TC","PingFang TC",serif;color:#ffe08a;text-shadow:0 2px 6px #000,0 0 18px #000a;letter-spacing:.06em;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
+#endCap.on{opacity:1;transform:none}
 #endVid video{width:100%;height:100%;object-fit:contain}
-#endVid span{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));color:#fff9;font:13px "PingFang TC",sans-serif}
+#endSnd{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));border:1px solid #ffffff55;background:#00000080;color:#f3ead9;font:600 15px "PingFang TC",system-ui,sans-serif;border-radius:999px;padding:9px 16px}#endSnd[hidden]{display:none}
 #again{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(70px + env(safe-area-inset-top,0px));font:600 14px "PingFang TC","Noto Sans TC",sans-serif;color:#edf1fb;background:rgba(16,26,51,.8);border:1px solid #2b3a63;border-radius:10px;padding:7px 14px;cursor:pointer}
 #acts{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px));pointer-events:none}
 #acts[hidden]{display:none}
@@ -58,7 +60,8 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:n
 <canvas id="gl" aria-label="阿雪的停電夜立體試玩"></canvas><canvas id="ui"></canvas>
 <div id="storyCard" hidden><div class="scIn"><div id="scFig"><img id="scImg" alt="阿雪坐在雪地上，手上拿著斷掉的電線" src="ayuki-art/story-card.jpg"><div class="scTx"><p class="scT">「我只是想看燈……<br>卻把電線踩斷了。」</p><p class="scS">阿雪害羞地說。全村的燈都暗了，一起幫他修好吧！</p></div></div><button type="button" id="btnStory">幫阿雪把燈修好 ▶</button></div></div>
 <div id="ayRank" hidden><h3>🏆 最快修好全村</h3><div class="rkTabs"><button type="button" data-t="today" aria-pressed="true">今天排行</button><button type="button" data-t="all" aria-pressed="false">全部排行</button></div><ol id="ayList"></ol><p id="ayNote"></p></div>
-<div id="endVid" hidden><video playsinline webkit-playsinline preload="none" src="ayuki-art/ending.mp4"></video><span>點一下跳過</span></div>
+<div id="endCap" aria-live="polite"></div>
+<div id="endVid" hidden><video playsinline webkit-playsinline preload="none" src="ayuki-art/ending-1080.mp4"></video><button type="button" id="endSnd" hidden>🔊 點一下開聲音</button></div>
 <button type="button" id="again">重來</button>
 <button type="button" id="btnMusic" aria-label="關掉音樂" aria-pressed="true">🔊</button>
 <div id="acts" hidden><div id="joy" aria-label="移動搖桿"><div id="knob"></div></div><div class="rbtn"><button type="button" id="bFix" hidden title="接電線">接<small>電線</small></button><button type="button" id="bJump" title="跳">跳</button><button type="button" id="bPick" hidden title="從禮物堆拿回來">拿<small>回來</small></button><button type="button" id="bDrop" title="放禮物">放<small>禮物</small><span id="nCarry" hidden>0</span></button></div></div>
@@ -773,7 +776,9 @@ function fixString(t){t.fixed=true;t.dang.forEach(l=>l.visible=false);t.sp.visib
 function plugIn(){if(TS.some(t=>!t.fixed)){B.msg='還有燈串沒接好';B.msgT=1.4;return}const s=curSock();if(Math.hypot(B.pos.x-s.p.x,B.pos.z-s.p.z)>4){B.msg='走到鼠鼠旁邊的插座';B.msgT=1.4;return}
   s.done=true;s.plug.position.set(s.p.x+s.d*.62,s.p.y+.45,s.p.z-.1);
   if(SOCKS.some(x=>!x.done)){B.msg='插好一個！還有另一個插座';B.msgT=2.2;face('face-happy');[0,1].forEach(k=>setTreeSection(k,true));return}
-  [0,1,2,3].forEach(k=>setTreeSection(k,false));TS.forEach(t=>t.bulbs.forEach(b=>{b.material.color.set(DIMB);b.userData.on=false}));makeVillagers();B.endTree=[];B.treeOrder=null;{const v=document.querySelector('#endVid video');if(v&&v.preload!=='auto'){v.preload='auto';try{v.load()}catch(_){}}}
+  [0,1,2,3].forEach(k=>setTreeSection(k,false));TS.forEach(t=>t.bulbs.forEach(b=>{b.material.color.set(DIMB);b.userData.on=false}));makeVillagers();B.endTree=[];B.treeOrder=null;{const v=document.querySelector('#endVid video');if(v){if(v.preload!=='auto'){v.preload='auto';try{v.load()}catch(_){}}
+    /* 12-01 這一下是客人自己按的 → 趁現在讓影片「被按過一次」，23 秒後自動播的時候 iPhone 才肯出聲音 */
+    try{v.muted=true;const pp=v.play();if(pp&&pp.then)pp.then(()=>{v.pause();try{v.currentTime=0}catch(_){}}).catch(()=>{})}catch(_){}}}
   B.state='end';B.end=0;B.doneT=B.t;B.stars=B.doneT<=200&&B.zap<=2?3:B.doneT<=330?2:1;try{const k='ayuki-best',o=+localStorage.getItem(k)||0;B.best=o;if(!o||B.doneT<o)localStorage.setItem(k,B.doneT.toFixed(1))}catch(_){}ayEnd();B.msg='兩個都插上了！電要回來了……';B.msgT=2.4;face('face-surprise');yView('yeti-front');B.stand=0;B.onStack=null;MICE.forEach(m=>m.st='cheer')}
 
 /* ═══ 蛙蛙叫：修好 3 條以後會跑出來，想跳上修好的燈串盪鞦韆，結果把線扯斷（最多 2 次）。
@@ -835,8 +840,11 @@ function bakeVillagers(){if(vBaked)return;vBaked=true;
 function makeVillagers(){VILL.forEach(v=>scene.remove(v.s));VILL.length=0;const c=new THREE.Vector3(BIGTREE.x-3.2,0,BIGTREE.z+5);
   bakeVillagers();let L=VCARDS.slice();(vStud||[]).forEach((x,k)=>L.splice(Math.min(L.length,1+k*2),0,x));
   if(L.length<6)for(let i=L.length;i<6;i++)L.push({tex:villTex(i),ar:128/224,H:1.75});
-  /* 手機直的畫面只看得到雪怪左右各 2 公尺 → 排成一群：旁邊 4 個、後面三排越來越高，鏡頭看得到每一個 */
-  const slots=[[-1.5,.7],[1.5,.7],[-2.15,-.3],[2.1,-.3]];[[-1.7,[-2.8,-2.05,-1.25,1.0,1.75]],[-2.9,[-3.1,-2.35,-1.6,-.85,-.1,.65,1.4]],[-4.1,[-3.4,-2.6,-1.8,-1,-.2,.6,1.3]],[-5.2,[-3,-2.1,-1.2,-.3,.6]]].forEach(([z,xs])=>xs.forEach(x=>slots.push([x+srnd(-.12,.12),z+srnd(-.15,.15)])));
+  /* 12-01 大熊：大家全擠在插座前面看不出熱鬧，右邊、前面明明有一大片空地 → 在阿雪四周一圈一圈往外找空位（避開房子、樹、大樹），
+     左右兩側和前方兩側都站人，只留鏡頭到阿雪中間那條路不站人 */
+  const slots=[],free=(x,z)=>Math.hypot(x-BIGTREE.x,z-BIGTREE.z)>4.2&&HOUSES.every(h=>Math.hypot(h.x-x,h.z-z)>Math.max(h.w,h.d)*.6+.6)&&TREES.every(q=>Math.hypot(q.x-x,q.z-z)>.6*q.s+.5)&&slots.every(s=>Math.hypot(c.x+s[0]-x,c.z+s[1]-z)>1.05);
+  [2.3,3.5,4.7,5.9,7.1].forEach(r=>{const n=Math.round(2*Math.PI*r/1.25);for(let k=0;k<n;k++){const a=k/n*Math.PI*2,dx=Math.cos(a)*r,dz=Math.sin(a)*r*.85;if(dz>.6&&Math.abs(dx)<1.9)continue;if(free(c.x+dx,c.z+dz))slots.push([dx,dz])}});
+  slots.sort((p,q)=>(Math.hypot(p[0],p[1])+(p[1]>0?.35:0))-(Math.hypot(q[0],q[1])+(q[1]>0?.35:0)));
   L.forEach((d,i)=>{const sl=slots[i];if(!sl)return;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:d.tex,transparent:true,opacity:0,depthWrite:false}));s.center.set(.5,0);s.scale.set(d.H*d.ar,d.H,1);
     const to=new THREE.Vector3(c.x+sl[0],0,c.z+sl[1]),dir=new THREE.Vector3(sl[0],0,sl[1]).normalize(),from=to.clone().addScaledVector(dir,7);s.position.copy(from);s.visible=false;scene.add(s);VILL.push({s,from,to,i})})}
 function litHouse(h){h.lit=true;h.wm.color.set(0xffd27a);if(!h.glow){const gw=glowS('#ffc46a',1.3);gw.material.opacity=.6;gw.position.copy(L(h,0,1.1,h.d/2+.35));scene.add(gw);h.glow=gw}}
@@ -873,7 +881,10 @@ function buildEndFX(){if(EFX)return EFX;EFX={glows:[],ring:[],orbs:[]};
     const st=glowS('#fff1b0',1.5*s);st.material.fog=false;st.position.y=2.65*s;g.add(st);const w=glowS('#ffcf7a',3*s);w.material.opacity=.3;w.position.y=1.2*s;g.add(w);
     g.position.set(x,groundY(x,z),z);g.rotation.y=Math.random()*6;g.visible=false;scene.add(g);XTREES.push({g,x,z,d:Math.hypot(x-BIGTREE.x,z-BIGTREE.z),pop:-1,s})}
   return EFX}
-function endTick(dt,T){B.end+=dt;const e=B.end;buildEndFX();B.flash=Math.max(0,(B.flash||0)-dt*1.6);
+/* 12-01 大熊：結局沒人說話看不懂 → 每一段配一句故事字幕（金色大字，跟開場影片同一種感覺） */
+const ENDCAP=[[.2,'電回來了！'],[1.6,'大樹從下往上，一圈一圈亮了起來'],[3.1,'樹頂的星星也亮了！'],[5,'燈串一路亮到每一戶人家，整個小鎮都醒了'],[9.4,'村民們一個一個走了出來'],[12.2,'阿雪想躲起來……因為停電是他不小心弄的'],[14.6,'鼠鼠們把他推了出去：「沒關係啦！」'],[16.6,'村民們送給阿雪一份聖誕禮物'],[19,'大家一起跳舞——今年的聖誕夜，阿雪不再是一個人']];
+function endCap(e){const el=document.getElementById('endCap');if(!el)return;let s='';ENDCAP.forEach(c=>{if(e>=c[0])s=c[1]});if(B.vidOn||B.vidDone||e>=END_ART)s='';if(el.dataset.s!==s){el.dataset.s=s;el.classList.remove('on');if(s){el.textContent=s;void el.offsetWidth;el.classList.add('on')}}}
+function endTick(dt,T){B.end+=dt;const e=B.end;endCap(e);buildEndFX();B.flash=Math.max(0,(B.flash||0)-dt*1.6);
   /* 電光從兩個插座跑到大樹 */
   EFX.orbs.forEach((q,k)=>{const p=Math.min(1,e/1.35),on=e<1.45;q.o.visible=q.c.visible=on;if(!on)return;const to=new THREE.Vector3(BIGTREE.x+(k?1:-1)*1.2,0,BIGTREE.z+1.4);
     const x=lerp(q.from.x,to.x,p*p),z=lerp(q.from.z,to.z,p*p),y=groundY(x,z)+.35+Math.abs(Math.sin(e*30+k))*.15;q.o.position.set(x,y,z);q.c.position.set(x,y,z);q.o.scale.setScalar(2+Math.sin(T*40)*.6);
@@ -905,8 +916,10 @@ function endTick(dt,T){B.end+=dt;const e=B.end;buildEndFX();B.flash=Math.max(0,(
   if(e>END_OVER&&DEMO){if(location.hash==='#p2')enterP2();else reset()}}
 /* 結尾影片（大熊做的故事書闔上）：播完或點一下就看成績 */
 function playEndVideo(){const box=document.getElementById('endVid'),v=box&&box.querySelector&&box.querySelector('video');if(!v||DEMO){B.vidDone=true;showAyRank();return}
-  B.vidOn=true;box.hidden=false;try{v.currentTime=0}catch(_){}v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
-  const done=()=>{if(!B.vidOn)return;B.vidOn=false;B.vidDone=true;box.hidden=true;try{v.pause()}catch(_){}showAyRank()};v.onended=done;box.onclick=done}
+  B.vidOn=true;box.hidden=false;try{v.currentTime=0}catch(_){}v.muted=false;v.play().catch(()=>{v.muted=true;document.getElementById('endSnd').hidden=false;v.play().catch(()=>{})});
+  const snd=document.getElementById('endSnd');snd.hidden=!v.muted;snd.onclick=e=>{e.stopPropagation();v.muted=false;snd.hidden=true;v.play().catch(()=>{})};
+  v.onvolumechange=()=>{snd.hidden=!v.muted};
+  const done=()=>{if(!B.vidOn)return;B.vidOn=false;B.vidDone=true;box.hidden=true;try{v.pause()}catch(_){}showAyRank()};v.onended=done;box.onclick=null;v.onerror=done}   /* 12-01 不能點掉，播完才看成績 */
 /* 第二關排行榜：結尾影片播完（或跳過）後出現；資料是送成績時伺服器回的，沒從 LINE 打開就讀公開的榜 */
 let ayTab='today',AYR=null;
 const ayEsc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -935,7 +948,7 @@ const partnerSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:cvTex(160,160,q=
   q.strokeStyle='#5b4636';q.lineWidth=1.5;q.beginPath();q.moveTo(12,-2);q.lineTo(16,6);q.stroke();q.fillStyle='#ffd27a';q.beginPath();q.roundRect(12,6,9,11,3);q.fill();
   q.strokeStyle='#7a3b12';q.lineWidth=2;q.beginPath();q.moveTo(-12,2);q.quadraticCurveTo(-22,-2,-20,-12);q.stroke()}),transparent:true,depthWrite:false}));
 const PARTNER_Y=YH*.93;/* 頭頂（兩個角中間）的高度 */partnerSpr.center.set(.5,.22);partnerSpr.scale.set(.95,.95,1);/* 2026-11-30 從第一關接過來：換成玩家自己畫的夥伴 */try{const d=sessionStorage.getItem('xt-art');if(d){const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.needsUpdate=true;partnerSpr.material.map=t;partnerSpr.material.needsUpdate=true;partnerSpr.scale.set(.95*im.width/im.height,.95,1)};im.src=d}}catch(_){}partnerSpr.position.set(0,PARTNER_Y,-.08);partnerSpr.visible=false;yeti.add(partnerSpr);
-function enterP2(){{const c=document.getElementById('storyCard');if(c&&c.querySelector)c.hidden=true}MODE='p2';p1View();setVillage(VB);partnerSpr.visible=true;if(A)clearAll();FOOT.forEach(f=>scene.remove(f.m));FOOT.length=0;tail.visible=hornsCue.visible=peekEyes.visible=false;spot.intensity=0;
+function enterP2(){{const c=document.getElementById('endCap');if(c){c.classList.remove('on');c.dataset.s=''}}{const c=document.getElementById('storyCard');if(c&&c.querySelector)c.hidden=true}MODE='p2';p1View();setVillage(VB);partnerSpr.visible=true;if(A)clearAll();FOOT.forEach(f=>scene.remove(f.m));FOOT.length=0;tail.visible=hornsCue.visible=peekEyes.visible=false;spot.intensity=0;
   HOUSES.forEach(h=>{h.lit=false;h.wob=0;h.wm.color.set(0x222a46);if(h.glow){scene.remove(h.glow);h.glow=null}h.g.rotation.z=h.g.rotation.x=0});p2Cleanup();
   const z0=-3.6;B={joy:{x:0,y:0},joyAuto:null,walkD:0,walkPh:0,moving:false,trail:[],pos:new THREE.Vector3(pathX(z0),0,z0),yaw:0,t:0,state:'walk',idle:99,msg:'大聖誕樹的 '+TS.length+' 條燈串都斷了！有的很高、有的地上有火花，越快修好越多星星',msgT:4,anim:null,bump:0,steps:0,zap:0,carry:0,got:0,stand:0,onStack:null,hopT:0,
     pops:[],face:'face-peek',faceT:2,camP:null,fwT:0,demo:{t:0,ph:0,stuck:0}};
@@ -956,7 +969,7 @@ function camTarget(dt){/* 鏡頭慢慢轉：方向、遠近、高度都平滑地
     if(e<5.8)return{p:new THREE.Vector3(BIGTREE.x+.5,BIGTREE.y+5.5,BIGTREE.z+17),l:new THREE.Vector3(BIGTREE.x-.4,BIGTREE.y+4.5,BIGTREE.z)};
     if(e<9.6){const a=(e-5.8)*.11-.18;return{p:new THREE.Vector3(BIGTREE.x+Math.sin(a)*27,BIGTREE.y+12+(e-5.8)*.5,BIGTREE.z+Math.cos(a)*27),l:new THREE.Vector3(BIGTREE.x,BIGTREE.y+3,BIGTREE.z-2)}}
     if(e<19)return{p:new THREE.Vector3(y.x+.6,gy+3.6,y.z+8.4),l:new THREE.Vector3(y.x,gy+1.6,y.z)};
-    return{p:new THREE.Vector3(y.x+2.5,gy+7.5,y.z+16),l:new THREE.Vector3(y.x+1,gy+3.5,y.z-5)}}
+    return{p:new THREE.Vector3(y.x+1.5,gy+9.5,y.z+19),l:new THREE.Vector3(y.x+.5,gy+2.5,y.z-3)}}
   const look=B.pos.clone().add(new THREE.Vector3(0,y+1.8,0)),pit=(B.camPitch=lerp(B.camPitch===undefined?.75:B.camPitch,B.camPitchT===undefined?.75:B.camPitchT,Math.min(1,dt*7))),want=B.pos.clone().addScaledVector(d,-9.6*Math.cos(pit)).add(new THREE.Vector3(0,y+1.8+9.6*Math.sin(pit),0)),dir=want.clone().sub(look),dist=dir.length();dir.normalize();
   ray.set(look,dir);const hit=ray.intersectObjects(PROX,false)[0],k=hit&&hit.distance<dist?Math.max(1.8,hit.distance-.6):dist;
   B.camK=k<B.camK?lerp(B.camK,k,dt*5):lerp(B.camK,k,dt*.9);   /* 被擋住時拉近快一點，離開後慢慢退回去 */
@@ -988,7 +1001,7 @@ function onWalk(){B.steps=Math.round(B.walkD/1.35);B.fullT=Math.max(0,(B.fullT||
   ZAPS.forEach(q=>{if(!q.hit&&Math.hypot(q.x-B.pos.x,q.z-B.pos.z)<.6){q.hit=true;B.zap++;B.bump=.4;face('face-panic','好麻！踩到冒火花的電線')}});
   MICE.forEach(m=>{if(m.st==='hide'&&Math.hypot(m.m.position.x-B.pos.x,m.m.position.z-B.pos.z)<2.3){m.st='lead';face('face-touched','找到'+m.name+'了！牠會帶你去斷掉的燈串');B.msgT=2.6}})}
 /* 走路速度：拖 0～3 個禮物都一樣快；4、5 個慢一點；6 個以上更慢（2026-11-29 大熊） */
-function carrySpeed(){const c=B.carry||0;return c<=3?3.6:c<=5?3:2.4}
+function carrySpeed(){const c=B.carry||0;return c<=3?4.6:c<=5?4.1:3.6}   /* 12-01 大熊：拿著禮物走太慢會無趣 → 全部調快約三到五成 */
 function stepP2(dt){B.t+=dt;B.idle+=dt;B.msgT-=dt;B.faceT-=dt;B.bump=Math.max(0,B.bump-dt);B.hopT=Math.max(0,B.hopT-dt);const T=(A?A.T:0)+dt;if(A)A.T=T;
   if(DEMO&&B.idle>3)p2Demo(dt);else B.joyAuto=null;
   if(!JOY.on)B.joy={x:(KEYS.r?1:0)-(KEYS.l?1:0),y:(KEYS.u?1:0)-(KEYS.d?1:0)};
@@ -1066,8 +1079,8 @@ function drawUI2(){U.setTransform(DPR,0,0,DPR,0,0);U.clearRect(0,0,W,H);if(B&&B.
     const gg=U.createLinearGradient(0,H*.6,0,H);gg.addColorStop(0,'rgba(5,8,20,0)');gg.addColorStop(1,'rgba(5,8,20,.92)');U.fillStyle=gg;U.fillRect(0,H*.6,W,H*.4);U.textAlign='center';U.fillStyle='#ffe2a6';U.font='bold 22px '+FONT;U.fillText('村子又亮起來了！',W/2,H-118);
     U.font='14px '+FONT;U.fillStyle='#e8edf8';U.fillText('撿了 '+B.got+' 個禮物・接好 '+TS.length+' 條燈串・麻到 '+B.zap+' 次',W/2,H-86,W-30);U.fillText('用了 '+fmtT(B.doneT)+'・走了 '+B.steps+' 步'+(B.best&&B.best<B.doneT?'・最快 '+fmtT(B.best):B.best?'・新紀錄！':''),W/2,H-62,W-30);U.font='bold 26px '+FONT;U.fillStyle='#ffcf75';U.fillText('★'.repeat(B.stars)+'☆'.repeat(3-B.stars),W/2,H-150);U.restore();return}
   if(B.msgT>0&&B.state!=='end')banner(B.msg,150,Math.min(1,B.msgT*2));
-  hint(B.state==='walk'?['左下搖桿走路・手指在畫面上拖曳轉動視角（左右轉方向、上下調高低）','走過禮物就會自動拖在後面','到斷線下面按「放」疊禮物，疊到 2 個以上按「跳」爬上去','搆得到了就按「接」','藍色火花會沿著地上的電線跑，站在禮物堆上就不會被電','疊到 5 個以上會搖，要快點接，不然會倒','放錯了？走到禮物堆旁邊按「拿回來」','蛙蛙叫跑出來時，快去撞他一下，不然他會把燈串扯斷'][Math.floor(B.t/4)%8]:B.end<END_ART?'點一下畫面可以直接看結局':'鼠鼠們跟著阿雪一起跳舞！')}
-function p2Down(e){if(B.state==='end'&&B.end>2&&B.end<END_ART){B.end=END_ART;return}B.idle=0;B.d0={x:e.clientX,y:e.clientY,py:e.clientY,moved:0}}
+  hint(B.state==='walk'?['左下搖桿走路・手指在畫面上拖曳轉動視角（左右轉方向、上下調高低）','走過禮物就會自動拖在後面','到斷線下面按「放」疊禮物，疊到 2 個以上按「跳」爬上去','搆得到了就按「接」','藍色火花會沿著地上的電線跑，站在禮物堆上就不會被電','疊到 5 個以上會搖，要快點接，不然會倒','放錯了？走到禮物堆旁邊按「拿回來」','蛙蛙叫跑出來時，快去撞他一下，不然他會把燈串扯斷'][Math.floor(B.t/4)%8]:'')}
+function p2Down(e){if(B.state==='end')return;   /* 12-01 大熊：結局要完整看完，不能點掉 */B.idle=0;B.d0={x:e.clientX,y:e.clientY,py:e.clientY,moved:0}}
 function p2Move(e){const d=B.d0;if(!d)return;B.idle=0;const dx=e.clientX-d.x;d.moved+=Math.abs(dx)+Math.abs(e.clientY-d.y);d.x=e.clientX;d.y=e.clientY;B.camYawT=(B.camYawT||0)+dx*.0065;B.camPitchT=clamp((B.camPitchT===undefined?.75:B.camPitchT)+(e.clientY-d.py)*.005,.2,1.25);d.py=e.clientY} /* 手指左右拖曳轉方向、上下拖曳調高低 */
 function p2Up(e){const d=B.d0;B.d0=null;if(!d||d.moved>12||B.state!=='walk')return;const near=(v,r)=>{const p=toScreen(v);return p.ok&&Math.hypot(p.x-e.clientX,p.y-e.clientY)<r};
   const t=TS.find(t=>!t.fixed&&near(t.hot,54));if(t){tapBreak(t);return}if(!TS.some(t=>!t.fixed)&&near(plugM.position,60))plugIn()}
