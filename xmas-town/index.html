@@ -237,7 +237,8 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
 <div class="hud" hidden><div id="hL">🎁 0</div><div id="hM"></div><div id="hR"></div></div>
 <div id="say"></div>
 <div id="feed"></div>
-<div class="ov" id="ovIntro" hidden><h1>路上會遇到這些</h1><div id="introBody" style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%"></div><button class="btn" id="btnRun">開始跑！</button></div>
+<div class="ov" id="ovIntro" hidden><h1>路上會遇到這些</h1><div id="introBody" style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%"></div><button class="btn" id="btnHow">知道了，看怎麼玩 ›</button></div>
+<div id="howPop" hidden role="dialog" aria-modal="true" aria-labelledby="howT"><div class="howCard"><div class="howT" id="howT">怎麼玩</div><ul class="howL"><li><i>👆</i><span>點一下跳，空中再點一下<b>跳更高更遠</b></span></li><li><i>🔥</i><span>連續撿 10 個沒受傷，之後禮物<b>算兩倍</b></span></li><li><i>🎅</i><span>聖誕老公公會從天上丟<b>大禮包</b>，也會丟<b>炸彈</b></span></li><li><i>🍭</i><span>屋頂邊緣有<b>紅白條紋</b>＝快到盡頭了，準備跳！</span></li></ul><button class="btn" id="btnRun">開始跑！</button></div></div>
 <div class="hint" id="hint" hidden></div>
 <div id="fade"></div>
 
@@ -252,6 +253,27 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
 #vLoad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#f3ead9;font:600 14px system-ui,sans-serif;background:#00000099;border-radius:999px;padding:8px 16px;pointer-events:none}
 #vLoad[hidden]{display:none}
 #vBar{position:absolute;left:0;bottom:0;height:3px;background:#e7a956;width:0}
+/* 2026-11-30 大熊：「怎麼玩」改成彈出視窗＋大大的開始鈕；成績頁重新排（一欄、按鈕分主次、底下留位置給音樂鈕） */
+#ovIntro{justify-content:flex-start;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#btnHow{position:sticky;bottom:0;flex:none;width:min(380px,100%);margin-top:6px;height:56px;font-size:19px}#btnHow[hidden]{display:none}
+#howPop{position:fixed;inset:0;z-index:45;background:#05081acc;display:flex;align-items:center;justify-content:center;padding:20px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}#howPop[hidden]{display:none}
+.howCard{width:min(360px,100%);box-sizing:border-box;background:linear-gradient(#1f2a5a,#141b3a);border:2px solid #f2c14e66;border-radius:24px;padding:24px 20px 20px;box-shadow:0 18px 50px #000a}
+.howT{text-align:center;font-size:24px;font-weight:900;color:var(--gold);letter-spacing:.08em;margin-bottom:16px}
+.howL{list-style:none;margin:0;padding:0;display:grid;gap:14px}.howL li{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start;text-align:left;font-size:16px;line-height:1.55;color:#eef0fb}
+.howL i{font-style:normal;font-size:24px;line-height:1.1;text-align:center}.howL b{color:var(--gold)}
+#btnRun{display:block;width:100%;height:62px;margin-top:22px;font-size:23px;letter-spacing:.1em}
+#ovEnd{justify-content:flex-start;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(78px + env(safe-area-inset-bottom,0px))}
+.eWrap{width:min(400px,100%);display:flex;flex-direction:column;align-items:stretch;gap:14px;margin:auto 0}
+#ovEnd h1{font-size:26px;line-height:1.3}
+#ovEnd .stat{min-width:0;width:100%;box-sizing:border-box;padding:16px 20px}
+#ovEnd .who{max-width:none}#ovEnd .who:empty,#ovEnd .ach:empty,.eCard:empty{display:none}#ovEnd .ach{text-align:center}
+#eRank.eCard{width:auto;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:16px;padding:12px;box-sizing:border-box}
+.eActs{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.eActs .btn{width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 16px}
+#btnAgain{height:58px;font-size:21px}
+#btnBook{background:transparent;border:2px solid var(--gold);color:var(--gold);box-shadow:none;height:50px}
+#btnMenu{background:none;box-shadow:none;height:40px;font-size:15px;font-weight:700;color:#c3c9e6;text-decoration:underline;text-underline-offset:4px}
+#btnL2.l2Soon{display:block;text-align:center;padding:12px 14px;border-radius:14px;background:#ffd84a14;border:1px dashed #ffd84a80;color:#ffd84a;font-size:15px;font-weight:800;line-height:1.5}
 </style>
 <div id="ovVid" hidden><video id="vOpen" playsinline webkit-playsinline preload="auto" src="opening.mp4"></video>
   <button class="vbtn" id="vSkip">略過 ›</button><button class="vbtn" id="vSnd" hidden>🔊 點一下開聲音</button><div id="vLoad" hidden>故事載入中…</div><div id="vBar"></div></div>
@@ -310,13 +332,13 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
   <div class="vrace" id="vRace" aria-label="全店投票進度"></div>
   <div class="vmsg" id="vMsg" role="status"></div>
   <button class="btn" id="btnVoteDone">看成績</button></div>
-<div class="ov" id="ovEnd" hidden><h1 id="eT">聖誕夜送完了！</h1>
+<div class="ov" id="ovEnd" hidden><div class="eWrap"><h1 id="eT">聖誕夜送完了！</h1>
   <div class="stat" id="eStat"></div>
   <div class="who" id="eWho"></div>
   <div id="eAch" class="ach"></div>
-  <div id="eRank"></div>
-  <a class="btn" id="btnL2" href="ayuki/">繼續第二關 ▶</a>
-  <button class="btn" id="btnAgain">再玩一次</button><a class="btn sec" id="btnBook" href="https://liff.line.me/2010906803-FMDYktUN" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">預約聖誕小鎮相框課</a><button class="btn sec" id="btnMenu">回到選單</button></div>
+  <div id="eRank" class="eCard"></div>
+  <div class="eActs"><a class="btn" id="btnL2" href="ayuki/">繼續第二關 ▶</a>
+  <button class="btn" id="btnAgain">再玩一次</button><a class="btn sec" id="btnBook" href="https://liff.line.me/2010906803-FMDYktUN" target="_blank" rel="noopener">預約聖誕小鎮相框課</a><button class="btn sec" id="btnMenu">回到選單</button></div></div></div>
 <div id="ovDraw" hidden>
 <section class="scr" id="dDraw">
     <div class="meter">
@@ -1400,13 +1422,13 @@ function buildIntro(){const SR=new THREE.WebGLRenderer({alpha:true,antialias:tru
   const S=[['跳過去！撞到會掉一隻鼠鼠（三隻都掉就結束）',[[chim(),'煙囪'],[P.snowman.clone(),'雪人'],[P.pile.clone(),'禮物堆'],[P.tree.clone(),'高高的聖誕樹']]],
     ['小心',[[makeBomb(),'炸彈禮物<br>掉一半'],[P.frogB.clone(),'蛙蛙叫<br>從空隙跳出來<br>踩牠彈好高']]],
     ['好東西',[[P.pet.gabi.clone(),'鼠鼠<br>掉隊的會回來'],[makeBig(),'大禮包 +5'],[makeMag(),'磁鐵'],[makeStar(),'無敵星星'],[makeSledIcon(),'雪橇']]]];
-  $('#introBody').innerHTML=S.map(([t,arr])=>'<div class="isec"><div class="sec">'+t+'</div><div class="ig">'+arr.map(([o,n])=>'<div class="it"><img alt="" src="'+shot(o)+'">'+n+'</div>').join('')+'</div></div>').join('')+'<div class="isec"><div class="sec" style="font-size:15px">怎麼玩</div><div class="sec" style="font-weight:700;font-size:14px;line-height:1.6">👆 點一下跳，空中再點一下跳更高更遠<br>🔥 連續撿 10 個沒受傷，之後禮物算兩倍<br>🎅 聖誕老公公會從天上丟大禮包，也會丟炸彈<br>🍭 屋頂邊緣有紅白條紋＝快到盡頭了，準備跳！</div></div>'+'<div id="introNav"><span id="introStep"></span><button type="button" id="introSkip">跳過說明</button></div>';
+  $('#introBody').innerHTML=S.map(([t,arr])=>'<div class="isec"><div class="sec">'+t+'</div><div class="ig">'+arr.map(([o,n])=>'<div class="it"><img alt="" src="'+shot(o)+'">'+n+'</div>').join('')+'</div></div>').join('')+'<div id="introNav"><span id="introStep"></span><button type="button" id="introSkip">跳過說明</button></div>';
   SR.dispose();introBuilt=true}
 /* 2026-11-30 大熊：說明頁一區一區看：放大的那區亮、其他變暗，每區 5 秒，看完才出現「開始跑！」 */
 let introT=null;
-function introTour(){const B=$('#introBody'),secs=[...B.querySelectorAll('.isec')];let i=0;clearInterval(introT);let seen=false;try{seen=localStorage.getItem('xt-intro')==='1'}catch(_){}if(seen){B.classList.remove('tour');$('#btnRun').hidden=false;$('#introNav').hidden=true;return}B.classList.add('tour');$('#btnRun').hidden=true;$('#introNav').hidden=false;
+function introTour(){const B=$('#introBody'),secs=[...B.querySelectorAll('.isec')];let i=0;clearInterval(introT);let seen=false;try{seen=localStorage.getItem('xt-intro')==='1'}catch(_){}if(seen){B.classList.remove('tour');$('#btnHow').hidden=false;$('#introNav').hidden=true;return}B.classList.add('tour');$('#btnHow').hidden=true;$('#introNav').hidden=false;
   const show=()=>{secs.forEach((x,k)=>x.classList.toggle('on',k===i));$('#introStep').textContent=(i+1)+' / '+secs.length+'　👆 點一下看下一個';try{secs[i].scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}};
-  const end=()=>{clearInterval(introT);B.classList.remove('tour');secs.forEach(x=>x.classList.remove('on'));$('#btnRun').hidden=false;$('#introNav').hidden=true;try{localStorage.setItem('xt-intro','1')}catch(_){}};
+  const end=()=>{clearInterval(introT);B.classList.remove('tour');secs.forEach(x=>x.classList.remove('on'));$('#btnHow').hidden=false;$('#introNav').hidden=true;try{localStorage.setItem('xt-intro','1')}catch(_){}};
   const next=()=>{i++;if(i>=secs.length)end();else show()};
   show();B.onclick=e=>{if(!B.classList.contains('tour')||e.target.closest('#introSkip'))return;next()};$('#introSkip').onclick=e=>{e.stopPropagation();end()}}
 function showIntro(){$('#ovStart').hidden=true;if(!introBuilt)buildIntro();$('#ovIntro').hidden=false;introTour()}
@@ -1433,7 +1455,7 @@ function playOpening(done){const ov=$('#ovVid'),v=$('#vOpen'),snd=$('#vSnd'),bar
     if(v.paused){if(still>=2&&snd.hidden){snd.textContent='▶ 點一下繼續播放';snd.hidden=false}return}
     ld.hidden=false;if(still%4===0)v.play().catch(()=>{})},1000);showDbg();
   const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;snd.hidden=false;v.play().catch(()=>{snd.textContent='▶ 點一下開始播放';snd.hidden=false})})}
-$('#btnGo').onclick=()=>{$('#ovStart').hidden=true;playOpening(()=>DRAW.open(r=>{pickLv(r.g);MYART=r.canvas;showIntro()}))};$('#btnSkipDraw').onclick=()=>{MYART=null;showIntro()};$('#btnScore').onclick=showResults;$('#btnRun').onclick=()=>{$('#ovIntro').hidden=true;start()};$('#btnAgain').onclick=start;$('#btnMenu').onclick=()=>{$('#ovEnd').hidden=true;$('#ovStart').hidden=false;$('.hud').hidden=true;phase='menu'};
+$('#btnGo').onclick=()=>{$('#ovStart').hidden=true;playOpening(()=>DRAW.open(r=>{pickLv(r.g);MYART=r.canvas;showIntro()}))};$('#btnSkipDraw').onclick=()=>{MYART=null;showIntro()};$('#btnScore').onclick=showResults;$('#btnHow').onclick=()=>{$('#howPop').hidden=false;$('#btnRun').focus()};$('#btnRun').onclick=()=>{$('#howPop').hidden=true;$('#ovIntro').hidden=true;start()};$('#btnAgain').onclick=start;$('#btnMenu').onclick=()=>{$('#ovEnd').hidden=true;$('#ovStart').hidden=false;$('.hud').hidden=true;phase='menu'};
 $('#pickA').onclick=()=>{G.throwN=G.gifts;startThrow('A')};$('#pickB').onclick=()=>{G.throwN=G.gifts;startThrow('B')};
 
 /* ───────── 操作 ───────── */
@@ -1519,7 +1541,7 @@ $('#btnVoteDone').onclick=()=>{$('#ovVote').hidden=true;showResults()};
 /* 2026-11-30 大熊：第二關 12/20 才開放 → 之前不出現「繼續第二關」，改成一行「第二關 12/20 開放」（測試網址 ?l2=1 一樣可以進） */
 const L2_FROM='2026-12-20',l2Open=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10)>=L2_FROM||/[?&]l2=1/.test(location.search);
 if(l2Open()){const g=$('#btnGoL2');g.hidden=false;g.style.display='inline-flex'}
-if(!l2Open()){const b=$('#btnL2');b.removeAttribute('href');b.className='';b.style.cssText='font-size:14px;color:#ffd84a;opacity:.9';b.textContent='🔦 第二關 12/20 開放，敬請期待！'}
+if(!l2Open()){const b=$('#btnL2');b.removeAttribute('href');b.className='l2Soon';b.textContent='🔦 第二關 12/20 開放，敬請期待！'}
 $('#btnL2').onclick=e=>{if(!l2Open()){e.preventDefault();return}try{if(MYART){const h=256,w=Math.max(8,Math.round(MYART.width*h/MYART.height)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(MYART,0,0,w,h);sessionStorage.setItem('xt-art',c.toDataURL('image/png'))}}catch(_){}
   if(/[?&]l2=1/.test(location.search)){e.preventDefault();location.href='ayuki/?l2=1'}};
 /* 大眼睛出現時，線索一條一條跳出來（每條 1.1 秒），看完按按鈕去投票 */
