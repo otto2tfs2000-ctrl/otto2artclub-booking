@@ -251,7 +251,7 @@ function placeHouses(n,zMin,zMax,gapMax,low,maxTries){let made=0,tries=0;while(m
   const g=bake(o.g),y=gH(x,z),rot=srnd(-.42,.42);g.position.set(x,y,z);g.rotation.y=rot;VG.add(g);g.updateMatrixWorld(true);OBST.push({x,z,r});
   const ph=sz.h+o.gh*.5,p=new THREE.Mesh(new THREE.BoxGeometry(sz.w,ph,sz.d),PMAT);p.position.set(x,y+ph/2,z);p.rotation.y=rot;p.updateMatrixWorld();PROX.push(p);
   HOUSES.push({g,x,z,y,rot,low,k:sz.k,w:sz.w,h:sz.h,gh:o.gh,d:sz.d,top:o.top,wm:o.wm,lit:false,wob:0,glow:null,
-    wins:o.wins.map(q=>({v:g.localToWorld(new THREE.Vector3(q.x,q.y,q.z)),big:q.big}))});made++}return made}
+    wins:o.wins.map(q=>({v:g.localToWorld(new THREE.Vector3(q.x,q.y,q.z)),big:q.big}))});p.userData.ho=HOUSES[HOUSES.length-1];made++}return made}
 /* 兩個村子：第一段（手電筒）房子大、很密，像一開始的小鎮；抓到阿雪三次後換成第二段比較寬的村子 */
 function buildVillage(c){seed=c.seed;HOUSES=[];TREES=[];OBST=[];PROX=[];const grp=new THREE.Group();scene.add(grp);VG=grp;HK=c.k;
   [[-8,-14,3.2],[11,-11,2.8],[-18,-26,3.4],[5,-28,3.2],[20,-24,3]].forEach(([x,z,r])=>{OBST.push({x,z,r:r-1.9});addTree(x,z,srnd(1.7,2.4));OBST[OBST.length-1].r=r});
@@ -350,6 +350,9 @@ const tail=makeTail();tail.visible=false;tail.scale.setScalar(1.8);scene.add(tai
 /* 屋頂後面露出來的粉紅角 */
 function makeHornsCue(){const g=new THREE.Group();const cap=mesh(new THREE.SphereGeometry(.42,16,10,0,Math.PI*2,0,Math.PI/2),toon('#8fd9c4'),0,0,0,g);cap.scale.set(1,.55,.8);
   [-1,1].forEach(d=>{const hg=new THREE.ConeGeometry(.09,.34,10,4);hg.translate(0,.17,0);const p=hg.attributes.position;for(let i=0;i<p.count;i++){const t=p.getY(i)/.34;p.setX(i,p.getX(i)+d*t*t*.14)}hg.computeVertexNormals();const h=mesh(hg,toon('#f3a7ba'),d*.24,.12,0,g);h.rotation.z=-d*.25});return g}
+/* 12-01 兩隻大腳從房子旁邊露出來、會動來動去 */
+function makeFeetCue(){const g=new THREE.Group(),wh=toon('#f7f3ea'),fur=toon('#8fd9c4');[-1,1].forEach(d=>{const leg=mesh(SG(.2,12,8),fur,d*.24,.3,0,g);leg.scale.set(1,1.4,1);const f=mesh(SG(.26,12,8),wh,d*.24,.08,.12,g);f.scale.set(1,.5,1.4)});g.visible=false;scene.add(g);return g}
+const feetCue=makeFeetCue();feetCue.scale.setScalar(1.6);
 const hornsCue=makeHornsCue();hornsCue.visible=false;hornsCue.scale.setScalar(1.9);scene.add(hornsCue);
 /* 雪地上的大腳印：跟著腳印就找得到他 */
 const FOOT=[],footGeo=new THREE.CircleGeometry(.17,12),footMat=toon('#8e9ec6');
@@ -367,15 +370,16 @@ const ray=new THREE.Raycaster(),V2=new THREE.Vector2();let W=0,H=0,DPR=1;
 const CAMX=20;
 /* 2026-11-30 大熊：找阿雪時前面一大塊雪地是空的，小動作看不清楚 → 畫面拉近 1.4 倍、靠上對齊（只有第一段找阿雪，修燈串不變） */
 const P1Z=1.4,P1Y=.07;function p1View(){if(MODE==='p1'&&W>0&&H>0)cam.setViewOffset(W,H,W*(1-1/P1Z)/2,H*P1Y,W/P1Z,H/P1Z);else cam.clearViewOffset()}
-function setCamX(x){cam.position.set(x,8.6,6.5);cam.lookAt(x,1.8,-15);cam.updateMatrixWorld()}
+/* 12-01 大熊：兩指上下滑＝拉高視角（像修燈串那樣），從上面往下看比較看得到房子後面 */
+function setCamX(x){const k=A&&A.tiltS||0;cam.position.set(x,8.6+7.5*k,6.5-4.5*k);cam.lookAt(x,1.8-1.2*k,-15+3*k);cam.updateMatrixWorld()}
 function toScreen(v){const p=v.clone().project(cam);return{x:(p.x+1)/2*W,y:(1-p.y)/2*H,ok:p.z<1&&p.z>-1}}
-function visible(v,skip){const dir=v.clone().sub(cam.position),dist=dir.length();ray.set(cam.position,dir.normalize());const hits=ray.intersectObjects(PROX,false).filter(h=>h.object!==skip);return !hits.length||hits[0].distance>dist-.3}
+function visible(v,skip){const dir=v.clone().sub(cam.position),dist=dir.length();ray.set(cam.position,dir.normalize());const hits=ray.intersectObjects(PROX,false).filter(h=>h.object!==skip&&!(h.object.userData.ho&&h.object.userData.ho.fade<.6));return !hits.length||hits[0].distance>dist-.3}
 function reachable(v,skip){for(let x=-CAMX;x<=CAMX;x+=1){setCamX(x);const p=toScreen(v);if(p.ok&&p.x>W*.12&&p.x<W*.88&&p.y>H*.14&&p.y<H*.86&&visible(v,skip))return true}return false}
 
 /* 阿雪躲的地方：房子後面。尾巴從旁邊露出來、偶爾從屋頂或牆邊探頭 */
 const L=(h,x,y,z)=>h.g.localToWorld(new THREE.Vector3(x,y,z));
 function hideInfo(h,side){return{tail:L(h,side*(h.w/2+.12),.3,-h.d*.28),tailMid:L(h,side*(h.w/2+.45),.62,-h.d*.28),
-  roof:L(h,side*h.w*.22,h.h+h.gh*.62+.28,-h.d/2-.15),wall:L(h,side*(h.w/2+.24),Math.min(h.h*.62,2.2),-h.d*.2),pop:L(h,side*(h.w/2+1.25),0,-h.d*.15),behind:L(h,0,0,-h.d/2-.9),horns:L(h,side*h.w*.2,h.h+h.gh*.5,-h.d/2-.45),sneeze:L(h,0,h.h+h.gh*.4,-h.d/2-.6)}}
+  roof:L(h,side*h.w*.22,h.h+h.gh*.62+.28,-h.d/2-.15),feet:L(h,side*(h.w/2+.32),.12,-h.d*.05),wall:L(h,side*(h.w/2+.24),Math.min(h.h*.62,2.2),-h.d*.2),pop:L(h,side*(h.w/2+1.25),0,-h.d*.15),behind:L(h,0,0,-h.d/2-.9),horns:L(h,side*h.w*.2,h.h+h.gh*.5,-h.d/2-.45),sneeze:L(h,0,h.h+h.gh*.4,-h.d/2-.6)}}
 
 /* ───────── 假的眼睛（從村子裡挑地方） ───────── */
 const SAY={cat:'喵～不是我',owl:'咕咕，認錯了',frog:'呱！我是蛙蛙叫',tree:'是燈泡啦！',person:'晚安～我在等聖誕老公公',doll:'是阿雪玩偶',minimon:'我是屋頂裝飾燈',bigsnow:'大雪人的燈籠眼睛',ginger:'薑餅人看板',mouse:'鼠鼠送你 2 秒！'};
@@ -428,7 +432,7 @@ function startStand(){const up=o=>{const v=o.info.pop.clone();v.y=gH(v.x,v.z)+.8
 function ensureHides(){if(HIDES.length)return;HIDES=HOUSES.filter(h=>h.k!=='tiny'&&!h.low).slice(0,24).map((h,i)=>{const side=i%2?1:-1;return{h,side,info:hideInfo(h,side)}})}
 function pickHide(near,minD,maxD){if(!HIDES.length)ensureHides();const c=HIDES.filter(o=>o!==A.hide&&(!near||(o.h.g.position.distanceTo(near)>minD&&o.h.g.position.distanceTo(near)<maxD)));return c.length?c[Math.floor(Math.random()*c.length)]:HIDES[Math.floor(Math.random()*HIDES.length)]}
 function reset(){MODE='p1';p1View();setVillage(VA);if(typeof partnerSpr!=='undefined')partnerSpr.visible=false;p2Cleanup();yView('yeti-front');clearAll();FOOT.forEach(f=>scene.remove(f.m));FOOT.length=0;HOUSES.forEach(h=>{h.lit=false;h.wm.color.set(0x222a46);if(h.glow){scene.remove(h.glow);h.glow=null}h.wob=0;h.g.rotation.z=0});
-  A={px:W/2,py:H*.45,tx:W/2,ty:H*.45,camX:0,round:0,state:'play',st:0,caught:0,idle:99,msg:'第 1 次：阿雪躲在房子後面，找牆邊的尾巴、屋頂的角！',msgT:3.2,T:0,time:TIME,pen:null,fly:null,
+  A={px:W/2,py:H*.45,tx:W/2,ty:H*.45,camX:0,tilt:0,tiltS:0,round:0,state:'play',st:0,caught:0,idle:99,msg:'第 1 次：阿雪躲在房子後面，找牆邊的尾巴、屋頂的角！',msgT:3.2,T:0,time:TIME,pen:null,fly:null,
     dec:DECOYS.map(mkDecoy),lit:0,ys:'hide',yt:0,hide:null,cue:null,cueT:1,vx:0,run:null,lock:0,lockOn:null,demoFaked:false,big:0,dolls:[],nerv:false};
   A.hide=pickHide(new THREE.Vector3(0,0,-12),0,14);setHide();clockMat.color.set(0x3a4260)}
 {const b=document.getElementById('btnStory');if(b)b.onclick=()=>enterP2()}
@@ -451,7 +455,7 @@ function revealDecoy(t){t.rev=true;t.eyes.visible=false;t.pop=0;const e=t.eye;le
   else if(t.k==='tree'){o=new THREE.Group();[-1,1].forEach(d=>{mesh(SG(.09,10,8),BAS(0xffd27a),d*.17,0,0,o);const gw=glowS('#ffd27a',.5);gw.position.x=d*.17;o.add(gw)});o.position.copy(e);scene.add(o);t.obj=o;t.objS=1;return}
   o.position.copy(e);scene.add(o);t.obj=o;t.objS=null}
 /* 阿雪現在露出來可以照的地方 */
-function yetiCues(){const c=[];if(A.ys==='hide'&&A.cue){const i=A.hide.info;const v=A.cue==='tail'?i.tailMid:A.cue==='horns'?i.horns.clone().add(new THREE.Vector3(0,.25,0)):A.cue==='eyes'?A.peekV:i.sneeze;c.push({v,what:A.cue})}
+function yetiCues(){const c=[];if(A.ys==='hide'&&A.cue){const i=A.hide.info;const v=A.cue==='feet'?i.feet.clone().add(new THREE.Vector3(0,.35,0)):A.cue==='tail'?i.tailMid:A.cue==='horns'?i.horns.clone().add(new THREE.Vector3(0,.25,0)):A.cue==='eyes'?A.peekV:i.sneeze;c.push({v,what:A.cue})}
   else if(A.ys==='run'&&!A.run.escape)c.push({v:yeti.position.clone().add(new THREE.Vector3(0,.4,0)),what:'run'});
   else if(A.ys==='stand')c.push({v:yeti.position.clone().add(new THREE.Vector3(0,.8,0)),what:'stand'});return c}
 /* 假的被照到時各有反應 */
@@ -492,7 +496,7 @@ function drawUI(){U.setTransform(DPR,0,0,DPR,0,0);U.clearRect(0,0,W,H);const t=A
   const got=A.caught-(A.fly?1:0);for(let k=0;k<3;k++)bulb(hx+62+k*24,39,k<got);
   U.textAlign='right';U.font='bold 16px '+FONT;U.fillStyle=A.time<10?'#ff8b84':'#ffe2a6';U.fillText('剩 '+Math.ceil(A.time)+' 秒',hx+hw-14,37);
   if(A.msgT>0)banner(A.msg,112,Math.min(1,A.msgT*2));
-  hint(A.state==='sit'?'阿雪不跑了，接下來坐在他頭上一起去修電！':A.state==='timeup'?'時間到，再試一次':A.time>TIME-5?'左右滑移動村子、上下滑移動手電筒；點一下照那裡':(A.round===1?HINTS1:A.round===2?HINTS2:HINTS)[Math.floor(A.T/5)%(A.round===1?HINTS1:A.round===2?HINTS2:HINTS).length])}
+  hint(A.state==='sit'?'阿雪不跑了，接下來坐在他頭上一起去修電！':A.state==='timeup'?'時間到，再試一次':A.time>TIME-5?(matchMedia('(pointer:coarse)').matches?'一指點哪裡就照哪裡；兩指左右滑移動村子、上下滑拉高視角':'滑鼠移到哪裡就照哪裡；← → 或兩側箭頭移動村子，滾輪拉高視角'):(A.round===1?HINTS1:A.round===2?HINTS2:HINTS)[Math.floor(A.T/5)%(A.round===1?HINTS1:A.round===2?HINTS2:HINTS).length])}
 
 /* ───────── 每一幀 ───────── */
 function wobble(p,r){HOUSES.forEach(h=>{if(h.wob<.25&&Math.hypot(h.x-p.x,h.z-p.z)<r+h.w*.5){h.wob=1;snowPuff(h.x,h.y+h.top,h.z,14)}});
@@ -506,9 +510,9 @@ function step(dt){if(MODE==='p2'){stepP2(dt);return}A.T+=dt;A.idle+=dt;A.msgT=Ma
   if(A.ys==='hide'){const hh=A.hide.h,i=A.hide.info;tail.rotation.z=Math.sin(A.T*6)*.3;tail.rotation.x=Math.sin(A.T*3)*.2;hornsCue.position.y=i.horns.y+Math.max(0,Math.sin(A.T*2.2))*.12;
     A.cueT-=dt;
     if(A.cueT<=0&&A.round!==1){if(A.cue){A.cue=null;tail.visible=hornsCue.visible=peekEyes.visible=false;A.cueT=rnd(.5,1.2)}
-      else{const opts=['tail','horns','eyes','sneeze'].filter(o=>o!==A.lastCue),c=opts[Math.floor(Math.random()*opts.length)];A.cue=A.lastCue=c;
-        A.cueT=c==='tail'?3.2:c==='horns'?2.6:c==='eyes'?2:1.4;
-        if(c==='tail')tail.visible=true;else if(c==='horns')hornsCue.visible=true;
+      else{const opts=['feet','tail','horns','eyes','feet','sneeze'].filter(o=>o!==A.lastCue),c=opts[Math.floor(Math.random()*opts.length)];A.cue=A.lastCue=c;
+        A.cueT=c==='feet'?3.4:c==='tail'?3.2:c==='horns'?2.6:c==='eyes'?2:1.4;
+        if(c==='feet'){feetCue.position.copy(i.feet);feetCue.rotation.y=A.hide.h.rot}else if(c==='tail')tail.visible=true;else if(c==='horns')hornsCue.visible=true;
         else if(c==='eyes'){A.peekV=(Math.random()<.5?i.roof:i.wall).clone();peekEyes.position.copy(A.peekV)}
         else{hh.wob=Math.max(hh.wob,.8);snowPuff(i.sneeze.x,i.sneeze.y,i.sneeze.z,26)}
         if(c!=='sneeze'){hh.wob=Math.max(hh.wob,.75);snowPuff(hh.x,hh.y+hh.top,hh.z,12)}}}
@@ -535,15 +539,22 @@ function step(dt){if(MODE==='p2'){stepP2(dt);return}A.T+=dt;A.idle+=dt;A.msgT=Ma
   for(let i=FOOT.length-1;i>=0;i--){const f=FOOT[i];f.t+=dt;if(f.t>16){scene.remove(f.m);FOOT.splice(i,1)}}
   for(let i=PUFF.length-1;i>=0;i--){const f=PUFF[i];f.t+=dt;const a=f.pt.geometry.attributes.position;for(let k=0;k<a.count;k++){a.setXYZ(k,a.getX(k)+f.v[k*3]*dt,a.getY(k)+f.v[k*3+1]*dt,a.getZ(k)+f.v[k*3+2]*dt);f.v[k*3+1]-=4*dt}
     a.needsUpdate=true;f.pt.material.opacity=1-f.t;if(f.t>1){scene.remove(f.pt);PUFF.splice(i,1)}}
+  /* 12-01 腳的線索：露出來時左右踏 */
+  feetCue.visible=A.state==='play'&&A.ys==='hide'&&A.cue==='feet';if(feetCue.visible){feetCue.children.forEach((m,j)=>{m.position.y=(j%2?.08:.3)+Math.max(0,Math.sin(A.T*9+(j<2?0:Math.PI)))*.12})}
+  /* 12-01 大熊：前面的房子太高會完全擋住阿雪 → 擋在鏡頭和阿雪（尾巴、腳、角、跑步中、站著）之間的房子變半透明 */
+  {const tg=yetiCues().map(c=>c.v);if(A.ys==='run'||A.ys==='stand')tg.push(yeti.position.clone().add(new THREE.Vector3(0,.8,0)));const mark=new Set();
+    tg.forEach(v=>{const dir=v.clone().sub(cam.position),dist=dir.length();ray.set(cam.position,dir.normalize());ray.intersectObjects(PROX,false).forEach(hh=>{if(hh.distance<dist-.4&&hh.object.userData.ho)mark.add(hh.object.userData.ho)})});
+    HOUSES.forEach(h=>{const to=mark.has(h)?.22:1;if(h.fade===undefined)h.fade=1;if(Math.abs(h.fade-to)<.01&&h.fade===to)return;h.fade=lerp(h.fade,to,Math.min(1,dt*6));if(Math.abs(h.fade-to)<.01)h.fade=to;
+      if(!h.mats){h.mats=[];h.g.traverse(o=>{if(o.material)h.mats.push(o.material)})}h.mats.forEach(m=>{m.transparent=h.fade<.999;m.opacity=h.fade;m.depthWrite=h.fade>.9})})}
   /* 示範 / 鏡頭 */
   if(DEMO&&A.idle>3){let T=null;if(A.state==='play'){const cues=yetiCues();const live=A.dec.filter(d=>d.r<=A.round&&!d.rev&&!d.bonus);
       if(!A.demoFaked&&live.length){const ref=A.hide.info.tailMid;live.sort((a,b)=>Math.abs(a.eye.x-ref.x)-Math.abs(b.eye.x-ref.x));T=live[0].eye}else if(cues.length)T=cues[cues.length-1].v}
     if(T){A.camX=lerp(A.camX,clamp(T.x,-CAMX,CAMX),dt*(A.ys==='run'?4:1.4));setCamX(A.camX);const s=toScreen(T);A.tx=s.x+Math.sin(A.T*2)*4;A.ty=s.y}
     else{A.tx=W/2+Math.cos(A.T*.7)*W*.25;A.ty=H*.5+Math.sin(A.T)*H*.1}}
-  else if(!DRAG){/* 2026-11-30 大熊：手指滑動＝快速拖著村子走（放手還會滑一小段），停下來手電筒才亮 */A.camX+=A.vx*dt;A.vx*=Math.exp(-dt*3.2);if(Math.abs(A.vx)<.4&&A.pan){A.pan=false}}
-  else A.vx*=Math.exp(-dt*10);   /* 手指按著不動，村子就停，手電筒馬上亮 */
-  /* 2026-11-30 晚 大熊：手電筒要自由一點 → 只有村子左右拖得很快的時候才暗，上下移手電筒、慢慢拖都亮著 */
-  A.bf=lerp(A.bf===undefined?1:A.bf,Math.abs(A.vx)>3.5?.15:1,Math.min(1,dt*8));
+  else{if(A.panTo!==undefined){A.camX=lerp(A.camX,A.panTo,dt*5);if(Math.abs(A.camX-A.panTo)<.05)A.panTo=undefined}}
+  A.tiltS=lerp(A.tiltS||0,A.tilt||0,Math.min(1,dt*8));
+  /* 12-01 兩指移動村子的時候手電筒先暗，停下來才亮 */
+  A.bf=lerp(A.bf===undefined?1:A.bf,TWO&&TWO.moving?.25:1,Math.min(1,dt*8));if(TWO)TWO.moving=false;
   A.camX=clamp(A.camX,-CAMX,CAMX);setCamX(A.camX);
   const k=DEMO&&A.idle>3?(A.ys==='run'&&!A.run.escape?16:3):18;A.px=lerp(A.px,A.tx,dt*k);A.py=lerp(A.py,A.ty,dt*k);
   V2.set(A.px/W*2-1,-(A.py/H)*2+1);ray.setFromCamera(V2,cam);const hit=ray.intersectObjects(PROX.concat([GROUND]),false)[0];
@@ -1076,18 +1087,30 @@ function boot(){if(BOOTED||L2LOCK)return;resize();bootTries++;
 addEventListener('resize',()=>{resize();if(!BOOTED)boot()});
 addEventListener('hashchange',()=>{if(!BOOTED)return;if(location.hash==='#p2')enterP2();else reset()});
 boot();
-let DRAG=null,lastDt=.016;
+let lastDt=.016;
+/* 12-01 大熊重新設計找阿雪的操作（原本一指滑同時拖村子又移手電筒，燈會往反方向跑、很難控制）：
+   一隻手指：手電筒直接跟著手指（點哪裡照哪裡，滑動時燈跟著走），村子不會動
+   兩隻手指：左右滑＝移動村子，上下滑＝拉高／放低視角（往上滑看得更高、更看得到房子後面）
+   畫面兩側的箭頭點一下＝村子往那邊走一段；電腦：滑鼠＝手電筒、← → 鍵移動、滾輪拉高視角 */
+const PTRS=new Map();let TWO=null;
+function twoMid(){const a=[...PTRS.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}
+function lightAt(x,y){A.touched=true;A.tx=x;A.ty=clamp(y,H*.12,H*.92)}
 gl.addEventListener('pointerdown',e=>{if(!BOOTED)return;try{gl.setPointerCapture(e.pointerId)}catch(_){}if(MODE==='p2'){p2Down(e);return}
-  DRAG={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:0};A.idle=0;A.touched=true;A.vx=0});
-/* 2026-11-30 大熊：手指左右滑＝拖著村子走，上下滑＝手電筒往上、往下移（同時斜著滑兩個一起動）；放開後手電筒留在原地不跳回中間；點一下＝照那裡。電腦滑鼠不按的時候，手電筒跟著滑鼠 */
-gl.addEventListener('pointermove',e=>{if(!BOOTED)return;if(MODE==='p2'){p2Move(e);return}const mouse=e.pointerType==='mouse';A.idle=0;
-  if(DRAG){const dx=e.clientX-DRAG.x,dy=e.clientY-DRAG.y;DRAG.x=e.clientX;DRAG.y=e.clientY;DRAG.moved+=Math.abs(dx)+Math.abs(dy);if(DRAG.moved<12)return;
-    const k=30/W;A.camX=clamp(A.camX-dx*k,-CAMX,CAMX);A.vx=lerp(A.vx,-dx*k/Math.max(.008,lastDt),.45);
-    A.ty=clamp((A.ty===undefined?H*.5:A.ty)+dy*1.4,H*.12,H*.9);   /* 上下滑：手電筒跟著手指上下，動得比手指多一點，小朋友不用滑很長 */
-    if(A.tx===undefined)A.tx=W/2}
-  else if(mouse){A.touched=true;A.tx=e.clientX;A.ty=e.clientY}});
-['pointerup','pointercancel'].forEach(n=>gl.addEventListener(n,e=>{const d=DRAG;DRAG=null;if(!BOOTED)return;if(MODE==='p2'){p2Up(e);return}
-  if(!A||!d)return;if(d.moved<12){A.vx=0;A.tx=e.clientX;A.ty=clamp(e.clientY,H*.12,H*.9)}}));   /* 滑完放開：手電筒留在原地 */
+  PTRS.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()});A.idle=0;
+  if(PTRS.size>=2){TWO={m:twoMid(),moving:false}}else{TWO=null;const arrowL=e.clientX<54&&Math.abs(e.clientY-H*.5)<44,arrowR=e.clientX>W-54&&Math.abs(e.clientY-H*.5)<44;if(!arrowL&&!arrowR)lightAt(e.clientX,e.clientY)}});
+gl.addEventListener('pointermove',e=>{if(!BOOTED)return;if(MODE==='p2'){p2Move(e);return}A.idle=0;const mouse=e.pointerType==='mouse';
+  const pt=PTRS.get(e.pointerId);if(pt){pt.x=e.clientX;pt.y=e.clientY}
+  if(PTRS.size>=2&&TWO){const m=twoMid(),dx=m.x-TWO.m.x,dy=m.y-TWO.m.y;TWO.m=m;A.panTo=undefined;
+    A.camX=clamp(A.camX-dx*(34/W),-CAMX,CAMX);A.tilt=clamp((A.tilt||0)-dy/(H*.45),0,1);if(Math.abs(dx)>1.5)TWO.moving=true}
+  else if(PTRS.size===1&&pt&&!TWO)lightAt(e.clientX,e.clientY);
+  else if(mouse&&!PTRS.size)lightAt(e.clientX,e.clientY)});
+['pointerup','pointercancel'].forEach(n=>gl.addEventListener(n,e=>{if(!BOOTED)return;if(MODE==='p2'){p2Up(e);return}const pt=PTRS.get(e.pointerId);PTRS.delete(e.pointerId);
+  if(PTRS.size<2&&TWO){if(!PTRS.size)TWO=null;return}   /* 兩指放開時不要把手電筒跳到放開的那隻手指 */
+  if(!A||!pt||TWO)return;const tap=Math.hypot(e.clientX-pt.sx,e.clientY-pt.sy)<12;
+  if(tap&&e.clientX<54&&Math.abs(e.clientY-H*.5)<44)A.panTo=clamp(A.camX-8,-CAMX,CAMX);
+  else if(tap&&e.clientX>W-54&&Math.abs(e.clientY-H*.5)<44)A.panTo=clamp(A.camX+8,-CAMX,CAMX)}));
+gl.addEventListener('wheel',e=>{if(!BOOTED||MODE!=='p1'||!A)return;e.preventDefault();A.idle=0;if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){A.camX=clamp(A.camX+e.deltaX*.03,-CAMX,CAMX);A.panTo=undefined}else A.tilt=clamp((A.tilt||0)+e.deltaY*-.002,0,1)},{passive:false});
+addEventListener('keydown',e=>{if(!BOOTED||MODE!=='p1'||!A)return;if(e.code==='ArrowLeft'||e.code==='KeyA'){A.panTo=clamp((A.panTo===undefined?A.camX:A.panTo)-4,-CAMX,CAMX);e.preventDefault()}else if(e.code==='ArrowRight'||e.code==='KeyD'){A.panTo=clamp((A.panTo===undefined?A.camX:A.panTo)+4,-CAMX,CAMX);e.preventDefault()}else if(e.code==='ArrowUp'){A.tilt=clamp((A.tilt||0)+.15,0,1);e.preventDefault()}else if(e.code==='ArrowDown'){A.tilt=clamp((A.tilt||0)-.15,0,1);e.preventDefault()}});
 $('#again').onclick=()=>{if(!BOOTED)return;if(MODE==='p2'){enterP2();B.idle=0}else{reset();A.idle=0}};
 /* 2026-11-29 背景音樂（bgm.js 原創小曲）：找阿雪〈誰在房子後面〉、修燈串〈拖著禮物去修燈〉、結局 We Wish You a Merry Christmas（電回來、大樹亮了才開始）。右上角按鈕可以關 */
 let AC=null,MUSIC_ON=(()=>{try{return localStorage.getItem('ayuki-music')!=='0'}catch(_){return true}})();
