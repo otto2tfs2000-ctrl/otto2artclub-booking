@@ -128,12 +128,6 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
 #btnMusic{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;width:42px;height:42px;border-radius:50%;border:2px solid #f3ead9;background:#173a26cc;color:#fff;font-size:20px;line-height:1;cursor:pointer}
 #btnMusic:focus-visible{outline:2px solid #ffd84a;outline-offset:2px}
 /* 2026-11-29 大熊：「大眼睛是誰？」投票賽跑＋排行榜 */
-#ovClue{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 24px));max-height:64%;overflow:auto;z-index:30;background:linear-gradient(#173a26f2,#0f2618f2);border:3px solid #c0392b;box-shadow:0 0 0 3px #f3ead9 inset,0 10px 30px #0008;border-radius:18px;padding:12px 14px;text-align:left;color:#f3ead9}
-#ovClue h2{margin:0 0 8px;font-size:17px;color:#ffd84a;text-align:center}
-#ovClue .vclue{opacity:0;animation:cpIn .5s ease-out forwards;margin-bottom:6px}
-#btnClueGo{display:block;margin:8px auto 2px;opacity:0;animation:cpIn .5s ease-out forwards}
-@keyframes cpIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#ovClue .vclue,#btnClueGo{animation:none;opacity:1}}
 #ovVote{justify-content:flex-start;padding-top:calc(18px + env(safe-area-inset-top,0px));background:radial-gradient(circle at 50% 0,#7a1f1acc,#0b1a12f0 65%)}
 #ovVote h1{color:#ffd84a;text-shadow:0 2px 0 #7a1f1a}
 #ovVote .vq{color:#c9cfe6;font-size:14px;margin:-4px 0 4px;line-height:1.6}
@@ -162,6 +156,50 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
 .vclue{display:flex;gap:10px;align-items:flex-start;background:#173a26;border:2px solid #c0392b;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5}
 .vclue b{color:#ffd84a}.vclue .ic{flex:0 0 26px;text-align:center;font-size:18px}.vclue.lock{opacity:.5}
 #eRank{width:min(420px,100%)}
+/* ══ 2026-11-30 大熊：投票一頁看完（不用滑）、聖誕裝飾；線索改成一張卡片；說明頁一區一區看 ══ */
+#ovClue{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:#03050dcc;padding:16px}
+#ovClue[hidden]{display:none}
+.ccard{position:relative;width:min(440px,100%);max-height:100%;overflow:auto;background:linear-gradient(#1d4a30,#12301f);border:4px solid #c0392b;box-shadow:0 0 0 4px #f3ead9 inset,0 14px 40px #000a;border-radius:22px;padding:30px 16px 16px;text-align:center;color:#f3ead9;animation:ccIn .55s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes ccIn{from{opacity:0;transform:scale(.6) rotate(-4deg)}to{opacity:1;transform:none}}
+.ccard h2{margin:0;font-size:22px;color:#ffd84a;text-shadow:0 2px 0 #7a1f1a}
+.ccSub{margin:4px 0 12px;font-size:13px;opacity:.85}
+.ccGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.cct{background:#0f2618;border:2px solid #c0392b;border-radius:14px;padding:8px 9px;display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45}
+.cct .ic{font-size:24px;line-height:1}.cct b{color:#ffd84a;display:block;font-size:13.5px}
+.cct:last-child:nth-child(odd){grid-column:1/-1}
+.ccLights,.vLights{position:absolute;left:0;right:0;top:0;height:22px;pointer-events:none;background:radial-gradient(circle at 10px 12px,var(--c1,#ff5a4f) 0 5px,transparent 6px) 0 0/40px 22px,radial-gradient(circle at 30px 12px,var(--c2,#ffd84a) 0 5px,transparent 6px) 0 0/40px 22px;animation:twk 1.2s steps(2) infinite}
+.ccLights{border-radius:18px 18px 0 0}
+@keyframes twk{50%{--c1:#ffd84a;--c2:#7fe0a0;filter:brightness(1.35)}}
+#btnClueGo{margin-top:14px}
+#ovVote{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden;color:#f3ead9;text-align:center;
+  padding:calc(30px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 50% 0,#8a221c,#0b1a12 62%)}
+#ovVote[hidden]{display:none}
+#ovVote .vHead{display:flex;align-items:center;justify-content:center;gap:8px;width:min(520px,100%);position:relative}
+#ovVote h1{margin:0;font-size:24px;color:#ffd84a;text-shadow:0 2px 0 #7a1f1a}
+#btnClueAgain{position:absolute;right:0;top:50%;transform:translateY(-50%);font:700 13px inherit;color:#1b2340;background:#ffd84a;border:0;border-radius:99px;padding:5px 10px;cursor:pointer}
+#ovVote .vq{margin:0;font-size:13px;line-height:1.4}
+#ovVote .vrace{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 12px 4px}
+#ovVote .vlane{flex:1;min-height:0;position:relative;padding:2px 0 4px;border-radius:12px}
+#ovVote .vtrack{height:100%;min-height:58px}
+#ovVote .vrun{height:62%;bottom:14px}
+#ovVote .vlane.mine{background:#ffd84a1f;box-shadow:0 0 0 2px #ffd84a inset}
+#ovVote .vlane.mine .vname::after{content:" ✓ 這局猜他";color:#1b2340;background:#ffd84a;border-radius:99px;padding:0 7px;margin-left:6px;font-size:11px;font-weight:800}
+#ovVote .vmsg{min-height:1.3em;font-size:13px}
+#ovVote #btnVoteDone{margin:2px 0 0}
+.vSnow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.vSnow i{position:absolute;top:-12px;color:#fff;opacity:.8;animation:vfall linear infinite;font-style:normal}
+@keyframes vfall{to{transform:translateY(110vh) translateX(20px)}}
+.vPoin{position:absolute;width:74px;height:74px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg fill='%232f8f5b'%3E%3Cellipse rx='12' ry='34' transform='rotate(25) translate(0 -26)'/%3E%3Cellipse rx='12' ry='34' transform='rotate(115) translate(0 -26)'/%3E%3Cellipse rx='12' ry='34' transform='rotate(205) translate(0 -26)'/%3E%3Cellipse rx='12' ry='34' transform='rotate(295) translate(0 -26)'/%3E%3C/g%3E%3Cg fill='%23d63a2f'%3E%3Cellipse rx='11' ry='26' transform='rotate(0) translate(0 -20)'/%3E%3Cellipse rx='11' ry='26' transform='rotate(60) translate(0 -20)'/%3E%3Cellipse rx='11' ry='26' transform='rotate(120) translate(0 -20)'/%3E%3Cellipse rx='11' ry='26' transform='rotate(180) translate(0 -20)'/%3E%3Cellipse rx='11' ry='26' transform='rotate(240) translate(0 -20)'/%3E%3Cellipse rx='11' ry='26' transform='rotate(300) translate(0 -20)'/%3E%3C/g%3E%3Cg fill='%23ffd84a'%3E%3Ccircle r='4'/%3E%3Ccircle cx='7' cy='3' r='3'/%3E%3Ccircle cx='-6' cy='4' r='3'/%3E%3Ccircle cx='1' cy='-7' r='3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.vPoin.tl{left:-14px;top:calc(4px + env(safe-area-inset-top,0px))}.vPoin.tr{right:-14px;top:calc(4px + env(safe-area-inset-top,0px));transform:scaleX(-1)}
+#btnL2{display:inline-flex;align-items:center;text-decoration:none;background:#2f8f5b;border-color:#f3ead9}
+/* 說明頁：一區一區放大，其他變暗 */
+#introBody .isec{width:100%;max-width:380px;border-radius:16px;padding:4px 6px 8px;transition:transform .45s,opacity .45s,box-shadow .45s}
+#introBody.tour .isec{opacity:.22}
+#introBody.tour .isec.on{opacity:1;transform:scale(1.04);box-shadow:0 0 0 3px #ffd84a,0 0 24px #ffd84a66;background:#0b1130cc}
+#introNav{display:flex;gap:10px;align-items:center;justify-content:center;font-size:13px;color:#dfe4f7}
+#introNav button{font:inherit;color:#f3ead9;background:#ffffff22;border:1px solid #ffffff44;border-radius:99px;padding:6px 12px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.ccard,.vSnow i,.ccLights,.vLights{animation:none}#introBody .isec{transition:none}}
+
 .rkTabs{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
 .rkTabs button{font:inherit;font-size:13px;color:#e8edf8;background:#173a26;border:1px solid #2f8f5b;border-radius:99px;padding:4px 12px;cursor:pointer}
 .rkTabs button[aria-pressed=true]{background:#c0392b;color:#fff;border-color:#f3ead9}
@@ -257,19 +295,23 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
   <div class="bookUI" id="bookUI"><h1>書闔上了</h1><p class="bookTxt">外面的雪白小鎮，窗戶也一盞一盞亮起來了。<br>想把這座小鎮帶回家？來 Otto2 畫一座。</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn" href="https://liff.line.me/2010906803-FMDYktUN" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">預約這堂課</a><button class="btn sec" id="btnScore">看成績</button></div></div>
 </div>
-<div id="ovClue" hidden><h2>🔍 停電那晚，大家看到了這些……</h2><div id="cpList"></div><button class="btn" id="btnClueGo">看完了，去猜猜看！</button></div>
-<div class="ov" id="ovVote" hidden><h1>停電的時候，山上那雙大眼睛是誰？</h1>
-  <p class="vq" id="vSub">點一下你覺得是誰，他就會往前跑！</p>
-  <p class="vq" id="vNote">答案 12/15 第二關揭曉<br><b style="color:#ffd84a">猜對的人會獲得小驚喜！</b></p>
+<div id="ovClue" hidden><div class="ccard" role="dialog" aria-labelledby="ccT"><div class="ccLights" aria-hidden="true"></div>
+  <h2 id="ccT">🔍 停電那晚的線索</h2><p class="ccSub">那雙大眼睛是誰？看看這些線索</p><div class="ccGrid" id="cpList"></div>
+  <button class="btn" id="btnClueGo">看完了，去猜猜看！</button></div></div>
+<div id="ovVote" hidden><div class="vSnow" aria-hidden="true"></div><div class="vLights" aria-hidden="true"></div>
+  <div class="vPoin tl" aria-hidden="true"></div><div class="vPoin tr" aria-hidden="true"></div>
+  <div class="vHead"><h1>大眼睛是誰？</h1><button type="button" id="btnClueAgain">🔍 線索</button></div>
+  <p class="vq" id="vSub">點你猜的角色・每玩一局可以猜一次</p>
+  <p class="vq" id="vNote">12/15 第二關揭曉・<b style="color:#ffd84a">猜對的人會獲得小驚喜！</b></p>
   <div class="vrace" id="vRace" aria-label="全店投票進度"></div>
   <div class="vmsg" id="vMsg" role="status"></div>
-  <div class="vclues" id="vClues"></div>
   <button class="btn" id="btnVoteDone">看成績</button></div>
 <div class="ov" id="ovEnd" hidden><h1 id="eT">聖誕夜送完了！</h1>
   <div class="stat" id="eStat"></div>
   <div class="who" id="eWho"></div>
   <div id="eAch" class="ach"></div>
   <div id="eRank"></div>
+  <a class="btn" id="btnL2" href="ayuki/">繼續第二關 ▶</a>
   <button class="btn" id="btnAgain">再玩一次</button><a class="btn sec" id="btnBook" href="https://liff.line.me/2010906803-FMDYktUN" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">預約聖誕小鎮相框課</a><button class="btn sec" id="btnMenu">回到選單</button></div>
 <div id="ovDraw" hidden>
 <section class="scr" id="dDraw">
@@ -531,6 +573,7 @@ function makeDutch(o){const g=new THREE.Group(),w=o.w,h=o.h,d=o.d||2.6,gh=o.gh||
 
 /* 跑酷用的房子：屋頂平平可以跑，正面（朝鏡頭那側 +x）是荷蘭風立面 */
 const RW=3.2;let lastLabel=null;
+const EDGE_MAT=new THREE.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=128;c.height=32;const x=c.getContext('2d');x.fillStyle='#fff6ec';x.fillRect(0,0,128,32);x.fillStyle='#d63a2f';for(let i=-2;i<10;i++){x.beginPath();x.moveTo(i*16,32);x.lineTo(i*16+8,32);x.lineTo(i*16+24,0);x.lineTo(i*16+16,0);x.closePath();x.fill()}const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.repeat.set(2,1);return t})()});
 function makeRunHouse(L,h,col,last){const g=new THREE.Group(),m=toon(col);
   mesh(new THREE.BoxGeometry(RW,h,L),m,0,h/2,0,g);mesh(new THREE.BoxGeometry(RW+.3,.36,L+.2),SNOWM,0,h+.18,0,g);
   const side=new THREE.Group();side.rotation.y=Math.PI/2;side.position.x=RW/2+.01;g.add(side);
@@ -654,6 +697,9 @@ function buildRun(){while(runG.children.length)runG.remove(runG.children[0]);RH=
     if(H.i>=2&&(H.type==='mid'||H.type==='big')&&Math.random()<.4&&FROGS.length<9){const fz=(H.za+H.z0)/2,fm=P.frogB.clone();fm.scale.setScalar(1.2);fm.position.set(0,-1.2,fz);runG.add(fm);
       mound(0,0,fz,.8,runG);FROGS.push({m:fm,z:fz,peak:Math.max(H.prevTop,H.top)+1.1,st:'wait',t:0,hit:false})}
   });
+  /* 2026-11-30 大熊：跑屋頂抓不到距離 → 屋頂盡頭塗一段紅白拐杖糖條紋（屋頂上一段＋邊緣一圈），看到就準備跳 */
+  for(let k=0;k<RH.length-1;k++){const H=RH[k],N=RH[k+1];if(H.last||!(N.gap>.3))continue;
+    const band=mesh(new THREE.BoxGeometry(RW+.34,.05,1),EDGE_MAT,0,H.top+.02,H.z1+.5,runG);const lip=mesh(new THREE.BoxGeometry(RW+.36,.42,.1),EDGE_MAT,0,H.top-.2,H.z1-.02,runG);band.castShadow=lip.castShadow=false}
   /* 空隙裡的樹：大多比屋頂矮；有些高過屋頂、種在旁邊，像躲在樹後面 */
   RH.forEach(H=>{if(!H.gap)return;const tz=(H.za+H.z0)/2,lo=Math.min(H.prevTop,H.top),hasF=FROGS.some(f=>Math.abs(f.z-tz)<.5);
     if(!hasF&&H.type!=='big'&&H.i>=3&&Math.random()<.22){const th=Math.max(H.prevTop,H.top)+rnd(.7,1.1),t=P.tree.clone();t.scale.setScalar(th/2.7);t.position.set(0,0,tz);runG.add(t);OBS.push({g:t,z:tz,top:0,h:th,k:3,hit:false,w:.6})}
@@ -1332,7 +1378,7 @@ window.DRAW={open(cb){CB=cb;$('#ovDraw').hidden=false;show('#dDraw');requestAnim
 function resetTown(){lightsOn();$('.hud').hidden=false;if(towerStar)towerStar.children[1].scale.setScalar(1.8);HOUSES.forEach(h=>{clearMouse(h);h.hop=0});projs.forEach(p=>scene.remove(p.m));projs.length=0;DANCERS.forEach(d=>scene.remove(d.g));DANCERS.length=0;if(typeof yetiEyes!=='undefined'&&yetiEyes)yetiEyes.visible=false;if(typeof frogBox!=='undefined'&&frogBox)frogBox.visible=false;if(typeof decoG!=='undefined'&&decoG)decoG.visible=false;if(frog.userData.P)frog.userData.P.rotation.z=0;
   TANKS.forEach(t=>{t.full=false;t.lb.visible=true;t.fishes.forEach(o=>o.f.visible=false)});tongue.visible=false;if(frog.parent!==townG){scene.remove(frog);townG.add(frog)}frog.scale.setScalar(1.4);frog.rotation.set(0,0,0);frog.userData.st='hide';frogTo(SPOTS[0]);
   if(crowS.carry){scene.remove(crowS.carry);crowS.carry=null}crow.visible=false;crowS.on=false}
-function start(){$('#ovVote').hidden=true;$('#ovClue').hidden=true;G={xtSent:false,gifts:LVD[lv].g,picked:0,lost:0,falls:0,stomp:0,bump:0,hits:0,curveHits:0,score:0,got:{},thrown:0,stolen:0,bounced:0,crowed:0,tank:false,wind:0,windT:7,mouseT:3,frogT:2,endT:0,mode:null,arrived:false};
+function start(){$('#ovVote').hidden=true;$('#ovClue').hidden=true;vMine=null;G={rid:Date.now().toString(36)+Math.random().toString(36).slice(2,7),xtSent:false,gifts:LVD[lv].g,picked:0,lost:0,falls:0,stomp:0,bump:0,hits:0,curveHits:0,score:0,got:{},thrown:0,stolen:0,bounced:0,crowed:0,tank:false,wind:0,windT:7,mouseT:3,frogT:2,endT:0,mode:null,arrived:false};
   resetTown();buildRun();setHeroArt();updStack();shadow.visible=true;
   if(lastLabel)lastLabel.visible=true;stack.scale.setScalar(1);if(heroS)heroSc(1.5);
   C.mag=C.star=C.sled=0;sledM.visible=false;santa.visible=false;santa.scale.setScalar(1.7);raid=null;G.raidT=20;C.lastH=null;C.stumble=0;C.hist=[];PALS.forEach(o=>{if(o.m.parent)o.m.parent.remove(o.m)});PALS.length=0;LOSTP.length=0;['gabi','kabu','moka'].forEach(addPal);C.z=G.runStartZ;C.y=3.2;C.vy=0;C.j=0;C.st='run';C.camY=3.2;C.sp=SPEED0;runG.visible=true;hero.visible=true;hand.visible=false;
@@ -1350,9 +1396,15 @@ function buildIntro(){const SR=new THREE.WebGLRenderer({alpha:true,antialias:tru
   const S=[['跳過去！撞到會掉一隻鼠鼠（三隻都掉就結束）',[[chim(),'煙囪'],[P.snowman.clone(),'雪人'],[P.pile.clone(),'禮物堆'],[P.tree.clone(),'高高的聖誕樹']]],
     ['小心',[[makeBomb(),'炸彈禮物<br>掉一半'],[P.frogB.clone(),'蛙蛙叫<br>從空隙跳出來<br>踩牠彈好高']]],
     ['好東西',[[P.pet.gabi.clone(),'鼠鼠<br>掉隊的會回來'],[makeBig(),'大禮包 +5'],[makeMag(),'磁鐵'],[makeStar(),'無敵星星'],[makeSledIcon(),'雪橇']]]];
-  $('#introBody').innerHTML=S.map(([t,arr])=>'<div class="sec">'+t+'</div><div class="ig">'+arr.map(([o,n])=>'<div class="it"><img alt="" src="'+shot(o)+'">'+n+'</div>').join('')+'</div>').join('')+'<div class="sec" style="font-weight:700;font-size:13px;opacity:.85">點一下跳，空中再點一下跳更高更遠。連續撿 10 個沒受傷，之後禮物算兩倍。聖誕老公公會從天上丟大禮包，也會丟炸彈。</div>';
+  $('#introBody').innerHTML=S.map(([t,arr])=>'<div class="isec"><div class="sec">'+t+'</div><div class="ig">'+arr.map(([o,n])=>'<div class="it"><img alt="" src="'+shot(o)+'">'+n+'</div>').join('')+'</div></div>').join('')+'<div class="isec"><div class="sec" style="font-size:15px">怎麼玩</div><div class="sec" style="font-weight:700;font-size:14px;line-height:1.6">👆 點一下跳，空中再點一下跳更高更遠<br>🔥 連續撿 10 個沒受傷，之後禮物算兩倍<br>🎅 聖誕老公公會從天上丟大禮包，也會丟炸彈<br>🍭 屋頂邊緣有紅白條紋＝快到盡頭了，準備跳！</div></div>'+'<div id="introNav"><span id="introStep"></span><button type="button" id="introSkip">跳過說明</button></div>';
   SR.dispose();introBuilt=true}
-function showIntro(){$('#ovStart').hidden=true;if(!introBuilt)buildIntro();$('#ovIntro').hidden=false}
+/* 2026-11-30 大熊：說明頁一區一區看：放大的那區亮、其他變暗，每區 5 秒，看完才出現「開始跑！」 */
+let introT=null;
+function introTour(){const B=$('#introBody'),secs=[...B.querySelectorAll('.isec')];let i=0;clearInterval(introT);let seen=false;try{seen=localStorage.getItem('xt-intro')==='1'}catch(_){}if(seen){B.classList.remove('tour');$('#btnRun').hidden=false;$('#introNav').hidden=true;return}B.classList.add('tour');$('#btnRun').hidden=true;$('#introNav').hidden=false;
+  const show=()=>{secs.forEach((x,k)=>x.classList.toggle('on',k===i));$('#introStep').textContent=(i+1)+' / '+secs.length;try{secs[i].scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}};
+  const end=()=>{clearInterval(introT);B.classList.remove('tour');secs.forEach(x=>x.classList.remove('on'));$('#btnRun').hidden=false;$('#introNav').hidden=true;try{localStorage.setItem('xt-intro','1')}catch(_){}};
+  show();introT=setInterval(()=>{i++;if(i>=secs.length)end();else show()},5000);$('#introSkip').onclick=end}
+function showIntro(){$('#ovStart').hidden=true;if(!introBuilt)buildIntro();$('#ovIntro').hidden=false;introTour()}
 function dancePreview(){start();G.preview=true;C.st='done';$('#hint').hidden=false;$('#hint').textContent='示範：跳舞 4 秒後停電（點畫面可以提早停電）';setupDance([])}
 function throwPreview(){start();const L=RH[RH.length-1];G.gifts=80;G.picked=0;G.rescuing=true;G.runD=0;C.z=L.z1+3;C.y=L.top;C.vy=0;C.j=0;C.camY=L.top;feed('試玩：假裝跑酷撿到 80 份禮物','ok')}
 $('#btnThrow').onclick=throwPreview;if(location.hash==='#ending')setTimeout(()=>{start();G.ach=['示範結局'];phase='dance';showEnd()},400);if(location.hash==='#throw')setTimeout(throwPreview,300);
@@ -1422,6 +1474,8 @@ function addClues(){CLUES.forEach(c=>{if(!c.d)return;const z0=G.runStartZ-c.d;if
 /* ── 投票賽跑 ── */
 const VCH=[{id:'baker',nm:'香噴噴的薑餅叔叔'},{id:'giftelf',nm:'拆不完禮物的姨姨'},{id:'yeti',nm:'咪咪眼的毛毛雪怪'},{id:'paintelf',nm:'躲躲藏藏的小星星'},{id:'queen',nm:'粉紅泡泡雪花公主'}];
 let XT=null,vMine=null,vBusy=false;
+/* 雪花 */
+(function(){const S=document.querySelector('#ovVote .vSnow');if(!S)return;for(let i=0;i<26;i++){const e=document.createElement('i');e.textContent=i%3?'•':'❄';e.style.left=(Math.random()*100)+'%';e.style.fontSize=(8+Math.random()*10)+'px';e.style.animationDuration=(6+Math.random()*7)+'s';e.style.animationDelay=(-Math.random()*12)+'s';S.appendChild(e)}})();
 function vDraw(moved){const R=$('#vRace');if(!R.children.length)VCH.forEach(c=>{const d=document.createElement('div');d.className='vlane';d.id='vl-'+c.id;
     d.innerHTML='<button type="button" class="vtrack" aria-label="投給'+c.nm+'"><span class="vname">'+c.nm+'</span><span class="vbar"><span class="vfill"></span></span><span class="vflag"></span><span class="vrun"><img alt="" src="vote/'+c.id+'-front.webp"></span></button><div class="vpct"><span class="p">–</span><small class="n"></small></div>';
     d.querySelector('button').onclick=()=>vVote(c);R.appendChild(d)});
@@ -1431,22 +1485,28 @@ function vDraw(moved){const R=$('#vRace');if(!R.children.length)VCH.forEach(c=>{
     if(c.id===moved){d.classList.add('go');setTimeout(()=>d.classList.remove('go'),1300)}})}
 function vClues(){$('#vClues').innerHTML='<b style="color:#ffe2a6;font-size:14px">停電那晚，大家看到的線索</b>'+
   CLUES.map((c,i)=>'<div class="vclue"><span class="ic" aria-hidden="true">'+c.ic+'</span><div><b>線索 '+(i+1)+'：'+c.t+'</b><br>'+c.s+'</div></div>').join('')}
-async function vVote(c){if(vBusy||(XT&&XT.revealed)||vMine===c.id)return;const tok=await getTok();
+async function vVote(c){if(vBusy||(XT&&XT.revealed)||vMine===c.id)return;const tok=await getTok();if(!G||!G.rid){$('#vMsg').textContent='玩完一局才能投票喔';return}
   if(!tok){$('#vMsg').textContent='要從 LINE 打開才能投票喔（現在只能看大家的投票）';return}
   vBusy=true;$('#vMsg').textContent='投票中…';
-  try{XT=await xtCall('/xt/vote',{accessToken:tok,pick:c.id});vMine=c.id;vDraw(c.id);$('#vMsg').textContent='你投給了「'+c.nm+'」，12/15 前都可以改';}
+  try{XT=await xtCall('/xt/vote',{accessToken:tok,pick:c.id,round:G.rid});vMine=c.id;G.votedRid=G.rid;vDraw(c.id);$('#vMsg').textContent='這局你猜「'+c.nm+'」！（這局還可以改，下一局可以再投一票）';}
   catch(e){$('#vMsg').textContent='沒投成功：'+e.message}finally{vBusy=false}}
-async function showVote(){phase='vote';$('#ovVote').hidden=false;vClues();vDraw();$('#vMsg').textContent='讀取大家的投票…';
-  try{const tok=await getTok();XT=tok?await xtCall('/xt/me',{accessToken:tok}):await xtCall('/xt/state');vMine=XT.my&&XT.my.p||null;vDraw();
+async function showVote(){phase='vote';$('#ovVote').hidden=false;vDraw();$('#vMsg').textContent='讀取大家的投票…';
+  try{const tok=await getTok();XT=tok?await xtCall('/xt/me',{accessToken:tok}):await xtCall('/xt/state');const last=XT.my&&XT.my.p;vMine=G&&G.votedRid===G.rid?vMine:null;vDraw();
     if(XT.revealed){$('#vNote').hidden=true;const a=VCH.find(c=>c.id===XT.answer);$('#vSub').textContent='答案揭曉：是「'+(a?a.nm:'')+'」！';$('#vMsg').textContent=XT.my?(XT.my.right?'🎉 你猜對了！':'你猜的是「'+(VCH.find(c=>c.id===XT.my.p)||{}).nm+'」，下次再猜猜看'):''}
-    else $('#vMsg').textContent=(XT.voters?'全店已經有 '+XT.voters+' 人投票':'還沒有人投票，你來當第一個！')+(vMine?'；你投給了「'+(VCH.find(c=>c.id===vMine)||{}).nm+'」':'')+(tok?'':'（從 LINE 打開才能投票）')}
+    else $('#vMsg').textContent=(XT.votes?'全店已經投了 '+XT.votes+' 票':'還沒有人投票，你來當第一個！')+(last?'・上次你猜「'+(VCH.find(c=>c.id===last)||{}).nm+'」':'')+(tok?'':'（從 LINE 打開才能投票）')}
   catch(e){$('#vMsg').textContent=tokMsg(e)}}
 function tokMsg(e){return '現在連不到伺服器，投票和排行榜等一下再看（'+e.message+'）'}
 $('#btnVoteDone').onclick=()=>{$('#ovVote').hidden=true;showResults()};
+/* 繼續第二關：把你畫的夥伴帶過去（第二關坐在阿雪頭上）；測試網址有 ?l2=1 就一起帶過去 */
+$('#btnL2').onclick=e=>{try{if(MYART){const h=256,w=Math.max(8,Math.round(MYART.width*h/MYART.height)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(MYART,0,0,w,h);sessionStorage.setItem('xt-art',c.toDataURL('image/png'))}}catch(_){}
+  if(/[?&]l2=1/.test(location.search)){e.preventDefault();location.href='ayuki/?l2=1'}};
 /* 大眼睛出現時，線索一條一條跳出來（每條 1.1 秒），看完按按鈕去投票 */
-function showCluePop(){const L=$('#cpList');L.innerHTML=CLUES.map((c,i)=>'<div class="vclue" style="animation-delay:'+(i*1.1)+'s"><span class="ic" aria-hidden="true">'+c.ic+'</span><div><b>線索 '+(i+1)+'：'+c.t+'</b><br>'+c.s+'</div></div>').join('');
-  $('#btnClueGo').style.animationDelay=(CLUES.length*1.1)+'s';$('#ovClue').hidden=false}
-$('#btnClueGo').onclick=()=>{$('#ovClue').hidden=true;showVote()};
+/* 大眼睛出現後先跳一張完整的「線索卡」，看完才去投票；投票頁右上角「🔍 線索」可以再看一次 */
+let clueBack=false;
+function showCluePop(back){clueBack=!!back;$('#cpList').innerHTML=CLUES.map(c=>'<div class="cct"><span class="ic" aria-hidden="true">'+c.ic+'</span><div><b>'+c.t+'</b>'+c.s+'</div></div>').join('');
+  $('#btnClueGo').textContent=back?'回去投票':'看完了，去猜猜看！';const C=$('#ovClue .ccard');C.style.animation='none';void C.offsetWidth;C.style.animation='';$('#ovClue').hidden=false}
+$('#btnClueGo').onclick=()=>{$('#ovClue').hidden=true;if(!clueBack)showVote()};
+$('#btnClueAgain').onclick=()=>showCluePop(true);
 /* ── 成績、排行榜 ── */
 let rkTab='today',RK=null;
 function charThumb(){try{if(!MYART)return'';const h=160,w=Math.max(8,Math.round(MYART.width*h/MYART.height)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(MYART,0,0,w,h);return c.toDataURL('image/png')}catch(_){return''}}
