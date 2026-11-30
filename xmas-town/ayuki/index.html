@@ -3,7 +3,8 @@
 <title>阿雪的停電夜 立體試玩</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{position:fixed;inset:0}
 #gl,#ui{position:fixed;inset:0;width:100%;height:100%;display:block}
 #gl{touch-action:none;cursor:crosshair}
 #ui{pointer-events:none}
@@ -1227,6 +1228,9 @@ let last=0;function loop(ts){const dt=last?Math.min(.05,(ts-last)/1000):.016;las
   if(BOOTED&&A){try{step(dt);if(!(MODE==='p2'&&B&&B.vidOn)){R.render(scene,cam);if(MODE==='p2')drawUI2();else drawUI()}}catch(e){console.error(e)}}   /* 12-01 結尾影片播放時不畫 3D：手機才跑得動 1080p 影片，不會中途卡住 */
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+/* 12-01 大熊：在 LINE 裡玩，手指往下滑會被 LINE 當成「把視窗往下拉縮小」→ 手指滑動全部由遊戲接住；
+   只有真的能捲的地方（排行榜、故事卡）照常捲 */
+document.addEventListener('touchmove',e=>{if(!e.cancelable)return;let el=e.target;while(el&&el!==document.body&&el.nodeType===1){const cs=getComputedStyle(el);if((cs.overflowY==='auto'||cs.overflowY==='scroll')&&el.scrollHeight>el.clientHeight+1)return;el=el.parentElement}e.preventDefault()},{passive:false});
 /* 12-01 不小心從邊緣滑到「回上一頁」不會直接離開遊戲：第一次留在原地並提醒，2.5 秒內再滑一次才真的離開 */
 (function(){try{history.pushState({ayg:1},'')}catch(_){return}let warned=0;
   addEventListener('popstate',()=>{const now=Date.now();if(now-warned<2500){history.back();return}warned=now;try{history.pushState({ayg:1},'')}catch(_){}
