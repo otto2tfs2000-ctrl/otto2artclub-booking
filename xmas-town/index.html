@@ -1541,6 +1541,7 @@ $('#btnVoteDone').onclick=()=>{$('#ovVote').hidden=true;showResults()};
 /* 2026-11-30 大熊：第二關 12/20 才開放 → 之前不出現「繼續第二關」，改成一行「第二關 12/20 開放」（測試網址 ?l2=1 一樣可以進） */
 const L2_FROM='2026-12-20',l2Open=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10)>=L2_FROM||/[?&]l2=1/.test(location.search);
 if(l2Open()){const g=$('#btnGoL2');g.hidden=false;g.style.display='inline-flex'}
+if(/[?&]l2=1/.test(location.search))$('#btnL2').href='ayuki/?l2=1'; /* 11-30 測試連結：第一關玩完按「繼續第二關」也要帶 l2=1，不然 12/20 前會被鎖 */
 if(!l2Open()){const b=$('#btnL2');b.removeAttribute('href');b.className='l2Soon';b.textContent='🔦 第二關 12/20 開放，敬請期待！'}
 $('#btnL2').onclick=e=>{if(!l2Open()){e.preventDefault();return}try{if(MYART){const h=256,w=Math.max(8,Math.round(MYART.width*h/MYART.height)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(MYART,0,0,w,h);sessionStorage.setItem('xt-art',c.toDataURL('image/png'))}}catch(_){}
   if(/[?&]l2=1/.test(location.search)){e.preventDefault();location.href='ayuki/?l2=1'}};
