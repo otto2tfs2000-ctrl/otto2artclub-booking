@@ -8,6 +8,18 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:n
 #gl{touch-action:none;cursor:crosshair}
 #ui{pointer-events:none}
 #again,#btnMusic{touch-action:manipulation}
+#ayRank{position:fixed;left:50%;transform:translateX(-50%);top:calc(160px + env(safe-area-inset-top,0px));z-index:40;width:min(360px,calc(100% - 24px));background:linear-gradient(#173a26f2,#0f2618f2);border:3px solid #c0392b;box-shadow:0 0 0 3px #f3ead9 inset,0 10px 30px #0008;border-radius:18px;padding:10px 12px;color:#f3ead9;font-family:"PingFang TC","Noto Sans TC",sans-serif}
+#ayRank[hidden]{display:none}
+#ayRank h3{margin:0 0 6px;text-align:center;color:#ffd84a;font-size:17px}
+#ayRank .rkTabs{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
+#ayRank .rkTabs button{font:inherit;font-size:13px;color:#e8edf8;background:#173a26;border:1px solid #2f8f5b;border-radius:99px;padding:3px 12px;cursor:pointer}
+#ayRank .rkTabs button[aria-pressed=true]{background:#c0392b;color:#fff;border-color:#f3ead9}
+#ayList{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#ayList li{display:grid;grid-template-columns:22px 30px 1fr auto;gap:8px;align-items:center;background:#0f2618;border:2px solid #c0392b;border-radius:10px;padding:3px 9px;font-size:14px}
+#ayList li.me{border-color:#ffd84a;box-shadow:0 0 10px #ffd84a66}
+#ayList img{width:30px;height:30px;object-fit:contain;border-radius:6px;background:#fff1}
+#ayList em{font-style:normal;color:#ffd84a;font-variant-numeric:tabular-nums}
+#ayNote{margin:6px 0 0;font-size:12px;text-align:center;opacity:.85}
 #endVid{position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #endVid[hidden]{display:none}
 #endVid video{width:100%;height:100%;object-fit:contain}
@@ -31,6 +43,7 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:n
 #btnMusic:focus-visible{outline:2px solid #ffcf75;outline-offset:2px}
 </style>
 <canvas id="gl" aria-label="阿雪的停電夜立體試玩"></canvas><canvas id="ui"></canvas>
+<div id="ayRank" hidden><h3>🏆 最快修好全村</h3><div class="rkTabs"><button type="button" data-t="today" aria-pressed="true">今天排行</button><button type="button" data-t="all" aria-pressed="false">全部排行</button></div><ol id="ayList"></ol><p id="ayNote"></p></div>
 <div id="endVid" hidden><video playsinline webkit-playsinline preload="none" src="ayuki-art/ending.mp4"></video><span>點一下跳過</span></div>
 <button type="button" id="again">重來</button>
 <button type="button" id="btnMusic" aria-label="關掉音樂" aria-pressed="true">🔊</button>
@@ -370,7 +383,7 @@ function planLevel(){ // 找可以藏阿雪的房子、可以放假眼睛的地�
 
 /* ───────── 遊戲狀態 ───────── */
 /* 正式網站上：開放日期前先鎖住，顯示「幾月幾號開放」（網址加 ?l2=1 可以先預覽）。預覽連結（claude.ai）不鎖 */
-const L2_OPEN='2026-12-15';
+const L2_OPEN='2026-12-20';
 const L2LOCK=(()=>{const host=location.hostname||'';if(!/github\.io$/.test(host))return false;const t=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);if(t>=L2_OPEN||/[?&]l2=1/.test(location.search))return false;
   const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 0,#7a1f1a,#0b1a12 65%);color:#f3ead9;font-family:"PingFang TC","Noto Sans TC",sans-serif;text-align:center;padding:20px';
   d.innerHTML='<div style="font-size:46px" aria-hidden="true">🔦</div><h1 style="margin:0;color:#ffd84a;font-size:24px">第二關「阿雪的停電夜」</h1><p style="margin:0;font-size:17px">'+(+L2_OPEN.slice(5,7))+'/'+(+L2_OPEN.slice(8))+' 開放，敬請期待！</p><a href="../" style="color:#1b2340;background:#ffd84a;border-radius:99px;padding:10px 22px;text-decoration:none;font-weight:700">先去玩第一關</a>';
@@ -816,10 +829,22 @@ function endTick(dt,T){B.end+=dt;const e=B.end;buildEndFX();B.flash=Math.max(0,(
   if(e>END_ART&&!B.vid){B.vid=1;playEndVideo()}
   if(e>END_OVER&&DEMO){if(location.hash==='#p2')enterP2();else reset()}}
 /* 結尾影片（大熊做的故事書闔上）：播完或點一下就看成績 */
-function playEndVideo(){const box=document.getElementById('endVid'),v=box&&box.querySelector&&box.querySelector('video');if(!v||DEMO){B.vidDone=true;return}
+function playEndVideo(){const box=document.getElementById('endVid'),v=box&&box.querySelector&&box.querySelector('video');if(!v||DEMO){B.vidDone=true;showAyRank();return}
   B.vidOn=true;box.hidden=false;try{v.currentTime=0}catch(_){}v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
-  const done=()=>{if(!B.vidOn)return;B.vidOn=false;B.vidDone=true;box.hidden=true;try{v.pause()}catch(_){}};v.onended=done;box.onclick=done}
-function stopEndVideo(){const box=document.getElementById('endVid');if(!box||!box.querySelector)return;box.hidden=true;const v=box.querySelector('video');try{v&&v.pause()}catch(_){}}
+  const done=()=>{if(!B.vidOn)return;B.vidOn=false;B.vidDone=true;box.hidden=true;try{v.pause()}catch(_){}showAyRank()};v.onended=done;box.onclick=done}
+/* 第二關排行榜：結尾影片播完（或跳過）後出現；資料是送成績時伺服器回的，沒從 LINE 打開就讀公開的榜 */
+let ayTab='today',AYR=null;
+const ayEsc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ayRankDraw(){const b=(AYR&&AYR[ayTab])||{top:[],me:0},L=document.getElementById('ayList');
+  L.innerHTML=b.top.length?b.top.map((x,i)=>'<li'+(x.me?' class="me"':'')+'><span>'+(i+1)+'</span>'+(x.ch?'<img alt="" src="'+ayEsc(x.ch)+'">':'<span></span>')+'<span>'+ayEsc(x.n)+'</span><em>'+fmtT(x.s)+'</em></li>').join(''):'<li><span></span><span></span><span>還沒有人上榜</span><em></em></li>';
+  document.getElementById('ayNote').textContent=(AYR&&AYR.note)||(b.me?'你現在第 '+b.me+' 名':'');
+  document.querySelectorAll('#ayRank .rkTabs button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.t===ayTab)))}
+document.querySelectorAll('#ayRank .rkTabs button').forEach(x=>x.onclick=()=>{ayTab=x.dataset.t;ayRankDraw()});
+async function showAyRank(){if(DEMO)return;const box=document.getElementById('ayRank');if(!box||!box.querySelector)return;box.hidden=false;
+  if(B.sentRes&&B.sentRes.ok){AYR=B.sentRes;AYR.note=B.sentRes.bad?'這局成績怪怪的，沒有記錄':B.sentRes.faster?'🎉 刷新你的最快紀錄！':''}
+  else{try{const r=await fetch(NOTIFY_URL+'/ay/state');AYR=await r.json();AYR.note=upTok?'':'從 LINE 打開玩，成績才會上排行榜'}catch(_){AYR={today:{top:[]},all:{top:[]},note:'現在連不到伺服器，排行榜等一下再看'}}}
+  ayRankDraw()}
+function stopEndVideo(){const rb=document.getElementById('ayRank');if(rb&&rb.querySelector)rb.hidden=true;const box=document.getElementById('endVid');if(!box||!box.querySelector)return;box.hidden=true;const v=box.querySelector('video');try{v&&v.pause()}catch(_){}}
 function p2Cleanup(){stopEndVideo();if(EFX){EFX.glows.forEach(g=>g.visible=false);EFX.ring.forEach(r=>{r.b.visible=r.g.visible=false});EFX.orbs.forEach(q=>{q.o.visible=q.c.visible=false})}TREE_LIGHTS.flat().forEach(m=>{m.userData.on=0});if(XTREES)XTREES.forEach(q=>{q.g.visible=false;q.pop=-1});
   HOUSES.forEach(h=>{h.crush=0;h.g.scale.set(1,1,1)});for(let i=GIFTS.length-1;i>=0;i--)if(GIFTS[i].tmp){scene.remove(GIFTS[i].g);GIFTS.splice(i,1)}SPARKS.forEach(q=>{q.u=Math.random();q.sp.visible=q.core.visible=true});if(FROG){FROG.st='off';FROG.n=0;FROG.cd=8;FROG.g.visible=false;FROG.g.rotation.set(0,0,0)}VILL.forEach(v=>scene.remove(v.s));VILL.length=0;HOUSES.forEach(h=>h.endLit=0);starGlow.scale.setScalar(4);
   TS.forEach(t=>{t.fixed=false;t.dang.forEach(l=>l.visible=true);t.sp.visible=true;t.bulbs.forEach(b=>{b.material.color.set(DIMB);b.userData.on=false});if(t.bridge){scene.remove(t.bridge);t.bridge=null}});

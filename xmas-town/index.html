@@ -302,7 +302,7 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
   <div class="vPoin tl" aria-hidden="true"></div><div class="vPoin tr" aria-hidden="true"></div>
   <div class="vHead"><h1>大眼睛是誰？</h1><button type="button" id="btnClueAgain">🔍 線索</button></div>
   <p class="vq" id="vSub">點你猜的角色・每玩一局可以猜一次</p>
-  <p class="vq" id="vNote">12/15 第二關揭曉・<b style="color:#ffd84a">猜對的人會獲得小驚喜！</b></p>
+  <p class="vq" id="vNote">12/20 第二關揭曉・<b style="color:#ffd84a">猜對的人會獲得小驚喜！</b></p>
   <div class="vrace" id="vRace" aria-label="全店投票進度"></div>
   <div class="vmsg" id="vMsg" role="status"></div>
   <button class="btn" id="btnVoteDone">看成績</button></div>
@@ -1445,7 +1445,7 @@ addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();jump()}})
 /* ═══════ 2026-11-29 大熊：線索、「大眼睛是誰？」投票賽跑、排行榜（伺服器 otto2-notify 的 /xt/*）═══════
    線索：跑屋頂時撿（薄荷綠的毛 70 公尺、薑餅 190、小金星 320、超大毛毛腳印 700 要跑很遠才有），停電時看到粉紅尖尖的影子自動拿到；
          撿過的存在這支手機（xt-clues），下一局還在。
-   投票：停電、大眼睛出現後跳出來，五位聖誕角色選一位，可以改票；12/15 第二關公布答案。沒從 LINE 打開只能看、不能投。
+   投票：停電、大眼睛出現後跳出來，五位聖誕角色選一位，可以改票；12/20 第二關公布答案。沒從 LINE 打開只能看、不能投。
    排行榜：每局成績送伺服器，分「今天」「全部」，名字旁邊放你畫的角色。沒從 LINE 打開就不記錄。 */
 const NOTIFY_URL='https://otto2-notify-production.up.railway.app',LIFF_ID='2010906803-FMDYktUN';
 let upTok='';try{upTok=sessionStorage.getItem('otto2-liff-tk')||''}catch(_){}
@@ -1498,7 +1498,10 @@ async function showVote(){phase='vote';$('#ovVote').hidden=false;vDraw();$('#vMs
 function tokMsg(e){return '現在連不到伺服器，投票和排行榜等一下再看（'+e.message+'）'}
 $('#btnVoteDone').onclick=()=>{$('#ovVote').hidden=true;showResults()};
 /* 繼續第二關：把你畫的夥伴帶過去（第二關坐在阿雪頭上）；測試網址有 ?l2=1 就一起帶過去 */
-$('#btnL2').onclick=e=>{try{if(MYART){const h=256,w=Math.max(8,Math.round(MYART.width*h/MYART.height)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(MYART,0,0,w,h);sessionStorage.setItem('xt-art',c.toDataURL('image/png'))}}catch(_){}
+/* 2026-11-30 大熊：第二關 12/20 才開放 → 之前不出現「繼續第二關」，改成一行「第二關 12/20 開放」（測試網址 ?l2=1 一樣可以進） */
+const L2_FROM='2026-12-20',l2Open=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10)>=L2_FROM||/[?&]l2=1/.test(location.search);
+if(!l2Open()){const b=$('#btnL2');b.removeAttribute('href');b.className='';b.style.cssText='font-size:14px;color:#ffd84a;opacity:.9';b.textContent='🔦 第二關 12/20 開放，敬請期待！'}
+$('#btnL2').onclick=e=>{if(!l2Open()){e.preventDefault();return}try{if(MYART){const h=256,w=Math.max(8,Math.round(MYART.width*h/MYART.height)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(MYART,0,0,w,h);sessionStorage.setItem('xt-art',c.toDataURL('image/png'))}}catch(_){}
   if(/[?&]l2=1/.test(location.search)){e.preventDefault();location.href='ayuki/?l2=1'}};
 /* 大眼睛出現時，線索一條一條跳出來（每條 1.1 秒），看完按按鈕去投票 */
 /* 大眼睛出現後先跳一張完整的「線索卡」，看完才去投票；投票頁右上角「🔍 線索」可以再看一次 */
