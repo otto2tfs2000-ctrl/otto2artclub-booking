@@ -1416,15 +1416,22 @@ $('#btnThrow').onclick=throwPreview;if(location.hash==='#ending')setTimeout(()=>
 $('#btnDance').onclick=dancePreview;if(location.hash==='#dance')setTimeout(dancePreview,300);
 /* 2026-11-30 大熊回報：手機上開場影片停在一個畫面不動。加看門狗：每秒看一次影片有沒有往前走，
    卡住就顯示「故事載入中…」並重新叫它播；停著沒在播（手機擋掉）就跳「▶ 點一下繼續播放」讓客人自己點。 */
-function playOpening(done){const ov=$('#ovVid'),v=$('#vOpen'),snd=$('#vSnd'),bar=$('#vBar'),ld=$('#vLoad');let fin=false,lastT=-1,still=0;
-  const end=()=>{if(fin)return;fin=true;clearInterval(dog);try{v.pause()}catch(e){}v.ontimeupdate=v.onended=v.onerror=v.onwaiting=v.onplaying=null;ld.hidden=true;ov.hidden=true;done()};
-  ov.hidden=false;snd.hidden=true;ld.hidden=true;bar.style.width='0';v.muted=false;snd.textContent='🔊 點一下開聲音';try{v.currentTime=0}catch(e){}
+/* 11-30 第二版：iPhone Safari 還是停在第一格。①影片還沒載入時不要先設 currentTime=0（iPhone 會卡在「跳到 0 秒」那一步不播）
+   ②卡 4 秒以上就打開影片原生的播放鈕，讓客人用系統的 ▶ 播 ③網址加 ?debug=1 會在畫面左上角即時顯示影片狀態，方便看卡在哪 */
+const XT_BUILD='20261130c',XT_DBG=/[?&]debug=1/.test(location.search);
+function playOpening(done){const ov=$('#ovVid'),v=$('#vOpen'),snd=$('#vSnd'),bar=$('#vBar'),ld=$('#vLoad');let fin=false,lastT=-1,still=0,evs=[];
+  let dbg=null;if(XT_DBG){dbg=document.createElement('pre');dbg.style.cssText='position:absolute;left:6px;top:6px;z-index:9;margin:0;max-width:70%;font:11px/1.35 ui-monospace,monospace;color:#9f9;background:#000c;padding:6px;border-radius:6px;pointer-events:none;white-space:pre-wrap';ov.appendChild(dbg);
+    ['loadstart','loadedmetadata','loadeddata','canplay','canplaythrough','play','playing','waiting','stalled','seeking','seeked','pause','suspend','error','ended'].forEach(k=>v.addEventListener(k,()=>{evs.push(k+'@'+v.currentTime.toFixed(1));if(evs.length>14)evs.shift()}))}
+  const showDbg=()=>{if(!dbg)return;const b=v.buffered;dbg.textContent='版本 '+XT_BUILD+'\nreadyState '+v.readyState+'  network '+v.networkState+'\ntime '+v.currentTime.toFixed(2)+' / '+(v.duration||0).toFixed(1)+'\npaused '+v.paused+'  muted '+v.muted+'  seeking '+v.seeking+'\nbuffered '+(b.length?b.start(0).toFixed(1)+'-'+b.end(b.length-1).toFixed(1):'無')+'\nerror '+(v.error?v.error.code:'無')+'\n'+evs.join('\n')};
+  const end=()=>{if(fin)return;fin=true;clearInterval(dog);try{v.pause()}catch(e){}v.controls=false;v.ontimeupdate=v.onended=v.onerror=v.onwaiting=v.onplaying=null;ld.hidden=true;if(dbg)dbg.remove();ov.hidden=true;done()};
+  ov.hidden=false;snd.hidden=true;ld.hidden=true;bar.style.width='0';v.muted=false;snd.textContent='🔊 點一下開聲音';if(v.readyState>0&&v.currentTime>0){try{v.currentTime=0}catch(e){}}
   v.onended=end;v.onerror=end;v.ontimeupdate=()=>{if(v.duration)bar.style.width=(100*v.currentTime/v.duration)+'%'};
   v.onwaiting=()=>{ld.hidden=false};v.onplaying=()=>{ld.hidden=true};
   $('#vSkip').onclick=end;snd.onclick=()=>{v.muted=false;snd.hidden=true;v.play().catch(()=>{})};
-  const dog=setInterval(()=>{if(fin)return;const t=v.currentTime;if(t!==lastT){lastT=t;still=0;ld.hidden=true;return}still++;
+  const dog=setInterval(()=>{if(fin)return;showDbg();const t=v.currentTime;if(t!==lastT){lastT=t;still=0;ld.hidden=true;return}still++;
+    if(still>=4&&!v.controls)v.controls=true;   /* 卡太久：給系統原生播放鈕 */
     if(v.paused){if(still>=2&&snd.hidden){snd.textContent='▶ 點一下繼續播放';snd.hidden=false}return}
-    ld.hidden=false;if(still%4===0)v.play().catch(()=>{})},1000);
+    ld.hidden=false;if(still%4===0)v.play().catch(()=>{})},1000);showDbg();
   const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;snd.hidden=false;v.play().catch(()=>{snd.textContent='▶ 點一下開始播放';snd.hidden=false})})}
 $('#btnGo').onclick=()=>{$('#ovStart').hidden=true;playOpening(()=>DRAW.open(r=>{pickLv(r.g);MYART=r.canvas;showIntro()}))};$('#btnSkipDraw').onclick=()=>{MYART=null;showIntro()};$('#btnScore').onclick=showResults;$('#btnRun').onclick=()=>{$('#ovIntro').hidden=true;start()};$('#btnAgain').onclick=start;$('#btnMenu').onclick=()=>{$('#ovEnd').hidden=true;$('#ovStart').hidden=false;$('.hud').hidden=true;phase='menu'};
 $('#pickA').onclick=()=>{G.throwN=G.gifts;startThrow('A')};$('#pickB').onclick=()=>{G.throwN=G.gifts;startThrow('B')};
