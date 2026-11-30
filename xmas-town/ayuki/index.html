@@ -386,8 +386,9 @@ const SAY={cat:'喵～不是我',owl:'咕咕，認錯了',frog:'呱！我是蛙�
 const ECOL={doll:'#bfffe6',minimon:'#bfffe6',bigsnow:'#bfffe6',person:'#ffe1aa',cat:'#d2ff78',owl:'#ffbe5a',frog:'#fff078',tree:'#ffc878',ginger:'#ffafaf',mouse:'#f0f4ff'};
 let HIDES=[],DECOYS=[];
 /* 12-01 大熊：不要躲在遠方、邊邊角角（根本看不到）→ 只挑前半段、左右拖得到的房子，而且鏡頭轉過去時尾巴／腳／屋頂都在畫面中間那塊 */
-function goodHide(o){const h=o.h;if(h.low||h.z<-22||Math.abs(h.x)>CAMX+1)return false;setCamX(clamp(h.x,-CAMX,CAMX));
-  const ok=[o.info.tailMid,o.info.roof,o.info.feet].every(v=>{const p=toScreen(v);return p.ok&&p.x>W*.18&&p.x<W*.82&&p.y>H*.22&&p.y<H*.7});setCamX(A?A.camX:0);return ok}
+function goodHide(o){const h=o.h;if(h.low||h.z<-27||Math.abs(h.x)>CAMX+3)return false;let ok=false;
+  for(let cx=-CAMX;cx<=CAMX&&!ok;cx+=1){setCamX(cx);ok=[o.info.tailMid,o.info.roof,o.info.feet].every(v=>{const p=toScreen(v);return p.ok&&p.x>W*.15&&p.x<W*.85&&p.y>H*.2&&p.y<H*.72})}
+  setCamX(A?A.camX:0);return ok}
 function planLevel(){ // 找可以藏阿雪的房子、可以放假眼睛的地方（每個都要照得到、彼此不要太近）
   const used=[];const okSpot=(v,skip,min)=>used.every(u=>u.distanceTo(v)>(min||2.6))&&Math.abs(v.x)<CAMX+6&&reachable(v,skip);
   HIDES=HOUSES.filter(h=>h.k!=='tiny').map((h,i)=>{const side=i%2?1:-1;return{h,side,info:hideInfo(h,side)}}).filter(goodHide);
