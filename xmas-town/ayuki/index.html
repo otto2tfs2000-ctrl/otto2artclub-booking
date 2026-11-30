@@ -974,9 +974,12 @@ function p2Demo(dt){const d=B.demo;d.t+=dt;B.joyAuto=null;if(B.state!=='walk')re
   for(const off of [0,.3,-.3,.6,-.6,.9,-.9,1.2,-1.2,1.6,-1.6,2.1,-2.1,2.6,-2.6]){const a=want+off,dir=DIRV(a);if(canMove(B.pos.clone().addScaledVector(dir,.5))&&canMove(B.pos.clone().addScaledVector(dir,1.1))){best=a;break}}
   if(best!==null){const cy=B.camYaw||0,wd=DIRV(best);B.joyAuto={x:wd.x*Math.cos(cy)+wd.z*Math.sin(cy),y:wd.x*Math.sin(cy)-wd.z*Math.cos(cy)}}}
 /* 走路：搖桿往哪推就往哪走（上＝往村子裡面），撞到房子會沿著牆滑過去 */
-function canMove(p){if(Math.abs(p.x)>40||p.z>-2.4||p.z<-60)return false;if(Math.hypot(p.x-BIGTREE.x,p.z-BIGTREE.z)<3.6)return false;
-  for(const h of HOUSES){if(Math.abs(h.x-p.x)>6||Math.abs(h.z-p.z)>6)continue;if(inBox(p,h,.45))return false}
-  for(const t of TREES){if(Math.abs(t.x-p.x)>6||Math.abs(t.z-p.z)>6)continue;if(Math.hypot(p.x-t.x,p.z-t.z)<.55*t.s+.3)return false}
+/* 12-01 大熊：禮物堆疊在大樹（或房子、小樹）旁邊太近，跳上去後人就在「不能進去」的範圍裡，往哪走都算撞到 → 卡住下不來。
+   改成：已經在範圍裡面時，只要是往外走（離中心越來越遠）就放行 */
+const away=(p,x,z)=>Math.hypot(p.x-x,p.z-z)>Math.hypot(B.pos.x-x,B.pos.z-z)+1e-4;
+function canMove(p){if(Math.abs(p.x)>40||p.z>-2.4||p.z<-60)return false;if(Math.hypot(p.x-BIGTREE.x,p.z-BIGTREE.z)<3.6&&!away(p,BIGTREE.x,BIGTREE.z))return false;
+  for(const h of HOUSES){if(Math.abs(h.x-p.x)>6||Math.abs(h.z-p.z)>6)continue;if(inBox(p,h,.45)&&!(inBox(B.pos,h,.45)&&away(p,h.x,h.z)))return false}
+  for(const t of TREES){if(Math.abs(t.x-p.x)>6||Math.abs(t.z-p.z)>6)continue;if(Math.hypot(p.x-t.x,p.z-t.z)<.55*t.s+.3&&!away(p,t.x,t.z))return false}
   for(const s of STACKS){if(s===B.onStack)continue;const dn=Math.hypot(p.x-s.x,p.z-s.z);if(dn<.55&&dn<Math.hypot(B.pos.x-s.x,B.pos.z-s.z))return false}return true} /* 已經貼著禮物堆時，往外走不會被卡住 */
 function onWalk(){B.steps=Math.round(B.walkD/1.35);B.fullT=Math.max(0,(B.fullT||0)-.016);
   GIFTS.forEach(g=>{if(g.st!=='wait'||Math.hypot(g.x-B.pos.x,g.z-B.pos.z)>1.3)return;
