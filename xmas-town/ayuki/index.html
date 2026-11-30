@@ -495,8 +495,10 @@ function drawUI(){U.setTransform(DPR,0,0,DPR,0,0);U.clearRect(0,0,W,H);const t=A
   if(A.pen){U.save();U.globalAlpha=1-A.pen.t;U.font='bold 20px '+FONT;U.textAlign='center';U.fillStyle=A.pen.good?'#8ff0b8':'#ff8b84';const p=toScreen(A.pen.v);U.fillText(A.pen.txt,p.x,p.y-60-A.pen.t*30);U.restore()}
   if(A.fly){const p=clamp(A.fly.t/.8,0,1),q=p*p*(3-2*p);const s=toScreen(A.fly.v);bulb(lerp(s.x,A.fly.tx,q),lerp(s.y,A.fly.ty,q)-Math.sin(p*Math.PI)*60,true)}
   /* 12-01 大熊：手指在螢幕左邊邊緣一滑，iPhone 會當成「回上一頁」→ 下面畫一塊「滑這裡」的區域，引導手指離邊緣遠一點 */
-  if(A.state==='play'&&COARSE){const x0=W*.2,x1=W*.8,y0=H*.66,y1=H*.86,fresh=A.T<12;U.save();U.fillStyle='rgba(255,255,255,'+(fresh?.07:.04)+')';U.strokeStyle='rgba(255,226,166,'+(fresh?.35:.16)+')';U.lineWidth=1.5;U.setLineDash([6,6]);U.beginPath();U.roundRect(x0,y0,x1-x0,y1-y0,22);U.fill();U.stroke();U.setLineDash([]);
-    U.fillStyle='rgba(255,240,210,'+(fresh?.6:.28)+')';U.font='bold 14px '+FONT;U.textAlign='center';U.textBaseline='middle';U.fillText('👆 在這裡滑，推著手電筒走',(x0+x1)/2,(y0+y1)/2);U.restore()}
+  /* 12-01 大熊：框框不要一直留著 → 只在開頭 6 秒提示一下，手指一滑過就收掉 */
+  const padA=COARSE&&A.state==='play'&&!A.padUsed?Math.max(0,Math.min(1,(6-A.T)/1.2)):0;
+  if(padA>0){const x0=W*.2,x1=W*.8,y0=H*.66,y1=H*.86,fresh=true;U.globalAlpha=padA;U.save();U.fillStyle='rgba(255,255,255,'+(fresh?.07:.04)+')';U.strokeStyle='rgba(255,226,166,'+(fresh?.35:.16)+')';U.lineWidth=1.5;U.setLineDash([6,6]);U.beginPath();U.roundRect(x0,y0,x1-x0,y1-y0,22);U.fill();U.stroke();U.setLineDash([]);
+    U.fillStyle='rgba(255,240,210,'+(fresh?.6:.28)+')';U.font='bold 14px '+FONT;U.textAlign='center';U.textBaseline='middle';U.fillText('👆 在這裡滑，推著手電筒走',(x0+x1)/2,(y0+y1)/2);U.restore();U.globalAlpha=1}
   if(A.state==='play'){const pa=.55+.35*Math.sin(t*4);if(A.camX>-CAMX+.1)arrow(ARX,ARY(),-1,A.hold<0?1:pa,ARR);if(A.camX<CAMX-.1)arrow(W-ARX,ARY(),1,A.hold>0?1:pa,ARR)}
   const bw=Math.min(240,W-120),bx=W/2-bw/2;U.fillStyle='rgba(255,255,255,.18)';U.beginPath();U.roundRect(bx,70,bw,5,3);U.fill();
   U.fillStyle='#ffe2a6';U.beginPath();U.roundRect(bx+bw*.72*(A.camX+CAMX)/(2*CAMX),69,bw*.28,7,3);U.fill();
@@ -1112,7 +1114,7 @@ gl.addEventListener('pointermove',e=>{if(!BOOTED)return;if(MODE==='p2'){p2Move(e
   if(PTRS.size>=2&&TWO){const m=twoMid(),dx=m.x-TWO.m.x,dy=m.y-TWO.m.y;TWO.m=m;A.panTo=undefined;
     A.camX=clamp(A.camX-dx*(34/W),-CAMX,CAMX);A.tilt=clamp((A.tilt||0)-dy/(H*.45),0,1);if(Math.abs(dx)>1.5)TWO.moving=true}
   else if(PTRS.size===1&&pt&&!TWO&&!pt.arrow){if(!pt.drag&&Math.hypot(e.clientX-pt.sx,e.clientY-pt.sy)>10)pt.drag=true;   /* 12-01 大熊：手指只要在下面 1/3 滑，燈就能走遍整個畫面（移動 2.2 倍），手指不會擋住要找的地方 */
-    if(pt.drag){A.touched=true;A.tx=clamp((A.tx===undefined?W/2:A.tx)+odx*2.2,8,W-8);A.ty=clamp((A.ty===undefined?H*.5:A.ty)+ody*2.2,H*.12,H*.92)}}
+    if(pt.drag){A.touched=true;A.padUsed=true;A.tx=clamp((A.tx===undefined?W/2:A.tx)+odx*2.2,8,W-8);A.ty=clamp((A.ty===undefined?H*.5:A.ty)+ody*2.2,H*.12,H*.92)}}
   else if(mouse&&!PTRS.size)lightAt(e.clientX,e.clientY)});
 ['pointerup','pointercancel'].forEach(n=>gl.addEventListener(n,e=>{if(!BOOTED)return;if(MODE==='p2'){p2Up(e);return}const pt=PTRS.get(e.pointerId);PTRS.delete(e.pointerId);if(pt&&pt.arrow&&n==='pointercancel'){A.hold=0;return}
   if(PTRS.size<2&&TWO){if(!PTRS.size)TWO=null;return}   /* 兩指放開時不要把手電筒跳到放開的那隻手指 */
