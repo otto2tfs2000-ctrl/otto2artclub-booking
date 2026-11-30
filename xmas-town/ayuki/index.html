@@ -418,7 +418,7 @@ const DEMO=/[?&]demo=1/.test(location.search||'')||!!window.__DEMO;
 /* 12-01 大熊：改成 77 秒要抓 5 次。第 1、2 次找尾巴／腳／角，第 3、4 次他不露線索要跟腳印，第 5 次混在彩色玩偶裡 */
 const NEED=5,STAGES=[0,0,1,1,2];
 const TIME=77,MOVE_EVERY=[9,7,5.5];
-let A=null;const ui=$('#ui'),U=ui.getContext('2d');
+let A=null;const COARSE=matchMedia('(pointer:coarse)').matches;const ui=$('#ui'),U=ui.getContext('2d');
 function mkDecoy(base){const t=Object.assign({},base,{rev:false,revT:0,ph:Math.random()*3.4,obj:null,pop:0});t.eyes=makeEyes(ECOL[t.k]);t.eyes.position.copy(t.eye);return t}
 function clearAll(){if(!A)return;A.dec.forEach(t=>{scene.remove(t.eyes);if(t.obj)scene.remove(t.obj)});(A.dolls||[]).forEach(d=>scene.remove(d.g));A.dolls=[]}
 /* 第 3 次：村子裡出現好多阿雪玩偶，只有會呼出白氣、輕輕晃的才是真的 */
@@ -490,6 +490,9 @@ function drawUI(){U.setTransform(DPR,0,0,DPR,0,0);U.clearRect(0,0,W,H);const t=A
     bubble(p.x,p.y-10,A.ys==='sit'?'我只是想看燈……':A.yt<.7?'哇！':'被發現了！');faceBubble(clamp(p.x+84,44,W-44),clamp(p.y+30,110,H-140),A.ys==='sit'?'face-touched':A.yt<.7?'face-surprise':'face-cover',1)}
   if(A.pen){U.save();U.globalAlpha=1-A.pen.t;U.font='bold 20px '+FONT;U.textAlign='center';U.fillStyle=A.pen.good?'#8ff0b8':'#ff8b84';const p=toScreen(A.pen.v);U.fillText(A.pen.txt,p.x,p.y-60-A.pen.t*30);U.restore()}
   if(A.fly){const p=clamp(A.fly.t/.8,0,1),q=p*p*(3-2*p);const s=toScreen(A.fly.v);bulb(lerp(s.x,A.fly.tx,q),lerp(s.y,A.fly.ty,q)-Math.sin(p*Math.PI)*60,true)}
+  /* 12-01 大熊：手指在螢幕左邊邊緣一滑，iPhone 會當成「回上一頁」→ 下面畫一塊「滑這裡」的區域，引導手指離邊緣遠一點 */
+  if(A.state==='play'&&COARSE){const x0=W*.14,x1=W*.86,y0=H*.66,y1=H*.86,fresh=A.T<12;U.save();U.fillStyle='rgba(255,255,255,'+(fresh?.07:.04)+')';U.strokeStyle='rgba(255,226,166,'+(fresh?.35:.16)+')';U.lineWidth=1.5;U.setLineDash([6,6]);U.beginPath();U.roundRect(x0,y0,x1-x0,y1-y0,22);U.fill();U.stroke();U.setLineDash([]);
+    U.fillStyle='rgba(255,240,210,'+(fresh?.6:.28)+')';U.font='bold 14px '+FONT;U.textAlign='center';U.textBaseline='middle';U.fillText('👆 在這裡滑，推著手電筒走',(x0+x1)/2,(y0+y1)/2);U.restore()}
   if(A.state==='play'){const pa=.55+.35*Math.sin(t*4);if(A.camX>-CAMX+.1)arrow(24,H*.5,-1,pa);if(A.camX<CAMX-.1)arrow(W-24,H*.5,1,pa)}
   const bw=Math.min(240,W-120),bx=W/2-bw/2;U.fillStyle='rgba(255,255,255,.18)';U.beginPath();U.roundRect(bx,70,bw,5,3);U.fill();
   U.fillStyle='#ffe2a6';U.beginPath();U.roundRect(bx+bw*.72*(A.camX+CAMX)/(2*CAMX),69,bw*.28,7,3);U.fill();
@@ -1130,6 +1133,10 @@ let last=0;function loop(ts){const dt=last?Math.min(.05,(ts-last)/1000):.016;las
   if(BOOTED&&A){try{step(dt);R.render(scene,cam);if(MODE==='p2')drawUI2();else drawUI()}catch(e){console.error(e)}}
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+/* 12-01 不小心從邊緣滑到「回上一頁」不會直接離開遊戲：第一次留在原地並提醒，2.5 秒內再滑一次才真的離開 */
+(function(){try{history.pushState({ayg:1},'')}catch(_){return}let warned=0;
+  addEventListener('popstate',()=>{const now=Date.now();if(now-warned<2500){history.back();return}warned=now;try{history.pushState({ayg:1},'')}catch(_){}
+    const m='要離開遊戲嗎？再滑一次返回就離開';if(MODE==='p2'&&B){B.msg=m;B.msgT=2.4}else if(A){A.msg=m;A.msgT=2.4}})})();
 window.__g={endNow(){TS.forEach(t=>{if(!t.fixed)fixString(t)});SOCKS[0].done=true;SOCKS[1].done=false;B.pos.set(SOCKS[1].p.x,0,SOCKS[1].p.z);plugIn()},get XTREES(){return XTREES},get FROG(){return FROG},VILL,get A(){return A},get B(){return B},TS,GIFTS,STACKS,MICE,HOUSES_:HOUSES,BIGTREE,get MODE(){return MODE},enterP2,HOUSES,TREES,get HIDES(){return HIDES},get DECOYS(){return DECOYS},toScreen,visible,setCamX,cam,dropGift,takeBack,CPOOL};
 })();
 </script>
