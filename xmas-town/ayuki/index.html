@@ -23,6 +23,7 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:n
 #btnStory{font:800 17px "PingFang TC",sans-serif;color:#fff;background:#c0392b;border:2px solid #f3ead9;border-radius:99px;padding:11px 24px;cursor:pointer}
 #ayRank{position:fixed;left:50%;transform:translateX(-50%);top:calc(160px + env(safe-area-inset-top,0px));z-index:40;width:min(360px,calc(100% - 24px));background:linear-gradient(#173a26f2,#0f2618f2);border:3px solid #c0392b;box-shadow:0 0 0 3px #f3ead9 inset,0 10px 30px #0008;border-radius:18px;padding:10px 12px;color:#f3ead9;font-family:"PingFang TC","Noto Sans TC",sans-serif}
 #ayRank[hidden]{display:none}
+#aySc{margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#0f2618;border:2px solid #ffd84a66}#aySc .sc{text-align:center}#aySc small{display:block;font-size:12px;opacity:.8}#aySc strong{font-size:40px;line-height:1.05;color:#ffd84a;font-weight:900}#aySc ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;font-size:13px}#aySc li{display:flex;justify-content:space-between}#aySc b.neg{color:#ff9e97}#aySc b.pos{color:#9ff0b5}#ayList em small{font-size:11px;color:#f3ead9aa;font-weight:400}
 #ayRank h3{margin:0 0 6px;text-align:center;color:#ffd84a;font-size:17px}
 #ayRank .rkTabs{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
 #ayRank .rkTabs button{font:inherit;font-size:13px;color:#e8edf8;background:#173a26;border:1px solid #2f8f5b;border-radius:99px;padding:3px 12px;cursor:pointer}
@@ -44,11 +45,11 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:n
 #acts[hidden]{display:none}
 #joy{pointer-events:auto;width:132px;height:132px;border-radius:50%;background:rgba(16,26,51,.55);border:2px solid rgba(255,226,166,.45);position:relative;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,226,166,.9);box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none}
-.rbtn{display:grid;grid-template-columns:auto;grid-template-areas:"fix" "jump" "drop";gap:10px 14px;align-items:end;justify-items:center;pointer-events:none}
+.rbtn{display:grid;grid-template-columns:auto auto;grid-template-areas:". fix" "fish jump" ". drop";gap:10px 14px;align-items:end;justify-items:center;pointer-events:none}
 .rbtn button{pointer-events:auto;width:70px;height:70px;border-radius:50%;font:800 22px "PingFang TC","Noto Sans TC",sans-serif;color:#ffe2a6;background:rgba(16,26,51,.86);border:2px solid #4a5a8a;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;cursor:pointer;touch-action:manipulation;position:relative}
 .rbtn button small{font-size:11px;font-weight:600;opacity:.85}
 #bPick{grid-area:fix;width:82px;height:82px;background:#ffcf75;color:#1b2340;border-color:#fff2c8}#bDrop{grid-area:drop}#bJump{grid-area:jump}#bPick[hidden]{display:none}#bFix{grid-area:fix;width:82px;height:82px;background:#ffcf75;color:#1b2340;border-color:#fff2c8}
-#bFix[hidden]{display:none}
+#bFix[hidden]{display:none}#bFish{grid-area:fish;background:#2a6db0;border-color:#9fe0ff;color:#fff}#bFish[hidden]{display:none}#nFish{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#de4b44;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
 .rbtn button.hot{border-color:#ffcf75;box-shadow:0 0 14px rgba(255,207,117,.6)}
 #nCarry{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#de4b44;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
 #nCarry[hidden]{display:none}
@@ -59,12 +60,12 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;touch-action:n
 </style>
 <canvas id="gl" aria-label="阿雪的停電夜立體試玩"></canvas><canvas id="ui"></canvas>
 <div id="storyCard" hidden><div class="scIn"><div id="scFig"><img id="scImg" alt="阿雪坐在雪地上，手上拿著斷掉的電線" src="ayuki-art/story-card.jpg"><div class="scTx"><p class="scT">「我只是想看燈……<br>卻把電線踩斷了。」</p><p class="scS">阿雪害羞地說。全村的燈都暗了，一起幫他修好吧！</p></div></div><button type="button" id="btnStory">幫阿雪把燈修好 ▶</button></div></div>
-<div id="ayRank" hidden><h3>🏆 最快修好全村</h3><div class="rkTabs"><button type="button" data-t="today" aria-pressed="true">今天排行</button><button type="button" data-t="all" aria-pressed="false">全部排行</button></div><ol id="ayList"></ol><p id="ayNote"></p></div>
+<div id="ayRank" hidden><div id="aySc"></div><h3>🏆 點燈高手排行</h3><div class="rkTabs"><button type="button" data-t="today" aria-pressed="true">今天排行</button><button type="button" data-t="all" aria-pressed="false">全部排行</button></div><ol id="ayList"></ol><p id="ayNote"></p></div>
 <div id="endCap" aria-live="polite"></div>
 <div id="endVid" hidden><video playsinline webkit-playsinline preload="none" src="ayuki-art/ending-1080.mp4"></video><button type="button" id="endSnd" hidden>🔊 點一下開聲音</button><button type="button" id="endPlay" hidden>▶ 播放故事的結局</button></div>
 <button type="button" id="again">重來</button>
 <button type="button" id="btnMusic" aria-label="關掉音樂" aria-pressed="true">🔊</button>
-<div id="acts" hidden><div id="joy" aria-label="移動搖桿"><div id="knob"></div></div><div class="rbtn"><button type="button" id="bFix" hidden title="接電線">接<small>電線</small></button><button type="button" id="bJump" title="跳">跳</button><button type="button" id="bPick" hidden title="從禮物堆拿回來">拿<small>回來</small></button><button type="button" id="bDrop" title="放禮物">放<small>禮物</small><span id="nCarry" hidden>0</span></button></div></div>
+<div id="acts" hidden><div id="joy" aria-label="移動搖桿"><div id="knob"></div></div><div class="rbtn"><button type="button" id="bFix" hidden title="接電線">接<small>電線</small></button><button type="button" id="bJump" title="跳">跳</button><button type="button" id="bPick" hidden title="從禮物堆拿回來">拿<small>回來</small></button><button type="button" id="bFish" hidden title="放魚">放<small>魚</small><span id="nFish">0</span></button><button type="button" id="bDrop" title="放禮物">放<small>禮物</small><span id="nCarry" hidden>0</span></button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
 <!-- 背景音樂：正式網站用網站共用的 bgm.js；預覽版用同一份的複本 -->
@@ -789,6 +790,15 @@ function unfixString(t){if(!t.fixed)return;t.fixed=false;t.dang.forEach(l=>l.vis
   t.bulbs.forEach(b=>b.material.color.set(DIMB));t.h.lit=false;t.h.wm.color.set(0x222a46);
   const n=TS.filter(x=>x.fixed).length;[0,1,2,3].forEach(k=>setTreeSection(k,n>0&&k<=Math.floor((n-1)*4/TS.length)));snowPuff(t.hot.x,t.hot.y,t.hot.z,14)}
 function frogTick(dt,T){if(!FROG)frogInit();const F=FROG,g=F.g;
+  /* 12-01 地上有放好的魚 → 蛙蛙叫出來搗蛋時先跑去吃魚（還沒扯斷燈串之前都會被魚引開） */
+  if((F.st==='go'||(F.st==='swing'&&F.t<1.2))&&B.state==='walk'){const bait=FISHES.filter(f=>f.st==='bait').sort((a,b)=>Math.hypot(a.x-g.position.x,a.z-g.position.z)-Math.hypot(b.x-g.position.x,b.z-g.position.z))[0];
+    if(bait){bait.st='taken';F.st='toFish';F.fish=bait;F.from=g.position.clone();F.t=0;F.dur=Math.max(1.2,Math.hypot(bait.x-g.position.x,bait.z-g.position.z)/5);g.rotation.z=0;B.msg='蛙蛙叫聞到魚的味道，跑去吃魚了！';B.msgT=2.4;face('face-happy')}}
+  if(F.st==='toFish'){F.t+=dt;const f=F.fish,p=Math.min(1,F.t/F.dur),x=lerp(F.from.x,f.x,p),z=lerp(F.from.z,f.z,p);g.position.set(x,groundY(x,z)+Math.abs(Math.sin(F.t*8))*.45,z);g.rotation.y=Math.atan2(f.x-F.from.x,f.z-F.from.z);
+    if(p>=1){F.st='eat';F.t=0}return}
+  if(F.st==='eat'){F.t+=dt;const f=F.fish;g.position.y=groundY(f.x,f.z)+Math.abs(Math.sin(F.t*10))*.18;g.rotation.z=Math.sin(F.t*14)*.15;
+    if(F.t>1.4&&f.g.parent){f.g.parent.remove(f.g);snowPuff(f.x,groundY(f.x,f.z)+.4,f.z,10,.3)}
+    if(F.t>3.2){B.fed=(B.fed||0)+1;B.pops.push({v:g.position.clone().add(new THREE.Vector3(0,1.4,0)),t:0,txt:'吃飽了～'});B.msg='蛙蛙叫吃飽了，開心地跳走，不去盪燈串了';B.msgT=2.4;
+      F.st='flee';F.t=0;F.fy=0;g.rotation.z=0;F.fleeDir=new THREE.Vector3(rnd(-1,1),0,rnd(-1,1)).normalize();F.cd=22}return}
   if(F.st==='off'){if(B.state!=='walk')return;const fixed=TS.filter(t=>t.fixed);if(F.n>=2||fixed.length<3||!TS.some(t=>!t.fixed))return;F.cd-=dt;if(F.cd>0)return;
     const far=fixed.filter(t=>Math.hypot(t.ground.x-B.pos.x,t.ground.z-B.pos.z)>5),pool=far.length?far:fixed,t=pool[Math.floor(Math.random()*pool.length)];
     let from=null;for(let k=0;k<30&&!from;k++){const a=rnd(0,7),q=new THREE.Vector3(t.ground.x+Math.cos(a)*9,0,t.ground.z+Math.sin(a)*9);if(Math.abs(q.x)<34&&q.z<-3&&q.z>-42&&Math.hypot(q.x-B.pos.x,q.z-B.pos.z)>4)from=q}
@@ -806,6 +816,35 @@ function frogTick(dt,T){if(!FROG)frogInit();const F=FROG,g=F.g;
   if(F.st==='flee'){F.t+=dt;g.position.addScaledVector(F.fleeDir,dt*6);F.fy=Math.max(0,F.fy-dt*7);g.position.y=groundY(g.position.x,g.position.z)+F.fy+Math.abs(Math.sin(F.t*9))*.3;
     g.rotation.y=Math.atan2(F.fleeDir.x,F.fleeDir.z);if(F.t>2.2){F.st='off';g.visible=false}return}
   if(F.st==='party'){g.visible=true;g.rotation.z=0;const a=T*1.2+Math.PI,c=yeti.position;g.position.set(c.x+Math.cos(a)*2.7,groundY(c.x,c.z)+Math.abs(Math.sin(T*6))*.5,c.z+Math.sin(a)*2.7);g.rotation.y=-a}}
+
+/* ═══ 12-01 大熊：蛙蛙叫兩個新玩法 ═══
+   ① 放魚：地上有 3 條發光的魚，走過去就撿起來（最多帶 2 條），按「放魚」放在腳邊；蛙蛙叫出來搗蛋時會先跑去吃魚，就不會扯燈串
+   ② 躲在雪地裡的蛙蛙叫：雪地偶爾有一小塊在抖、冒雪花，走過去碰到他就跳出來，+2 分（一局最多 3 次） */
+const FISHES=[],SNOWF={g:null,frog:null,on:false,t:0,cd:14,pop:0,x:0,z:0};
+function fishMesh(){const g=new THREE.Group(),c=['#ff8a4c','#5aa0ff','#ffcf4a'][Math.floor(Math.random()*3)];const b=mesh(SG(.28,14,10),toon(c),0,0,0,g);b.scale.set(1.5,.7,.55);
+  const tl=mesh(new THREE.ConeGeometry(.2,.3,8),toon(c),-.5,0,0,g);tl.rotation.z=Math.PI/2;mesh(SG(.05,8,6),BAS(0x1b2340),.28,.06,.13,g);const gl=glowS('#9fe0ff',1.1);gl.material.opacity=.5;g.add(gl);return g}
+function fishSpot(near,rMin,rMax){for(let k=0;k<120;k++){const a=rnd(0,7),r=rnd(rMin,rMax),p=new THREE.Vector3(near.x+Math.cos(a)*r,0,near.z+Math.sin(a)*r);if(Math.hypot(p.x-BIGTREE.x,p.z-BIGTREE.z)>4.6&&canMove(p))return p}return null}
+function fishInit(){FISHES.forEach(f=>{if(f.g.parent)f.g.parent.remove(f.g)});FISHES.length=0;B.fishN=0;B.fed=0;B.found=0;
+  const used=[];for(let k=0;k<60&&used.length<3;k++){const t=TS[Math.floor(Math.random()*TS.length)],p=fishSpot(t.ground,3,6);if(p&&used.every(q=>q.distanceTo(p)>6))used.push(p)}
+  used.forEach(p=>{const g=fishMesh();g.position.set(p.x,groundY(p.x,p.z)+.35,p.z);(P2G||scene).add(g);FISHES.push({g,x:p.x,z:p.z,st:'wait',ph:Math.random()*6})});
+  if(SNOWF.g)SNOWF.g.visible=false;if(SNOWF.frog)SNOWF.frog.visible=false;SNOWF.on=false;SNOWF.pop=0;SNOWF.cd=14}
+function dropFish(){if(!B||B.state!=='walk'||!(B.fishN>0))return;const f=B.pos.clone().addScaledVector(DIRV(B.yaw),1);if(!canMove(f))f.copy(B.pos);
+  const g=fishMesh();g.position.set(f.x,groundY(f.x,f.z)+.3,f.z);(P2G||scene).add(g);FISHES.push({g,x:f.x,z:f.z,st:'bait',ph:0});B.fishN--;
+  B.msg=FROG&&(FROG.st==='go'||FROG.st==='swing')?'魚放好了！看蛙蛙叫會不會跑過來吃':'魚放好了！蛙蛙叫出來搗蛋時，會先跑來這裡吃魚';B.msgT=2.2}
+function fishTick(dt,T){FISHES.forEach(f=>{if(f.st==='wait'||f.st==='bait'){f.ph+=dt;f.g.position.y=groundY(f.x,f.z)+.3+Math.abs(Math.sin(f.ph*3))*.18;f.g.rotation.y+=dt*1.5}});
+  /* 雪地裡的蛙蛙叫 */
+  const S=SNOWF;if(!S.g){S.g=new THREE.Group();const m=mesh(SG(.7,16,10,0,Math.PI*2,0,Math.PI/2),toon('#f7f9ff'),0,0,0,S.g);m.scale.set(1,.55,1);
+    [-1,1].forEach(d=>{const e=mesh(SG(.09,8,6),BAS(0x1b2340),d*.14,.32,.5,S.g)});S.g.visible=false;(P2G||scene).add(S.g);S.frog=makeFrog();S.frog.scale.setScalar(.55);S.frog.visible=false;(P2G||scene).add(S.frog)}
+  if(S.pop>0){S.pop+=dt;const k=S.pop;S.frog.visible=k<1.9;S.frog.position.set(S.x,groundY(S.x,S.z)+Math.sin(Math.min(1,k/.9)*Math.PI)*1.6,S.z);S.frog.rotation.y+=dt*8;if(k>1.9)S.pop=0;return}
+  if(B.state!=='walk'||(B.found||0)>=3)return;
+  if(!S.on){S.cd-=dt;if(S.cd>0)return;const p=fishSpot(B.pos,5,10);if(!p){S.cd=3;return}S.x=p.x;S.z=p.z;S.on=true;S.t=0;S.g.position.set(p.x,groundY(p.x,p.z),p.z);S.g.visible=true;
+    B.msg='雪地裡好像有東西在動……過去看看！';B.msgT=2.4;return}
+  S.t+=dt;S.g.rotation.z=Math.sin(S.t*22)*.08*(Math.sin(S.t*2.2)>0?1:.2);S.g.scale.setScalar(1+Math.sin(S.t*9)*.05);if(Math.random()<dt*3)snowPuff(S.x,groundY(S.x,S.z)+.4,S.z,3,.3);
+  if(Math.hypot(B.pos.x-S.x,B.pos.z-S.z)<1.6){S.on=false;S.g.visible=false;S.pop=.001;B.found=(B.found||0)+1;snowPuff(S.x,groundY(S.x,S.z)+.5,S.z,30);
+    B.pops.push({v:new THREE.Vector3(S.x,groundY(S.x,S.z)+2.2,S.z),t:0,txt:'+2 分！'});face('face-happy','找到躲在雪裡的蛙蛙叫！+2 分');S.cd=rnd(16,24);return}
+  if(S.t>14){S.on=false;S.g.visible=false;S.cd=rnd(14,22)}}
+/* 12-01 分數：80 秒內點亮 100 分；超過每 5 秒 -1；被電一次 -2、被蛙蛙叫扯斷燈串一次 -3；找到雪地裡的蛙蛙叫一次 +2（最多 +6）；最低 30、最高 100（伺服器用同一個算法再算一次） */
+function ayScore(){const sec=Math.round(B.doneT||B.t),base=sec<=80?100:100-Math.floor((sec-80)/5);return Math.max(30,Math.min(100,base-2*(B.zap||0)-3*(B.frogBreak||0)+Math.min(6,2*(B.found||0))))}
 
 /* ═══ 結局：電回來了 → 大樹由下往上亮、星星最後亮 → 燈串從樹一路亮到房子 → 全村像波紋一樣亮起來
    → 村民走出來 → 阿雪想躲（停電是他弄的），鼠鼠把他推出來 → 村民送他聖誕禮物 → 煙火、大家跳舞 → 結局畫。點畫面可以跳過 ═══ */
@@ -855,7 +894,7 @@ let upTok='',liffReady=null;try{upTok=sessionStorage.getItem('otto2-liff-tk')||'
 function liffInit(){if(!liffReady)liffReady=(async()=>{try{if(!window.liff)return false;await Promise.race([liff.init({liffId:LIFF_ID}),new Promise((_,no)=>setTimeout(()=>no(),6000))]);return true}catch(_){return false}})();return liffReady}
 async function getTok(){if(upTok)return upTok;if(await liffInit()&&liff.isLoggedIn())upTok=liff.getAccessToken()||'';return upTok}
 async function ayEnd(){if(DEMO||B.sent)return;B.sent=true;try{const tok=await getTok();if(!tok)return;
-  const r=await fetch(NOTIFY_URL+'/ay/end',{method:'POST',body:JSON.stringify({accessToken:tok,sec:Math.round(B.doneT||B.t),stars:B.stars||1,zap:B.zap||0,got:B.got||0,fell:B.fell||0,frogStop:B.frogStop||0,frogBreak:B.frogBreak||0})});
+  const r=await fetch(NOTIFY_URL+'/ay/end',{method:'POST',body:JSON.stringify({accessToken:tok,sec:Math.round(B.doneT||B.t),stars:B.stars||1,zap:B.zap||0,got:B.got||0,fell:B.fell||0,frogStop:B.frogStop||0,frogBreak:B.frogBreak||0,found:B.found||0,fed:B.fed||0,score:ayScore()})});
   B.sentRes=await r.json()}catch(_){}}
 /* ═══ 2026-11-29 大熊：結局點燈要有驚喜感、遠景不要空 ═══
    0～1.4 秒：兩顆電光從插座沿地面跑到大樹 → 畫面一閃
@@ -945,13 +984,16 @@ function playEndVideo(){const box=document.getElementById('endVid'),v=box&&box.q
 /* 第二關排行榜：結尾影片播完（或跳過）後出現；資料是送成績時伺服器回的，沒從 LINE 打開就讀公開的榜 */
 let ayTab='today',AYR=null;
 const ayEsc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function ayRankDraw(){const b=(AYR&&AYR[ayTab])||{top:[],me:0},L=document.getElementById('ayList');
-  L.innerHTML=b.top.length?b.top.map((x,i)=>'<li'+(x.me?' class="me"':'')+'><span>'+(i+1)+'</span>'+(x.ch?'<img alt="" src="'+ayEsc(x.ch)+'">':'<span></span>')+'<span>'+ayEsc(x.n)+'</span><em>'+fmtT(x.s)+'</em></li>').join(''):'<li><span></span><span></span><span>還沒有人上榜</span><em></em></li>';
+function ayScoreDraw(){const el=document.getElementById('aySc');if(!el||!B)return;const sec=Math.round(B.doneT||B.t),base=sec<=80?100:100-Math.floor((sec-80)/5),z=B.zap||0,fb=B.frogBreak||0,fd=Math.min(3,B.found||0);
+  const row=(a,b,c)=>'<li><span>'+a+'</span><b'+(c?' class="'+c+'"':'')+'>'+b+'</b></li>';
+  el.innerHTML='<div class="sc"><small>你的分數</small><strong>'+ayScore()+'</strong></div><ul>'+row('點亮時間 '+fmtT(sec),base+' 分')+(z?row('被電 '+z+' 次','−'+2*z,'neg'):'')+(fb?row('被蛙蛙叫扯斷 '+fb+' 次','−'+3*fb,'neg'):'')+(fd?row('找到雪裡的蛙蛙叫 '+fd+' 次','+'+2*fd,'pos'):'')+(B.fed?row('餵蛙蛙叫吃魚 '+B.fed+' 次','👍'):'')+'</ul>'}
+function ayRankDraw(){ayScoreDraw();const b=(AYR&&AYR[ayTab])||{top:[],me:0},L=document.getElementById('ayList');
+  L.innerHTML=b.top.length?b.top.map((x,i)=>'<li'+(x.me?' class="me"':'')+'><span>'+(i+1)+'</span>'+(x.ch?'<img alt="" src="'+ayEsc(x.ch)+'">':'<span></span>')+'<span>'+ayEsc(x.n)+'</span><em>'+(x.sc!=null?x.sc+' 分<small> '+fmtT(x.s)+'</small>':fmtT(x.s))+'</em></li>').join(''):'<li><span></span><span></span><span>還沒有人上榜</span><em></em></li>';
   document.getElementById('ayNote').textContent=(AYR&&AYR.note)||(b.me?'你現在第 '+b.me+' 名':'');
   document.querySelectorAll('#ayRank .rkTabs button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.t===ayTab)))}
 document.querySelectorAll('#ayRank .rkTabs button').forEach(x=>x.onclick=()=>{ayTab=x.dataset.t;ayRankDraw()});
 async function showAyRank(){if(DEMO)return;const box=document.getElementById('ayRank');if(!box||!box.querySelector)return;box.hidden=false;
-  if(B.sentRes&&B.sentRes.ok){AYR=B.sentRes;AYR.note=B.sentRes.bad?'這局成績怪怪的，沒有記錄':B.sentRes.faster?'🎉 刷新你的最快紀錄！':''}
+  if(B.sentRes&&B.sentRes.ok){AYR=B.sentRes;AYR.note=B.sentRes.bad?'這局成績怪怪的，沒有記錄':B.sentRes.better?'🎉 刷新你的最高分！':''}
   else{try{const r=await fetch(NOTIFY_URL+'/ay/state');AYR=await r.json();AYR.note=upTok?'':'從 LINE 打開玩，成績才會上排行榜'}catch(_){AYR={today:{top:[]},all:{top:[]},note:'現在連不到伺服器，排行榜等一下再看'}}}
   ayRankDraw()}
 function stopEndVideo(){const rb=document.getElementById('ayRank');if(rb&&rb.querySelector)rb.hidden=true;const box=document.getElementById('endVid');if(!box||!box.querySelector)return;box.hidden=true;const v=box.querySelector('video');try{v&&v.pause()}catch(_){}}
@@ -974,7 +1016,7 @@ function enterP2(){{const c=document.getElementById('endCap');if(c){c.classList.
   HOUSES.forEach(h=>{h.lit=false;h.wob=0;h.wm.color.set(0x222a46);if(h.glow){scene.remove(h.glow);h.glow=null}h.g.rotation.z=h.g.rotation.x=0});p2Cleanup();
   const z0=-3.6;B={joy:{x:0,y:0},joyAuto:null,walkD:0,walkPh:0,moving:false,trail:[],pos:new THREE.Vector3(pathX(z0),0,z0),yaw:0,t:0,state:'walk',idle:99,msg:'大聖誕樹的 '+TS.length+' 條燈串都斷了！有的很高、有的地上有火花，越快修好越多星星',msgT:4,anim:null,bump:0,steps:0,zap:0,carry:0,got:0,stand:0,onStack:null,hopT:0,
     pops:[],face:'face-peek',faceT:2,camP:null,fwT:0,demo:{t:0,ph:0,stuck:0}};
-  yeti.visible=true;yeti.scale.setScalar(1);yView('yeti-back');lantern.intensity=1.45;lantern.distance=13;buildMarks();setTimeout(bakeVillagers,1200);if(A)A.lit=0}
+  yeti.visible=true;yeti.scale.setScalar(1);yView('yeti-back');lantern.intensity=1.45;lantern.distance=13;buildMarks();setTimeout(bakeVillagers,1200);if(A)A.lit=0;fishInit()}
 function nextGoal(){const left=TS.filter(t=>!t.fixed);if(!left.length){const s=curSock();return{v:s.p,plug:true}}
   const led=MICE.filter(m=>m.st==='lead').map(m=>mouseTarget(m).t).filter(Boolean);
   if(!led.length){const h=MICE.filter(m=>m.st==='hide').sort((a,b)=>Math.hypot(a.x-B.pos.x,a.z-B.pos.z)-Math.hypot(b.x-B.pos.x,b.z-B.pos.z))[0];if(h)return{v:new THREE.Vector3(h.x,0,h.z),mouse:h}}
@@ -1020,6 +1062,7 @@ function onWalk(){B.steps=Math.round(B.walkD/1.35);B.fullT=Math.max(0,(B.fullT||
   GIFTS.forEach(g=>{if(g.st!=='wait'||Math.hypot(g.x-B.pos.x,g.z-B.pos.z)>1.3)return;
     if(B.carry>=MAXC){if(!B.fullT){B.msg='拖不動了！先去疊禮物';B.msgT=1.6;B.fullT=3}return}
     g.st='pick';g.t=0;B.carry++;B.got++;drawCarry(B.carry);face('face-touched',B.carry===4?'拖 4 個了，走路變慢一點':B.carry===6?'拖 6 個好重，走更慢了！':'撿到禮物！後面拖著 '+B.carry+' 個')});
+  FISHES.forEach(f=>{if(f.st!=='wait'||Math.hypot(f.x-B.pos.x,f.z-B.pos.z)>1.4)return;if((B.fishN||0)>=2){if(!B.fishFullT){B.msg='魚帶不了更多了，先放一條';B.msgT=1.6;B.fishFullT=1}return}f.st='got';if(f.g.parent)f.g.parent.remove(f.g);B.fishN=(B.fishN||0)+1;face('face-happy','撿到一條魚！蛙蛙叫最愛吃魚，按「放魚」可以把他引開')});
   ZAPS.forEach(q=>{if(!q.hit&&Math.hypot(q.x-B.pos.x,q.z-B.pos.z)<.6){q.hit=true;B.zap++;B.bump=.4;face('face-panic','好麻！踩到冒火花的電線')}});
   MICE.forEach(m=>{if(m.st==='hide'&&Math.hypot(m.m.position.x-B.pos.x,m.m.position.z-B.pos.z)<2.3){m.st='lead';face('face-touched','找到'+m.name+'了！牠會帶你去斷掉的燈串');B.msgT=2.6}})}
 /* 走路速度：拖 0～3 個禮物都一樣快；4、5 個慢一點；6 個以上更慢（2026-11-29 大熊） */
@@ -1051,7 +1094,7 @@ function stepP2(dt){B.t+=dt;B.idle+=dt;B.msgT-=dt;B.faceT-=dt;B.bump=Math.max(0,
   legPose(swing*.55,B.moving||B.state==='end'?.12:.05);
   lantern.position.copy(yeti.position).add(new THREE.Vector3(0,YH+.8,0));
   GIFTS.forEach(g=>{if(g.st==='pick'){g.t+=dt;const p=Math.min(1,g.t/.4);g.g.position.y=groundY(g.x,g.z)+Math.sin(p*Math.PI)*1.2;g.g.scale.setScalar(1-p*.9);if(p>=1){g.st='gone';g.g.visible=false}}else if(g.st==='wait'){g.g.rotation.y+=dt*.6}});
-  updateMice(dt,T);frogTick(dt,T);
+  updateMice(dt,T);frogTick(dt,T);fishTick(dt,T);
   B.zapCD=Math.max(0,(B.zapCD||0)-dt);
   SPARKS.forEach(q=>{if(q.t.fixed){q.sp.visible=q.core.visible=false;return}q.u+=q.dir*q.spd*dt;if(q.u>1){q.u=1;q.dir=-1}if(q.u<0){q.u=0;q.dir=1}
     const f=q.u*(q.ps.length-1),i=Math.min(q.ps.length-2,Math.floor(f)),p=q.ps[i].clone().lerp(q.ps[i+1],f-i);p.y+=.18+Math.abs(Math.sin(T*30))*.1;
@@ -1122,8 +1165,8 @@ bPick.addEventListener('click',()=>{if(B){B.idle=0;takeBack()}});document.getEle
 function jumpAct(){if(!B||B.state!=='walk')return;const c=STACKS.filter(st=>st!==B.onStack).map(st=>({st,d:Math.hypot(st.x-B.pos.x,st.z-B.pos.z)})).sort((a,b)=>a.d-b.d)[0];
   if(c&&c.d<1.9&&c.st.n<2){B.msg='只有 1 個禮物太矮了，疊到 2 個才跳得上去';B.msgT=1.8;face('face-surprise');B.jumpT=.55;return}
   if(c&&c.d<1.9){B.onStack=c.st;B.pos.set(c.st.x,0,c.st.z);B.stand=c.st.n*GIFT_H;B.hopT=.35;B.lockT=.5;face('face-happy','跳上禮物堆了！');return}
-  if(!(B.jumpT>0))B.jumpT=.55}bDrop.addEventListener('click',()=>{if(B){B.idle=0;dropGift()}});bFix.addEventListener('click',()=>{if(B){B.idle=0;fixAction()}});
-function updateActs(){const on=MODE==='p2'&&B&&B.state==='walk';ACTS.hidden=!on;if(!on)return;
+  if(!(B.jumpT>0))B.jumpT=.55}bDrop.addEventListener('click',()=>{if(B){B.idle=0;dropGift()}});document.getElementById('bFish').addEventListener('click',()=>{if(B){B.idle=0;dropFish()}});bFix.addEventListener('click',()=>{if(B){B.idle=0;fixAction()}});
+function updateActs(){const on=MODE==='p2'&&B&&B.state==='walk';ACTS.hidden=!on;if(!on)return;{const bf=document.getElementById('bFish');bf.hidden=!(B.fishN>0);document.getElementById('nFish').textContent=B.fishN||0;bf.classList.toggle('hot',!!(FROG&&(FROG.st==='go'||FROG.st==='swing')))}
   const nearGift=GIFTS.some(g=>g.st==='wait'&&Math.hypot(g.x-B.pos.x,g.z-B.pos.z)<2.3);bPick.classList.toggle('hot',nearGift);
   document.getElementById('nCarry').textContent=B.carry;document.getElementById('nCarry').hidden=!B.carry;bDrop.classList.toggle('hot',B.carry>0&&TS.some(t=>!t.fixed&&nearBreak(t)));
   curSock();const fix=canFixNow(),plug=!TS.some(t=>!t.fixed)&&Math.hypot(B.pos.x-PLUG.x,B.pos.z-PLUG.z)<4;bFix.hidden=!(fix||plug);bPick.hidden=!bFix.hidden||!nearStack();bFix.firstChild.textContent=fix?'接':'插';bFix.title=fix?'接電線':'插插頭'}
