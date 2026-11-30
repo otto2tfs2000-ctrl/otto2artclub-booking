@@ -346,11 +346,11 @@ try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('ayuki-art/ayuki-meshy.json'
   const map=m.material.map;if(map)map.encoding=THREE.LinearEncoding;
   yModel=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map,roughness:.95,metalness:0,side:THREE.DoubleSide,emissive:0x5a5a5a,emissiveMap:map}));
   yModel.scale.setScalar(YH);yBase=Float32Array.from(geo.attributes.position.array);legIdx=[];for(let i=0;i<yBase.length;i+=3)if(yBase[i+1]<HIP)legIdx.push(i);yeti.add(yModel);yspr.visible=false;legPose(0,.05)},undefined,()=>{})}catch(_){}
-const tail=makeTail();tail.visible=false;scene.add(tail);
+const tail=makeTail();tail.visible=false;tail.scale.setScalar(1.8);scene.add(tail); /* 11-30 尾巴、角、眼睛放大，房子晃的時候看得清楚 */
 /* 屋頂後面露出來的粉紅角 */
 function makeHornsCue(){const g=new THREE.Group();const cap=mesh(new THREE.SphereGeometry(.42,16,10,0,Math.PI*2,0,Math.PI/2),toon('#8fd9c4'),0,0,0,g);cap.scale.set(1,.55,.8);
   [-1,1].forEach(d=>{const hg=new THREE.ConeGeometry(.09,.34,10,4);hg.translate(0,.17,0);const p=hg.attributes.position;for(let i=0;i<p.count;i++){const t=p.getY(i)/.34;p.setX(i,p.getX(i)+d*t*t*.14)}hg.computeVertexNormals();const h=mesh(hg,toon('#f3a7ba'),d*.24,.12,0,g);h.rotation.z=-d*.25});return g}
-const hornsCue=makeHornsCue();hornsCue.visible=false;scene.add(hornsCue);
+const hornsCue=makeHornsCue();hornsCue.visible=false;hornsCue.scale.setScalar(1.9);scene.add(hornsCue);
 /* 雪地上的大腳印：跟著腳印就找得到他 */
 const FOOT=[],footGeo=new THREE.CircleGeometry(.17,12),footMat=toon('#8e9ec6');
 const groundY=(x,z)=>gH(x,z)+.1*Math.sin(x*1.3+z*.9)*(z<-5?1:.3);
@@ -360,11 +360,13 @@ function footprint(x,z,ang,side){const ox=Math.cos(ang)*.15*side,oz=-Math.sin(an
 /* 發光的眼睛（每一對一樣大） */
 function makeEyes(col){const g=new THREE.Group();[-1,1].forEach(d=>{const o=glowS(col,.6);o.material.fog=false;o.material.opacity=.75;o.position.x=d*.17;g.add(o);
   const c=glowS('#ffffff',.2);c.material.fog=false;c.position.x=d*.17;g.add(c)});g.visible=false;scene.add(g);return g}
-const peekEyes=makeEyes('#bfffe6');
+const peekEyes=makeEyes('#bfffe6');peekEyes.scale.setScalar(1.5);
 
 /* ───────── 看得到嗎（有沒有被房子擋住） ───────── */
 const ray=new THREE.Raycaster(),V2=new THREE.Vector2();let W=0,H=0,DPR=1;
 const CAMX=20;
+/* 2026-11-30 大熊：找阿雪時前面一大塊雪地是空的，小動作看不清楚 → 畫面拉近 1.4 倍、靠上對齊（只有第一段找阿雪，修燈串不變） */
+const P1Z=1.4,P1Y=.07;function p1View(){if(MODE==='p1'&&W>0&&H>0)cam.setViewOffset(W,H,W*(1-1/P1Z)/2,H*P1Y,W/P1Z,H/P1Z);else cam.clearViewOffset()}
 function setCamX(x){cam.position.set(x,8.6,6.5);cam.lookAt(x,1.8,-15);cam.updateMatrixWorld()}
 function toScreen(v){const p=v.clone().project(cam);return{x:(p.x+1)/2*W,y:(1-p.y)/2*H,ok:p.z<1&&p.z>-1}}
 function visible(v,skip){const dir=v.clone().sub(cam.position),dist=dir.length();ray.set(cam.position,dir.normalize());const hits=ray.intersectObjects(PROX,false).filter(h=>h.object!==skip);return !hits.length||hits[0].distance>dist-.3}
@@ -414,22 +416,24 @@ let A=null;const ui=$('#ui'),U=ui.getContext('2d');
 function mkDecoy(base){const t=Object.assign({},base,{rev:false,revT:0,ph:Math.random()*3.4,obj:null,pop:0});t.eyes=makeEyes(ECOL[t.k]);t.eyes.position.copy(t.eye);return t}
 function clearAll(){if(!A)return;A.dec.forEach(t=>{scene.remove(t.eyes);if(t.obj)scene.remove(t.obj)});(A.dolls||[]).forEach(d=>scene.remove(d.g));A.dolls=[]}
 /* 第 3 次：村子裡出現好多阿雪玩偶，只有會呼出白氣、輕輕晃的才是真的 */
-function dollMesh(){const g=new THREE.Group();if(yModel){const m=new THREE.Mesh(yModel.geometry,yModel.material);m.scale.setScalar(YH);g.add(m)}else{const sp=new THREE.Sprite(yspr.material);sp.center.copy(yspr.center);sp.scale.copy(yspr.scale);g.add(sp)}return g}
+/* 11-30 大熊：玩偶跟真的長一樣沒人分得出來 → 玩偶換成粉紅、灰、紫、黃、藍、橘，有的胖有的瘦；真的阿雪是原本的薄荷綠 */
+const DOLLV=[[0xff9cc4,1.25,.9],[0x9aa0aa,1,1],[0xb39bff,.82,1.12],[0xffd25e,1.15,.95],[0x86b8ff,1,1],[0xffa266,.9,1.08]];
+function dollMesh(k){const v=DOLLV[k%DOLLV.length],col=new THREE.Color(v[0]),g=new THREE.Group();if(yModel){const mt=yModel.material.clone();mt.color.copy(col);mt.emissive.copy(col).multiplyScalar(.3);const m=new THREE.Mesh(yModel.geometry,mt);m.scale.set(YH*v[1],YH*v[2],YH*v[1]);g.add(m)}else{const sm=yspr.material.clone();sm.color.copy(col);const sp=new THREE.Sprite(sm);sp.center.copy(yspr.center);sp.scale.set(yspr.scale.x*v[1],yspr.scale.y*v[2],1);g.add(sp)}return g}
 function startStand(){const up=o=>{const v=o.info.pop.clone();v.y=gH(v.x,v.z)+.8;return v};
   const cand=HIDES.filter(o=>Math.abs(o.info.pop.x)<CAMX+4&&reachable(up(o))).sort(()=>Math.random()-.5),pick=[];setCamX(A.camX);
   cand.forEach(o=>{if(pick.length<7&&pick.every(q=>q.info.pop.distanceTo(o.info.pop)>4.5))pick.push(o)});if(!pick.length)pick.push(A.hide);
   A.hide=pick[0];const p0=A.hide.info.pop;yeti.position.set(p0.x,gH(p0.x,p0.z),p0.z);yeti.scale.setScalar(.55);yeti.rotation.set(0,rnd(-.25,.25),0);yeti.visible=true;A.ys='stand';A.breathT=.8;
-  A.dolls=pick.slice(1).map(o=>{const g=dollMesh(),q=o.info.pop;g.position.set(q.x,gH(q.x,q.z),q.z);g.scale.setScalar(.55);g.rotation.y=rnd(-.25,.25);scene.add(g);return{g,v:up(o),down:0,fall:0}})}
+  A.dolls=pick.slice(1).map((o,k)=>{const g=dollMesh(k),q=o.info.pop;g.position.set(q.x,gH(q.x,q.z),q.z);g.scale.setScalar(.55);g.rotation.y=rnd(-.25,.25);scene.add(g);return{g,v:up(o),down:0,fall:0}})}
 /* 保底：萬一算不出看得到的躲藏點（例如載入時視窗大小還是 0），就先用所有不是小屋的房子 */
 function ensureHides(){if(HIDES.length)return;HIDES=HOUSES.filter(h=>h.k!=='tiny'&&!h.low).slice(0,24).map((h,i)=>{const side=i%2?1:-1;return{h,side,info:hideInfo(h,side)}})}
 function pickHide(near,minD,maxD){if(!HIDES.length)ensureHides();const c=HIDES.filter(o=>o!==A.hide&&(!near||(o.h.g.position.distanceTo(near)>minD&&o.h.g.position.distanceTo(near)<maxD)));return c.length?c[Math.floor(Math.random()*c.length)]:HIDES[Math.floor(Math.random()*HIDES.length)]}
-function reset(){MODE='p1';setVillage(VA);if(typeof partnerSpr!=='undefined')partnerSpr.visible=false;p2Cleanup();yView('yeti-front');clearAll();FOOT.forEach(f=>scene.remove(f.m));FOOT.length=0;HOUSES.forEach(h=>{h.lit=false;h.wm.color.set(0x222a46);if(h.glow){scene.remove(h.glow);h.glow=null}h.wob=0;h.g.rotation.z=0});
+function reset(){MODE='p1';p1View();setVillage(VA);if(typeof partnerSpr!=='undefined')partnerSpr.visible=false;p2Cleanup();yView('yeti-front');clearAll();FOOT.forEach(f=>scene.remove(f.m));FOOT.length=0;HOUSES.forEach(h=>{h.lit=false;h.wm.color.set(0x222a46);if(h.glow){scene.remove(h.glow);h.glow=null}h.wob=0;h.g.rotation.z=0});
   A={px:W/2,py:H*.45,tx:W/2,ty:H*.45,camX:0,round:0,state:'play',st:0,caught:0,idle:99,msg:'第 1 次：阿雪躲在房子後面，找牆邊的尾巴、屋頂的角！',msgT:3.2,T:0,time:TIME,pen:null,fly:null,
     dec:DECOYS.map(mkDecoy),lit:0,ys:'hide',yt:0,hide:null,cue:null,cueT:1,vx:0,run:null,lock:0,lockOn:null,demoFaked:false,big:0,dolls:[],nerv:false};
   A.hide=pickHide(new THREE.Vector3(0,0,-12),0,14);setHide();clockMat.color.set(0x3a4260)}
 {const b=document.getElementById('btnStory');if(b)b.onclick=()=>enterP2()}
 function setHide(){yeti.visible=false;tail.visible=false;hornsCue.visible=false;peekEyes.visible=false;const i=A.hide.info;tail.position.copy(i.tail);tail.rotation.set(0,A.hide.h.rot+(A.hide.side>0?0:Math.PI),0);
-  hornsCue.position.copy(i.horns);hornsCue.rotation.y=A.hide.h.rot;A.ys='hide';A.yt=0;A.cue=null;A.cueT=rnd(.4,1);A.lastCue=null;if(A.round===2)startStand()}
+  hornsCue.position.copy(i.horns);hornsCue.position.y+=.3;hornsCue.rotation.y=A.hide.h.rot;A.ys='hide';A.yt=0;A.cue=null;A.cueT=rnd(.4,1);A.lastCue=null;if(A.round===2)startStand()}
 function startRun(to,escape){const from=A.ys==='caught'||A.ys==='big'?yeti.position.clone():A.hide.info.behind.clone();tail.visible=false;hornsCue.visible=false;peekEyes.visible=false;A.cue=null;
   A.run={from,to,next:to,d:from.distanceTo(to.info.behind),t:0,escape};A.run.to=to.info.behind.clone();A.ys='run';yeti.visible=true;yeti.scale.setScalar(.3);A.nextHide=to}
 function lightHouses(p,rad){HOUSES.forEach(h=>{if(h.lit||Math.hypot(h.x-p.x,h.z-p.z)>rad)return;h.lit=true;h.wm.color.set(0xffd27a);
@@ -469,7 +473,7 @@ function bulb(x,y,on){if(on){const g=U.createRadialGradient(x,y-2,1,x,y-2,16);g.
   U.fillStyle=on?'#ffd36e':'#3a4668';U.beginPath();U.arc(x,y-3,7,0,7);U.fill();U.fillStyle=on?'#c9a25a':'#2a3350';U.fillRect(x-3.5,y+3,7,5)}
 function arrow(x,y,dir,a){U.save();U.globalAlpha=a;U.fillStyle='rgba(0,0,0,.35)';U.beginPath();U.arc(x,y,17,0,7);U.fill();U.strokeStyle='#ffe2a6';U.lineWidth=3;U.lineCap='round';U.lineJoin='round';
   U.beginPath();U.moveTo(x-dir*4,y-8);U.lineTo(x+dir*5,y);U.lineTo(x-dir*4,y+8);U.stroke();U.restore()}
-const HINTS1=['他不露尾巴了，看雪地上新的腳印','手電筒靠近，他躲的房子會發抖、他會嚇得換地方','趁他跑過去的時候照住他'],HINTS2=['好多阿雪！只有一隻是真的','冷天會呼出白氣、會輕輕晃的才是真的','照錯玩偶會扣 3 秒'];
+const HINTS1=['他不露尾巴了，看雪地上新的腳印','手電筒靠近，他躲的房子會發抖、他會嚇得換地方','趁他跑過去的時候照住他'],HINTS2=['好多阿雪！只有一隻是真的','顏色不一樣的都是玩偶，薄荷綠的才是真的','照錯玩偶會扣 3 秒'];
 const HINTS=['找晃動的房子、掉下來的雪','牆邊的薄荷綠尾巴、屋頂上的粉紅角，都是他','雪地上的大腳印，會帶你找到他','手電筒靠近時，他躲的房子會發抖','連眨兩下的眼睛也是他','跑來跑去的小毛球，照到也算'];
 function drawUI(){U.setTransform(DPR,0,0,DPR,0,0);U.clearRect(0,0,W,H);const t=A.T;
   if(A.state==='play'&&(A.bf||0)>.5){U.strokeStyle='rgba(255,240,200,'+(.22*(A.bf||1))+')';U.lineWidth=2;U.beginPath();U.arc(A.px,A.py,48,0,7);U.stroke();U.beginPath();U.moveTo(A.px-8,A.py);U.lineTo(A.px+8,A.py);U.moveTo(A.px,A.py-8);U.lineTo(A.px,A.py+8);U.stroke()}
@@ -507,7 +511,7 @@ function step(dt){if(MODE==='p2'){stepP2(dt);return}A.T+=dt;A.idle+=dt;A.msgT=Ma
         if(c==='tail')tail.visible=true;else if(c==='horns')hornsCue.visible=true;
         else if(c==='eyes'){A.peekV=(Math.random()<.5?i.roof:i.wall).clone();peekEyes.position.copy(A.peekV)}
         else{hh.wob=Math.max(hh.wob,.8);snowPuff(i.sneeze.x,i.sneeze.y,i.sneeze.z,26)}
-        if(c!=='sneeze'&&Math.random()<.5){hh.wob=Math.max(hh.wob,.4);snowPuff(hh.x,hh.y+hh.top,hh.z,8)}}}
+        if(c!=='sneeze'){hh.wob=Math.max(hh.wob,.75);snowPuff(hh.x,hh.y+hh.top,hh.z,12)}}}
     if(A.cue==='eyes'){const ph=A.cueT%1.2;peekEyes.visible=A.state==='play'&&!(ph<.1||(ph>.22&&ph<.32))}
     /* 手電筒靠近時他會緊張，躲的房子微微發抖 */
     {const p=toScreen(i.behind.clone().add(new THREE.Vector3(0,hh.h*.6,0)));A.nerv=A.state==='play'&&p.ok&&Math.hypot(p.x-A.px,p.y-A.py)<130;if(A.nerv)hh.wob=Math.max(hh.wob,.22)}
@@ -517,7 +521,7 @@ function step(dt){if(MODE==='p2'){stepP2(dt);return}A.T+=dt;A.idle+=dt;A.msgT=Ma
     if(r.escape&&p<.12){yeti.scale.setScalar(lerp(yeti.scale.x,.3,dt*10))}else yeti.scale.setScalar(.3);
     yeti.position.set(x,gH(x,z)+Math.abs(Math.sin(p*r.d*2.2))*.35,z);yeti.rotation.y=Math.atan2(r.to.x-r.from.x,r.to.z-r.from.z);if(!r.lastF||Math.hypot(x-r.lastF.x,z-r.lastF.z)>.55){r.lastF={x,z};r.fs=-(r.fs||1);footprint(x,z,yeti.rotation.y,r.fs)}
     yeti.userData.feet.forEach((f,i)=>f.position.y=.1+Math.max(0,Math.sin(A.T*18+i*Math.PI))*.15);wobble(yeti.position,1.6);
-    if(p>=1){A.hide=A.nextHide;if(r.escape){A.round++;A.state='play';A.msg=A.round===1?'第 2 次：他學乖了，不露尾巴！跟著腳印，趁他換房子跑的時候照住他':'第 3 次：村子裡多了好多阿雪玩偶，會呼出白氣的才是真的！';A.msgT=3.4;A.lockOn=null;A.lock=0}setHide()}}
+    if(p>=1){A.hide=A.nextHide;if(r.escape){A.round++;A.state='play';A.msg=A.round===1?'第 2 次：他學乖了，不露尾巴！跟著腳印，趁他換房子跑的時候照住他':'第 3 次：村子裡多了好多彩色阿雪玩偶，薄荷綠的才是真的！';A.msgT=3.4;A.lockOn=null;A.lock=0}setHide()}}
   else if(A.ys==='big'){/* 膨起來變超大 */A.big+=dt;const p=Math.min(1,A.big/.55),s=.45+(2.3-.45)*(1-Math.pow(1-p,3))+Math.sin(p*Math.PI*2)*.25*(1-p);yeti.scale.setScalar(s);
     const b=yeti.userData.body;b.scale.set(.84*(1+.12*Math.sin(A.T*20)*(1-p)),1.2,.74);yeti.userData.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*2.5);
     yeti.userData.eyes.forEach(o=>{o.e.scale.setScalar(1.3);o.p.scale.setScalar(.5)});
@@ -557,7 +561,7 @@ function step(dt){if(MODE==='p2'){stepP2(dt);return}A.T+=dt;A.idle+=dt;A.msgT=Ma
     A.dolls.forEach(dl=>{if(dl.down)return;const p=toScreen(dl.v);if(!p.ok)return;const d=Math.hypot(A.px-p.x,A.py-p.y);if(d<bd&&d<40){bd=d;best={doll:dl,eye:dl.v}}});
     const key=best?(best.yeti?'yeti':best.doll||best):null;if(key!==A.lockOn){A.lockOn=key;A.lock=0}
     if(best){A.lock+=dt/(best.what==='run'?.35:.55);if(A.lock>=1){A.lock=0;A.lockOn=null;
-      if(best.doll){best.doll.down=1;A.time=Math.max(0,A.time-3);A.pen={v:best.eye.clone(),t:0,txt:'-3 秒'};A.msg='是玩偶！看誰會呼出白氣、輕輕晃';A.msgT=1.8;A.demoFaked=true}
+      if(best.doll){best.doll.down=1;A.time=Math.max(0,A.time-3);A.pen={v:best.eye.clone(),t:0,txt:'-3 秒'};A.msg='是玩偶！找薄荷綠的那隻';A.msgT=1.8;A.demoFaked=true}
       else if(best.yeti)caught(best.what);
       else{revealDecoy(best);if(best.bonus){A.time+=2;A.pen={v:best.eye.clone(),t:0,txt:'+2 秒',good:1}}else{A.time=Math.max(0,A.time-3);A.pen={v:best.eye.clone(),t:0,txt:'-3 秒'};A.demoFaked=true}}}}}
   else if(A.state==='sit'&&DEMO&&A.st>5)enterP2();else if(A.state==='timeup'&&A.st>3)reset();
@@ -905,7 +909,7 @@ const partnerSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:cvTex(160,160,q=
   q.strokeStyle='#5b4636';q.lineWidth=1.5;q.beginPath();q.moveTo(12,-2);q.lineTo(16,6);q.stroke();q.fillStyle='#ffd27a';q.beginPath();q.roundRect(12,6,9,11,3);q.fill();
   q.strokeStyle='#7a3b12';q.lineWidth=2;q.beginPath();q.moveTo(-12,2);q.quadraticCurveTo(-22,-2,-20,-12);q.stroke()}),transparent:true,depthWrite:false}));
 const PARTNER_Y=YH*.93;/* 頭頂（兩個角中間）的高度 */partnerSpr.center.set(.5,.22);partnerSpr.scale.set(.95,.95,1);/* 2026-11-30 從第一關接過來：換成玩家自己畫的夥伴 */try{const d=sessionStorage.getItem('xt-art');if(d){const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.needsUpdate=true;partnerSpr.material.map=t;partnerSpr.material.needsUpdate=true;partnerSpr.scale.set(.95*im.width/im.height,.95,1)};im.src=d}}catch(_){}partnerSpr.position.set(0,PARTNER_Y,-.08);partnerSpr.visible=false;yeti.add(partnerSpr);
-function enterP2(){{const c=document.getElementById('storyCard');if(c&&c.querySelector)c.hidden=true}MODE='p2';setVillage(VB);partnerSpr.visible=true;if(A)clearAll();FOOT.forEach(f=>scene.remove(f.m));FOOT.length=0;tail.visible=hornsCue.visible=peekEyes.visible=false;spot.intensity=0;
+function enterP2(){{const c=document.getElementById('storyCard');if(c&&c.querySelector)c.hidden=true}MODE='p2';p1View();setVillage(VB);partnerSpr.visible=true;if(A)clearAll();FOOT.forEach(f=>scene.remove(f.m));FOOT.length=0;tail.visible=hornsCue.visible=peekEyes.visible=false;spot.intensity=0;
   HOUSES.forEach(h=>{h.lit=false;h.wob=0;h.wm.color.set(0x222a46);if(h.glow){scene.remove(h.glow);h.glow=null}h.g.rotation.z=h.g.rotation.x=0});p2Cleanup();
   const z0=-3.6;B={joy:{x:0,y:0},joyAuto:null,walkD:0,walkPh:0,moving:false,trail:[],pos:new THREE.Vector3(pathX(z0),0,z0),yaw:0,t:0,state:'walk',idle:99,msg:'大聖誕樹的 '+TS.length+' 條燈串都斷了！有的很高、有的地上有火花，越快修好越多星星',msgT:4,anim:null,bump:0,steps:0,zap:0,carry:0,got:0,stand:0,onStack:null,hopT:0,
     pops:[],face:'face-peek',faceT:2,camP:null,fwT:0,demo:{t:0,ph:0,stuck:0}};
@@ -1062,7 +1066,7 @@ function updateActs(){const on=MODE==='p2'&&B&&B.state==='walk';ACTS.hidden=!on;
 
 P2G=new THREE.Group();scene.children.slice(__n0).forEach(o=>{if(o!==yeti&&o!==P2G&&!o.isLight)P2G.add(o)});scene.add(P2G);
 function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(2,devicePixelRatio||1);R.setSize(W,H,false);ui.width=W*DPR;ui.height=H*DPR;
-  const a=W/H,half=Math.atan(Math.tan(27*Math.PI/180)/a)*180/Math.PI;cam.fov=clamp(half*2,46,84);cam.aspect=a;cam.updateProjectionMatrix()}
+  const a=W/H,half=Math.atan(Math.tan(27*Math.PI/180)/a)*180/Math.PI;cam.fov=clamp(half*2,46,84);cam.aspect=a;cam.updateProjectionMatrix();p1View()}
 /* 啟動：等視窗有正常大小再算躲藏點、開始遊戲（剛開分頁、App 內建瀏覽器有時一開始寬高是 0） */
 let BOOTED=false,bootTries=0;
 function boot(){if(BOOTED||L2LOCK)return;resize();bootTries++;
