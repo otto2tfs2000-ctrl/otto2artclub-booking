@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>畫室值班模擬</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 版面：手機一欄。上方時鐘列，中間像素畫室地圖（照 Otto2 實景格局），下方對話框；顏色取自畫室：淺木、黑吧台、藍綠高腳椅、群青 */
+:root{
+  --bg:#EEF1F4; --card:#FFFFFF; --ink:#1D2330; --muted:#5E6779; --line:#D6DCE4;
+  --accent:#2C47BF; --accent-ink:#FFFFFF; --accent-soft:#E3E8FA;
+  --warn:#D9622B; --good:#2E7D55; --good-soft:#E2F2EA; --bad:#B8402F; --bad-soft:#F8E6E2;
+  --box:#20252E; --box-ink:#F3F1EA; --box-line:#4A5262;
+  --f-body:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-voice:"LXGW WenKai TC","Kaiti TC","STKaiti","DFKai-SB",serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11141B; --card:#1A1F29; --ink:#E7EAF1; --muted:#9AA3B5; --line:#2C3443;
+  --accent:#8DA0FF; --accent-ink:#0F1220; --accent-soft:#232B47;
+  --warn:#F08A55; --good:#6CC79A; --good-soft:#1C3329; --bad:#F0806E; --bad-soft:#3A2220;
+  --box:#0C0F15; --box-ink:#F3F1EA; --box-line:#3A4252; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11141B; --card:#1A1F29; --ink:#E7EAF1; --muted:#9AA3B5; --line:#2C3443;
+  --accent:#8DA0FF; --accent-ink:#0F1220; --accent-soft:#232B47;
+  --warn:#F08A55; --good:#6CC79A; --good-soft:#1C3329; --bad:#F0806E; --bad-soft:#3A2220;
+  --box:#0C0F15; --box-ink:#F3F1EA; --box-line:#3A4252; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-user-select:none;user-select:none;touch-action:manipulation}
+.wrap{max-width:520px;margin:0 auto;padding-block:14px 40px;display:flex;flex-direction:column;gap:12px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.3}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.label{font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:500}
+.btn{border:0;border-radius:12px;padding:14px 18px;font-weight:700;background:var(--accent);color:var(--accent-ink);width:100%}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.voice{font-family:var(--f-voice);font-size:19px;line-height:1.55}
+.sched{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-variant-numeric:tabular-nums;margin:0}
+.sched dt{color:var(--muted)}
+.sched dd{margin:0;font-weight:500}
+.tip{border-left:3px solid var(--accent);padding:4px 0 4px 12px;font-family:var(--f-voice);font-size:18px}
+
+/* 遊戲畫面 */
+.hud{display:flex;align-items:center;gap:10px}
+.clock{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hud .sub{font-size:12px;color:var(--muted);line-height:1.3}
+.hud .help{margin-left:auto;font-size:12px;color:var(--muted);text-align:right;line-height:1.3}
+.wrap>*{min-width:0}
+.stage{position:relative;border-radius:10px;overflow:hidden;border:2px solid #2A2F38;background:#2A2F38;width:100%;box-sizing:border-box}
+.stage canvas{display:block;width:100%;max-width:100%;height:auto;image-rendering:pixelated;cursor:pointer}
+.stage.shade canvas{filter:brightness(.72)}
+.toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(20,24,32,.88);color:#F3F1EA;font-size:13px;padding:6px 12px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s}
+.toast.on{opacity:1}
+.panel{background:var(--box);color:var(--box-ink);border:2px solid var(--box-line);border-radius:12px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px}
+.panel[hidden]{display:none!important}
+.panel .who{font-size:12px;letter-spacing:.06em;color:#B9C2D3}
+.panel .scene{font-size:16px}
+.panel .cue{font-size:13px;color:#B9C2D3}
+.panel .cue b{color:#F3F1EA;font-weight:500}
+.panel .voice{color:#FFF6DF}
+.timer{height:5px;border-radius:3px;background:#3A4252;overflow:hidden}
+.timer i{display:block;height:100%;background:#8DA0FF;width:100%}
+.timer.low i{background:#F08A55}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;background:#2D3340;border:1.5px solid #454E60;border-radius:10px;padding:11px 13px;font-size:15px;line-height:1.5;color:#F3F1EA}
+.opt:hover{border-color:#8DA0FF}
+.opt.picked{border-color:#8DA0FF;background:#323C5C}
+.opt[disabled]{cursor:default}
+.react{font-size:14px;color:#B9C2D3;min-height:1.4em}
+.panel textarea{width:100%;min-height:96px;border:1.5px solid #454E60;border-radius:10px;padding:10px;font:inherit;background:#2D3340;color:#F3F1EA;resize:vertical;box-sizing:border-box;-webkit-user-select:text;user-select:text}
+.panel .btn{background:#8DA0FF;color:#0F1220;padding:12px}
+.panel .btn.ghost{background:transparent;border:1.5px solid #454E60;color:#F3F1EA}
+.checks{display:flex;flex-direction:column;gap:6px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1.5px solid #454E60;border-radius:10px;cursor:pointer;font-size:14px}
+.check input{margin-top:4px;width:18px;height:18px;flex:none;accent-color:#8DA0FF}
+.checks.ai .check{cursor:default;padding:6px 10px}
+.checks.ai .check.yes{border-color:#3F7A5A;background:#1F3329}
+.checks.ai .check.yes b{color:#8FE0B0}
+.checks.ai .check.no{opacity:.75}
+.examples{display:flex;flex-direction:column;gap:6px}
+.examples p{font-family:var(--f-voice);font-size:16px;padding:8px 10px;border-radius:8px;background:#23392F;color:#E3F5EA}
+.bar2{height:8px;border-radius:4px;background:#3A4252;overflow:hidden}
+.bar2 i{display:block;height:100%;background:#6CC79A;width:0}
+
+/* 上方「等你的人」列、對話整頁 */
+.queue{display:flex;gap:6px;overflow-x:auto;min-height:32px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.queue::-webkit-scrollbar{display:none}
+.chip{flex:none;border-radius:999px;padding:5px 11px;font-size:13px;line-height:1.4;background:var(--card);border:1.5px solid var(--line);color:var(--ink);white-space:nowrap}
+.chip.hot{background:#E2483C;color:#fff;border-color:#E2483C}
+.chip.empty{color:var(--muted);background:transparent;border-style:dashed;font-size:12px}
+.talk .queue{display:none}
+.face-row{display:flex;gap:12px;align-items:center}
+canvas.face{width:60px;height:68px;image-rendering:pixelated;background:#3A4252;border-radius:8px;border:2px solid #5A6478;flex:none}
+.face-row .nm{font-size:20px;font-weight:700;color:#F3F1EA;line-height:1.2}
+.face-row .where{font-size:13px;color:#D9DEE8}
+.face-row .paused{font-size:12px;color:#8DA0FF}
+.opt{display:flex;gap:12px;align-items:center}
+.opt .k{font-family:ui-monospace,Menlo,monospace;color:#F3D36B;font-size:17px;flex:none}
+
+/* 玩的時候：整個螢幕都是地圖，時鐘和對話浮在上面（像手機遊戲） */
+body.gaming{padding:0;overflow:hidden;background:#22262E;overscroll-behavior:none}
+.wrap.game{max-width:none;margin:0;padding:0;position:fixed;inset:0;height:100dvh;display:block}
+.game .stage{position:absolute;inset:0;border:0;border-radius:0;background:#22262E}
+.game .stage canvas{width:100%;height:100%}
+.game .stage.shade canvas{filter:none}
+.game .hud{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;pointer-events:none}
+.game .clockbox{display:inline-flex;align-items:center;gap:10px;background:rgba(26,31,36,.92);border:2px solid #4A5560;border-radius:10px;padding:6px 12px}
+.game .clock{color:#F3D36B;font-size:22px}
+.game .hud .sub{color:#C9D0DA}
+.game .queue{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 68px);left:10px;right:10px}
+.game .chip{background:rgba(26,31,36,.92);color:#F3F1EA;border:2px solid #4A5560}
+.game .chip.hot{background:#C93C31;border-color:#F08A55}
+.game .chip.empty{background:rgba(26,31,36,.7);color:#C9D0DA;border:2px dashed #4A5560}
+.game .toast{z-index:5;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+.game .panel{position:absolute;z-index:4;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-height:60dvh;overflow:auto;background:rgba(27,34,33,.97);border:3px solid #56635B;border-radius:12px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.game .opt{background:#26302E;border:2px solid #4A5753}
+.panel>*{flex-shrink:0}
+.game .timer{height:7px}
+
+ul.brief{margin:0;padding-left:18px;font-size:15px;line-height:1.7}
+.sopbox{font-size:13px;color:#C9D0DA}
+.sopbox summary{cursor:pointer;color:#8DA0FF;font-size:14px}
+.sopbox p{margin:6px 0}
+
+/* 下課報告 */
+.type{font-size:26px;font-weight:700}
+.dims{display:flex;flex-direction:column;gap:10px}
+.dim{display:grid;grid-template-columns:5.5em 1fr 2.4em;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.bar.low i{background:var(--warn)}
+.tl{display:flex;flex-direction:column;gap:12px}
+.ev{border-radius:var(--r);border:1px solid var(--line);background:var(--card);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.ev.ok{border-left:5px solid var(--good)}
+.ev.no{border-left:5px solid var(--bad)}
+.ev.mid{border-left:5px solid var(--muted)}
+.ev .t{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ev .you{font-size:15px}
+.os{font-family:var(--f-voice);font-size:17px;color:var(--ink);background:var(--bg);padding:8px 12px;border-radius:10px}
+.rule{font-size:14px;color:var(--muted)}
+.rule b{color:var(--ink)}
+.alt{font-family:var(--f-voice);font-size:17px;color:var(--good)}
+.note{font-size:13px;color:var(--muted)}
+.route{width:100%;height:auto;image-rendering:pixelated;border-radius:8px;display:block}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+/* ========= 守則（大熊寫的） ========= */
+const RULES = {
+  R1:'我今天來，是來把事情做完的，不是來證明我是對的。',
+  R2:'夥伴伸手幫忙，代表我拖慢了。我說謝謝，把剩下的接著做完。',
+  R3:'我的臉也在上班。心裡不爽可以，掛在臉上不行。',
+  R4:'別人的做法跟我不一樣，不等於錯。我先看他想解決什麼。',
+  R5:'同一件事卡超過十分鐘，我就換個方法，或開口請人幫忙。',
+  R6:'學生的畫被別的老師改過，我不追問是誰改的。',
+  R7:'學生記得的是誰幫了他，不會記得誰比較對。',
+  R8:'我每放下一次堅持，教室就省下一段時間。',
+  R9:'下班前我只問自己一句：今天學生有沒有畫得更開心？',
+  E1:'沒有人叫你的時候，先看看誰需要你。（空檔守則，草擬中）'
+};
+const TIPS = [
+  '有人插手時，對自己說：「他在幫我救時間。」',
+  '想反駁時，先問一句：「你這樣做是想處理哪裡？」',
+  '發現作品被改時，說：「這邊我們換個方式試試看。」',
+  '臉快垮掉時，深吸一口氣，先把手上那一筆畫完再說話。'
+];
+const DIMS = {stu:'學生感受', team:'團隊默契', time:'時間掌控', eye:'主動觀察', face:'情緒表情'};
+const TYPES = {
+  deny:{n:'急著證明自己對', d:'常不小心讓學生覺得另一位老師錯了。對照守則 1、4、6。'},
+  vague:{n:'好啦好啦', d:'回答很快，但學生的問題其實沒被接住。對照守則 9。'},
+  solo:{n:'什麼都自己扛', d:'很想把事情做好，卻不太開口求助，時間常被卡住。對照守則 5、8。'},
+  passive:{n:'等人來叫', d:'沒人叫的時候，容易漏掉安靜卡住的學生。對照空檔守則。'},
+  face:{n:'臉先說話', d:'嘴上沒說，表情先讓人知道了。對照守則 3。'},
+  preach:{n:'忍不住說教', d:'道理是對的，但學生聽到的是被唸。對照守則 9。'},
+  defend:{n:'先保護自己', d:'被質疑時先解釋自己，忘了先看對方在意什麼。對照守則 1、7。'},
+  shift:{n:'先推出去', d:'事情一來先想交給別人，學生會覺得被推開。對照守則 7。'},
+  freeze:{n:'當場愣住', d:'狀況一多就停住。先選一個做，比都不做好。對照守則 5。'},
+  order:{n:'順序再想想', d:'每件事都有做，但先後順序可以更好。'},
+  none:{n:'穩穩下班', d:'這堂課你接住了大部分的人。明天試試不同時段。'}
+};
+const PERSONAS = {
+  shy:{n:'害羞', cue:'說話很小聲，畫到一半常偷看別人的畫'},
+  proud:{n:'愛面子', cue:'很在意作品拍起來好不好看，旁邊有人時不太想被糾正'},
+  rush:{n:'急性子', cue:'一直在看手機上的時間'},
+  picky:{n:'要求高', cue:'背景已經重畫兩次了'}
+};
+const NAMES = ['小美','阿哲','雅婷','志明','佩君','建宏','怡君','冠宇','欣怡','家豪','淑芬','俊傑'];
+
+/* ========= 題庫 =========
+  每個選項：say 多種講法（每次隨機一種）、fx 影響隱藏數值、good 是否符合守則、tag 錯誤類型、
+  rules 對照守則、react 當下看得到的反應、os 對方心裡話、set 觸發後面的連鎖事件、p 依學生個性覆寫 */
+const EV = {
+  pour:{kind:'busy', mins:8, title:'灌膠走不開', who:'B',
+    scene:c=>`你正在幫${c.A}灌膠，膠倒到一半，手不能停。${c.B}在另一頭舉手：「老師，我背景不知道下一步怎麼弄。」另一位老師剛好有空。`,
+    opts:c=>[
+      {say:[`「可以麻煩你先幫${c.B}看一下背景嗎？我灌完馬上過去，謝謝！」`,`轉頭請另一位老師：「${c.B}那邊先拜託你，我這裡兩分鐘。」`],
+        fx:{team:2,time:2,stu:1}, good:true, rules:['R2','R8'], react:'另一位老師點點頭走過去。', os:`${c.B}：還好馬上有人來。`, set:'colHelped'},
+      {say:['「等我一下喔！」然後繼續灌',`對${c.B}比個「等一下」的手勢，繼續灌`],
+        fx:{stu:-2}, tag:'solo', rules:['R5','R8'], react:`${c.B}放下筆，開始滑手機。`, os:`${c.B}：等了快十分鐘，別人都畫好多了。`},
+      {say:[`放下膠杯，先過去${c.B}那邊`,`「我先去看${c.B}！」膠杯先擱在桌上`],
+        fx:{stu:-1,time:-2}, tag:'solo', rules:['R8'], react:`膠在畫布上流成一條，${c.A}愣愣地看著你。`, os:`${c.A}：我的畫是不是毀了……`},
+      {say:['「你先自己試試看，等下我看」','「背景隨便鋪都可以啦」'],
+        fx:{stu:-2}, tag:'vague', rules:['R9'], react:`${c.B}「喔」了一聲。`, os:`${c.B}：我就是不知道怎麼鋪才問的。`}
+    ]},
+  thanks:{kind:'chain', mins:5, title:'同事幫你接手', who:null,
+    scene:c=>`你灌完膠走過去，另一位老師剛好起身：「我先幫${c.B}鋪了一層藍色的底。」`,
+    opts:c=>[
+      {say:['「謝謝你！接下來我來。」','「謝啦，幫我省好多時間。」','「太好了，謝謝，剩下的交給我。」'],
+        fx:{team:2,face:1}, good:true, rules:['R2'], react:'另一位老師笑一下，回去忙了。', os:'另一位老師：下次也願意幫。', osWho:'同事'},
+      {say:['「喔……好，下次等我來就好。」','「嗯，那個顏色我本來不是要這樣用。」'],
+        fx:{team:-2,face:-2}, tag:'deny', rules:['R2','R1'], react:'另一位老師的笑容停了一下。', os:'另一位老師：好心幫忙還被嫌。', osWho:'同事'},
+      {say:['點個頭，沒說話直接坐下'],
+        fx:{team:-1,face:-1}, tag:'face', rules:['R3'], react:'另一位老師看了你一眼。', os:'另一位老師：是不是我做錯什麼了？', osWho:'同事'},
+      {say:[`「你鋪這個色，${c.B}好像不太喜歡耶。」（${c.B}也聽得到）`],
+        fx:{team:-3,stu:-1}, tag:'deny', rules:['R4','R6'], react:`${c.B}低下頭。`, os:`${c.B}：糟糕，我是不是害老師們尷尬了。`, set:'blame'}
+    ]},
+  bgnot:{kind:'chain', mins:6, title:'背景不是他要的', who:'B',
+    scene:c=>`${c.B}小聲跟你說：「這個藍色……好像跟我想的不太一樣。」`,
+    opts:c=>[
+      {say:['「剛剛是誰幫你弄的？」','「這是另一位老師鋪的對吧？」'],
+        fx:{team:-2,stu:-1}, tag:'deny', rules:['R6'], react:`${c.B}支支吾吾。`, os:`${c.B}：我不想讓誰被怪……`, set:'blame'},
+      {say:['「沒關係，我幫你改回你原本想的。」','「那我幫你整個重鋪一次。」'],
+        fx:{stu:1,time:-2,team:-1}, tag:'deny', rules:['R6','R8'], react:`${c.B}點頭，但你多花了十五分鐘。`, os:`${c.B}：所以剛剛那個是錯的嗎？`, set:'blame'},
+      {say:['「你原本想要的感覺是什麼？我們從這個藍往那邊調。」','「這層藍可以當底，你想要更亮還是更暗？我們疊上去。」','「這個底其實能用，跟我說你想要的感覺，我們一起把它調過去。」'],
+        fx:{stu:2,team:1,time:1}, good:true, rules:['R6','R4'], react:`${c.B}眼睛亮了一下。`, os:`${c.B}：原來不用重來，還可以變成我要的。`},
+      {say:['「其實這樣也很好看啊，相信我。」','「藍色很適合啦。」'],
+        fx:{stu:-2}, tag:'vague', rules:['R9'], react:`${c.B}沒再說話。`, os:`${c.B}：可是這不是我要的……算了。`,
+        p:{picky:{fx:{stu:-3}, os:`${c.B}：已經重畫兩次了，這次又不是我要的。`}}}
+    ]},
+  twocall:{kind:'busy', mins:8, title:'兩個人同時叫', who:'C',
+    scene:c=>`${c.A}喊：「老師你來看一下！」同一時間，${c.C}也舉起手。${c.A}今天已經叫你第三次了，${c.C}從開始到現在都沒問過問題。`,
+    opts:c=>[
+      {say:[`先走去${c.C}那邊，經過${c.A}時說「我馬上回來」`,`跟${c.A}說「等我三十秒」，先去${c.C}`],
+        fx:{stu:2,eye:2}, good:true, rules:['R9'], react:`${c.C}鬆了一口氣。`, os:`${c.C}：老師有注意到我。`},
+      {say:[`先去${c.A}那邊，他比較急`],
+        fx:{eye:-1}, tag:'passive', rules:['E1'], react:`${c.C}的手慢慢放下來。`, os:`${c.C}：舉了好久，算了自己亂畫。`},
+      {say:['站在中間：「兩位等我一下喔！」','「好好好，一個一個來。」'],
+        fx:{stu:-1,face:-1}, tag:'vague', rules:['R9'], react:'兩個人都在等。', os:`${c.C}：所以到底誰先？`},
+      {say:[`請另一位老師去${c.A}那邊，自己去${c.C}`],
+        fx:{stu:2,team:1,eye:1}, good:true, rules:['R8'], react:'兩邊都有人了。', os:`${c.A}：馬上就有人來，很好。`}
+    ]},
+  redo:{kind:'busy', mins:8, title:'兩個老師教的不一樣', who:'A',
+    scene:c=>`${c.A}說：「剛剛另一位老師說我這樣疊色會髒掉，可是你上週教我就是這樣疊的耶？」` + (c.near?'另一位老師就在隔壁桌，聽得到。':'另一位老師在另一頭忙。'),
+    opts:c=>[
+      {say:['「這個畫法是不是有點不習慣？我再教你一個，你試試看。」','「兩種疊法都有用處，我們先看你這一塊想要什麼效果。」','「來，用這一小塊試一下，你看你比較喜歡哪個。」'],
+        fx:c.near?{stu:1}:{stu:2,team:1}, good:!c.near, tag:c.near?'order':undefined, rules:['R6'],
+        react:`${c.A}拿起筆試了一下。`, os:c.near?`隔壁的另一位老師：他是不是在修我剛剛教的？`:`${c.A}：原來兩種都可以。`, osWho:c.near?'同事':null},
+      {say:['「照我教的就好，那樣不會髒。」','「他可能不知道你在畫什麼。」'],
+        fx:{team:-3,stu:-1}, tag:'deny', rules:['R1','R4'], react:c.near?'隔壁桌安靜了一下。':`${c.A}有點困惑。`, os:`${c.A}：所以另一位老師講錯了？我該聽誰的？`, set:'blame'},
+      {say:['「都可以啦，你喜歡就好。」'],
+        fx:{stu:-1}, tag:'vague', rules:['R9'], react:`${c.A}還是不知道怎麼下筆。`, os:`${c.A}：我就是不知道才問的啊。`},
+      c.near
+        ? {say:['轉頭邀另一位老師一起看：「我們一起看看，你剛剛是想處理哪裡？」'],
+            fx:{team:2,stu:2}, good:true, rules:['R4'], react:'兩位老師一起蹲下來看。', os:`${c.A}：兩個老師一起幫我看，好安心。`}
+        : {say:['「他是新來的，沒關係。」','「那個你不用理他。」'],
+            fx:{team:-2}, tag:'deny', rules:['R4','R7'], react:`${c.A}笑得有點尷尬。`, os:`${c.A}：這間畫室的老師好像不太合。`, set:'blame'}
+    ]},
+  finishforme:{kind:'busy', mins:8, title:'請老師幫畫完', who:'A',
+    scene:c=>`${c.A}畫到一半放下筆：「老師，你幫我畫完好了，我拍照就好。」`,
+    opts:c=>[
+      {say:['「好啊，我幫你畫。」接過筆畫完'],
+        fx:{stu:1,time:-2}, tag:'solo', rules:['R9'], react:`${c.A}在旁邊拍照。`, os:`${c.A}：好看是好看，但好像不是我畫的。`},
+      {say:['「我先示範這一小塊，剩下的你照著來。」','「我畫左邊這一角給你看，右邊換你。」','「我們一起畫，我起個頭你接。」'],
+        fx:{stu:2,time:1}, good:true, rules:['R9'], react:`${c.A}重新拿起筆。`, os:`${c.A}：原來是這樣，我好像也做得到。`,
+        p:{rush:{os:`${c.A}：比我想的快，而且是我自己畫的。`}}},
+      {say:['「自己畫才有意義喔。」','「這樣就不是你的作品了耶。」'],
+        fx:{stu:-1,face:-1}, tag:'preach', rules:['R9'], react:`${c.A}勉強拿起筆。`, os:`${c.A}：我知道啊，我就是畫不出來。`,
+        p:{shy:{fx:{stu:-2,face:-1}, os:`${c.A}：我是不是被唸了……`}}},
+      {say:['「那你先休息一下，等等我再過來。」'],
+        fx:{stu:-1,time:-1}, tag:'vague', rules:['R9'], react:`${c.A}開始滑手機。`, os:`${c.A}：那我就等吧。`}
+    ]},
+  facetake:{kind:'busy', mins:8, title:'同事當場換方法', who:'A',
+    scene:c=>`你剛跟${c.A}示範完筆刷疊色，另一位老師走過來說：「這邊用刮刀會比較快喔。」當場示範了另一種方法。${c.A}看看你，又看看他。`,
+    opts:c=>[
+      {say:['微笑點頭，等他示範完','點頭說：「刮刀也很好用，你兩種都試試。」'],
+        fx:{team:2,face:2,stu:1}, good:true, rules:['R3','R4'], react:`${c.A}放心地拿起刮刀。`, os:`${c.A}：兩個老師都很好溝通。`},
+      {say:['「我剛剛教的是筆刷的方法。」','「其實用筆刷也可以啦。」'],
+        fx:{team:-2,face:-1}, tag:'deny', rules:['R1'], react:'空氣停了兩秒。', os:`${c.A}：所以我到底要用哪一個？`},
+      {say:['表情僵住，沒說話走開'],
+        fx:{face:-3,team:-1}, tag:'face', rules:['R3'], react:`${c.A}偷偷看你的臉。`, os:`${c.A}：氣氛好尷尬，我是不是不該問。`, set:'faceBad'},
+      {say:['先讓他示範完，等等私下問他：「你剛剛用刮刀，是想處理哪個地方？」'],
+        fx:{team:2,face:1}, good:true, rules:['R4'], react:'另一位老師跟你解釋了他的想法。', os:'另一位老師：跟他搭班很好溝通。', osWho:'同事'}
+    ]},
+  stuck10:{kind:'busy', mins:10, title:'卡了快十分鐘', who:'A',
+    scene:c=>`你在幫${c.A}修天空的漸層，已經弄了快十分鐘還是不順，旁邊有兩個人在等你。`,
+    opts:c=>[
+      {say:['繼續弄，快好了','「再一下下」，繼續調色'],
+        fx:{time:-3,stu:-1}, tag:'solo', rules:['R5'], react:'又過了五分鐘。', os:'等你的學員：老師是不是忘了我們。', osWho:'旁邊的學員'},
+      {say:['換個方法，改用海綿拍拍看','「我們換個工具，這樣比較好控制。」'],
+        fx:{time:2,stu:1}, good:true, rules:['R5','R8'], react:'三下就順了。', os:`${c.A}：換個工具就好了！`},
+      {say:['請另一位老師過來看一眼','「幫我看一下這個漸層，你通常怎麼處理？」'],
+        fx:{time:2,team:1}, good:true, rules:['R5'], react:'另一位老師給了一個小訣竅。', os:`${c.A}：兩個老師一起想辦法，很可靠。`},
+      {say:['「這個本來就很難，下次再弄。」'],
+        fx:{stu:-2}, tag:'vague', rules:['R9'], react:`${c.A}看著天空嘆氣。`, os:`${c.A}：所以今天就這樣了？`}
+    ]},
+  compare:{kind:'busy', mins:7, title:'為什麼別人的比較厲害', who:'A',
+    scene:c=>`${c.A}看著隔壁${c.C}的畫說：「為什麼${c.C}的看起來比較厲害？」${c.C}聽得到。`,
+    opts:c=>[
+      {say:[`「${c.C}來好幾次了啦，你多來就會。」`],
+        fx:{stu:-1}, tag:'vague', rules:['R9'], react:`${c.A}笑了一下。`, os:`${c.A}：所以我現在就是比較差。`,
+        p:{shy:{fx:{stu:-2}}}},
+      {say:['「每個人風格不一樣啦。」'],
+        fx:{stu:-1}, tag:'vague', rules:['R9'], react:`${c.A}點點頭，沒再畫。`, os:`${c.A}：這句話好像什麼都沒說。`},
+      {say:['「你這邊的筆觸很有自己的味道，我們把它放大。」','「你看這一筆很大膽，我們讓整張都有這個感覺。」','「你天空這裡的顏色很特別，我教你怎麼讓它更跳出來。」'],
+        fx:{stu:2}, good:true, rules:['R9'], react:`${c.A}湊近看自己的畫。`, os:`${c.A}：我也有厲害的地方！`,
+        p:{proud:{fx:{stu:3}}}},
+      {say:[`「${c.C}的也有地方要修啦。」`],
+        fx:{stu:-2}, tag:'deny', rules:['R7'], react:`${c.C}的筆停了。`, os:`${c.C}：……我聽到了。`}
+    ]},
+  partner:{kind:'busy', mins:7, title:'家人來接', who:'A',
+    scene:c=>`下課前，${c.A}的家人來接，看了作品問你：「今天有學到東西嗎？怎麼跟範例差那麼多？」${c.A}就站在旁邊。`,
+    opts:c=>[
+      {say:['「第一次來本來就會這樣啦。」'],
+        fx:{stu:-1}, tag:'vague', rules:['R9'], react:`${c.A}的笑容收了一點。`, os:`${c.A}：所以我畫得不好。`},
+      {say:['「範例是老師畫的，本來就會不一樣。」','「範例畫了很多次，比較不公平啦。」'],
+        fx:{stu:-1,face:-1}, tag:'defend', rules:['R1','R7'], react:'家人「喔」了一聲。', os:'家人：聽起來像在找理由。', osWho:'家人'},
+      {say:[`「${c.A}今天自己決定把天空換成紫色，這是${c.A}的想法。漸層這招學會了，你看這裡。」`,`「這一塊試了三次才成功，是${c.A}自己完成的。」`],
+        fx:{stu:2}, good:true, rules:['R7','R9'], react:`${c.A}開始跟家人介紹自己的畫。`, os:`${c.A}：老師有看到我很努力。`},
+      {say:['「下次我會盯緊一點，讓作品跟範例一樣。」'],
+        fx:{stu:-1,time:-1}, tag:'solo', rules:['R9'], react:'家人點點頭。', os:`${c.A}：下次又要照範例畫了……`}
+    ]},
+  lull:{kind:'idle', mins:10, title:'沒有人叫你', who:null,
+    scene:c=>`大家都安靜在畫，暫時沒有人叫你。下一堂 16:30 的材料${c.prep?'已經備好了':'還沒準備'}。你先做什麼？`,
+    opts:c=>[
+      {say:['先巡一圈，看每個人畫到哪'],
+        fx:{eye:2,stu:1}, good:true, rules:['E1'], react:'你繞了教室一圈。', os:'學員：老師有在注意我們。', osWho:'學員', set:'patrol'},
+      {say:['先去備下一堂的畫布和顏料'],
+        fx:c.prep?{time:-1}:{time:2}, good:!c.prep, tag:c.prep?'order':undefined, rules:['E1'],
+        react:c.prep?'你發現材料早就備好了。':'下一堂的材料擺好了。', os:c.prep?'其實材料早就好了，這十分鐘可以拿來看學生。':'下一堂開始時不用手忙腳亂。', osWho:'你'},
+      {say:['去壓克力櫃盤點顏料'],
+        fx:{eye:-1}, tag:'order', rules:['E1'], react:'你在壓克力櫃前待了十分鐘。', os:'學員：老師去哪了？', osWho:'學員'},
+      {say:['坐下來滑一下手機，難得休息'],
+        fx:{eye:-2,face:-1}, tag:'passive', rules:['E1','R3'], react:'教室很安靜。', os:'學員：老師在忙手機，我問問題會不會打擾他？', osWho:'學員'}
+    ]},
+  silent:{kind:'idle', mins:6, title:'沒開口的學生', who:'C',
+    scene:c=>(c.flags.patrol?`巡到一半，你注意到`:`你抬頭時才發現，`)+`${c.C}已經五分鐘沒動筆了，一直盯著畫布，但沒有叫你。`,
+    opts:c=>[
+      {say:['走過去蹲在旁邊，小聲問：「卡在哪裡？」','走過去說：「這張到這裡很不錯，接下來想怎麼走？」'],
+        fx:{stu:2,eye:2}, good:true, rules:['E1','R9'], react:`${c.C}鬆了一口氣，開始講。`, os:`${c.C}：好險老師有過來。`},
+      {say:['等他叫你再說，不要打擾他'],
+        fx:{eye:-2,stu:-1}, tag:'passive', rules:['E1'], react:`${c.C}還是盯著畫布。`, os:`${c.C}：好想問，可是老師好像很忙……`},
+      {say:['遠遠喊：「有問題要說喔！」'],
+        fx:{stu:-1}, tag:'vague', rules:['E1'], react:`${c.C}搖搖頭說沒事。`, os:`${c.C}：全教室都在看，我怎麼好意思說。`,
+        p:{shy:{fx:{stu:-2}}, rush:{fx:{stu:0}, os:`${c.C}：對耶，我直接問好了。`}}},
+      {say:['直接過去，拿筆幫他補一筆'],
+        fx:{stu:-1}, tag:'solo', rules:['R9'], react:`${c.C}看著那一筆。`, os:`${c.C}：我還沒想好要怎麼畫……`,
+        p:{proud:{fx:{stu:-2}, os:`${c.C}：被直接改了，有點不舒服。`}}}
+    ]},
+  inventory:{kind:'idle', mins:8, title:'盤點到一半被叫', who:'A',
+    scene:c=>`你正在盤點壓克力顏料，數到一半（白色 12 條、黑色 7 條、群青……）。${c.A}叫你：「老師，可以來一下嗎？」`,
+    opts:c=>[
+      {say:['先在手機記下「數到群青」，再過去','拿紙條寫下數到哪，馬上過去'],
+        fx:{stu:1,time:1}, good:true, rules:['E1'], react:'你很快就到了。', os:`${c.A}：老師馬上就來。`},
+      {say:['直接放下過去'],
+        fx:{stu:1}, rules:['E1'], react:'你很快就到了。', os:`${c.A}：老師馬上就來。`, set:'lostCount', mid:true},
+      {say:['「等我數完喔！」'],
+        fx:{stu:-2}, tag:'passive', rules:['R9'], react:`${c.A}等了五分鐘。`, os:`${c.A}：顏料比我重要。`},
+      {say:['「你先問另一位老師。」'],
+        fx:{stu:-1,team:-1}, tag:'shift', rules:['R7'], react:`${c.A}去找另一位老師。`, os:`${c.A}：被推給別人了。`}
+    ]},
+  lostcount:{kind:'chain', mins:5, title:'忘了數到哪', who:null,
+    scene:c=>`下課前你想起盤點還沒做完，可是忘了剛剛數到哪。`,
+    opts:c=>[
+      {say:['從頭再數一次'],
+        fx:{time:-1}, rules:['E1'], react:'多花了十分鐘。', os:'早知道剛剛先記一下。', osWho:'你', mid:true},
+      {say:['大概估一下直接填'],
+        fx:{time:1}, tag:'vague', rules:['E1'], react:'很快就填完了。', os:'下週要補貨時，群青不夠了。', osWho:'後來'},
+      {say:['寫在交接本：「顏料盤點到一半，請下一班接著數」'],
+        fx:{team:1}, good:true, rules:['E1'], react:'交接本寫好了。', os:'下一班的老師：知道要接什麼，很清楚。', osWho:'同事'}
+    ]},
+  mess:{kind:'idle', mins:5, title:'地上有點亂', who:null,
+    scene:c=>`地上有掉落的顏料蓋和紙巾，學生還在畫。`,
+    opts:c=>[
+      {say:['邊巡邊順手撿起來'],
+        fx:{eye:1}, good:true, rules:['E1'], react:'地上乾淨了。', os:'學員：教室一直都很舒服。', osWho:'學員'},
+      {say:['等下課再一起收'],
+        fx:{}, tag:'order', rules:['E1'], react:'有人差點踩到顏料蓋。', os:'學員：差點滑倒……', osWho:'學員'},
+      {say:['「大家東西要收好喔！」'],
+        fx:{stu:-1}, tag:'preach', rules:['R9'], react:'幾個人抬頭看你。', os:'學員：被點名了嗎？', osWho:'學員'},
+      {say:['先不管，等它自己沒人踩'],
+        fx:{eye:-2}, tag:'passive', rules:['E1'], react:'地上還是一樣。', os:'學員：這間教室有點亂。', osWho:'學員'}
+    ]},
+  prep20:{kind:'idle', mins:10, title:'下一堂快開始了', who:null,
+    scene:c=>`離下一堂只剩 20 分鐘，下一堂是 6 個人的油畫棒課，材料還沒擺。這堂還有 2 個人在收尾。`,
+    opts:c=>[
+      {say:['先擺下一堂的材料，邊擺邊看收尾的兩位'],
+        fx:{time:2,eye:1}, good:true, rules:['E1'], react:'兩邊都顧到了。', os:'下一堂的學員：一進來就能開始。', osWho:'下一堂'},
+      {say:['先陪收尾的兩位畫完'],
+        fx:{time:-2,stu:1}, tag:'order', rules:['R8'], react:'下一堂的人到了，材料還沒擺。', os:'下一堂的學員：要等一下才能開始？', osWho:'下一堂'},
+      {say:['先把洗筆區整理乾淨'],
+        fx:{time:-1}, tag:'order', rules:['E1'], react:'洗筆區很乾淨，材料還沒擺。', os:'下一堂的學員：桌上什麼都沒有。', osWho:'下一堂'},
+      {say:['請另一位老師擺材料，自己陪收尾'],
+        fx:{time:1,team:1}, good:true, rules:['R8'], react:'分工完成。', os:'另一位老師：這樣分很清楚。', osWho:'同事'}
+    ]},
+  ugly:{kind:'open', mins:6, title:'我畫得好醜', who:'A', rules:['R9'],
+    line:c=>({shy:`${c.A}小聲說：「老師……我覺得我畫得好醜。」`,
+      proud:`${c.A}把畫拿遠看了一下：「這跟範例差好多，好醜，拍起來一定很難看。」`,
+      rush:`${c.A}：「快下課了，可是我覺得好醜，怎麼辦？」`,
+      picky:`${c.A}：「我已經重畫兩次了，還是好醜。」`})[c.P[c.A]],
+    check:['我具體說出畫裡一個好的地方（不是只說「很好看」）','我問了他想要的效果，或他覺得哪裡不對','我給了一個馬上可以做的小改法','我沒有拿他跟別人或範例比較','說完之後，他會想繼續畫'],
+    examples:['「你覺得哪裡最不順眼？我們先改那一塊就好。」','「這邊的天空顏色其實很漂亮，我們讓旁邊配合它，整張就會亮起來。」','「醜通常是因為還沒畫完，我們再加兩個步驟你看看。」','「你最喜歡哪個角落？我們從那裡把感覺帶到其他地方。」']},
+  ignore:{kind:'open', mins:5, title:'老師是不是不想理我', who:'A', rules:['R3','R7'],
+    line:c=>`${c.A}在你經過時說：「老師，你是不是不太想理我？」`,
+    check:['我先接住他的感受，沒有急著解釋','我沒有只說「沒有啊」就帶過','我說了接下來會怎麼陪他','我的語氣輕鬆，不委屈也不防衛'],
+    examples:['「抱歉剛剛讓你有這種感覺，我剛剛在想事情。來，我們看看你畫到哪了。」','「沒有沒有，是我剛剛臉太臭了，你的畫我很想看。」','「謝謝你跟我說。我現在有空，我們來弄你的背景。」']},
+  twoteach:{kind:'open', mins:5, title:'我要聽哪個老師的', who:'B', rules:['R4','R7'],
+    line:c=>`下課收東西時，${c.blameWho||c.B}問你：「所以剛剛兩個老師講的不一樣，我回家要照哪個做？」`,
+    check:['我沒有說哪個老師對、哪個錯','我先問了他想要的效果是什麼','我給了一個回家可以做的具體步驟','我的說法讓他覺得兩個老師是同一隊的'],
+    examples:['「兩種方法都會用到，看你想要的效果。想要亮一點就用剛剛那個，想要霧霧的就用另一個。」','「我們兩個是在處理同一件事，只是手法不同。你回家先試這個步驟，有問題拍照傳給我們。」','「你剛剛最喜歡哪個階段的樣子？就照那個方法做，下次來我們再一起看。」']}
+};
+const BUSY = ['twocall','redo','finishforme','facetake','stuck10','compare','partner'];
+const IDLE2 = ['inventory','mess'];
+const CHAIN = {
+  colHelped:{ids:['thanks','bgnot'], at:0},
+  faceBad:{ids:['ignore'], at:2},
+  lostCount:{ids:['lostcount'], at:'end'},
+  blame:{ids:['twoteach'], at:'end'}
+};
+
+/* ========= 小工具 ========= */
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = s => String(s).replace(/[&<>"]/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const hhmm = m => `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+
+
+/* ========= 課程（照畫室 SOP 整理）=========
+   畫架只上畫布課（選圖繪畫），其他課都在吧台（最多 6 人）。
+   每門課的題目：選項都講得很客氣，差別在「做法」對不對（步驟、材料、順序、要不要動手幫改）。 */
+Object.assign(RULES, {
+  S1:'先畫背景，從最遠的地方開始；大部分情況先描圖、先構圖都不對。',
+  S2:'學員的畫有問題，先問他想要什麼，不要直接拿筆幫他改。',
+  S3:'照這門課的 SOP 步驟和材料用量帶。'
+});
+TYPES.sop = {n:'課程步驟還不熟', d:'跟學員溝通沒問題，但課程步驟、順序或材料用量跟 SOP 不一樣。對照各課程 SOP。'};
+
+const COURSES = {
+  canvas: {name:'選圖繪畫', place:'easel', sop:'ST-CWO-01A／01B', tip:'先畫背景、從最遠的地方開始，背景色都上好才做基礎構圖；顏料一次擠拇指大小。'},
+  crystal:{name:'水晶漾花', place:'bar', sop:'ST-CWO-14', tip:'背景單一色系；花瓣要重疊；一支筆沾 2～3 色由外往內；金箔放上去輕壓；水晶 3～4 色；膠不能滴出邊。'},
+  xtree:  {name:'微光聖誕樹', place:'bar', sop:'ST-CWO-13', tip:'海綿拍背景→雪地→遠樹→粉彩勾樹→畫布倒過來從最寬處畫→畫到燈就擦→灌膠點綴。'},
+  xframe: {name:'聖誕透明框', place:'bar', sop:'ST-CWO-15', tip:'油畫，顏料沾多用「放」的不抹；由上往下、一棟畫完再下一個；雪地→遠的擴香石→雪地→近的擴香石。'},
+  vangogh:{name:'梵谷撈月', place:'bar', sop:'ST-CWO-10', tip:'漩渦單向順筆不來回；顏料要給足；海綿月亮用滴的不用倒。'},
+  matisse:{name:'馬蒂斯愛跳舞', place:'bar', sop:'ST-CWO-11', tip:'畫一層吹一層；第一片要留白給第二片；組裝前酒精擦、上色面相對。'},
+  kusama: {name:'草間彌生', place:'bar', sop:'ST-CWO-12', tip:'肌理寧乾勿稀；半乾時刮洞；先刮再點黑點，點要有疏有密。'}
+};
+const BAR_COURSES = ['crystal','xtree','xframe','vangogh','matisse','kusama'];
+
+Object.assign(EV, {
+  /* ---- 選圖繪畫（畫架） ---- */
+  c_trace:{kind:'busy', course:'canvas', mins:6, title:'想先描輪廓', who:'A',
+    scene:c=>`${c.A}：「我想先把輪廓描好再上色，比較安心。」`,
+    opts:c=>[
+      {say:['「我們先把天空和背景鋪好，輪廓等一下用粉彩輕輕定幾個點就好。」','「背景先上，等它乾了我陪你用粉彩把位置點出來。」'],
+        fx:{stu:2,time:1}, good:true, rules:['S1'], react:`${c.A}拿起大筆開始鋪天空。`, os:`${c.A}：原來先鋪背景，後面反而比較好畫。`},
+      {say:['「好啊，你先描，描好叫我。」','「可以呀，先描比較安心的話就先描。」'],
+        fx:{stu:1,time:-2}, tag:'sop', rules:['S1'], react:`${c.A}描了二十分鐘還沒上色。`, os:`${c.A}：描好了，可是顏色一蓋線就不見了……`,
+        p:{picky:{fx:{stu:1,time:-1}, tag:undefined, os:`${c.A}：老師讓我先定位置，我安心多了。`}}},
+      {say:['「描圖畫出來會很死板，我們這邊不這樣畫喔。」'],
+        fx:{stu:-1}, tag:'preach', rules:['S1','R9'], react:`${c.A}放下鉛筆。`, os:`${c.A}：被糾正了，有點尷尬。`},
+      {say:['「我先幫你把輪廓描好，你直接上色。」'],
+        fx:{stu:0,time:-2}, tag:'solo', rules:['S1','S2'], react:'你描了十五分鐘。', os:`${c.A}：線是老師畫的，那我畫的是什麼？`}
+    ]},
+  c_fix:{kind:'busy', course:'canvas', mins:6, title:'天空看起來怪怪的', who:'A',
+    scene:c=>`你走過${c.A}旁邊，發現天空的顏色跟範本差很多，${c.A}正在畫別的地方。`,
+    opts:c=>[
+      {say:['先問：「天空這邊你想要亮一點，還是就是這個感覺？」','蹲下來問：「這個天空是你特別調的嗎？」'],
+        fx:{stu:2,eye:1}, good:true, rules:['S2'], react:`${c.A}說：「我其實想要再亮一點。」`, os:`${c.A}：老師有注意到，還先問我。`},
+      {say:['「我幫你修一下喔。」拿起筆把天空順過去'],
+        fx:{stu:-1,time:-1}, tag:'solo', rules:['S2'], react:`${c.A}看著你改，沒說話。`, os:`${c.A}：我故意調的顏色被改掉了。`,
+        p:{proud:{fx:{stu:-3}}}},
+      {say:['「天空跟範本差有點多，我們重鋪一次比較好。」'],
+        fx:{stu:-1,time:-1}, tag:'preach', rules:['S2','R9'], react:`${c.A}嘆了口氣。`, os:`${c.A}：又要重來了。`},
+      {say:['先不打擾，等他整張畫完再說'],
+        fx:{eye:-1}, tag:'passive', rules:['E1'], react:'天空乾了，很難再改。', os:`${c.A}：老師剛剛怎麼沒提醒我？`}
+    ]},
+  c_paint:{kind:'busy', course:'canvas', mins:4, title:'顏料擠太多', who:'A',
+    scene:c=>`${c.A}在調色盤上擠了一大坨白色，大概是拳頭大小。`,
+    opts:c=>[
+      {say:['「先擠拇指大小就好，乾得比較快，不夠再加。」','「我們一次擠一點點，像拇指這麼大，用完再補。」'],
+        fx:{time:1,stu:1}, good:true, rules:['S3'], react:`${c.A}把多的刮到旁邊。`, os:`${c.A}：原來少量比較好乾。`},
+      {say:['「沒關係，用不完的我們再處理。」'],
+        fx:{time:-1}, tag:'sop', rules:['S3'], react:'畫面上的白色一直不乾。', os:`${c.A}：吹了好久還是濕的。`},
+      {say:['默默幫他把多的刮回去'],
+        fx:{stu:-1}, tag:'face', rules:['R3','S3'], react:`${c.A}看著你的動作。`, os:`${c.A}：我是不是做錯什麼了？`}
+    ]},
+
+  /* ---- 水晶漾花 ---- */
+  cr_gold:{kind:'busy', course:'crystal', mins:6, title:'不敢碰金箔', who:'A',
+    scene:c=>`另一位老師剛跟${c.A}說：「金箔不要壓喔，會壞掉。」${c.A}拿著金箔不敢放。`,
+    opts:c=>[
+      {say:['「來，我們先放一小片，輕輕拍一下，你看它有沒有黏牢。」','拿一片示範：「放上去拍一下就好，你摸摸看。」'],
+        fx:{stu:2,team:1}, good:true, rules:['S3','R6'], react:`${c.A}拍了一下，金箔牢牢黏住。`, os:`${c.A}：原來可以壓，好紓壓！`},
+      {say:['「他講錯了啦，壓不會壞。」'],
+        fx:{stu:1,team:-3}, tag:'deny', rules:['R4','R7'], react:'隔壁的老師聽到了。', os:`${c.A}：兩個老師講的不一樣，好尷尬。`, set:'blame'},
+      {say:['「那就照老師說的，輕輕放著不要碰。」'],
+        fx:{stu:-1}, tag:'sop', rules:['S3'], react:'金箔邊緣翹起來。', os:`${c.A}：怎麼都黏不住？`},
+      {say:['「我幫你貼，比較快。」'],
+        fx:{stu:-1,time:-1}, tag:'solo', rules:['S2'], react:`${c.A}在旁邊看你貼。`, os:`${c.A}：最好玩的步驟被做掉了。`}
+    ]},
+  cr_overlap:{kind:'busy', course:'crystal', mins:5, title:'花瓣一片一片分開', who:'A',
+    scene:c=>`${c.A}用粉彩勾的花瓣，每一片都分開，中間有空隙。`,
+    opts:c=>[
+      {say:['「這兩片我們讓它疊一點點，花會比較有前後。」','「花瓣疊在一起才像真的花，我們把這片往裡面拉一點。」'],
+        fx:{stu:2}, good:true, rules:['S3'], react:`${c.A}把線重勾了一下。`, os:`${c.A}：疊起來真的比較立體。`},
+      {say:['「這樣也很可愛，照你的感覺來。」'],
+        fx:{stu:1,time:-1}, tag:'sop', rules:['S3'], react:'灌完膠，花看起來像貼紙。', os:`${c.A}：怎麼跟範本差那麼多？`},
+      {say:['直接擦掉，幫他重勾一次'],
+        fx:{stu:-1}, tag:'solo', rules:['S2'], react:`${c.A}安靜地等你畫完。`, os:`${c.A}：其實我自己也可以改。`}
+    ]},
+  cr_drip:{kind:'busy', course:'crystal', mins:5, title:'膠快推出邊緣了', who:'A',
+    scene:c=>`${c.A}在灌膠，刮刀一直往畫布邊緣推，膠快要滴出去了。`,
+    opts:c=>[
+      {say:['「推到這裡就好，讓它自己流平，不要推出去。」','「停在邊邊前面一點，膠會自己攤開。」'],
+        fx:{stu:2,time:1}, good:true, rules:['S3'], react:'膠剛好停在邊緣。', os:`${c.A}：好險，差點滴下去。`},
+      {say:['「推滿到邊邊比較漂亮喔。」'],
+        fx:{stu:-1,time:-2}, tag:'sop', rules:['S3'], react:'一個角滴出去，整片跟著往下流。', os:`${c.A}：怎麼一直流……`},
+      {say:['先去看別人，等等再回來'],
+        fx:{eye:-1,time:-1}, tag:'passive', rules:['E1'], react:'回來時膠已經滴到桌上。', os:`${c.A}：剛剛好想有人在旁邊。`}
+    ]},
+
+  /* ---- 微光聖誕樹 ---- */
+  xt_flip:{kind:'busy', course:'xtree', mins:5, title:'從樹尖開始畫', who:'A',
+    scene:c=>`${c.A}拿起筆，準備從聖誕樹的樹尖開始往下畫。`,
+    opts:c=>[
+      {say:['「我們把畫布轉過來，從樹最寬的地方一層一層往上。」','「先倒過來，從底部最寬的地方開始，葉子會比較好刷。」'],
+        fx:{stu:2}, good:true, rules:['S3'], react:`${c.A}轉過畫布，第一層就很漂亮。`, os:`${c.A}：倒過來畫好順手！`},
+      {say:['「從上面開始也可以，你順手就好。」'],
+        fx:{stu:1,time:-1}, tag:'sop', rules:['S3'], react:'樹的層次有點亂。', os:`${c.A}：怎麼沒有範本那麼蓬？`},
+      {say:['「這樣畫等一下層次會很亂喔。」'],
+        fx:{stu:-1}, tag:'preach', rules:['R9'], react:`${c.A}停下來不知道怎麼辦。`, os:`${c.A}：那要怎麼畫？`}
+    ]},
+  xt_light:{kind:'busy', course:'xtree', mins:4, title:'燈被顏料蓋住', who:'A',
+    scene:c=>`${c.A}的樹刷到燈的位置，好幾顆燈被綠色蓋住了。`,
+    opts:c=>[
+      {say:['「畫到燈就用紙巾擦一下，等一下亮起來才清楚。」','遞紙巾：「燈這邊擦一下，亮起來會很漂亮。」'],
+        fx:{stu:2}, good:true, rules:['S3'], react:`${c.A}擦乾淨，燈又露出來了。`, os:`${c.A}：差點把燈蓋掉。`},
+      {say:['「沒關係，灌膠前我們再一起擦。」'],
+        fx:{stu:-1}, tag:'sop', rules:['S3'], react:'顏料乾了，擦不太掉。', os:`${c.A}：燈亮起來霧霧的。`}
+    ]},
+
+  /* ---- 聖誕透明框 ---- */
+  xf_place:{kind:'busy', course:'xframe', mins:5, title:'玻璃上越畫越灰', who:'A',
+    scene:c=>`${c.A}在玻璃上來回刷顏料，房子的顏色越來越灰。`,
+    opts:c=>[
+      {say:['「筆沾飽一點，放上去就好，不要來回抹。」','示範一筆：「像這樣放上去，放完就不要再動它。」'],
+        fx:{stu:2}, good:true, rules:['S3'], react:`${c.A}放了一筆，顏色亮起來。`, os:`${c.A}：原來是用放的！`},
+      {say:['「多刷幾次就會均勻了。」'],
+        fx:{stu:-1}, tag:'sop', rules:['S3'], react:'顏色更灰了。', os:`${c.A}：越畫越髒……`},
+      {say:['拿濕紙巾整片幫他擦掉重來'],
+        fx:{stu:-1,time:-2}, tag:'solo', rules:['S2'], react:`${c.A}的房子不見了。`, os:`${c.A}：畫了半小時的耶。`}
+    ]},
+  xf_layer:{kind:'busy', course:'xframe', mins:5, title:'小屋想一次放好', who:'A',
+    scene:c=>`${c.A}把十個擴香石小屋全部排在框底，準備一次放進去。`,
+    opts:c=>[
+      {say:['「先放最遠的幾個，鋪一層雪地，再放前面的。」','「我們分兩批：後面的先放，雪地蓋一層，前面的再上來。」'],
+        fx:{stu:2}, good:true, rules:['S3'], react:'小鎮有了前後。', os:`${c.A}：一層一層好有立體感。`},
+      {say:['「好，你全部排好，我再幫你補雪。」'],
+        fx:{stu:-1,time:-1}, tag:'sop', rules:['S3'], react:'小屋擠在同一排。', os:`${c.A}：怎麼看起來扁扁的？`}
+    ]},
+
+  /* ---- 其他吧台課 ---- */
+  vg_swirl:{kind:'busy', course:'vangogh', mins:5, title:'漩渦來回刷', who:'A',
+    scene:c=>`${c.A}在畫星夜漩渦，筆刷來回拖，藍色開始變濁。`,
+    opts:c=>[
+      {say:['「順著一個方向繞，像水在流，不要來回擦。」','「筆跟著水流走，一個方向就好。」'],
+        fx:{stu:2}, good:true, rules:['S3'], react:'漩渦出來了。', os:`${c.A}：有梵谷的感覺了！`},
+      {say:['「顏色混在一起也很有味道啦。」'],
+        fx:{stu:-1}, tag:'sop', rules:['S3'], react:'背景越來越灰。', os:`${c.A}：跟範本不太像。`}
+    ]},
+  mt_dry:{kind:'busy', course:'matisse', mins:4, title:'還沒乾就疊色', who:'A',
+    scene:c=>`${c.A}在玻璃上剛畫完紅色，馬上要在旁邊疊黃色。`,
+    opts:c=>[
+      {say:['「畫一層吹一層，先吹乾再疊，顏色才不會混。」','遞吹風機：「先吹一下，摸起來不黏再畫。」'],
+        fx:{stu:2}, good:true, rules:['S3'], react:`${c.A}吹完再畫，邊界很乾淨。`, os:`${c.A}：這樣顏色好乾淨。`},
+      {say:['「小心一點畫就好。」'],
+        fx:{stu:-1}, tag:'sop', rules:['S3'], react:'紅黃混成一片。', os:`${c.A}：顏色糊掉了。`}
+    ]},
+  ks_thin:{kind:'busy', course:'kusama', mins:4, title:'肌理太稀', who:'A',
+    scene:c=>`${c.A}調的石英砂肌理很稀，鋪到玻璃上開始往下流。`,
+    opts:c=>[
+      {say:['「再加一點砂，攪到像濃麵糊，寧願乾一點。」','「我們調稠一點，砂多一點，刮洞才刮得出來。」'],
+        fx:{stu:2}, good:true, rules:['S3'], react:'肌理穩穩停住。', os:`${c.A}：原來要這麼稠。`},
+      {say:['「沒關係，吹乾就好了。」'],
+        fx:{stu:-1,time:-1}, tag:'sop', rules:['S3'], react:'吹乾後刮不出洞。', os:`${c.A}：怎麼刮都不成形。`}
+    ]},
+
+  /* ---- 不分課程 ---- */
+  g_switch:{kind:'busy', mins:5, title:'想換別的作品', who:'A',
+    scene:c=>`${c.A}看到隔壁的作品：「老師，我可以改做那個嗎？好像比較好玩。」`,
+    opts:c=>[
+      {say:['「我看一下那個材料還有沒有，有的話就幫你換。」','「可以呀，我先確認材料夠不夠，馬上回來。」'],
+        fx:{stu:2,time:1}, good:true, rules:['R9','S3'], react:'材料剛好還有，幫他換好了。', os:`${c.A}：可以換耶，好開心。`},
+      {say:['「今天預約的是這個，下次再做那個好嗎？」'],
+        fx:{stu:-2}, tag:'defend', rules:['R9'], react:`${c.A}點點頭，但有點失望。`, os:`${c.A}：明明還有位子和材料……`},
+      {say:['「好啊！」馬上去拿新材料'],
+        fx:{stu:1,time:-1}, tag:'order', rules:['S3'], react:'拿回來才發現少一樣材料。', os:`${c.A}：那現在怎麼辦？`},
+      {say:['「那個比較難喔，先把這個做完。」'],
+        fx:{stu:-1}, tag:'vague', rules:['R9'], react:`${c.A}繼續畫，但沒什麼勁。`, os:`${c.A}：我只是想做喜歡的。`}
+    ]},
+  g_nextday:{kind:'busy', mins:4, title:'作品今天做不完', who:'A',
+    scene:c=>`快下課了，${c.A}的作品還差一點，要下次再來完成。`,
+    opts:c=>[
+      {say:['拍照上傳雲端，紙膠帶寫上名字和上課時間貼在側邊','「我幫你拍照存起來，貼好名字，下次直接接著畫。」'],
+        fx:{stu:2,team:1}, good:true, rules:['S3'], react:'作品標好名字放上架。', os:'下次接手的老師：一看就知道接著做什麼。', osWho:'同事'},
+      {say:['「先放架上，下次我記得是你的。」'],
+        fx:{team:-2}, tag:'sop', rules:['S3'], react:'作品放上架，沒有標記。', os:'下次的老師：這是誰的？做到哪了？', osWho:'同事'}
+    ]}
+});
+const COURSE_EV = Object.keys(EV).filter(k=>EV[k].course);
+const GENERAL_SOP_EV = ['g_switch'];
+const RESIN_COURSES = ['crystal','xtree']; // 有灌膠的課
+EV.pour.courses = RESIN_COURSES;
+EV.stuck10.courses = ['canvas']; // 修天空漸層只會發生在畫布課
+
+/* ========= 工作人員題目 =========
+   staff：誰在跟你說話（'pal'＝當天搭班老師；或 STAFF 裡的名字）
+   days：哪一班會出現；pickA：A 要找哪種學員
+   一樣：每個選項都講得客氣，差在做法。 */
+Object.assign(EV, {
+  /* ---- 週六：阿香 ---- */
+  st_xiang_wrong:{kind:'busy', staff:'pal', days:['sat'], pickA:['canvas'], mins:5, title:'阿香教的順序不一樣', who:'A',
+    scene:c=>`你聽到阿香跟${c.A}說：「先把房子畫好，天空最後再補就好。」${c.A}已經開始畫房子了。`,
+    opts:c=>[
+      {say:[`走過去笑著說：「我們今天先上最遠的天空，房子邊邊才會乾淨。阿香，我們一起帶${c.A}。」`,`過去對${c.A}說：「房子先停一下，我們先把天空補滿，等等房子會更好畫。」再跟阿香點個頭`],
+        fx:{stu:1,team:1}, good:true, rules:['S1','R4'], react:`${c.A}放下房子，先拿大筆刷天空。`, os:'阿香：原來是這個順序，下次我記得。'},
+      {say:['「阿香，要先畫天空喔。」'],
+        fx:{team:-3,stu:-1}, tag:'deny', rules:['R4','R7'], react:`阿香愣了一下，${c.A}看看你又看看她。`, os:`${c.A}：兩個老師講的不一樣，好尷尬。`, set:'blame'},
+      {say:['先不打斷，下課再私下跟阿香講天空為什麼要先上'],
+        fx:{stu:-1}, tag:'sop', rules:['S1'], react:`${c.A}的房子畫完了，天空補上去時把屋頂邊邊蓋髒了。`, os:`${c.A}：屋頂邊邊怎麼髒髒的？`},
+      {say:[`拿起筆：「我幫你把房子旁邊的天空補一下，這樣比較快。」`],
+        fx:{stu:-1,time:-1}, tag:'solo', rules:['S2'], react:`${c.A}在旁邊看你畫。`, os:`${c.A}：老師畫的比較好看，可是不是我畫的。`}
+    ]},
+  st_xiang_idle:{kind:'busy', staff:'pal', days:['sat'], bar:true, mins:4, title:'阿香站在旁邊', who:'A',
+    scene:c=>`吧台的${c.A}和${c.B}都在舉手，你正在跟${c.C}講到一半。阿香站在洗筆區旁邊，看起來有空，但沒有走過去。`,
+    opts:c=>[
+      {say:[`「阿香，幫我去看${c.A}的${c.AC}，我這邊講完就去${c.B}那邊。」`,`「阿香，你先顧${c.A}，${c.B}我等等過去，謝謝！」`],
+        fx:{team:2,time:2,stu:1}, good:true, rules:['R8','R5'], react:'阿香馬上走過去。', os:'阿香：被交代清楚，就知道要做什麼了。'},
+      {say:['「阿香，有空的話幫忙看一下喔！」'],
+        fx:{time:-1}, tag:'vague', rules:['R8'], react:'阿香走到吧台中間，不知道要先看誰。', os:'阿香：要幫誰？幫什麼？'},
+      {say:[`跟${c.C}說：「等我一下喔！」自己先跑去吧台`],
+        fx:{time:-2,stu:-1}, tag:'solo', rules:['R5','R8'], react:`${c.C}話講到一半，看你跑走。`, os:`${c.C}：剛剛講到哪了？`},
+      {say:['「阿香，看到有人舉手要主動過去喔。」'],
+        fx:{team:-2,face:-1}, tag:'preach', rules:['R3','R7'], react:'阿香小聲說好，臉紅紅的走過去。', os:'阿香：我是不是又做錯了……'}
+    ]},
+  /* ---- 週六：阿凱 ---- */
+  st_kai_walkin:{kind:'busy', staff:'阿凱', days:['sat'], mins:5, title:'阿凱帶新客人上來', who:'A',
+    scene:c=>`阿凱帶一位路過的客人走上來：「老師，這位想看看我們在上什麼，你幫他介紹一下！」吧台的${c.A}剛好也在叫你。`,
+    opts:c=>[
+      {say:['笑著打招呼：「歡迎！小芳會帶你看作品牆和課表，我先顧一下學員，等等過來跟你聊。」','跟客人點頭微笑，請小芳先介紹空間，說好等等過去'],
+        fx:{time:2,stu:1,team:1}, good:true, rules:['R8'], react:'小芳接手帶客人看作品，你去吧台。', os:'路過的客人：老師很忙，但很親切。'},
+      {say:[`停下來好好跟客人介紹課程，${c.A}那邊等一下`],
+        fx:{time:-2,stu:-1}, tag:'order', rules:['R8','R9'], react:`介紹了快十分鐘，${c.A}的手一直舉著。`, os:`${c.A}：我是不是被忘記了？`},
+      {say:['跟阿凱說：「我在上課，你帶他看就好。」'],
+        fx:{team:-2,face:-1}, tag:'shift', rules:['R7'], react:'阿凱笑了一下，自己帶客人轉一圈。', os:'阿凱：客人看到老師的態度，比我講十句都有用。'},
+      {say:['點個頭，直接走去吧台'],
+        fx:{face:-2,team:-1}, tag:'face', rules:['R3'], react:'客人站在門口，不知道該不該進來。', os:'路過的客人：好像打擾到了。'}
+    ]},
+  /* ---- 兩班都有：小芳 ---- */
+  st_fang_next:{kind:'busy', staff:'小芳', mins:4, title:'下一團快到了', who:'A', bar:true,
+    scene:c=>`小芳從櫃台喊：「4 點下一團 6 個人，吧台要清出來喔！」${c.A}還在做，${c.B}說想再慢慢畫。`,
+    opts:c=>[
+      {say:[`「收到！」跟吧台說：「我們再 15 分鐘收尾。${c.B}，今天先做到這個步驟，細節我們下次補。」`,`回小芳「好！」，走過去先幫${c.A}和${c.B}排好最後要做的一步`],
+        fx:{time:3,stu:1,team:1}, good:true, rules:['R8'], react:'大家開始收尾，桌面慢慢清出來。', os:'小芳：謝謝，下一團上來剛剛好。'},
+      {say:['「好～」，繼續教，想說時間到再提醒大家'],
+        fx:{time:-2,team:-1}, tag:'order', rules:['R8'], react:'4 點到了，吧台還滿滿的。', os:'小芳：下一團都站在門口等了。'},
+      {say:['「可以請下一團晚 10 分鐘上來嗎？」'],
+        fx:{time:-1,team:-2}, tag:'defend', rules:['R1','R8'], react:'小芳愣了一下，拿起電話。', os:'小芳：人都已經在樓下了啊……'},
+      {say:[`跟${c.B}說：「要下課了，你要畫快一點喔。」`],
+        fx:{stu:-2}, tag:'preach', rules:['R9'], react:`${c.B}手忙腳亂地趕。`, os:`${c.B}：被趕了，最後畫得好亂。`}
+    ]},
+  /* ---- 平日：阿嗣（老闆）在現場 ---- */
+  st_si_paint:{kind:'busy', staff:'pal', days:['wk'], mins:4, title:'阿嗣看了一眼調色盤', who:'A',
+    scene:c=>`阿嗣經過${c.A}旁邊，看了一眼調色盤：白色擠了一大坨，邊邊開始乾了。阿嗣沒說話，看了你一眼。`,
+    opts:c=>[
+      {say:[`過去跟${c.A}說：「白色先刮一點起來放旁邊，要用再拿，一次擠大拇指大小就好。」`,`拿刮刀把多的白色刮到乾淨的格子：「這些留著，等等畫亮的地方剛好。」`],
+        fx:{stu:1,time:1}, good:true, rules:['S3'], react:`${c.A}點點頭，下次擠得少一點。`, os:'阿嗣：有在顧材料。'},
+      {say:['想說等等再提醒，先去巡別人'],
+        fx:{eye:-1}, tag:'passive', rules:['S3'], react:'十分鐘後，那坨白色乾成一片。', os:'阿嗣：一坨顏料就這樣乾掉了。'},
+      {say:[`「顏料不要擠這麼多喔，很浪費。」`],
+        fx:{stu:-1}, tag:'preach', rules:['R9'], react:`${c.A}有點不好意思。`, os:`${c.A}：被唸浪費了……`},
+      {say:['自己拿刮刀把多的刮起來擦掉'],
+        fx:{time:-1}, tag:'solo', rules:['S3'], react:'調色盤乾淨了。', os:'阿嗣：刮起來就擦掉？那些還能用。'}
+    ]},
+  st_si_listen:{kind:'busy', staff:'pal', days:['wk'], pickA:['canvas'], mins:4, title:'阿嗣在後面聽', who:'A',
+    scene:c=>`阿嗣站在你身後，聽你跟${c.A}講話。${c.A}說：「天空塗好了，可以畫樹了嗎？」天空上還看得到一塊一塊的筆刷痕。`,
+    opts:c=>[
+      {say:['「天空很漂亮！我們用乾的大筆把這幾塊輕輕掃一下，會更順，再來畫樹。」','「快好了！這幾塊筆痕掃開，天空就完成了，再來畫樹。」'],
+        fx:{stu:2}, good:true, rules:['S1','R9'], react:`${c.A}掃了幾下，天空順了。`, os:'阿嗣：先肯定，再講下一步，很好。'},
+      {say:['「可以啊，來畫樹吧。」'],
+        fx:{stu:-1}, tag:'vague', rules:['S1'], react:`${c.A}開始畫樹，天空的筆痕留在後面。`, os:'阿嗣：天空還沒好，就放他往前了。'},
+      {say:['「還沒喔，你看這裡一塊一塊的。」'],
+        fx:{stu:-1,face:-1}, tag:'preach', rules:['R9'], react:`${c.A}的笑容收起來。`, os:`${c.A}：原來我塗得不好……`},
+      {say:['「我幫你掃一下，你看我怎麼做。」接過筆'],
+        fx:{stu:-1}, tag:'solo', rules:['S2'], react:`${c.A}在旁邊看。`, os:'阿嗣：示範可以，筆要還給學生。'}
+    ]}
+});
+const STAFF_EV = {
+  sat:[[36,'st_xiang_wrong'],[50,'st_xiang_idle'],[64,'st_kai_walkin'],[92,'st_fang_next']],
+  wk:[[30,'st_si_paint'],[70,'st_si_listen'],[92,'st_fang_next']]
+};
+
+/* ========= 畫室地圖（照大熊第二張手繪圖，從吧台往畫架方向看）
+   上牆：左壓克力、中間油畫、右作品櫃；右牆：作品櫃收納、飲水機、鼠鼠家
+   左邊：拍照區、作品展示；中間：藍色地板彩繪（可以走），上面 2 座畫架、下面 3 座，左邊壓克力櫃與小材料台
+   下面：吧台 6 張高腳椅，左端彎下去是櫃台，最下面洗筆區，左下入口 ========= */
+const MAP = [
+  '#QQQQWWWWWPPPPZZZW##',
+  '#QQQQWWWWWPPPPZZZW##',
+  '#.................K#',
+  '#.FFF....E..E.....K#',
+  '#.FFF.A..c..c....LK#',
+  '#.FFF.A.~~~~~~~~.LK#',
+  '#D....A.~~~~~~~~.LK#',
+  '#D...mm..E..E..E..H#',
+  '#D....c..c..c..c..H#',
+  '#D................G#',
+  '#D................G#',
+  '#D...s.s.s.s.s.s..G#',
+  '#D..BBBBBBBBBBBB..G#',
+  '#D..R.............G#',
+  '#OOOR##SSSSSSSS#####'
+];
+const MW = 20, MH = MAP.length, TS = 16;
+let VW = 8, VH = 15; // 鏡頭寬 10 格、高度看手機螢幕，跟著老師走
+EV.pour.bubble='A'; EV.twocall.bubble='A';
+const SEATS_EASEL = [[9,4],[12,4],[6,8],[9,8],[12,8],[15,8]];
+const SEATS_BAR = [[5,11],[7,11],[9,11],[11,11],[13,11],[15,11]];
+const STATIONS = {
+  m:{key:'prep', name:'材料台', stand:[[4,7],[7,7],[5,8]], label:[5.95,6.9]},
+  S:{key:'wash', name:'洗筆區', stand:[[7,13],[8,13],[9,13],[10,13],[11,13],[12,13],[13,13],[14,13]], label:[10.9,14.55]},
+  A:{key:'count', name:'壓克力櫃', stand:[[5,4],[5,5],[5,6],[7,4],[7,5]], label:[6.5,3.55]},
+  H:{key:'rest', name:'飲水機', stand:[[17,7],[17,8]], label:[18,7.05]}
+};
+const RATE_MAP = 1.0;      // 走動時：現實 1 秒 = 1 分鐘
+const RATE_TASK = 4.0;     // 做空檔工作時時間跑比較快
+const SPEED = 5.5;         // 每秒走幾格
+const tile = (x,y)=> (y<0||y>=MH||x<0||x>=MW) ? '#' : MAP[y][x];
+/* 平日／週六：人數、搭班老師、店裡的工作人員都不一樣 */
+const P_XIAOFANG={x:5,y:13,name:'小芳',role:'櫃台',top:'#2B2B30',hair:'#1E1E24',style:'long'};
+const P_AKAI={x:2,y:13,name:'阿凱',role:'業務',top:'#3A5A8C',hair:'#1E1E24',style:'short',lanyard:true};
+const DAYS={
+  wk:{label:'平日班', time:'14:00 – 16:00', easel:2, bar:3, busy:4, pal:{name:'阿嗣', role:'老闆', top:'#2C3340', apron:'#1E1E24', hair:'#1E1E24', style:'short'}, staff:[P_XIAOFANG],
+      note:'人比較少，老闆阿嗣也在現場一起顧，小芳在櫃台。', skip:['cr_gold']},
+  sat:{label:'週六班', time:'14:00 – 16:00', easel:3, bar:5, busy:5, pal:{name:'阿香', role:'週六老師', top:'#E8D9C4', apron:'#4A3A2E', hair:'#5A3A28', style:'pony'}, staff:[P_XIAOFANG,P_AKAI],
+      note:'畫架、吧台都坐滿，跟阿香搭班；小芳顧櫃台，阿凱也在店裡。', skip:[]}
+};
+let DAY='sat';
+let STAFF=DAYS.sat.staff;
+const palName=()=>DAYS[DAY].pal.name;
+const nmT=t=>typeof t==='string'?t.replace(/另一位老師/g, palName()).replace(/隔壁的老師/g, palName()):t;
+const walkable = (x,y)=> { const c=tile(x,y); if(STAFF.some(p=>p.x===x&&p.y===y)) return false; return c==='.'||c==='O'||c==='~'; };
+
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+/* ---------- 背景一次畫好 ---------- */
+let BG = null, K = 3;
+function drawBackground(){
+  const c = document.createElement('canvas');
+  c.width = MW*TS*K; c.height = MH*TS*K;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(K,K);
+  const R = rng(7);
+  const px=(x,y,w,h,col)=>{ g.fillStyle=col; g.fillRect(x,y,w,h); };
+  const paint=['#E4572E','#F3A712','#29BF12','#2E86AB','#A23B72','#F18F01','#3B1F2B','#7BDFF2','#F7B2BD','#FFE66D','#5C4D7D','#FFFFFF'];
+  for(let y=0;y<MH;y++) for(let x=0;x<MW;x++){
+    const ch = tile(x,y), X=x*TS, Y=y*TS;
+    // 地板（淺灰木紋，橫向鋪）
+    px(X,Y,TS,TS,'#D8D1C5');
+    for(let i=0;i<4;i++){ const yy=Y+i*4; px(X,yy+3,TS,1,'#C7BEB0'); if((x*5+y*3+i*7)%4===0) px(X+((i*5+x)%3)*5,yy,1,3,'#C7BEB0'); if((x+y+i)%5===0) px(X+2,yy+1,5,1,'#DED8CD'); }
+    if(R()<0.06) px(X+(R()*14|0),Y+(R()*14|0),2,1,paint[R()*paint.length|0]);
+    switch(ch){
+      case '~': { // 藍色地板彩繪（像地毯）
+        px(X,Y,TS,TS,'#3E6DB5');
+        const sw=['#5C8FD6','#2D528F','#8FB6EC','#F2C14E','#FFFFFF'];
+        for(let i=0;i<4;i++) px(X+((x*7+i*5+y*3)%14),Y+((x*3+i*7+y*5)%14),2+(i%2),1+((i+x)%2),sw[(i+x+y)%sw.length]);
+        if(y===5) px(X,Y,TS,1,'#2A4D86'); if(y===6) px(X,Y+15,TS,1,'#2A4D86');
+        if(x===8) px(X,Y,1,TS,'#2A4D86'); if(x===15) px(X+15,Y,1,TS,'#2A4D86');
+        break; }
+      case 'W':
+        px(X,Y,TS,TS,'#E8E2D6');
+        if(y===0) px(X,Y,TS,3,'#C4A271'); else px(X,Y+13,TS,3,'#C4A271');
+        if(x===7&&y===1){ px(X+3,Y+1,10,8,'#FFFFFF'); px(X+4,Y+2,8,6,'#9E5A3C'); px(X+5,Y+3,3,3,'#E2B07A'); }
+        if(x===7&&y===0){ px(X+4,Y+6,8,8,'#F7F6F2'); px(X+7,Y+8,1,4,'#333'); px(X+8,Y+10,3,1,'#333'); }
+        break;
+      case 'Z': // 作品櫃（上牆）
+        px(X,Y,TS,TS,'#C8A877'); if(y===0) px(X,Y,TS,3,'#B08C58');
+        px(X,Y+(y===0?9:6),TS,1,'#8E6E43'); if(y===1) px(X,Y+14,TS,2,'#8E6E43');
+        px(X+2,Y+(y===0?4:8),5,5,paint[(x*3+y)%paint.length]); px(X+9,Y+(y===0?3:9),5,6,paint[(x*5+y+4)%paint.length]);
+        break;
+      case 'K': // 作品櫃收納（右牆）
+        px(X,Y,TS,TS,'#C8A877'); px(X,Y,2,TS,'#8E6E43'); px(X+2,Y+7,14,1,'#8E6E43');
+        px(X+4,Y+1,8,5,paint[(y*3)%paint.length]); px(X+5,Y+9,9,5,paint[(y*5+3)%paint.length]);
+        break;
+      case 'G': // 鼠鼠家
+        px(X,Y,TS,TS,'#E9DCC2'); px(X,Y,2,TS,'#8E6E43');
+        for(let i=3;i<TS;i+=3) px(X+i,Y,1,TS,'#BFB39C');
+        if(y===13) px(X,Y+14,TS,2,'#8E6E43');
+        if(y===9) px(X,Y,TS,2,'#8E6E43');
+        if(y===10){ px(X+4,Y+6,8,5,'#8A5A34'); px(X+5,Y+5,3,2,'#8A5A34'); px(X+6,Y+7,1,1,'#111'); px(X+9,Y+6,3,2,'#F3F0EA'); }
+        if(y===11){ px(X+4,Y+4,9,5,'#F3F0EA'); px(X+4,Y+4,3,3,'#D98B3A'); px(X+5,Y+5,1,1,'#111'); px(X+5,Y+11,8,3,'#C3D97A'); }
+        if(y===12){ px(X+4,Y+3,7,5,'#C98A4B'); px(X+5,Y+4,1,1,'#111'); px(X+9,Y+8,4,4,'#6B4B2E'); }
+        break;
+      case 'F': break; // 拍照區另外畫
+      case 'A': // 壓克力櫃（中間，直立）
+        px(X+1,Y,14,TS,'#D9BE8F'); px(X+1,Y,1,TS,'#AE8B55'); px(X+14,Y,1,TS,'#AE8B55');
+        if(y===4) px(X+1,Y,14,2,'#E8D3AA'); if(y===6) px(X+1,Y+14,14,2,'#AE8B55');
+        for(let i=0;i<3;i++) px(X+3+i*4,Y+3,3,4,paint[(y*3+i)%paint.length]);
+        for(let i=0;i<3;i++) px(X+3+i*4,Y+9,3,4,paint[(y*3+i+5)%paint.length]);
+        break;
+      case 'm': // 小材料台
+        px(X,Y+14,TS,2,'rgba(0,0,0,.12)');
+        px(X,Y+2,TS,10,'#DEC394'); px(X,Y+12,TS,2,'#B9965E');
+        if(x===5){ px(X+2,Y+4,4,6,'#2E86AB'); px(X+7,Y+4,4,6,'#E4572E'); px(X+2,Y+3,4,1,'#FFF'); px(X+7,Y+3,4,1,'#FFF'); }
+        else { px(X+2,Y+4,11,3,'#FFFFFF'); px(X+2,Y+7,11,3,'#F4F1EA'); }
+        break;
+      case 'Q': // 壓克力顏料櫃（牆面）
+        px(X,Y,TS,TS,'#D8BC8E');
+        if(y===0){ px(X,Y,TS,3,'#C4A271'); px(X+3,Y+4,10,3,'#B9B9B4'); px(X+6,Y+7,4,2,'#FFF3C4'); }
+        for(let r=0;r<2;r++){ px(X,Y+(y===0?11:6)+r*0,TS,1,'#A8854F'); }
+        for(let i=0;i<4;i++){ const yy=y===0?12:1; px(X+1+i*4,Y+yy-3+(y===0?0:3),3,4,paint[(x*4+i)%paint.length]); }
+        if(y===1){ for(let i=0;i<4;i++) px(X+1+i*4,Y+8,3,5,paint[(x*4+i+5)%paint.length]); px(X,Y+14,TS,2,'#A8854F'); }
+        break;
+      case 'P': // 油畫顏料牆：洞洞板掛顏料條
+        px(X,Y,TS,TS,'#D8BC8E');
+        if(y===0) px(X,Y,TS,3,'#C4A271');
+        for(let r=0;r<3;r++) for(let i=0;i<4;i++){ const ty=Y+(y===0?4:0)+r*4; if(ty+3<=Y+TS-(y===1?3:0)) px(X+2+i*3,ty,2,3,paint[(r*4+i+x+y)%paint.length]); }
+        if(y===1){ px(X,Y+13,TS,3,'#B9965E'); if(x%4===1){ px(X+4,Y+10,8,3,'#FFFFFF'); } }
+        break;
+      case 'X': // 倉庫門
+        px(X,Y,TS,TS,'#BE9A68');
+        if(y===0){ px(X,Y,TS,3,'#C4A271'); px(X+2,Y+3,12,13,'#7B2B2B'); }
+        else { px(X+2,Y,12,16,'#7B2B2B'); px(X+11,Y+2,2,2,'#E5C07B'); }
+        break;
+      case 'N': // 窗戶
+        px(X,Y,TS,TS,'#E8E2D6');
+        if(y===0){ px(X,Y,TS,3,'#C4A271'); px(X+1,Y+4,14,12,'#9CC7DD'); px(X+1,Y+4,14,1,'#7AA9C2'); }
+        else { px(X+1,Y,14,10,'#9CC7DD'); px(X+7,Y,1,10,'#E8E2D6'); px(X,Y+10,TS,2,'#C4A271'); px(X+3,Y+2,4,5,'#B9DCEB'); }
+        break;
+      case 'H': // 飲水機
+        px(X,Y,TS,TS,'#E8E2D6');
+        if(y===0){ px(X,Y,TS,3,'#C4A271'); px(X+5,Y+8,6,8,'#BFE3F7'); px(X+5,Y+8,6,2,'#5AA9E6'); }
+        else { px(X+3,Y,10,16,'#F3F3F0'); px(X+3,Y,10,2,'#D7D7D2'); px(X+5,Y+5,2,2,'#D33'); px(X+9,Y+5,2,2,'#36C'); px(X+5,Y+10,6,1,'#B9B9B4'); }
+        break;
+      case '#':
+        if(y===MH-1){ px(X,Y,TS,TS,'#6E5A44'); px(X,Y,TS,2,'#8C7458'); }
+        else { px(X,Y,TS,TS,'#BE9A68'); for(let i=0;i<TS;i+=3) px(X+i,Y,1,TS,'#A8854F'); }
+        break;
+      case 'L':
+        px(X+4,Y+9,8,6,'#8C6A4F'); px(X+2,Y+2,12,8,'#4E8F4A'); px(X+5,Y,6,5,'#6DB565'); px(X+1,Y+5,4,3,'#3E7A3B');
+        break;
+      case 'S': // 洗筆區（吧台後面靠牆）
+        px(X,Y,TS,TS,'#6E5A44');
+        px(X,Y,TS,11,'#A9B2BA'); px(X,Y,TS,2,'#C8D0D6');
+        if(x===10||x===13){ px(X+2,Y+3,12,6,'#6F7A83'); px(X+7,Y+1,2,3,'#D0D6DB'); }
+        else if(x%2===0){ px(X+4,Y+2,4,7,'#E9E2D0'); px(X+5,Y,1,4,'#C33'); px(X+6,Y-1,1,5,'#36C'); px(X+7,Y,1,4,'#2A2'); }
+        else { for(let i=0;i<3;i++) px(X+2+i*4,Y+4,3,5,paint[(x+i*3)%paint.length]); }
+        break;
+      case 'T': // 中間長桌
+        px(X,Y+14,TS,2,'rgba(0,0,0,.12)');
+        px(X,Y+2,TS,10,'#DEC394'); px(X,Y+12,TS,2,'#B9965E');
+        if(x===7||x===16) px(X+(x===7?1:13),Y+14,2,2,'#8C6A4F');
+        for(let i=0;i<3;i++) if(R()<0.6) px(X+(R()*13|0),Y+3+(R()*7|0),2+(R()*3|0),1+(R()*2|0),paint[R()*paint.length|0]);
+        if(R()<0.35){ px(X+3,Y+4,8,6,'#FFFFFF'); px(X+4,Y+5,6,4,paint[R()*8|0]); }
+        break;
+      case 'c':
+        px(X+3,Y+14,10,2,'rgba(0,0,0,.12)');
+        px(X+3,Y+4,10,9,'#8E857D'); px(X+3,Y+4,10,3,'#A39A91'); px(X+4,Y+13,1,3,'#5A524B'); px(X+11,Y+13,1,3,'#5A524B');
+        break;
+      case 'E': { // 畫架：學員坐在畫架前面、背對畫面，所以看得到畫布正面；畫布往上畫一點才不會被頭擋住
+        const sky=['#8FB8DE','#F2B880','#B9D6E8','#C9A6D9'][x%4], hill=['#5E9E5A','#C9653C','#3F7FA6','#7A9E4A'][x%4];
+        px(X+7,Y-4,2,TS+4,'#EDEBE6'); px(X+3,Y+2,1,14,'#EDEBE6'); px(X+12,Y+2,1,14,'#EDEBE6');
+        px(X+1,Y-9,14,12,'#FFFFFF'); px(X+2,Y-8,12,10,sky); px(X+2,Y-3,12,5,hill); px(X+2,Y-3,5,1,shadeC(hill,1.25)); px(X+10,Y-6,2,2,'#FFE9A8'); px(X+2,Y+1,12,1,shadeC(hill,.75));
+        px(X+1,Y+3,14,1,'#B9965E');
+        break; }
+      case 's': // 吧台高腳椅（藍綠）
+        px(X+4,Y+14,8,2,'rgba(0,0,0,.15)');
+        px(X+3,Y+5,10,7,'#2F5E66'); px(X+4,Y+6,8,3,'#3F7A84'); px(X+4,Y+3,8,3,'#2F5E66'); px(X+7,Y+12,2,4,'#222');
+        break;
+      case 'B': { // 黑色吧台：上面桌面＋正面
+        px(X,Y,TS,11,'#2A2B30'); px(X,Y+11,TS,5,'#1B1C20'); px(X,Y,TS,1,'#45474F');
+        for(let i=0;i<5;i++) px(X+(R()*15|0),Y+1+(R()*9|0),1,1,'#55575F');
+        if(R()<0.35) px(X+(R()*12|0),Y+2+(R()*7|0),3,2,paint[R()*paint.length|0]);
+        if(x===MAP[12].lastIndexOf('B')) px(X+TS-1,Y,1,TS,'#45474F');
+        break; }
+      case 'R': // 櫃台（吧台左端彎下去）
+        px(X,Y,TS,TS,'#2A2B30'); px(X+TS-1,Y,1,TS,'#45474F'); px(X,Y,1,TS,'#45474F');
+        if(y===13){ px(X+3,Y+4,10,7,'#FFFFFF'); px(X+4,Y+5,8,5,'#F7B2BD'); }
+        if(y===MH-1){ px(X,Y+11,TS,5,'#1B1C20'); }
+        break;
+      case 'D': // 作品展示架
+        px(X,Y,TS,TS,'#D4B07C');
+        for(let r=0;r<4;r++) for(let i=0;i<4;i++) px(X+1+i*4,Y+1+r*4,1,1,'#A9844F');
+        px(X+2,Y+2,6,5,paint[(y*3)%paint.length]); px(X+9,Y+6,5,6,paint[(y*5+2)%paint.length]); px(X+3,Y+10,5,4,paint[(y+7)%paint.length]);
+        break;
+      case 'M': // 材料台：上排顏料罐、下排畫布
+        px(X,Y,TS,TS,'#D9BE8F'); px(X,Y+13,TS,3,'#AE8B55'); px(X,Y,TS,1,'#E8D3AA'); for(let i=0;i<TS;i+=5) px(X+i,Y+1,1,12,'#CDB07D');
+        if(y===3){ for(let i=0;i<4;i++){ px(X+1+i*4,Y+3,3,7,paint[(x*4+i)%paint.length]); px(X+1+i*4,Y+2,3,1,'#FFFFFF'); } }
+        else { px(X+2,Y+2,12,3,'#FFFFFF'); px(X+2,Y+6,12,3,'#F4F1EA'); px(X+3,Y+10,4,2,'#8C6A4F'); }
+        break;
+      case 'Y':
+        px(X+6,Y+12,4,4,'#7A5233'); px(X+2,Y+7,12,6,'#2F7D3A'); px(X+4,Y+3,8,5,'#3C9447'); px(X+6,Y,4,4,'#47A853');
+        px(X+4,Y+9,2,2,'#E33'); px(X+10,Y+5,2,2,'#FC3'); px(X+7,Y,2,2,'#FC3');
+        break;
+      case 'O':
+        px(X,Y,TS,TS,'#C9C4BA'); px(X,Y,TS,1,'#A8A39A'); px(X+2,Y+4,12,8,'#8E9AA6');
+        break;
+    }
+  }
+  // 壓克力牆前的兩盞吊燈
+  [[1.8],[3.6]].forEach(([cx])=>{ const X=cx*TS; px(X,0,1,5,'#55585F'); px(X-4,5,9,3,'#C9CDD2'); px(X-5,8,11,1,'#9CA1A8'); g.fillStyle='rgba(255,226,160,.22)'; g.fillRect(X-6,9,13,10); });
+  // 拍照區：圓形背板＋補光燈
+  { const cx=3.5*TS, cy=4.6*TS; g.fillStyle='rgba(0,0,0,.10)'; g.beginPath(); g.ellipse(cx,cy+3,23,21,0,0,Math.PI*2); g.fill();
+    g.fillStyle='#F4E3DA'; g.beginPath(); g.arc(cx,cy,22,0,Math.PI*2); g.fill();
+    g.strokeStyle='#C99A86'; g.lineWidth=1.5; g.beginPath(); g.arc(cx,cy,21,0,Math.PI*2); g.stroke();
+    g.fillStyle='#E8B4A0'; g.beginPath(); g.arc(cx,cy-4,12,Math.PI,0); g.fill();
+    px(cx-20,cy-28,6,6,'#3A3F49'); px(cx-18,cy-22,2,6,'#55585F'); px(cx-17,cy+16,6,6,'#3A3F49'); px(cx-3,cy+22,6,4,'#8E857D'); }
+  // 牆腳陰影
+  px(TS,2*TS,(MW-2)*TS,2,'rgba(0,0,0,.10)');
+  px(4*TS,13*TS,12*TS,2,'rgba(0,0,0,.15)');
+  // 地點標籤
+  const label=(t,cx,cy)=>{ g.font='bold 6.5px "Noto Sans TC",sans-serif'; const w=g.measureText(t).width+5; g.fillStyle='rgba(20,24,32,.72)'; g.fillRect(cx*TS-w/2,cy*TS-5,w,9); g.fillStyle='#F3F1EA'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,cx*TS,cy*TS); };
+  Object.values(STATIONS).forEach(s=>label(s.name,s.label[0],s.label[1]));
+  // 其他地點不標字，畫面比較乾淨
+  BG = c;
+}
+
+/* ---------- 人物 ---------- */
+const HAIRS=['#2B2220','#4A3426','#1E1E24','#7A4E2D','#3A2F2A','#C9A36B'];
+const TOPS=['#E07A5F','#3D85C6','#81B29A','#F2CC8F','#9B5DE5','#EF476F','#06A77D','#F4A261'];
+function shadeC(hex,f){ const n=parseInt(hex.slice(1),16); const c=[n>>16,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*f)))); return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''); }
+function drawPerson(g,x,y,o){
+  // x,y = 腳底中心（邏輯像素）；先畫深色外框再填色，看起來比較像遊戲角色
+  const b = o.bob||0, R=[];
+  const p=(dx,dy,w,h,col,noLine)=>R.push([Math.round(x+dx),Math.round(y+dy+b),w,h,col,noLine]);
+  const skin='#F3CDA8', skinS='#DDA984', top=o.top, topS=shadeC(o.top,.78), hair=o.hair, hairH=shadeC(o.hair,1.45);
+  const style=o.style||(o.long?'long':'short');
+  if(!o.seated){
+    p(-4,-6,3,5,'#3B3F4A'); p(1,-6,3,5,'#3B3F4A');
+    if(o.step){ p(-4,-2,3,2,'#2A2D35'); p(1,-1,3,1,'#5A4636'); p(-4,0,3,1,'#5A4636',1); } else { p(-4,-1,3,1,'#5A4636'); p(1,-1,3,1,'#5A4636'); }
+  }
+  // 身體
+  p(-5,-14,10,9,top); p(3,-14,2,9,topS,1); p(-5,-6,10,1,topS,1);
+  if(o.apron){ p(-4,-13,8,8,o.apron,1); p(-3,-14,1,1,o.apron,1); p(2,-14,1,1,o.apron,1); p(-2,-10,4,2,shadeC(o.apron,1.3),1); }
+  // 手
+  p(-7,-13,2,6,top); p(-7,-7,2,2,skin);
+  if(o.seated){ p(5,-13,2,3,top); p(5,-10,3,2,top,1); p(7,-11,2,2,skin); p(8,-15,1,4,'#B07A45',1); p(8,-16,1,1,o.brush||'#2E86AB',1); }
+  else { p(5,-13,2,6,top); p(5,-7,2,2,skin); }
+  if(o.back){ // 背對：只看到後腦勺，手舉著筆往畫布
+    p(-5,-24,10,10,hair); p(-3,-25,4,1,hairH,1); p(-5,-15,10,1,skinS,1);
+    if(style==='long'){ p(-6,-20,12,10,hair); } if(style==='pony'){ p(-1,-16,3,6,hair); } if(style==='bun'){ p(-2,-28,5,3,hair); }
+    p(5,-15,2,3,skin,1);
+    g.fillStyle='#2A2230'; R.forEach(r=>{ if(!r[5]) g.fillRect(r[0]-1,r[1]-1,r[2]+2,r[3]+2); }); R.forEach(r=>{ g.fillStyle=r[4]; g.fillRect(r[0],r[1],r[2],r[3]); });
+    return;
+  }
+  // 頭
+  p(-5,-24,10,10,skin); p(-5,-15,10,1,skinS,1);
+  p(-3,-19,1,2,'#2A2220',1); p(2,-19,1,2,'#2A2220',1); p(-3,-19,1,1,'#5A4A48',1);
+  p(-4,-17,2,1,'#F2A7A0',1); p(3,-17,2,1,'#F2A7A0',1);
+  p(-1,-16,2,1, o.mood==='sad'?'#8A5A50':'#C25B4E',1);
+  if(o.mood==='sad'){ p(-3,-20,2,1,'#2A2220',1); p(2,-20,2,1,'#2A2220',1); }
+  // 頭髮
+  p(-6,-25,12,4,hair); p(-6,-22,2,4,hair); p(4,-22,2,3,hair); p(-4,-21,3,1,hair,1); p(-3,-25,4,1,hairH,1);
+  if(style==='long'){ p(-6,-19,2,9,hair); p(4,-19,2,9,hair); }
+  if(style==='pony'){ p(5,-21,3,7,hair); }
+  if(style==='bun'){ p(-2,-28,5,3,hair); }
+  // 外框
+  g.fillStyle='#2A2230';
+  R.forEach(r=>{ if(!r[5]) g.fillRect(r[0]-1,r[1]-1,r[2]+2,r[3]+2); });
+  R.forEach(r=>{ g.fillStyle=r[4]; g.fillRect(r[0],r[1],r[2],r[3]); });
+  // 腳下陰影
+  g.fillStyle='rgba(0,0,0,.18)';
+}
+function drawBubble(g,x,y,kind,urgent){
+  const w=12,h=10, X=Math.round(x-w/2), Y=Math.round(y-36);
+  g.fillStyle=urgent?'#E2483C':'#FFFFFF'; g.fillRect(X,Y,w,h); g.fillRect(X+4,Y+h,3,2);
+  g.fillStyle=urgent?'#FFFFFF':(kind==='…'?'#6B7280':'#E2483C');
+  g.font='bold 9px ui-monospace,Menlo,monospace'; g.textAlign='center'; g.textBaseline='middle';
+  g.fillText(kind,x,Y+h/2+0.5);
+}
+
+/* ---------- 尋路 ---------- */
+function bfs(sx,sy,goals){
+  const key=(x,y)=>y*MW+x, goal=new Set(goals.map(([x,y])=>key(x,y)));
+  if(goal.has(key(sx,sy))) return [];
+  const prev=new Map([[key(sx,sy),-1]]), q=[[sx,sy]];
+  while(q.length){
+    const [x,y]=q.shift();
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx=x+dx, ny=y+dy, k=key(nx,ny);
+      if(!walkable(nx,ny)||prev.has(k)) continue;
+      prev.set(k,key(x,y));
+      if(goal.has(k)){ const path=[]; let cur=k; while(cur!==key(sx,sy)){ path.unshift([cur%MW,(cur/MW)|0]); cur=prev.get(cur); } return path; }
+      q.push([nx,ny]);
+    }
+  }
+  return null;
+}
+const nbrs=(x,y)=>[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([a,b])=>walkable(a,b));
+
+/* ========= 一堂課 ========= */
+let S=null, cv=null, ctx2=null, raf=0, last=0, toastTimer=0;
+const app=document.getElementById('app');
+
+function newClass(){
+  const D=DAYS[DAY]; STAFF=D.staff; const N=D.easel+D.bar;
+  const names=shuffle(NAMES).slice(0,N), pk=Object.keys(PERSONAS), P={};
+  const R=Math.random;
+  const seats=shuffle(SEATS_EASEL).slice(0,D.easel).concat(shuffle(SEATS_BAR).slice(0,D.bar));
+  const students=names.map((n,i)=>{ P[n]=pick(pk); return {name:n, x:seats[i][0], y:seats[i][1], hair:pick(HAIRS), top:TOPS[i%TOPS.length], long:R()<0.5, style:pick(['short','long','bun','pony']), brush:pick(['#E4572E','#2E86AB','#29BF12','#F3A712','#A23B72']), bubble:null, visited:false, silent:false, mood:'ok', ph:R()*6, course: seats[i][1]===11 ? pick(BAR_COURSES) : 'canvas'}; });
+  // 開場的灌膠題需要一位有灌膠的吧台學員
+  if(!students.some(s=>RESIN_COURSES.includes(s.course))){ const b=students.find(s=>s.y===11); if(b) b.course=pick(RESIN_COURSES); }
+  // 6 個忙碌時段：3 個一般狀況＋3 個跟今天課程有關的題目（照 SOP）
+  const here=new Set(students.map(s=>s.course));
+  const cev=shuffle(COURSE_EV.filter(k=>here.has(EV[k].course) && !D.skip.includes(k))).slice(0,2).concat(shuffle(GENERAL_SOP_EV).slice(0,1));
+  const busy=shuffle(shuffle(BUSY).slice(0,D.busy-cev.length).concat(cev));
+  const sched=[];
+  const at=(t,fn)=>sched.push({t,fn});
+  at(3,()=>spawn('pour'));
+  (D.busy===5?[12,22,44,58,80]:[14,40,60,80]).forEach((t,i)=>{ if(busy[i]) at(t,()=>spawn(busy[i])); });
+  STAFF_EV[DAY].forEach(([t,id])=>at(t,()=>staffEvent(id)));
+  at(34,()=>spawn('ugly'));
+  at(26,()=>startSilent());
+  at(30,()=>{ S.mess={x:12,y:10,t0:S.min}; toast('地上好像掉了東西'); });
+  at(98,()=>prepCheck());
+  at(102,()=>spawn('g_nextday'));
+  at(106,()=>{ if(S.flags.lostCount && !S.flags.countNoted) autoDialog('lostcount', baseCtx()); });
+  at(112,()=>{ if(S.flags.blame) autoDialog('twoteach', Object.assign(baseCtx(), {B:S.blameWho||pick(S.students).name})); });
+  sched.sort((a,b)=>a.t-b.t);
+  return {day:DAY, N, students, P, flags:{}, sched, min:0, mode:'map', me:{x:8,y:13,fx:8,fy:13,path:[],target:null,step:0},
+    pal:{x:13,y:13,fx:13,fy:13,path:[],job:null}, dims:{stu:0,team:0,time:0,eye:0,face:0}, tags:{}, passive:0,
+    log:[], trail:[], trailT:0, task:null, mess:null, prepped:false, done:{}, queue:[], blameWho:null, ended:false};
+}
+function baseCtx(extra){
+  const others=shuffle(S.students);
+  return Object.assign({A:others[0].name,B:others[1].name,C:others[2].name,P:S.P,prep:S.prepped,near:Math.random()<0.5,flags:S.flags}, extra||{});
+}
+function studentGoals(s){ const g=nbrs(s.x,s.y); if(s.y===11) g.push([s.x,13]); return g; }
+function studentBy(name){ return S.students.find(s=>s.name===name); }
+function freeStudent(course){ const cs=course?[].concat(course):null; const f=S.students.filter(s=>!s.bubble && !s.silent && (!cs || cs.includes(s.course))); return f.length?pick(f):null; }
+
+function spawn(id, ctxIn){
+  if(S.done[id]) return;
+  const ev=EV[id];
+  const role=ev.bubble||ev.who||'A';
+  let c=ctxIn;
+  if(!c){
+    const s=freeStudent(ev.course||ev.courses); if(!s) return;
+    const others=shuffle(S.students.filter(x=>x!==s));
+    const roles=[role, ...['A','B','C'].filter(r=>r!==role)];
+    const asg={}; roles.forEach((r,i)=>asg[r]=(i===0?s:others[i-1]).name);
+    c=baseCtx(asg);
+  }
+  const s=studentBy(c[role]); if(!s) return;
+  if(s.bubble){ const alt=freeStudent(); if(!alt) return; c[role]=alt.name; return spawn(id,c); }
+  S.done[id]=true;
+  s.bubble={id, c, t0:S.min, kind: ev.kind==='open'?'?':'!'};
+}
+function staffEvent(id){
+  if(S.done[id]) return;
+  const ev=EV[id], bars=shuffle(S.students.filter(x=>x.y===11));
+  const a = ev.bar ? (bars.find(x=>!x.bubble)||bars[0]) : (freeStudent(ev.pickA)||freeStudent()); if(!a) return;
+  const o=shuffle(S.students.filter(x=>x!==a && !x.bubble)), all=shuffle(S.students.filter(x=>x!==a));
+  const B = ev.bar ? (bars.find(x=>x!==a)||all[0]) : (o[0]||all[0]);
+  const C = o.find(x=>x!==B) || all.find(x=>x!==B) || B;
+  autoDialog(id, baseCtx({A:a.name, B:B.name, C:C.name, AC:courseName(a)}), S.mode==='task');
+}
+function startSilent(){
+  const s=freeStudent(); if(!s) return;
+  s.silent=true; s.silentT=S.min; s.mood='sad';
+}
+function prepCheck(){
+  if(S.prepped){ addAct('下一堂準備', '你提早把下一堂的材料備好了', true, null, '下一堂的學員：一進來就能開始。'); return; }
+  autoDialog('prep20', baseCtx());
+}
+function addAct(title, you, good, tag, os, rules){
+  if(tag){ S.tags[tag]=(S.tags[tag]||0)+1; if(tag==='passive') S.passive++; }
+  S.log.push({kind:'act', time:S.min, title, scene:'', you, good, mid:!good&&!tag, tag, rules:rules||['E1'], os, osWho:null, alt:null});
+}
+
+/* ---------- 迴圈 ---------- */
+function loop(ts){
+  const dt=Math.min(0.05,(ts-(last||ts))/1000); last=ts;
+  if(S && !S.ended){
+    if(S.mode==='map' || S.mode==='task'){
+      const rate = S.mode==='task'?RATE_TASK:RATE_MAP;
+      S.min += dt*rate;
+      while(S.sched.length && S.sched[0].t<=S.min){ const e=S.sched.shift(); e.fn(); if(S.mode!=='map'&&S.mode!=='task') break; }
+      if(S.mode==='task') tickTask(dt*rate);
+      moveActor(S.me, dt, true); moveActor(S.pal, dt, false);
+      palBrain();
+      senseNearby();
+      if(S.min>=120) endClass();
+    }
+    render();
+    updateHud();
+  }
+  raf=requestAnimationFrame(loop);
+}
+function moveActor(a, dt, isMe){
+  if(!a.path.length){ a.moving=false; return; }
+  a.moving=true;
+  let budget=SPEED*dt;
+  while(budget>0 && a.path.length){
+    const [tx,ty]=a.path[0], dx=tx-a.fx, dy=ty-a.fy, d=Math.hypot(dx,dy);
+    if(d<=budget){ a.fx=tx; a.fy=ty; a.x=tx; a.y=ty; a.path.shift(); budget-=d; if(a.path.length===0 && isMe) arrive(); if(a.path.length===0 && !isMe) palArrive(); }
+    else { a.fx+=dx/d*budget; a.fy+=dy/d*budget; budget=0; }
+  }
+  a.step=(a.step||0)+dt*8;
+  if(isMe){ S.trailT+=dt; if(S.trailT>0.15){ S.trailT=0; S.trail.push([a.fx,a.fy]); } }
+}
+function senseNearby(){
+  const m=S.me;
+  S.students.forEach(s=>{
+    const d=Math.hypot(s.x-m.fx,s.y-m.fy);
+    if(d<=1.6 || (s.y===11 && Math.abs(m.fy-13)<0.3 && Math.abs(m.fx-s.x)<1.2)) s.visited=true;
+    if(s.silent && d<=2.2 && !s.bubble){
+      s.silent=false; s.bubble={id:'silent', c:baseCtx({C:s.name}), t0:s.silentT, kind:'…', found:S.min};
+      S.flags.patrol=true; toast(`你注意到${s.name}好一陣子沒動筆了`);
+    }
+  });
+}
+
+/* ---------- 點地圖 ---------- */
+function onTap(ev){
+  if(!S || S.ended) return;
+  if(S.mode!=='map' && S.mode!=='task') return;
+  const r=cv.getBoundingClientRect();
+  const cam=S.cam||{rx:0,ry:0};
+  const lx=(ev.clientX-r.left)/r.width*VW*TS+cam.rx*TS, ly=(ev.clientY-r.top)/r.height*VH*TS+cam.ry*TS;
+  const tx=Math.floor(lx/TS), ty=Math.floor(ly/TS);
+  if(S.mode==='task') stopTask(true);
+  // 學員（點到人或人旁邊）
+  let best=null, bd=9;
+  S.students.forEach(s=>{ const d=Math.hypot(s.x+0.5-lx/TS, s.y+0.2-ly/TS); const w=s.bubble?1.4:0.9; if(d<w && d<bd){ bd=d; best=s; } });
+  if(best){ return goTo(studentGoals(best), {type:'student', s:best}); }
+  if(S.mess && Math.hypot(S.mess.x+0.5-lx/TS,S.mess.y+0.5-ly/TS)<1){ return goTo([[S.mess.x,S.mess.y]], {type:'mess'}); }
+  const ch=tile(tx,ty);
+  if(STATIONS[ch]) return goTo(STATIONS[ch].stand, {type:'station', st:STATIONS[ch]});
+  if(walkable(tx,ty)) return goTo([[tx,ty]], null);
+  const n=nbrs(tx,ty); if(n.length) goTo(n,null);
+}
+function goTo(goals, target){
+  const m=S.me, path=bfs(m.x,m.y,goals);
+  if(path===null){ toast('走不過去'); return; }
+  m.target=target; m.path=path;
+  if(path.length===0) arrive();
+}
+function arrive(){
+  const t=S.me.target; S.me.target=null; if(!t) return;
+  if(t.type==='student'){
+    const s=t.s;
+    if(s.bubble) return openBubble(s);
+    s.visited=true; toast(pick([`${s.name}朝你笑了一下`,`${s.name}畫得很專心`,`你看了一下${s.name}的畫`]));
+  } else if(t.type==='mess'){
+    const wait=S.min-S.mess.t0; S.mess=null;
+    addAct('地上的顏料蓋', '順手撿起來', wait<20, wait<20?null:'order', wait<20?'學員：教室一直都很舒服。':`學員：剛剛差點踩到（掉了 ${Math.round(wait)} 分鐘才被撿）。`);
+    toast('撿起來了');
+  } else if(t.type==='station') openStation(t.st);
+}
+
+/* ---------- 空檔工作站 ---------- */
+const TASKS = {
+  prep:{name:'備下一堂的材料', mins:8, done:()=>{ S.prepped=true; }},
+  wash:{name:'洗筆、整理洗筆區', mins:6, done:()=>{}},
+  count:{name:'盤點壓克力顏料', mins:10, done:()=>{}},
+  rest:{name:'坐下來滑一下手機', mins:6, done:()=>{}},
+  water:{name:'喝口水就回去', mins:1, done:()=>{}}
+};
+function openStation(st){
+  const list = st.key==='rest' ? ['water','rest'] : [st.key];
+  showPanel(`<p class="who">${esc(st.name)}</p>
+    <p class="scene">${st.key==='prep'?'下一堂 16:30 是 6 個人的油畫棒課。':st.key==='count'?'壓克力櫃的顏料該盤點了。':st.key==='wash'?'洗筆區堆了一些筆和調色盤。':'有點累了。'}</p>
+    <div class="opts">${list.map(k=>`<button class="opt" data-k="${k}">${esc(TASKS[k].name)}（約 ${TASKS[k].mins} 分鐘）</button>`).join('')}
+    <button class="opt" data-k="">先不用，離開</button></div>`);
+  S.mode='sheet';
+  panel().querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ hidePanel(); S.mode='map'; if(b.dataset.k) startTask(b.dataset.k); });
+}
+function startTask(k){
+  const T=TASKS[k], waiting=S.students.filter(s=>s.bubble && s.bubble.kind!=='…').length;
+  S.task={k, left:T.mins, total:T.mins, waiting, interruptAt: k==='count'? T.mins-3 : -1};
+  S.mode='task';
+  showPanel(`<p class="who">${esc(T.name)}</p><div class="bar2"><i id="tbar"></i></div><p class="react">點地圖任何地方可以中斷</p>`);
+}
+function tickTask(dm){
+  const t=S.task; t.left-=dm;
+  const bar=document.getElementById('tbar'); if(bar) bar.style.width=Math.min(100,(1-t.left/t.total)*100)+'%';
+  if(t.interruptAt>=0 && t.left<=t.interruptAt){ t.interruptAt=-1; S.task.paused=true; S.mode='dialog'; hidePanel();
+    const c=baseCtx(); autoDialog('inventory', c, true); return; }
+  if(t.left<=0) finishTask();
+}
+function finishTask(){
+  const t=S.task; S.task=null; S.mode='map'; hidePanel();
+  TASKS[t.k].done();
+  logTask(t, true);
+}
+function stopTask(byTap){
+  const t=S.task; if(!t) return; S.task=null; S.mode='map'; hidePanel();
+  logTask(t,false);
+}
+function logTask(t, finished){
+  const T=TASKS[t.k];
+  if(t.k==='rest'){ addAct('空檔', '坐下來滑手機', false, 'passive', '學員：老師在忙手機，我問問題會不會打擾他？', ['E1','R3']); return; }
+  if(t.k==='water'){ return; }
+  if(t.waiting>0) addAct('空檔', `有 ${t.waiting} 位學員在等你時，先去${T.name}`, false, 'order', '等你的學員：老師先去忙別的了。');
+  else addAct('空檔', finished?`沒人叫你時，先去${T.name}`:`${T.name}做到一半先離開`, t.k==='prep'||finished, null, t.k==='prep'?'下一堂開始時不用手忙腳亂。':null);
+}
+
+/* ---------- 搭班老師 ---------- */
+function palBrain(){
+  const p=S.pal;
+  if(!p.job) return;
+  if(p.job.type==='help' && !p.path.length && p.job.stage==='at' && S.min>=p.job.until){
+    p.job.stage='back'; p.path=bfs(p.x,p.y,nbrs(S.me.x,S.me.y).concat([[S.me.x,S.me.y]]))||[];
+  }
+  if(p.job.type==='help' && p.job.stage==='back' && !p.path.length){
+    if(Math.hypot(p.fx-S.me.fx,p.fy-S.me.fy)<=1.6 && S.mode==='map'){
+      const c=p.job.c; p.job=null; autoDialog('thanks', c);
+    } else if(S.mode==='map' && !S.me.path.length){ p.path=bfs(p.x,p.y,nbrs(S.me.x,S.me.y))||[]; }
+  }
+  if(!p.job && !p.path.length && S.mode==='map' && Math.random()<0.002){ p.path=bfs(p.x,p.y,[[7+((Math.random()*10)|0),13]])||[]; }
+}
+function palArrive(){
+  const p=S.pal;
+  if(p.job && p.job.type==='help' && p.job.stage==='go'){ p.job.stage='at'; p.job.until=S.min+8; }
+}
+function palGoHelp(c){
+  const s=studentBy(c.B); if(!s) return;
+  S.pal.job={type:'help', stage:'go', c};
+  S.pal.path=bfs(S.pal.x,S.pal.y,nbrs(s.x,s.y))||[];
+}
+
+/* ---------- 對話 ---------- */
+const panel=()=>document.getElementById('panel');
+function showPanel(html){ const p=panel(); p.innerHTML=html; p.hidden=false; document.getElementById('stage').classList.add('shade'); if(S&&S.mode==='dialog'){ app.classList.add('talk'); window.scrollTo(0,0); } drawFaces(); }
+function hidePanel(){ if(S) S.focus=null; const p=panel(); p.hidden=true; p.innerHTML=''; document.getElementById('stage').classList.remove('shade'); app.classList.remove('talk'); }
+function toast(t){ const el=document.getElementById('toast'); if(!el) return; el.textContent=t; el.classList.add('on'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('on'),1800); }
+
+function openBubble(s){
+  const b=s.bubble; s.bubble=null; s.mood='ok';
+  const waited=S.min-b.t0;
+  let note='';
+  if(b.id==='silent'){ const found=b.found-b.t0; note=found>20?`（他停筆 ${Math.round(found)} 分鐘你才發現）`:''; if(found>20) S.dims.eye-=1; }
+  else if(waited>10){ S.dims.stu-=1; note=`（他等了 ${Math.round(waited)} 分鐘）`; }
+  runEvent(b.id, b.c, note);
+}
+function autoDialog(id, c, fromTask){ if(S.done[id] && id!=='inventory') return; S.done[id]=true; runEvent(id, c, '', fromTask); }
+
+function runEvent(id, c, note, fromTask){
+  const ev=EV[id];
+  S.mode='dialog';
+  if(ev.kind==='open') return runOpen(id, ev, c, note);
+  const opts=buildOpts(ev,c);
+  const role=ev.bubble||ev.who; const who = ev.staff ? (ev.staff==='pal'?'搭班老師':ev.staff) : role ? c[role] : (id==='thanks'?'搭班老師':'');
+  const sceneT=nmT(ev.scene(c));
+  showPanel(`${faceHeader(who, ev.title)}
+    <p class="scene">${esc(sceneT)}</p>${cueLine(ev,c)}
+    <div class="timer" id="tm"><i id="tmi"></i></div>
+    <div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}"><b class="k">${'ABCDE'[i]}</b><span>${esc(o.text)}</span></button>`).join('')}</div>
+    <p class="react" id="react" aria-live="polite"></p>`);
+  const nChars=(sceneT+opts.map(o=>o.text).join('')).length, LIM=Math.max(20,Math.round(nChars/4)+6);
+  let left=LIM*10, done=false;
+  const bar=document.getElementById('tmi'), tm=document.getElementById('tm');
+  const finish=(o,btn)=>{
+    if(done) return; done=true; clearInterval(S.timer);
+    panel().querySelectorAll('.opt').forEach(b=>b.disabled=true);
+    if(btn) btn.classList.add('picked');
+    const chosen = o || {text:'（你愣住了，什麼都沒做）', fx:{stu:-1,time:-1}, tag:'freeze', rules:['R5'], os:'大家在等你決定。', osWho:'教室', react:'時間到了，你還沒決定。'};
+    applyChoice2(id, ev, c, chosen, note);
+    document.getElementById('react').textContent=chosen.react||'';
+    setTimeout(()=>{ hidePanel(); afterEvent(id, ev, c, chosen, fromTask); },1400);
+  };
+  S.timer=setInterval(()=>{ left--; bar.style.width=(left/(LIM*10)*100)+'%'; if(left<=LIM*3) tm.classList.add('low'); if(left<=0) finish(null,null); },100);
+  panel().querySelectorAll('.opt').forEach(b=>b.onclick=()=>finish(opts[+b.dataset.i],b));
+  panel().scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function cueLine(ev,c){
+  if(!ev.who || ev.staff) return '';
+  const name=c[ev.who], p=PERSONAS[c.P[name]];
+  return p?`<p class="cue">你注意到：<b>${esc(name)}${esc(p.cue)}</b></p>`:'';
+}
+function buildOpts(ev,c){
+  const pk = ev.who ? c.P[c[ev.who]] : null;
+  return shuffle(ev.opts(c).map(o=>{ const m=Object.assign({}, o, (o.p&&pk&&o.p[pk])||{}); m.text=nmT(pick(m.say)); m.react=nmT(m.react); m.os=nmT(m.os); if(m.osWho==='同事') m.osWho=palName(); return m; }));
+}
+function applyChoice2(id, ev, c, o, note){
+  Object.entries(o.fx||{}).forEach(([k,v])=>S.dims[k]+=v);
+  if(o.tag){ S.tags[o.tag]=(S.tags[o.tag]||0)+1; if(o.tag==='passive') S.passive++; }
+  if(o.set){ S.flags[o.set]=true; if(o.set==='blame' && !S.blameWho) S.blameWho = ev.who ? c[ev.who] : c.B; }
+  if(id==='inventory' && o.good) S.flags.countNoted=true;
+  const alts=ev.opts(c).filter(x=>x.good).flatMap(x=>x.say).map(nmT).filter(t=>t!==o.text);
+  S.log.push({kind:ev.kind, time:S.min, title:nmT(ev.title), scene:nmT(ev.scene(c))+(note?' '+note:''), you:o.text,
+    good:!!o.good && !note, mid:!!o.mid || (!o.good && !o.tag) || (!!o.good && !!note), tag:o.tag, rules:o.rules||[], os:o.os, osWho:o.osWho, alt:alts.length?pick(alts):null});
+  S.min += Math.round(ev.mins*0.5);
+}
+function afterEvent(id, ev, c, o, fromTask){
+  S.mode='map';
+  if(o.set==='colHelped') palGoHelp(c);
+  if(id==='thanks'){ const s=studentBy(c.B); if(s && !s.bubble && !S.done.bgnot){ S.done.bgnot=true; s.bubble={id:'bgnot', c, t0:S.min, kind:'!'}; } }
+  if(o.set==='faceBad' || (S.passive>=2 && !S.done.ignore)){ const t=S.min+10; S.sched.push({t, fn:()=>spawn('ignore')}); S.sched.sort((a,b)=>a.t-b.t); }
+  if(fromTask && S.task){ // 盤點中被叫：老師過去了，盤點中斷
+    const t=S.task; S.task=null; logTask(t,false);
+  }
+}
+function runOpen(id, ev, c, note){
+  showPanel(`${faceHeader(ev.who?c[ev.who]:'', ev.title)}<p class="voice">${esc(nmT(ev.line(c)))}</p>${cueLine(ev,c)}
+    <label class="who" for="ans">你會怎麼回？照你平常會講的話寫</label>
+    <textarea id="ans" placeholder="可以按鍵盤上的麥克風，用說的"></textarea>
+    <button class="btn" id="send">說完了</button>`);
+  panel().scrollIntoView({block:'nearest',behavior:'smooth'});
+  document.getElementById('send').onclick=()=>{
+    const answer=document.getElementById('ans').value.trim();
+    const finishOpen=(checked, ai)=>{
+      const n=checked.filter(Boolean).length, ratio=n/ev.check.length;
+      S.dims.stu += ratio>=0.75?2:ratio>=0.5?0:-1;
+      if(ai && ai.tone==='冷') S.dims.face-=1;
+      S.log.push({kind:'open', time:S.min, title:ev.title, scene:nmT(ev.line(c))+(note?' '+note:''), you:answer||'（沒有回答）', good:ratio>=0.75&&!note, mid:ratio>=0.5&&ratio<0.75, rules:ev.rules, open:true, ai:!!ai,
+        checks:ev.check.map((t,i)=>({t,ok:!!checked[i]})), alt:(ai&&ai.say)||pick(ev.examples), os:ai&&ai.os?`${c[ev.who]}：${ai.os}`:null, aiGood:ai&&ai.good, aiBetter:ai&&ai.better});
+      S.min += Math.round(ev.mins*0.5);
+      hidePanel(); S.mode='map';
+    };
+    const selfCheck=()=>{
+      showPanel(`<p class="who">你剛剛說</p><p class="voice">${esc(answer||'（沒有回答）')}</p>
+        <p class="who">對照一下，你剛剛有做到哪些？老實勾就好</p>
+        <div class="checks">${ev.check.map((t,i)=>`<label class="check"><input type="checkbox" id="ck${i}"><span>${esc(t)}</span></label>`).join('')}</div>
+        <button class="btn" id="ok">勾好了</button>`);
+      document.getElementById('ok').onclick=()=>{
+        const checked=ev.check.map((_,i)=>document.getElementById('ck'+i).checked);
+        showPanel(`<p class="who">別的老師可能會這樣說</p><div class="examples">${shuffle(ev.examples).slice(0,2).map(t=>`<p>${esc(t)}</p>`).join('')}</div>
+          <p class="react">不用背。哪一句換成你的口氣，你也說得出來？</p><button class="btn" id="nx">回去上課</button>`);
+        document.getElementById('nx').onclick=()=>finishOpen(checked, null);
+      };
+    };
+    if(!answer) return selfCheck();
+    aiGrade(ev, c, answer).then(ai=>{
+      if(!ai) return selfCheck();
+      const checked=ev.check.map((_,i)=>!!(ai.checks||[])[i]);
+      showPanel(`<p class="who">你剛剛說</p><p class="voice">${esc(answer)}</p>
+        <div class="checks ai">${ev.check.map((t,i)=>`<p class="check ${checked[i]?'yes':'no'}"><b>${checked[i]?'✓':'・'}</b><span>${esc(t)}</span></p>`).join('')}</div>
+        ${ai.good?`<p class="react">做得好：${esc(ai.good)}</p>`:''}
+        ${ai.better?`<p class="react">可以更好：${esc(ai.better)}</p>`:''}
+        ${ai.say?`<div class="examples"><p>${esc(ai.say)}</p></div>`:''}
+        <button class="btn" id="nx">回去上課</button>`);
+      document.getElementById('nx').onclick=()=>finishOpen(checked, ai);
+    });
+  };
+}
+
+/* ---------- AI 評分（用看的人自己的 Claude；不能用就改自我檢查） ---------- */
+let sampleP=null;
+function getSample(){ if(!sampleP) sampleP=(window.claude&&window.claude.use)?window.claude.use('sample').catch(()=>null):Promise.resolve(null); return sampleP; }
+async function aiGrade(ev, c, answer){
+  const sample=await getSample(); if(!sample) return null;
+  const s=studentBy(c[ev.who]), per=PERSONAS[c.P[c[ev.who]]];
+  const course=s&&COURSES[s.course];
+  const rules=Object.entries(RULES).filter(([k])=>k[0]==='R'||k[0]==='S').map(([k,v])=>k+'：'+v).join('\n');
+  const prompt=`你是台中一間成人藝術工作室的老闆「阿嗣」，在幫新老師做值班練習評分。阿嗣很在意老師怎麼跟學員說話：先接住感受、具體、給下一步、不說教、不讓學員覺得老師之間有對錯。
+
+【畫室守則】
+${rules}
+
+【情境】${nmT(ev.line(c))}
+學員：${c[ev.who]}${per?'（'+per.n+'，'+per.cue+'）':''}${course?'，上的課：'+course.name+'（重點：'+course.tip+'）':''}
+
+【這題要看的地方】
+${ev.check.map((t,i)=>(i+1)+'. '+t).join('\n')}
+
+【老師的回答】（用手機打字或語音輸入，可能有錯字，看意思就好）
+${answer}
+
+請判斷老師的回答有沒有做到每一點，要嚴格：沒說到就是沒做到，不要往好處猜。
+只回 JSON，格式：
+{"checks":[true,false,...（跟要看的地方一樣多）],"tone":"暖"|"普通"|"冷","good":"做得好的一個地方，20字內，沒有就空字串","better":"最該改的一個地方，25字內","say":"照老師原本的意思改成更好的說法，口語、像在教室裡講的話，40字內，用「」包起來","os":"學員聽完心裡想的話，20字內"}`;
+  showPanel(`<p class="who">你剛剛說</p><p class="voice">${esc(answer)}</p><p class="react" id="aiwait">阿嗣在聽你剛剛怎麼說……</p>`);
+  try{
+    const r=await sample.json(prompt, {modelTier:'default', effort:'low'});
+    if(!r || !Array.isArray(r.checks)) return null;
+    return r;
+  }catch(e){ return null; }
+}
+
+/* ---------- 畫面 ---------- */
+function render(){
+  const g=ctx2; g.setTransform(1,0,0,1,0,0); g.imageSmoothingEnabled=false;
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)), f=S.focus;
+  let tx=(f?f.x:S.me.fx)+0.5-VW/2, ty;
+  tx = VW>=MW ? (MW-VW)/2 : cl(tx,0,MW-VW);
+  if(f){ ty=cl(f.y-VH*0.30, Math.min(0,(MH-VH)/2), Math.max(MH-VH,0)+VH*0.5); }
+  else ty = VH>=MH ? (MH-VH)/2 : cl(S.me.fy-VH*0.45,0,MH-VH);
+  if(!S.cam) S.cam={x:tx,y:ty}; S.cam.x+=(tx-S.cam.x)*0.12; S.cam.y+=(ty-S.cam.y)*0.12;
+  const cx=Math.round(S.cam.x*TS*K)/K/TS, cy=Math.round(S.cam.y*TS*K)/K/TS; S.cam.rx=cx; S.cam.ry=cy;
+  g.fillStyle='#22262E'; g.fillRect(0,0,cv.width,cv.height);
+  const ox=Math.round(-cx*TS*K), oy=Math.round(-cy*TS*K);
+  g.drawImage(BG,ox,oy);
+  g.setTransform(K,0,0,K,ox,oy);
+  if(S.mess){ g.fillStyle='#FFFFFF'; g.fillRect(S.mess.x*TS+5,S.mess.y*TS+8,4,3); g.fillStyle='#E4572E'; g.fillRect(S.mess.x*TS+10,S.mess.y*TS+6,3,3); g.fillStyle='#F3F1EA'; g.fillRect(S.mess.x*TS+3,S.mess.y*TS+11,6,2); }
+  if(S.me.path.length){ const [gx,gy]=S.me.path[S.me.path.length-1]; g.strokeStyle='rgba(44,71,191,.8)'; g.lineWidth=1; g.strokeRect(gx*TS+3.5,gy*TS+3.5,9,9); }
+  const actors=[];
+  S.students.forEach(s=>actors.push({y:s.y+0.6, draw:()=>{
+    const bob = Math.sin(performance.now()/500+s.ph)>0.6?-1:0;
+    drawPerson(g, s.x*TS+8, s.y*TS+13, {seated:true, back:s.y!==11, top:s.top, hair:s.hair, long:s.long, style:s.style, brush:s.brush, bob, mood:s.mood});
+    if(s.bubble){ const w=S.min-s.bubble.t0; drawBubble(g, s.x*TS+8, s.y*TS+16, s.bubble.kind, s.bubble.kind!=='…' && w>10); }
+  }}));
+  const me=S.me, pal=S.pal;
+  actors.push({y:me.fy+0.9, draw:()=>{ drawPerson(g, me.fx*TS+8, me.fy*TS+15, {top:'#F4F1EA', apron:'#2C3340', hair:'#2B2220', style:'short', bob: me.moving&&Math.sin(me.step*Math.PI)>0?-1:0, step:me.moving&&Math.sin(me.step*Math.PI)>0});
+    g.fillStyle='#2C47BF'; g.fillRect(Math.round(me.fx*TS+5),Math.round(me.fy*TS-17),6,3); }});
+  STAFF.forEach(p=>actors.push({y:p.y+0.9, draw:()=>{ drawPerson(g, p.x*TS+8, p.y*TS+15, {top:p.top, hair:p.hair, style:p.style}); if(p.lanyard){ g.fillStyle='#2C47BF'; g.fillRect(p.x*TS+7,p.y*TS+3,2,4); } }}));
+  const PL=DAYS[S.day].pal; actors.push({y:pal.fy+0.9, draw:()=>drawPerson(g, pal.fx*TS+8, pal.fy*TS+15, {top:PL.top, apron:PL.apron, hair:PL.hair, style:PL.style, bob: pal.moving&&Math.sin(pal.step*Math.PI)>0?-1:0})});
+  actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
+  drawLamps(g);
+  drawNameTags(g);
+  drawEdgeArrows(g);
+  if(S.mode==='task' && S.task){ const p=1-S.task.left/S.task.total; g.fillStyle='#20252E'; g.fillRect(me.fx*TS-2,me.fy*TS-14,20,4); g.fillStyle='#6CC79A'; g.fillRect(me.fx*TS-1,me.fy*TS-13,18*p,2); }
+}
+function drawNameTags(g){
+  const tag=(x,y,t)=>{ g.font='5px sans-serif'; const w=g.measureText(t).width+3; g.fillStyle='rgba(32,37,46,.72)'; g.fillRect(Math.round(x-w/2),Math.round(y),Math.ceil(w),7); g.fillStyle='#FFFFFF'; g.textAlign='center'; g.textBaseline='top'; g.fillText(t,x,y+1); g.textAlign='left'; };
+  STAFF.forEach(p=>tag(p.x*TS+8, p.y*TS+15, p.name));
+  tag(S.pal.fx*TS+8, S.pal.fy*TS+15, palName());
+}
+function drawLamps(g){
+  const t=performance.now()/1000;
+  [[10.5,4.9],[13.5,4.9]].forEach(([cx,cy],k)=>{
+    const X=cx*TS, Y=cy*TS;
+    g.fillStyle='rgba(255,214,140,.10)'; g.beginPath(); g.ellipse(X,Y+14,30,14,0,0,Math.PI*2); g.fill();
+    g.fillStyle='#B8924A'; g.fillRect(X-1,Y-26,1,22); g.fillRect(X-12,Y-5,24,1); g.fillRect(X-7,Y-9,14,1);
+    [[-12,-6],[12,-6],[-7,-10],[7,-10],[0,-4],[-4,-2],[5,-1]].forEach(([dx,dy],i)=>{
+      const fl=0.85+0.15*Math.sin(t*2+i+k);
+      g.fillStyle=`rgba(255,225,160,${0.35*fl})`; g.fillRect(X+dx-3,Y+dy-3,6,6);
+      g.fillStyle='#FFF1C9'; g.fillRect(X+dx-1,Y+dy-1,3,3);
+    });
+  });
+}
+function seatName(s){ if(s.y===11) return '吧台'; if(s.y===4) return '上排畫架'; if(s.x===6) return '材料台旁'; return '下排畫架'; }
+function courseName(s){ return (COURSES[s.course]||{}).name||''; }
+function faceHeader(name, title){
+  const s=name&&studentBy(name), isPal=name==='搭班老師', st=!s&&STAFF.find(p=>p.name===name);
+  if(S) S.focus = s ? {x:s.x,y:s.y} : isPal ? {x:S.pal.fx,y:S.pal.fy} : st ? {x:st.x,y:st.y} : null;
+  if(st) return `<div class="face-row"><canvas class="face" width="96" height="108" data-n="${esc(name)}"></canvas>
+    <div><p class="nm">${esc(name)}</p><p class="where">${esc(st.role+'・'+nmT(title||''))}</p></div></div>`;
+  if(!s && !isPal) return `<p class="who">${esc(nmT(title||name||''))}</p>`;
+  return `<div class="face-row"><canvas class="face" width="96" height="108" data-n="${esc(name)}"></canvas>
+    <div><p class="nm">${esc(isPal?palName():name)}</p><p class="where">${s?esc(seatName(s))+'・'+esc(courseName(s)):esc(DAYS[S.day].pal.role+'・'+nmT(title||''))}</p></div></div>`;
+}
+function drawFaces(){
+  document.querySelectorAll('canvas.face').forEach(c=>{
+    const g=c.getContext('2d'); g.imageSmoothingEnabled=false; g.clearRect(0,0,c.width,c.height);
+    g.setTransform(4,0,0,4,0,0);
+    const n=c.dataset.n, s=studentBy(n);
+    const st=!s&&STAFF.find(p=>p.name===n), PL=st||DAYS[S.day].pal; const o = s ? {seated:false, top:s.top, hair:s.hair, long:s.long, style:s.style, mood:s.mood} : {top:PL.top, apron:PL.apron, hair:PL.hair, style:PL.style};
+    if(st&&st.lanyard){ drawPerson(g, 12, 30, o); g.fillStyle='#2C47BF'; g.fillRect(11,18,2,4); return; }
+    drawPerson(g, 12, 30, o);
+  });
+}
+function drawEdgeArrows(g){
+  const cx=S.cam.rx, cy=S.cam.ry, used=[];
+  g.save(); g.setTransform(K,0,0,K,0,0);
+  S.students.forEach(s=>{
+    if(!s.bubble || s.bubble.kind==='…') return;
+    const sx=(s.x+0.5-cx)*TS, sy=(s.y-0.3-cy)*TS;
+    if(sx>=4 && sx<=VW*TS-4 && sy>=2.4*TS && sy<=VH*TS-4) return;
+    const top=2.4*TS, ex=Math.max(10,Math.min(VW*TS-10,sx)), ey=Math.max(top,Math.min(VH*TS-10,sy));
+    const hot=S.min-s.bubble.t0>10;
+    g.fillStyle=hot?'#E2483C':'#FFFFFF'; g.strokeStyle='#2A2230'; g.lineWidth=1;
+    g.font='bold 6.5px "Noto Sans TC",sans-serif'; const w=g.measureText(s.name).width+8;
+    const bx=Math.max(1,Math.min(VW*TS-w-1,ex-w/2)); let by=Math.max(1,Math.min(VH*TS-10,ey-5));
+    while(used.some(u=>Math.abs(u[0]-bx)<w && Math.abs(u[1]-by)<10)) by+= (by>VH*TS/2?-11:11);
+    used.push([bx,by]);
+    g.fillRect(bx,by,w,9); g.strokeRect(bx+.5,by+.5,w-1,8);
+    g.fillStyle=hot?'#FFFFFF':'#2A2230'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(s.name,bx+w/2,by+4.8);
+    const ang=Math.atan2(sy-ey,sx-ex), ax=ex+Math.cos(ang)*0, ay=ey;
+    g.fillStyle=hot?'#E2483C':'#FFFFFF';
+    g.beginPath(); const tx=Math.max(3,Math.min(VW*TS-3,sx)), ty2=Math.max(top,Math.min(VH*TS-3,sy));
+    g.moveTo(tx,ty2); g.lineTo(tx-Math.cos(ang-0.5)*6,ty2-Math.sin(ang-0.5)*6); g.lineTo(tx-Math.cos(ang+0.5)*6,ty2-Math.sin(ang+0.5)*6); g.closePath(); g.fill(); g.stroke();
+  });
+  g.restore();
+}
+let lastQ='';
+function updateQueue(){
+  const el=document.getElementById('queue'); if(!el) return;
+  const list=S.students.filter(s=>s.bubble&&s.bubble.kind!=='…').sort((a,b)=>a.bubble.t0-b.bubble.t0);
+  const key=list.map(s=>s.name+Math.floor((S.min-s.bubble.t0))).join('|');
+  if(key===lastQ) return; lastQ=key;
+  if(!list.length){ el.innerHTML='<span class="chip empty">目前沒人叫你，可以巡一巡或做空檔工作</span>'; return; }
+  el.innerHTML=list.map((s,i)=>{ const w=Math.floor(S.min-s.bubble.t0);
+    return `<button class="chip${w>10?' hot':''}" data-i="${S.students.indexOf(s)}">${s.bubble.kind==='?'?'❓':'❗'} ${esc(s.name)}・${courseName(s)}・等 ${w} 分</button>`; }).join('');
+  el.querySelectorAll('.chip[data-i]').forEach(b=>b.onclick=()=>{ if(S.mode==='task') stopTask(true); if(S.mode!=='map') return; const s=S.students[+b.dataset.i]; goTo(studentGoals(s),{type:'student',s}); });
+}
+function updateHud(){
+  const el=document.getElementById('clk'); if(!el) return;
+  const m=Math.min(120,S.min), h=14+Math.floor(m/60), mm=Math.floor(m%60);
+  el.textContent=`${h}:${String(mm).padStart(2,'0')}`;
+  const w=S.students.filter(s=>s.bubble&&s.bubble.kind!=='…').length;
+  document.getElementById('sub').textContent = w?`${w} 位學員在等你`:'目前沒人叫你';
+  updateQueue();
+}
+
+function sizeCanvas(){
+  // 整個手機螢幕都是地圖，一格大約 48 像素（一次看 7～8 格寬）
+  const dpr=window.devicePixelRatio||1, w=window.innerWidth||375, h=window.innerHeight||700;
+  K=Math.max(2,Math.round(w*dpr/7.6/TS));
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); ctx2=cv.getContext('2d');
+  VW=cv.width/(TS*K); VH=cv.height/(TS*K);
+  drawBackground();
+}
+
+function startScreen(){
+  app.classList.remove('game','talk'); document.body.classList.remove('gaming');
+  cancelAnimationFrame(raf); S=null;
+  const runs=store.get('studioShiftRuns',[]), d=new Date();
+  const dayBtn=k=>{ const D=DAYS[k]; return `<button class="opt dayopt" data-day="${k}"><b class="k">${k==='wk'?'平':'六'}</b><span><b>${D.label}</b>・學員 ${D.easel+D.bar} 位（畫架 ${D.easel}、吧台 ${D.bar}）<br><small>${esc(D.note)}</small></span></button>`; };
+  app.innerHTML=`
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <span class="label">${d.getMonth()+1} 月 ${d.getDate()} 日</span>
+      <h1 style="font-size:26px">畫室值班模擬</h1>
+      <p>今天要上哪一班？</p>
+      <div class="opts">${dayBtn('wk')}${dayBtn('sat')}</div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px">
+      <span class="label">怎麼玩</span>
+      <p>點地板走路，點學員就走過去。頭上冒 <b>!</b> 或 <b>?</b> 的人在找你，等太久泡泡會變紅。</p>
+      <p>沒人叫你的時候，可以去材料台、洗筆區、壓克力櫃、飲水機，或巡一巡，有人卡住了不一定會開口。</p>
+      <p>選項都講得很客氣，差別在做法。分數下課後才看得到。</p>
+    </div>
+    ${runs.length?`<p class="note" style="text-align:center">這支手機已經上過 ${runs.length} 堂</p>`:''}`;
+  app.querySelectorAll('.dayopt').forEach(b=>b.onclick=()=>{ DAY=b.dataset.day; startGame(); });
+}
+function showBrief(){
+  S.mode='brief';
+  const row=s=>`<li><b>${esc(s.name)}</b>・${esc(seatName(s))}・${esc(courseName(s))}</li>`;
+  const ez=S.students.filter(s=>s.y!==11), bar=S.students.filter(s=>s.y===11);
+  const used=[...new Set(S.students.map(s=>s.course))];
+  const D=DAYS[S.day], crew=[`${D.pal.name}（${D.pal.role}，跟你搭班）`].concat(D.staff.map(p=>`${p.name}（${p.role}）`)).join('、');
+  showPanel(`<p class="who">${D.label}・今日課表・14:00～16:00</p>
+    <p class="scene">畫架 ${ez.length} 位、吧台 ${bar.length} 位<br>今天在店裡：${esc(crew)}</p>
+    <ul class="brief">${ez.map(row).join('')}${bar.map(row).join('')}</ul>
+    <details class="sopbox"><summary>今天的課程重點（SOP）</summary>${used.map(k=>`<p><b>${esc(COURSES[k].name)}</b>：${esc(COURSES[k].tip)}</p>`).join('')}</details>
+    <button class="btn" id="go">開始上課</button>`);
+  document.getElementById('go').onclick=()=>{ hidePanel(); S.mode='map'; toast('14:00 上課了'); };
+}
+function startGame(){
+  S=newClass();
+  app.classList.add('game'); document.body.classList.add('gaming');
+  app.innerHTML=`
+    <div class="stage" id="stage"><canvas id="cv" aria-label="畫室地圖"></canvas></div>
+    <div class="hud"><div class="clockbox"><span class="clock" id="clk">14:00</span><span class="sub">16:00 下課<span id="sub" hidden></span></span></div></div>
+    <div class="queue" id="queue"></div>
+    <div class="toast" id="toast"></div>
+    <div class="panel" id="panel" hidden aria-live="polite"></div>`;
+  cv=document.getElementById('cv'); sizeCanvas();
+  cv.addEventListener('pointerdown', onTap);
+  last=0; cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
+  showBrief();
+  window.scrollTo(0,0);
+}
+
+function endClass(){
+  if(S.ended) return;
+  if(S.mode==='dialog'){ return; }
+  S.ended=true; clearInterval(S.timer);
+  if(S.task){ const t=S.task; S.task=null; logTask(t,false); }
+  S.students.forEach(s=>{
+    if(s.bubble && s.bubble.kind!=='…'){ const ev=EV[s.bubble.id]; S.tags.passive=(S.tags.passive||0)+1; S.dims.stu-=2;
+      S.log.push({kind:'miss', time:120, title:'沒處理到：'+ev.title, scene:`${s.name}從 ${hhmm(840+Math.round(s.bubble.t0))} 開始找你，到下課都沒等到。`, you:'（沒有過去）', good:false, tag:'passive', rules:['R9'], os:`${s.name}：今天好像沒人理我。`}); }
+    if(s.silent || (s.bubble && s.bubble.kind==='…')){ S.tags.passive=(S.tags.passive||0)+1; S.dims.eye-=2;
+      S.log.push({kind:'miss', time:120, title:'沒發現的學員', scene:`${s.name}從 ${hhmm(840+Math.round(s.silentT||0))} 起就停筆了，一直沒開口。`, you:'（沒有發現）', good:false, tag:'passive', rules:['E1'], os:`${s.name}：好想問，可是老師好像很忙……`}); }
+  });
+  if(S.mess){ addAct('地上的顏料蓋', '一直沒撿', false, 'order', '學員：差點踩到。'); }
+  const seen=S.students.filter(s=>s.visited).length;
+  S.dims.eye += seen>=S.N-1?2:seen>=S.N-3?0:-2;
+  S.log.sort((a,b)=>a.time-b.time);
+  setTimeout(endScreen, 300);
+}
+
+function endScreen(){
+  app.classList.remove('game','talk'); document.body.classList.remove('gaming');
+  cancelAnimationFrame(raf);
+  const v=verdict(S), T=TYPES[v];
+  const runs=store.get('studioShiftRuns',[]); runs.push({at:Date.now(), day:S.day, type:v, dims:S.dims}); store.set('studioShiftRuns',runs.slice(-60));
+  const okN=S.log.filter(x=>x.good).length, seen=S.students.filter(s=>s.visited).length;
+  app.innerHTML=`
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <span class="label">${DAYS[S.day].label}・16:00 下課・這堂課的你</span>
+      <p class="type">「${esc(T.n)}」</p><p>${esc(T.d)}</p>
+      <p class="note">${S.log.length} 件事裡，有 ${okN} 件接得很穩。</p>
+    </div>
+    <div class="card dims">${Object.entries(DIMS).map(([k,n])=>{const s=score(S.dims[k]);return `<div class="dim"><span>${n}</span><div class="bar ${s<55?'low':''}"><i style="width:${s}%"></i></div><span>${s}</span></div>`}).join('')}</div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <span class="label">這兩小時你走過的地方</span>
+      <canvas id="route" class="route"></canvas>
+      <p class="note">你走到 ${seen} / ${S.N} 位學員旁邊看過。顏色越深，代表待越久。</p>
+    </div>
+    <span class="label">回頭看這兩小時</span>
+    <div class="tl">${S.log.map(e=>{
+      const cls=e.good?'ok':e.mid?'mid':'no';
+      const rules=(e.rules||[]).map(r=>`<b>${r[0]==='E'?'空檔':r[0]==='S'?'課程 SOP':'守則 '+r.slice(1)}</b>　${esc(RULES[r])}`).join('<br>');
+      return `<div class="ev ${cls}">
+        <span class="t">${hhmm(840+Math.round(e.time))}・${esc(e.title)}</span>
+        ${e.scene?`<p style="font-size:14px;color:var(--muted)">${esc(e.scene)}</p>`:''}
+        <p class="you">你：${esc(e.you)}</p>
+        ${e.open?`<p class="rule">${e.ai?'AI 評分':'自我檢查'}：${e.checks.filter(x=>x.ok).length} / ${e.checks.length}　${e.checks.filter(x=>!x.ok).map(x=>'・'+esc(x.t)).join(' ')}</p>`:''}
+        ${e.aiBetter?`<p class="rule">可以更好：${esc(e.aiBetter)}</p>`:''}
+        ${e.os?`<p class="os">${esc(osLine(e))}</p>`:''}
+        ${!e.good&&rules?`<p class="rule">${rules}</p>`:''}
+        ${!e.good&&e.alt?`<p class="alt">也可以這樣：${esc(e.alt)}</p>`:''}
+      </div>`}).join('')}</div>
+    <button class="btn" id="again">再上一堂（加班）</button>
+    <button class="btn ghost" id="home">回課表</button>
+    <p class="note">試玩版說明：紀錄只存在這支手機，還沒接到後台；空檔工作的先後順序是先草擬的，待確認。</p>`;
+  drawRoute(document.getElementById('route'));
+  document.getElementById('again').onclick=startGame;
+  document.getElementById('home').onclick=startScreen;
+  window.scrollTo(0,0);
+}
+function drawRoute(c){
+  c.width=BG.width; c.height=BG.height; const g=c.getContext('2d');
+  g.drawImage(BG,0,0); g.fillStyle='rgba(20,24,32,.45)'; g.fillRect(0,0,c.width,c.height);
+  g.setTransform(K,0,0,K,0,0);
+  S.trail.forEach(([x,y])=>{ g.fillStyle='rgba(141,160,255,.16)'; g.fillRect(x*TS+3,y*TS+3,10,10); });
+  S.students.forEach(s=>{ g.fillStyle=s.visited?'#6CC79A':'#F0806E'; g.fillRect(s.x*TS+4,s.y*TS+4,8,8); });
+}
+function osLine(e){
+  const m=e.os.match(/^([^：「」]{1,8})：(.*)$/);
+  if(e.osWho==='後來') return '後來：'+e.os;
+  if(e.osWho==='教室') return e.os;
+  const who=m?m[1]:(e.osWho||''), text=m?m[2]:e.os;
+  return who?`${who}心裡想：${text}`:text;
+}
+function verdict(S){
+  const bad=Object.entries(S.tags).filter(([k])=>k!=='order').sort((a,b)=>b[1]-a[1]);
+  if(!bad.length) return (S.tags.order>=2)?'order':'none';
+  return bad[0][0];
+}
+function score(v){ return Math.max(0,Math.min(100,60+v*7)); }
+const TLIMIT=12;
+window.addEventListener('resize',()=>{ if(S&&cv&&!S.ended) sizeCanvas(); });
+startScreen();
+</script>
