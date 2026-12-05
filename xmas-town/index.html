@@ -1455,7 +1455,7 @@ $('#btnDance').onclick=dancePreview;if(location.hash==='#dance')setTimeout(dance
    卡住就顯示「故事載入中…」並重新叫它播；停著沒在播（手機擋掉）就跳「▶ 點一下繼續播放」讓客人自己點。 */
 /* 11-30 第二版：iPhone Safari 還是停在第一格。①影片還沒載入時不要先設 currentTime=0（iPhone 會卡在「跳到 0 秒」那一步不播）
    ②卡 4 秒以上就打開影片原生的播放鈕，讓客人用系統的 ▶ 播 ③網址加 ?debug=1 會在畫面左上角即時顯示影片狀態，方便看卡在哪 */
-const XT_BUILD='20261205a',XT_DBG=/[?&]debug=1/.test(location.search);
+const XT_BUILD='20261205b',XT_DBG=/[?&]debug=1/.test(location.search);
 function playOpening(done){const ov=$('#ovVid'),v=$('#vOpen'),snd=$('#vSnd'),bar=$('#vBar'),ld=$('#vLoad');let fin=false,lastT=-1,still=0,evs=[];
   let dbg=null;if(XT_DBG){dbg=document.createElement('pre');dbg.style.cssText='position:absolute;left:6px;top:6px;z-index:9;margin:0;max-width:70%;font:11px/1.35 ui-monospace,monospace;color:#9f9;background:#000c;padding:6px;border-radius:6px;pointer-events:none;white-space:pre-wrap';ov.appendChild(dbg);
     ['loadstart','loadedmetadata','loadeddata','canplay','canplaythrough','play','playing','waiting','stalled','seeking','seeked','pause','suspend','error','ended'].forEach(k=>v.addEventListener(k,()=>{evs.push(k+'@'+v.currentTime.toFixed(1));if(evs.length>14)evs.shift()}))}
@@ -1471,10 +1471,21 @@ function playOpening(done){const ov=$('#ovVid'),v=$('#vOpen'),snd=$('#vSnd'),bar
     ld.hidden=false;if(still%4===0)v.play().catch(()=>{})},1000);showDbg();
   const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;snd.hidden=false;v.play().catch(()=>{snd.textContent='▶ 點一下開始播放';snd.hidden=false})})}
 /* 2026-12-05 大熊：排行榜獎品（後台「新設計遊戲」也記同一份，改這裡要一起改 otto2-notify server.js 的 xt1） */
-(function(){const P=[['🥇','第 1 名','現金點數 111'],['🥈','第 2～3 名','DIY 木盤掛飾'],['🥉','第 4～5 名','隨身手繪本'],['🎄','第 6～8 名','聖誕娃娃']];
-  const h='<h3 id="przT">🏆 小鎮排行榜獎品</h3><ul>'+P.map(x=>'<li><i>'+x[0]+'</i><b>'+x[1]+'</b><span>'+x[2]+'</span></li>').join('')+'</ul><p>看「全部排行」，<b>12/19 當天結束時結算</b><br>要綁電話的會員才能領・實體獎品到畫室領取</p>';
-  document.querySelectorAll('[data-prz]').forEach(e=>e.insertAdjacentHTML('afterbegin',h));
-  $('#btnPrz').onclick=()=>{$('#przPop').hidden=false;$('#btnPrzOk').focus()};$('#btnPrzOk').onclick=()=>{$('#przPop').hidden=true;$('#btnPrz').focus()};
+/* 12/20 起（XT_CUT 之後）名次已經鎖住：按鈕、怎麼玩、獎品框都改成得獎名單（伺服器 /xt/* 回的 final） */
+const XT_CUT='2026-12-19',xtClosed=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10)>XT_CUT;
+const PRZ=[['🥇','第 1 名','現金點數 111'],['🥈','第 2～3 名','DIY 木盤掛飾'],['🥉','第 4～5 名','隨身手繪本'],['🎄','第 6～8 名','聖誕娃娃']];
+const PRZ_IC=r=>r<=1?'🥇':r<=3?'🥈':r<=5?'🥉':'🎄';
+function przHTML(F){
+  if(!F||!F.closed)return'<h3 id="przT">🏆 小鎮排行榜獎品</h3><ul>'+PRZ.map(x=>'<li><i>'+x[0]+'</i><b>'+x[1]+'</b><span>'+x[2]+'</span></li>').join('')+'</ul><p>看「全部排行」，<b>12/19 當天結束時結算</b><br>要綁電話的會員才能領・實體獎品到畫室領取</p>';
+  const L=F.top||[];
+  return'<h3 id="przT">🏆 得獎名單（12/19 已結算）</h3>'+(L.length?'<ul>'+L.map((x,i)=>'<li'+(x.me?' style="background:#e7a95633;border-radius:8px"':'')+'><i>'+PRZ_IC(i+1)+'</i><b>'+(i+1)+'. '+xEsc(x.n)+'</b><span>'+xEsc(x.p)+'・'+x.s+' 分</span></li>').join('')+'</ul>':'<p>沒有人上榜</p>')+
+    '<p>'+(F.prize?'🎉 恭喜你第 '+F.me+' 名，得到<b>'+xEsc(F.prize)+'</b>！小編會跟你聯絡<br>':F.me?'你 12/19 結算時是第 '+F.me+' 名，謝謝參加！<br>':'')+'之後再玩一樣會記分，但得獎名單不會變</p>'}
+function przFill(F){document.querySelectorAll('[data-prz]').forEach(e=>{const k=e.querySelector('#btnPrzOk');e.innerHTML=przHTML(F);if(k)e.appendChild(k)})}
+(function(){przFill(null);
+  if(xtClosed()){$('#btnPrz').textContent='🏆 排行榜已結算・看得獎名單 ▸';const h=document.querySelector('#howPop .howL li span');if(h)h.innerHTML='排行榜 <b>12/19 已結算</b>，之後再玩一樣記分，但得獎名單不會變'}
+  $('#btnPrz').onclick=async()=>{$('#przPop').hidden=false;$('#btnPrzOk').focus();
+    if(xtClosed()){try{const tok=await getTok().catch(()=>null);const r=tok?await xtCall('/xt/me',{accessToken:tok}):await xtCall('/xt/state');przFill(r.final)}catch(_){}}};
+  $('#btnPrzOk').onclick=()=>{$('#przPop').hidden=true;$('#btnPrz').focus()};
   $('#przPop').onclick=e=>{if(e.target.id==='przPop')$('#przPop').hidden=true}})();
 $('#btnGo').onclick=()=>{$('#ovStart').hidden=true;playOpening(()=>DRAW.open(r=>{pickLv(r.g);MYART=r.canvas;showIntro()}))};$('#btnSkipDraw').onclick=()=>{MYART=null;showIntro()};$('#btnScore').onclick=showResults;$('#btnHow').onclick=()=>{$('#howPop').hidden=false;$('#btnRun').focus()};$('#btnRun').onclick=()=>{$('#howPop').hidden=true;$('#ovIntro').hidden=true;start()};$('#btnAgain').onclick=start;$('#btnMenu').onclick=()=>{$('#ovEnd').hidden=true;$('#ovStart').hidden=false;$('.hud').hidden=true;phase='menu'};
 $('#pickA').onclick=()=>{G.throwN=G.gifts;startThrow('A')};$('#pickB').onclick=()=>{G.throwN=G.gifts;startThrow('B')};
@@ -1580,7 +1591,7 @@ function rkDraw(){const E=$('#eRank');if(!RK){E.innerHTML='';return}const b=RK[r
   E.innerHTML='<div class="rkTabs"><button type="button" data-t="today" aria-pressed="'+(rkTab==='today')+'">今天排行</button><button type="button" data-t="all" aria-pressed="'+(rkTab==='all')+'">全部排行</button></div>'+
     (b.top.length?'<ol class="rkList">'+b.top.map((x,i)=>'<li'+(x.me?' class="me"':'')+'><span>'+(i+1)+'</span>'+(x.ch?'<img alt="" src="'+xEsc(x.ch)+'">':'<span></span>')+'<span>'+xEsc(x.n)+'</span><em>'+x.s+'</em></li>').join('')+'</ol>':'<p class="rkNote">還沒有人上榜</p>')+
     '<p class="rkNote">'+(RK.note||(b.me?'你現在第 '+b.me+' 名':''))+'</p>';
-  E.querySelectorAll('.rkTabs button').forEach(x=>x.onclick=()=>{rkTab=x.dataset.t;rkDraw()})}
+  E.querySelectorAll('.rkTabs button').forEach(x=>x.onclick=()=>{rkTab=x.dataset.t;rkDraw()});if(RK.final&&RK.final.closed)przFill(RK.final)}
 async function xtSendScore(){if(G.preview||G.xtSent)return;G.xtSent=true;RK=null;$('#eRank').innerHTML='<p class="rkNote">排行榜讀取中…</p>';
   try{const tok=await getTok();
     if(!tok){RK=await xtCall('/xt/state');RK.note='從 LINE 打開玩，成績才會上排行榜';rkDraw();return}
