@@ -646,7 +646,7 @@ function myPrizes(){
     '<div class="gc-pr"><span class="ic">' + (o.mine ? '✅' : 'ℹ️') + '</span><span class="nm">' + (o.mine ? '你有 1 張抽獎券，會自動參加' : '十月扭蛋紅利領滿的家長，每人 1 張抽獎券') +
     '<small>' + (o.mine ? '中獎會用 LINE 通知你' : '每人只有一張，大家中獎機會一樣') + '</small></span></div>') + '</div></div>';
   return oct + '<div class="gc-sec"><div class="gc-sh"><h2>我的獎品</h2><small>' + (ok ? ok + ' 張可使用' : '扭蛋抽到的券會收在這裡') + '</small></div>' +
-    '<div class="gc-pool">' + (body || '<div class="gc-empty">還沒有獎品券。<br>扭蛋抽到材料升級券這類獎品，都會收在這裡。</div>') + '</div></div>';
+    '<div class="gc-pool">' + (body || '<div class="gc-empty">還沒有獎品券。<br>扭蛋抽到畫布升級券這類獎品，都會收在這裡。</div>') + '</div></div>';
 }
 function pool(){
   var mem = st.me.member;

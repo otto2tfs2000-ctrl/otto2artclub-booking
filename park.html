@@ -1671,7 +1671,7 @@ async function xmasClaimPrompt(){if(!XS||!XW||busy||G.phase==='oct'||!$('pop').h
   setTimeout(xmasClaimPrompt,400)}
 let INFO=null,gErrMsg='';
 function gState(){return ST||{status:INFO?INFO.status:'loading',start:INFO?INFO.start:'2026-10-01',end:INFO?INFO.end:'2026-10-31',today:gToday(),days:[],cap:30,bonusDaily:2,
-  milestones:[{d:7,nm:'紅利 3 點'},{d:14,nm:'紅利 5 點'},{d:21,nm:'材料升級券'},{d:28,nm:'6 號畫布一塊（全勤禮）'}],chances:{total:0,used:0,reasons:[]},quiz:null,memory:null,
+  milestones:[{d:7,nm:'紅利 3 點'},{d:14,nm:'紅利 5 點'},{d:21,nm:'畫布升級券'},{d:28,nm:'6 號畫布一塊（全勤禮）'}],chances:{total:0,used:0,reasons:[]},quiz:null,memory:null,
   bears:{list:GB.bears,have:{},dupes:0,img:'gacha/picasso2/',title:'畢卡索圖鑑',unit:'畢卡索公仔'},me:{}}}
 function gOpen(){const s=ST;return !!s&&(s.status==='on'||s.status==='test')}
 function gLeft(){const s=ST;if(!gOpen())return 0;return Math.max(0,s.chances.total-s.chances.used)}
@@ -5053,7 +5053,7 @@ async function hop(to){
   await sleep(70);
 }
 let passedStart=false,passedStart2=false;
-/* ── 第二層專屬（2026-10-29）── 金色天使：每天 1 個、集滿 3 個換材料升級券；走完第二層一圈：開這筆預約的大禮盒＋解鎖聖誕老公公工作坊 */
+/* ── 第二層專屬（2026-10-29）── 金色天使：每天 1 個、集滿 3 個換畫布升級券；走完第二層一圈：開這筆預約的大禮盒＋解鎖聖誕老公公工作坊 */
 /* 2026-10-30 大熊：有預約的人一打開就告訴他「你可以進第二層」（上課當天起三天），進第二層才送銀色扭蛋 */
 let _l2Shown='';
 async function l2Prompt(tries=0){const l2=XS&&XS.p&&XS.p.l2;if(!l2||G.phase==='oct'||window.GUEST||window.KIOSK)return;
@@ -5109,7 +5109,7 @@ async function gotOrnament(i,title){
   await popup(ORN[i].k,title||`撿到${ORN[i].n}！`,`聖誕吊飾 ${n}/4。${n<4?'集滿四個有大獎（內容之後公布）。':''}`);
   if(n===4&&XS){
     confetti(60);await xmasFlush();const pk=((XW&&XW.ornPick)||{gift:5,point:3,ticket:'畫布升級券'});
-    const pick=await popup('giftbig','四個吊飾集滿了！',`三選一：禮物可以繼續玩遊戲；紅利點數和材料升級券是真的，每人每週可以領一次。`,[{t:`${pk.gift} 個禮物`,v:'gift',cls:'ghost'},{t:`紅利 ${pk.point} 點`,v:'point',cls:'red'},{t:pk.ticket||'材料升級券',v:'ticket',cls:'red'}]);
+    const pick=await popup('giftbig','四個吊飾集滿了！',`三選一：禮物可以繼續玩遊戲；紅利點數和畫布升級券是真的，每人每週可以領一次。`,[{t:`${pk.gift} 個禮物`,v:'gift',cls:'ghost'},{t:`紅利 ${pk.point} 點`,v:'point',cls:'red'},{t:pk.ticket||'畫布升級券',v:'ticket',cls:'red'}]);
     try{const j=await xcall('/xmas/claim',{kind:'orn',pick});hud();const g=j.claimRes.got;
       await popup('giftbig',g.pick==='point'?`領到紅利 ${g.pts} 點！`:g.pick==='ticket'?`領到${g.nm}！`:`拿到 ${g.gift} 個禮物！`,g.pick==='gift'?(g.noPts?'今天的紅利送完了，改送禮物，可以拿去幫聖誕樹點燈。吊飾已清空，可以再集一輪。':j.claimRes.firstOnly?'紅利和票券每週只能領一次，這次改送禮物，下週一再來換。吊飾已清空，可以再集一輪。':'吊飾已清空，可以再集一輪。'):'已經幫你存進會員資料。吊飾已清空，可以再集一輪，不過紅利和票券每人只能領一次，之後再集滿只能換禮物。')}
     catch(e){toast(e.message||'領取失敗，稍後再試')}
@@ -6133,7 +6133,7 @@ function myPrizes(){
     '<div class="gc-pr"><span class="ic">' + (o.mine ? '✅' : 'ℹ️') + '</span><span class="nm">' + (o.mine ? '你有 1 張抽獎券，會自動參加' : '十月扭蛋紅利領滿的家長，每人 1 張抽獎券') +
     '<small>' + (o.mine ? '中獎會用 LINE 通知你' : '每人只有一張，大家中獎機會一樣') + '</small></span></div>') + '</div></div>';
   return oct + '<div class="gc-sec"><div class="gc-sh"><h2>我的獎品</h2><small>' + (ok ? ok + ' 張可使用' : '扭蛋抽到的券會收在這裡') + '</small></div>' +
-    '<div class="gc-pool">' + (body || '<div class="gc-empty">還沒有獎品券。<br>扭蛋抽到材料升級券這類獎品，都會收在這裡。</div>') + '</div></div>';
+    '<div class="gc-pool">' + (body || '<div class="gc-empty">還沒有獎品券。<br>扭蛋抽到畫布升級券這類獎品，都會收在這裡。</div>') + '</div></div>';
 }
 function pool(){
   var mem = st.me.member;
