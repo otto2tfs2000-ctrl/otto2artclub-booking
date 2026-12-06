@@ -288,7 +288,7 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
 #btnL2.l2Soon{display:block;text-align:center;padding:12px 14px;border-radius:14px;background:#ffd84a14;border:1px dashed #ffd84a80;color:#ffd84a;font-size:15px;font-weight:800;line-height:1.5}
 </style>
 <div id="ovVid" hidden><video id="vOpen" playsinline webkit-playsinline preload="auto" src="opening.mp4"></video>
-  <button class="vbtn" id="vSkip">略過 ›</button><button class="vbtn" id="vSnd" hidden>🔊 點一下開聲音</button><div id="vLoad" hidden>故事載入中…</div><div id="vBar"></div></div>
+  <button class="vbtn" id="vSnd" hidden>🔊 點一下開聲音</button><div id="vLoad" hidden>故事載入中…</div><div id="vBar"></div></div>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap">
 <style>
 #ovStart{background:#0d1230;justify-content:space-between;padding:0;overflow:hidden;gap:0}
@@ -1455,7 +1455,7 @@ $('#btnDance').onclick=dancePreview;if(location.hash==='#dance')setTimeout(dance
    卡住就顯示「故事載入中…」並重新叫它播；停著沒在播（手機擋掉）就跳「▶ 點一下繼續播放」讓客人自己點。 */
 /* 11-30 第二版：iPhone Safari 還是停在第一格。①影片還沒載入時不要先設 currentTime=0（iPhone 會卡在「跳到 0 秒」那一步不播）
    ②卡 4 秒以上就打開影片原生的播放鈕，讓客人用系統的 ▶ 播 ③網址加 ?debug=1 會在畫面左上角即時顯示影片狀態，方便看卡在哪 */
-const XT_BUILD='20261205b',XT_DBG=/[?&]debug=1/.test(location.search);
+const XT_BUILD='20261206a',XT_DBG=/[?&]debug=1/.test(location.search);
 function playOpening(done){const ov=$('#ovVid'),v=$('#vOpen'),snd=$('#vSnd'),bar=$('#vBar'),ld=$('#vLoad');let fin=false,lastT=-1,still=0,evs=[];
   let dbg=null;if(XT_DBG){dbg=document.createElement('pre');dbg.style.cssText='position:absolute;left:6px;top:6px;z-index:9;margin:0;max-width:70%;font:11px/1.35 ui-monospace,monospace;color:#9f9;background:#000c;padding:6px;border-radius:6px;pointer-events:none;white-space:pre-wrap';ov.appendChild(dbg);
     ['loadstart','loadedmetadata','loadeddata','canplay','canplaythrough','play','playing','waiting','stalled','seeking','seeked','pause','suspend','error','ended'].forEach(k=>v.addEventListener(k,()=>{evs.push(k+'@'+v.currentTime.toFixed(1));if(evs.length>14)evs.shift()}))}
@@ -1464,9 +1464,10 @@ function playOpening(done){const ov=$('#ovVid'),v=$('#vOpen'),snd=$('#vSnd'),bar
   ov.hidden=false;snd.hidden=true;ld.hidden=true;bar.style.width='0';v.muted=false;snd.textContent='🔊 點一下開聲音';if(v.readyState>0&&v.currentTime>0){try{v.currentTime=0}catch(e){}}
   v.onended=end;v.onerror=end;v.ontimeupdate=()=>{if(v.duration)bar.style.width=(100*v.currentTime/v.duration)+'%'};
   v.onwaiting=()=>{ld.hidden=false};v.onplaying=()=>{ld.hidden=true};
-  $('#vSkip').onclick=end;snd.onclick=()=>{v.muted=false;snd.hidden=true;v.play().catch(()=>{})};
+  snd.onclick=()=>{v.muted=false;snd.hidden=true;v.play().catch(()=>{})};
   const dog=setInterval(()=>{if(fin)return;showDbg();const t=v.currentTime;if(t!==lastT){lastT=t;still=0;ld.hidden=true;return}still++;
     if(still>=4&&!v.controls)v.controls=true;   /* 卡太久：給系統原生播放鈕 */
+    if(still>=15)return end();   /* 12-06 大熊：拿掉略過按鈕；影片完全不動 15 秒（手機擋掉）才自動往下，免得客人被卡死 */
     if(v.paused){if(still>=2&&snd.hidden){snd.textContent='▶ 點一下繼續播放';snd.hidden=false}return}
     ld.hidden=false;if(still%4===0)v.play().catch(()=>{})},1000);showDbg();
   const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;snd.hidden=false;v.play().catch(()=>{snd.textContent='▶ 點一下開始播放';snd.hidden=false})})}
