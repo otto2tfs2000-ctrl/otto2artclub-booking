@@ -123,7 +123,7 @@ body{margin:0;background:var(--night);color:#fff;font-family:"PingFang TC","Noto
 .hint{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));text-align:center;font-size:14px;font-weight:800;text-shadow:0 1px 4px #000;pointer-events:none;padding:0 16px}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s}
 #fade.on{opacity:1}
-.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0a0e20d0;padding:16px max(16px,env(safe-area-inset-left,0px));text-align:center;overflow:auto}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0a0e20d0;padding:16px max(16px,env(safe-area-inset-left,0px));text-align:center;overflow:auto;overscroll-behavior:contain}
 .ov h1{margin:0;font-size:24px;letter-spacing:.04em;text-wrap:balance}
 #btnMusic{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;width:42px;height:42px;border-radius:50%;border:2px solid #f3ead9;background:#173a26cc;color:#fff;font-size:20px;line-height:1;cursor:pointer}
 #btnMusic:focus-visible{outline:2px solid #ffd84a;outline-offset:2px}
@@ -397,7 +397,8 @@ const $=s=>document.querySelector(s),clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+M
 let AC=null;function beep(f,d,type,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
   o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
 document.addEventListener('gesturestart',e=>e.preventDefault());
-document.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+/* 2026-12-06 大熊回報：成績頁往下滑不動（獎品框看不到）→ 這行擋掉全部手指滑動。蓋板（.ov）內容比螢幕高時放行，讓它自己捲 */
+document.addEventListener('touchmove',e=>{const o=e.target.closest&&e.target.closest('.ov');if(o&&o.scrollHeight>o.clientHeight+1)return;if(e.cancelable)e.preventDefault()},{passive:false});
 const M={},P={};
 function mat(c,e){return new THREE.MeshLambertMaterial({color:c,emissive:e||0})}
 let gradMap=null,glowTex=null;
@@ -1457,7 +1458,7 @@ $('#btnDance').onclick=dancePreview;if(location.hash==='#dance')setTimeout(dance
    卡住就顯示「故事載入中…」並重新叫它播；停著沒在播（手機擋掉）就跳「▶ 點一下繼續播放」讓客人自己點。 */
 /* 11-30 第二版：iPhone Safari 還是停在第一格。①影片還沒載入時不要先設 currentTime=0（iPhone 會卡在「跳到 0 秒」那一步不播）
    ②卡 4 秒以上就打開影片原生的播放鈕，讓客人用系統的 ▶ 播 ③網址加 ?debug=1 會在畫面左上角即時顯示影片狀態，方便看卡在哪 */
-const XT_BUILD='20261206b',XT_DBG=/[?&]debug=1/.test(location.search);
+const XT_BUILD='20261206c',XT_DBG=/[?&]debug=1/.test(location.search);
 function playOpening(done){const ov=$('#ovVid'),v=$('#vOpen'),snd=$('#vSnd'),bar=$('#vBar'),ld=$('#vLoad');let fin=false,lastT=-1,still=0,evs=[];
   let dbg=null;if(XT_DBG){dbg=document.createElement('pre');dbg.style.cssText='position:absolute;left:6px;top:6px;z-index:9;margin:0;max-width:70%;font:11px/1.35 ui-monospace,monospace;color:#9f9;background:#000c;padding:6px;border-radius:6px;pointer-events:none;white-space:pre-wrap';ov.appendChild(dbg);
     ['loadstart','loadedmetadata','loadeddata','canplay','canplaythrough','play','playing','waiting','stalled','seeking','seeked','pause','suspend','error','ended'].forEach(k=>v.addEventListener(k,()=>{evs.push(k+'@'+v.currentTime.toFixed(1));if(evs.length>14)evs.shift()}))}
