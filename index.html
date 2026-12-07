@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v4.92</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v4.93</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -588,7 +588,7 @@ async function api(path, body){
   if(!j || !j.ok) throw new Error((j&&j.error)||"回應異常");
   return j;
 }
-const SEAT_CAP     = 13;         // 教室座位硬上限
+const SEAT_CAP     = 17;         // 教室座位硬上限
 const CAP_PER_TEACHER = 5;       // 每位老師可帶人數
 /* 基準週班表：0=日,1=一...6=六（班表工作表填了例外日會覆蓋這裡） */
 const BASE_WEEK = {0:0, 1:2, 2:2, 3:2, 4:2, 5:2, 6:3};
@@ -1108,6 +1108,7 @@ async function loadSchedule(){
           (typeof v==="object")?{t:Math.max(0,+v.t||0),
             tPM:(v.tPM==null?Math.max(0,+v.t||0):Math.max(0,+v.tPM||0)),
             ev:Math.max(0,+v.ev||0),
+            h:+v.h||0, hPM:+v.hPM||0, hEv:+v.hEv||0,
             capAM:v.capAM!=null?Math.max(0,+v.capAM||0):null,
             capPM:v.capPM!=null?Math.max(0,+v.capPM||0):null,
             capPM2:v.capPM2!=null?Math.max(0,+v.capPM2||0):null,
@@ -1290,16 +1291,18 @@ function eveOn(d){
 }
 /* 後台可以幫某個時段手動降上限（位子還夠，但那個時段先不排更多人進來），
    跟老師排班算出來的上限取較小值——跟 booking.js 的 bkCapOf 系列一字不差 */
-const capOf=d=>{const v=schedule[d],b=Math.min(teachersOn(d)*CAP_PER_TEACHER,SEAT_CAP);
+/* 老師×5＋協助人員×1，最多 SEAT_CAP；沒老師就是 0 */
+const teacherCap=(t,h)=>t>0?Math.min(t*CAP_PER_TEACHER+(h||0),SEAT_CAP):0;
+const capOf=d=>{const v=schedule[d],b=teacherCap(teachersOn(d),v&&v.h);
   return(v&&typeof v==="object"&&v.capAM!=null)?Math.min(b,v.capAM):b};
-const capOfPM=d=>{const v=schedule[d],b=Math.min(teachersOnPM(d)*CAP_PER_TEACHER,SEAT_CAP);
+const capOfPM=d=>{const v=schedule[d],b=teacherCap(teachersOnPM(d),v&&v.hPM);
   return(v&&typeof v==="object"&&v.capPM!=null)?Math.min(b,v.capPM):b};
 /* 16:00-18:00 專用的手動上限，跟 14:00-16:00 的 capOfPM 各自獨立
    （老師排班的天花板還是共用同一批下午老師算出來的），跟 booking.js 的
    bkCapOfPM2 一字不差。 */
-const capOfPM2=d=>{const v=schedule[d],b=Math.min(teachersOnPM(d)*CAP_PER_TEACHER,SEAT_CAP);
+const capOfPM2=d=>{const v=schedule[d],b=teacherCap(teachersOnPM(d),v&&v.hPM);
   return(v&&typeof v==="object"&&v.capPM2!=null)?Math.min(b,v.capPM2):b};
-const eveCap=d=>{const v=schedule[d],b=Math.min(eveOn(d)*CAP_PER_TEACHER,SEAT_CAP);
+const eveCap=d=>{const v=schedule[d],b=teacherCap(eveOn(d),v&&v.hEv);
   return(v&&typeof v==="object"&&v.capEve!=null)?Math.min(b,v.capEve):b};
 const capOfSlot=(d,s)=> s===EVE_SLOT?eveCap(d):(s==="10:00-12:00"?capOf(d):(s==="16:00-18:00"?capOfPM2(d):capOfPM(d)));
 const leftOf=(d,s)=>capOfSlot(d,s)-(bookedMap[d+"|"+s]||0);
