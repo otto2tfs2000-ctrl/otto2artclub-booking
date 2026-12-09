@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v4.93</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v4.94</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -592,7 +592,7 @@ const SEAT_CAP     = 17;         // 教室座位硬上限
 const CAP_PER_TEACHER = 5;       // 每位老師可帶人數
 /* 基準週班表：0=日,1=一...6=六（班表工作表填了例外日會覆蓋這裡） */
 const BASE_WEEK = {0:0, 1:2, 2:2, 3:2, 4:2, 5:2, 6:3};
-const SLOTS = ["10:00-12:00","14:00-16:00","16:00-18:00"];
+const SLOTS = ["10:00-12:00","13:30-15:30","16:00-18:00"];
 /* ══ 晚上時段（v4.7）══════════════════════════════════
    晚上不是固定開，週一有、其他時候看排班。所以它不是第四個
    固定時段，而是「班表那天有排才存在」——沒排的日子客人根本
@@ -656,7 +656,7 @@ let notices={
   detail:[
     {title:"關於人數與課程",body:"每位（含孩子）都會完成一件自己的作品，因此有幾位就選幾份課程。同行的人可以做不同課程，也可以做同一種課程，在課程頁調整份數即可。"},
     {title:"關於價格",body:"體驗價僅限首次上課使用；已購買方案的會員請選會員價，現場核對。部分課程有不同尺寸，價格會依尺寸調整。"},
-    {title:"關於時間",body:"週一至週六 10:00-12:00、14:00-16:00、16:00-18:00，週日公休。部分日期加開晚上 18:30-21:00，日曆上點進去看得到的就是有開，沒顯示就是那天晚上沒排課。當日課程無法線上預約，想確認今天是否有位置請私訊小編。想加時多畫一輪的學員，請在課程頁選「加時延長」，系統會保留連續兩個時段（費用 ×2）。創作時間較長的課程，選時段時會提示提早到館；若超過該時段結束時間仍未完成，需另計加時費用。"},
+    {title:"關於時間",body:"週一至週六 10:00-12:00、13:30-15:30、16:00-18:00，週日公休。部分日期加開晚上 18:30-21:00，日曆上點進去看得到的就是有開，沒顯示就是那天晚上沒排課。當日課程無法線上預約，想確認今天是否有位置請私訊小編。想加時多畫一輪的學員，請在課程頁選「加時延長」，系統會保留連續兩個時段（費用 ×2）。創作時間較長的課程，選時段時會提示提早到館；若超過該時段結束時間仍未完成，需另計加時費用。"},
     {title:"關於年齡",body:"每門課程的年齡限制不同，填寫孩子年齡後系統會自動標示適合的課程。孩子與大人一樣各自完成一件作品，並非陪同旁觀。"},
     {title:"關於訂金",body:"新客請以 LINE Pay 支付訂金 NT$600，完成後截圖回傳 LINE。方案會員可選擇點數預扣，上課當日核銷。訂金確認後預約才算保留成功。"},
     {title:"上課當天",body:"請提前 10-15 分鐘到櫃檯報到。工作室提供畫衣，建議不要穿寬袖衣物。流動系列的學員如留長髮請綁起來。部分作品需三天待乾，無法當天帶回。座位有限，每人低消一件作品，請勿攜伴出席。"}
@@ -1297,7 +1297,7 @@ const capOf=d=>{const v=schedule[d],b=teacherCap(teachersOn(d),v&&v.h);
   return(v&&typeof v==="object"&&v.capAM!=null)?Math.min(b,v.capAM):b};
 const capOfPM=d=>{const v=schedule[d],b=teacherCap(teachersOnPM(d),v&&v.hPM);
   return(v&&typeof v==="object"&&v.capPM!=null)?Math.min(b,v.capPM):b};
-/* 16:00-18:00 專用的手動上限，跟 14:00-16:00 的 capOfPM 各自獨立
+/* 16:00-18:00 專用的手動上限，跟 13:30-15:30 的 capOfPM 各自獨立
    （老師排班的天花板還是共用同一批下午老師算出來的），跟 booking.js 的
    bkCapOfPM2 一字不差。 */
 const capOfPM2=d=>{const v=schedule[d],b=teacherCap(teachersOnPM(d),v&&v.hPM);
