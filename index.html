@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v4.94</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v4.95</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -2276,6 +2276,34 @@ function recapHtml(){
   return `<b>${selDate}　${timeLabel()}</b><br>${items}<br>共 ${totalPeople()} 位・合計 <b>NT$${totalPrice().toLocaleString()}</b>`;
 }
 function drawRecap(){ const el=document.getElementById("recapBox"); if(el)el.innerHTML=recapHtml() }
+/* 想畫的圖（v4.95）：只有選到繪畫課才出現，選填。預約存好才上傳。 */
+let refPics=[];
+function hasPaint(){
+  return Object.keys(picks).some(id=>{const g=groups.find(x=>x.id===id); if(!g)return false;
+    const row=(g.variants[picks[id].variantIdx]||{})._row;
+    return (row&&row.grp==="paint")||/繪畫|素描|學畫畫/.test(g.cat+g.name)});
+}
+function shrinkImg(file){
+  return new Promise((resolve,reject)=>{
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("這個檔案打不開，請換一張照片或截圖"))};
+    img.onload=()=>{
+      const r=Math.min(1,1200/Math.max(img.width,img.height)), c=document.createElement("canvas");
+      c.width=Math.round(img.width*r); c.height=Math.round(img.height*r);
+      const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height);
+      x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL("image/jpeg",0.75));
+    };
+    img.src=url;
+  });
+}
+function drawRefs(){
+  const box=document.getElementById("refList"); if(!box)return;
+  box.innerHTML=refPics.map((u,i)=>`<span style="position:relative;display:inline-block">
+    <img src="${u}" alt="想畫的圖 ${i+1}" style="width:84px;height:84px;object-fit:cover;border-radius:10px;display:block">
+    <button type="button" data-x="${i}" aria-label="移除這張圖" style="position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:#333;color:#fff;font-size:16px">×</button></span>`).join("");
+  box.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{refPics.splice(+b.dataset.x,1);drawRefs()});
+}
 function renderForm(){
   const v=document.getElementById("view");
   v.innerHTML=`<div class="form">
@@ -2284,8 +2312,22 @@ function renderForm(){
     <div class="field"><label>手機 *</label><input id="fPhone" value="${customer.phone}" inputmode="tel" placeholder="09xx-xxx-xxx"></div>
     ${kids>0?`<div class="field"><label>小朋友姓名（選填）</label><input id="fChildName" value="${customer.childName||""}" placeholder="方便老師點名、稱呼小朋友"></div>`:''}
     <div class="field"><label>備註</label><textarea id="fNote" rows="3" placeholder="特殊需求、想做的圖案等">${customer.note}</textarea></div>
+    ${hasPaint()?`<div class="field"><label for="fRef">想畫的圖（選填，最多 3 張）</label>
+      <div style="font-size:13px;color:var(--ink-soft);margin-bottom:6px">已經選好圖片可以先傳給老師，還沒決定也沒關係。</div>
+      <input type="file" id="fRef" accept="image/*" multiple>
+      <div id="refList" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px"></div></div>`:''}
     <div class="field" id="depBox"></div>
   </div>`;
+  const fr=v.querySelector("#fRef");
+  if(fr)fr.onchange=async()=>{
+    const files=[...fr.files]; fr.value="";
+    for(const f of files){
+      if(refPics.length>=3){alert("最多 3 張");break}
+      try{refPics.push(await shrinkImg(f))}catch(e){alert(e.message)}
+    }
+    drawRefs();
+  };
+  drawRefs();
   if(myHold)deposit="hold";
   drawDep();
   ["fName","fPhone","fNote","fChildName"].forEach(id=>{
@@ -2434,9 +2476,18 @@ async function submitBooking(){
      還沒確認開通前先退回舊的通用收款碼＋截圖核對流程，不要讓客人卡在
      打不開/付不出去的付款連結上。/payment/create 那支後端還留著，
      LINE Pay 那邊確認開通後，把上面呼叫它的那段邏輯放回來就好。 */
+  /* 圖片傳失敗不擋預約，完成頁請客人改傳 LINE */
+  let refFailed=false;
+  if(rec.id&&refPics.length&&hasPaint()){
+    document.getElementById("btnNext").textContent="圖片上傳中…";
+    try{ await api("/liff/refimg",{bookingId:rec.id,images:refPics}) }catch(e){ refFailed=true }
+    refPics=[];
+  }
   renderDone(id);
+  if(refFailed)document.querySelector("#view .done").insertAdjacentHTML("beforeend",
+    '<p style="margin-top:12px;color:#C0392B">預約已送出，但圖片沒有傳成功，麻煩直接用 LINE 傳給小編。</p>');
 }
-document.getElementById("btnClear").onclick=()=>{picks={};selDate="";selSlot="";adults=1;kids=0;kidAges=[];render()};
+document.getElementById("btnClear").onclick=()=>{refPics=[];picks={};selDate="";selSlot="";adults=1;kids=0;kidAges=[];render()};
 document.getElementById("btnBack").onclick=()=>setStep(step-1);
 document.getElementById("btnNext").onclick=async()=>{
   if(step===1)setStep(2);
