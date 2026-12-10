@@ -525,12 +525,12 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v4.96</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v4.97</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
 <div id="view"></div>
-<button id="aiFab" class="ai-fab" title="問 AI 小幫手" onclick="if(canSplit()&&step===0&&(GT_LINK||(myMember&&myMember.store==='guotu')))useStore('guotu');setStep(8)">
+<button id="aiFab" class="ai-fab" title="問 AI 小幫手" onclick="if(gtOk()&&step===0&&(GT_LINK||(myMember&&myMember.store==='guotu')))useStore('guotu');setStep(8)">
   <span class="ai-fab-pulse"></span>
   <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
@@ -701,12 +701,12 @@ let hasPlan=false; // 是否為方案會員（第二期由會員系統寫入）
 
 /* ══ 國圖店（2026-12-11）══ 首頁共用，按「我要預約課程」才分店。
    國圖的名額、預約存在後台「國圖店預約表」（伺服器 /liff/guotu），不寫進旗艦的 bookings。
-   ★ 還沒對客人開放：只有網址帶 ?go=guotu 才看得到分店選擇。要正式開放時把 GUOTU_OPEN 改成 true。 */
+   ★ 分店選擇大家都看得到，國圖目前只有工作人員按得動。要開放給客人時把 GUOTU_OPEN 改成 true。 */
 const GUOTU_OPEN=false;
 const GT_LINK=(()=>{let q=location.search+location.hash;try{q=decodeURIComponent(q)}catch(e){}return /go=guotu/i.test(q)})();
 let store="flagship", storePick=false, gtDays={};
 const isGt=()=>store==="guotu";
-const canSplit=()=>GUOTU_OPEN||GT_LINK;
+const gtOk=()=>GUOTU_OPEN||isStaff;
 const inStore=v=>{v=v||"flagship";return v==="both"||v===store};
 const GT_BANK="銀行：永豐銀行 新莊副都心分行\n銀行代碼：807-1321\n戶名：美林藝術文創股份有限公司\n帳號：132-018-0110186-5";
 const GT_PAY=[
@@ -735,8 +735,8 @@ function useStore(k){
 }
 function startBooking(){
   const ms=myMember&&myMember.store;
-  storePick=canSplit()&&(GT_LINK||ms==="both");
-  if(canSplit()&&!storePick)useStore(ms==="guotu"?"guotu":"flagship");
+  storePick=!GUOTU_OPEN||GT_LINK||ms==="both";
+  if(!storePick)useStore(ms==="guotu"?"guotu":"flagship");
   setStep(1);
 }
 function renderStorePick(){
@@ -744,8 +744,8 @@ function renderStorePick(){
   const v=document.getElementById("view");
   v.innerHTML=`<div class="hm"><div class="hm-hi">要去哪一店上課？</div>
     ${[["flagship","旗艦店",""],["guotu","國圖店","台中市南區五權南路167號B1"]].map(x=>
-      `<button type="button" class="hm-card main" data-store="${x[0]}" style="margin-bottom:14px">
-        <span class="hm-ic">📍</span><span class="hm-tx"><b>${x[1]}</b>${x[2]?`<small>${x[2]}</small>`:""}</span><span class="hm-ar">›</span></button>`).join("")}
+      {const off=x[0]==="guotu"&&!gtOk(),sub=off?"即將開放":x[2];return `<button type="button" class="hm-card main" data-store="${x[0]}"${off?" disabled":""} style="margin-bottom:14px${off?";filter:grayscale(1);opacity:.45;cursor:default;transform:none":""}">
+        <span class="hm-ic">📍</span><span class="hm-tx"><b>${x[1]}</b>${sub?`<small>${sub}</small>`:""}</span><span class="hm-ar">›</span></button>`}).join("")}
     <button class="lnk" id="spBack">‹ 回上一頁</button></div>`;
   document.getElementById("spBack").onclick=()=>setStep(0);
   v.querySelectorAll("[data-store]").forEach(b=>b.onclick=async()=>{
@@ -1649,7 +1649,7 @@ function render(){ setTimeout(renderBalance,0);
   if(step===2)renderCourses();
   if(step===3)renderCalendar();
   if(step===4)renderForm();
-  if(canSplit())storeBar();
+  storeBar();
   updateBar();
 }
 /* 卡片上的折扣標籤：現在這位客人拿到的是會員價／新客價，就把原價劃掉；還沒認出身分的，提示新客・會員有優惠價 */
@@ -1765,7 +1765,7 @@ function xlOpen(){ return XL_OPEN||new Date(Date.now()+8*3600e3).toISOString().s
 let isStaff=false;
 async function staffCheck(){ try{ if(!(window.liff&&liff.isLoggedIn&&liff.isLoggedIn()))return; const tk=liff.getAccessToken(); if(!tk)return;
   const j=await fetch(NOTIFY_URL+"/pets/me",{method:"POST",body:JSON.stringify({accessToken:tk})}).then(r=>r.json());
-  if(j&&j.ok&&j.staff){ isStaff=true; if(document.getElementById("hmXl"))renderHome() } }catch(e){} }
+  if(j&&j.ok&&j.staff){ isStaff=true; if(document.getElementById("hmXl"))renderHome(); else if(storePick&&step===1)renderStorePick() } }catch(e){} }
 function hmTilesHtml(g){
   const T=[], bonus=myMember&&myMember.bonus>0&&!g.jp?myMember.bonus:0;
   if(tgOn())T.push(`<button type="button" class="ht ht-tg" id="hmTg"><b class="ht-t">幫梵谷接火雞</b><span class="ht-p" id="tgPct">${tgLast}</span><small id="tgMe">收藏 0 / 4 款</small><span class="ht-go">🦃 去接火雞</span><img src="catch-video/vg/v4.webp?v=20261115b" alt=""></button>`);
