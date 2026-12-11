@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.07</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.08</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -1848,6 +1848,7 @@ function tripDraw(msg){
     <div class="tp-in">
       <div class="tp-hero"><div class="tp-k">${esc(e.sub)}</div><h2>${esc(e.title)}</h2><div class="tp-s">行前提醒</div></div>
       ${e._demo?card("👀 工作人員看示範",`<p>下面就是家長看到的畫面。「我的報名」跟座位是<b>假資料</b>（示範家長，坐 Q4），主餐可以點點看，<b>不會真的存</b>。家長來問的時候，照這個畫面教就好。</p>`):""}
+      ${tripAllCard(e)}
       ${!e.me?"":card("🎫 我的報名",`<div class="tp-who">${esc(e.me.name)}・餐敘 <b>${ds.length}</b> 位</div>${seated?"":`<div class="tp-tip">座位安排中，排好後這裡會顯示桌號。</div>`}${dinerHtml}${mealFoot}`)}
       ${tripMapCard(e)}
       ${card("📅 時間地點",row("日期",esc(e.date.replace(/-/g,"/"))+wd(e.date))+row("報到",esc(t.checkin))+row("入席",esc(t.seated))+row("地點",(e.place?`<b>${esc(e.place)}</b>`:"")+(t.addr?"<br>"+esc(t.addr):""))+nav)}
@@ -1875,6 +1876,21 @@ function tripMapCard(e){
     <div class="tm"><div class="tm-w">靠窗</div><div class="tm-m"><div class="tm-top">${[2,3,4,5,6].map(V).join("")}<div class="tm-scr">投影</div></div>
     <div class="tm-bot"><div class="tm-hs">${[1,0].map(H).join("")}</div><div class="tm-bf">中島 buffet</div></div></div>
     <div class="tm-sd"><span>音響</span><span>廁所</span><span class="in">入口</span></div></div></section>`;
+}
+/* 📋 全部報名（只有工作人員拿得到 e.all，伺服器驗過員工名單）：現場家長問「我坐哪、點了什麼」直接查，可搜名字或電話末 4 碼 */
+let tripQ="";
+function tripAllFilter(v){ tripQ=v.trim(); document.querySelectorAll(".ta-r").forEach(r=>r.style.display=!tripQ||r.dataset.q.indexOf(tripQ)>=0?"":"none") }
+function tripAllCard(e){
+  if(!e.all)return "";
+  const ds=[].concat(...e.all.map(r=>r.diners)), cnt={}; ds.forEach(d=>{ if(d.meal)cnt[d.meal]=(cnt[d.meal]||0)+1 });
+  const none=ds.filter(d=>!d.meal).length, seated=ds.filter(d=>d.seat).length;
+  const rows=e.all.map(r=>`<div class="ta-r" data-q="${esc((r.name+" "+r.diners.map(d=>d.name).join(" ")+" "+r.tail).toLowerCase())}"${tripQ&&(r.name+" "+r.diners.map(d=>d.name).join(" ")+" "+r.tail).toLowerCase().indexOf(tripQ)<0?' style="display:none"':""}>
+      <div class="ta-h"><b>${esc(r.name)}</b><small>${r.tail?"末 "+esc(r.tail)+"・":""}${r.diners.length} 位${r.paid?"":"・<em>未繳費</em>"}</small></div>
+      ${r.diners.map(d=>`<div class="ta-d"><span>${esc(d.name&&d.who!=="本人"?d.name+"（"+d.who+"）":d.name||d.who)}</span><span class="${d.meal?"":"ta-no"}">${esc(d.meal||"未選主餐")}</span><span class="${d.seat?"ta-st":"ta-no"}">${esc(d.seat?d.seat.replace(/（.*）/,""):"未排")}</span></div>`).join("")}</div>`).join("");
+  return `<section class="tp-c"><h3>📋 全部報名（工作人員才看得到）</h3>
+    <div class="ta-sum">共 <b>${e.all.length}</b> 組 <b>${ds.length}</b> 位・已排座位 <b>${seated}</b> 位<br>${e.meals.map(m=>esc(m)+" <b>"+(cnt[m]||0)+"</b>").join("　")}${none?`　<em>未選 ${none}</em>`:""}</div>
+    <input class="ta-q" type="search" placeholder="🔍 搜尋名字或電話末 4 碼" value="${esc(tripQ)}" oninput="tripAllFilter(this.value.toLowerCase())">
+    ${rows||'<div class="tp-tip">還沒有人報名用餐</div>'}</section>`;
 }
 async function tripSave(btn){
   const e=myTrips[tripCur]; btn.disabled=true; btn.textContent="儲存中…";
@@ -1928,6 +1944,11 @@ async function tripSave(btn){
 .tm-s{display:block;width:13px;height:13px;border-radius:50%;background:#e4d8da}.tm-s.off{visibility:hidden}
 .tm-s.me{background:#d9688a;animation:tmB 1s ease-in-out infinite}
 @keyframes tmB{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(217,104,138,.7)}50%{transform:scale(1.35);box-shadow:0 0 0 5px rgba(217,104,138,0)}}
+.ta-sum{font-size:14px;line-height:1.8;margin-bottom:8px}.ta-sum em,.ta-h em{font-style:normal;color:#c0392b}
+.ta-q{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #e6c9cf;border-radius:12px;font:inherit;font-size:16px;margin-bottom:6px;background:#fff}
+.ta-r{padding:9px 0;border-top:1px dashed #f1dde0}.ta-h{display:flex;align-items:baseline;gap:8px}.ta-h small{color:#8a6f6f;font-size:13px}
+.ta-d{display:grid;grid-template-columns:1fr auto auto;gap:8px;font-size:14px;padding:2px 0 0 10px;align-items:center}
+.ta-st{background:#fde4ea;color:#b84a6e;border-radius:8px;padding:0 8px;font-weight:700;font-size:13px}.ta-no{color:#c0392b;font-size:13px}
 .tp-end{text-align:center;padding:12px 8px;font-size:17px}.tp-ft{text-align:center;color:#8a6f6f;font-size:14px;margin-top:6px}`;
   document.head.appendChild(st) })();
 function renderHome(){
