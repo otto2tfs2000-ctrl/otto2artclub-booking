@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v4.97</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v4.98</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -734,17 +734,15 @@ function useStore(k){
   if(catPayload)applyCatalog(catPayload);
 }
 function startBooking(){
-  const ms=myMember&&myMember.store;
-  storePick=!GUOTU_OPEN||GT_LINK||ms==="both";
-  if(!storePick)useStore(ms==="guotu"?"guotu":"flagship");
+  storePick=true;   /* 兩店會員都先選分店（2026-12-11） */
   setStep(1);
 }
 function renderStorePick(){
   document.getElementById("bar").style.display="none";
   const v=document.getElementById("view");
   v.innerHTML=`<div class="hm"><div class="hm-hi">要去哪一店上課？</div>
-    ${[["flagship","旗艦店",""],["guotu","國圖店","台中市南區五權南路167號B1"]].map(x=>
-      {const off=x[0]==="guotu"&&!gtOk(),sub=off?"即將開放":x[2];return `<button type="button" class="hm-card main" data-store="${x[0]}"${off?" disabled":""} style="margin-bottom:14px${off?";filter:grayscale(1);opacity:.45;cursor:default;transform:none":""}">
+    ${[["flagship","旗艦店","台中市南屯區干城街328號4樓（Art2plaza親子美學館內）"],["guotu","國圖店","台中市南區五權南路167號B1"]].map(x=>
+      {const off=x[0]==="guotu"&&!gtOk(),sub=off?x[2]+"<br>即將開放":x[2];return `<button type="button" class="hm-card main" data-store="${x[0]}"${off?" disabled":""} style="margin-bottom:14px${off?";filter:grayscale(1);opacity:.45;cursor:default;transform:none":""}">
         <span class="hm-ic">📍</span><span class="hm-tx"><b>${x[1]}</b>${sub?`<small>${sub}</small>`:""}</span><span class="hm-ar">›</span></button>`}).join("")}
     <button class="lnk" id="spBack">‹ 回上一頁</button></div>`;
   document.getElementById("spBack").onclick=()=>setStep(0);
