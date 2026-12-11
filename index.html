@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v4.99</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.00</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -1762,9 +1762,19 @@ const XL_FROM='2026-12-07';
 function xlOpen(){ return XL_OPEN||new Date(Date.now()+8*3600e3).toISOString().slice(0,10)>=XL_FROM||/[?&]xl(=|%3D)1/i.test(location.href) }
 /* 2026-12-01 大熊：工作人員（後台員工名單裡的 LINE 帳號）可以先點小鎮格子測試，連第二關都能玩；客人照開放日期 */
 let isStaff=false;
+/* 工作人員用 ?go=lptest 實付 1 元，確認付款後系統收得到通知 */
+function lpTestBtn(){
+  const b=document.createElement("button");b.type="button";b.textContent="LINE Pay 測試：付 1 元";
+  b.style.cssText="position:fixed;left:16px;right:16px;bottom:90px;z-index:99;padding:16px;border-radius:14px;border:0;background:#06C755;color:#fff;font-size:17px;font-weight:700";
+  b.onclick=async()=>{b.disabled=true;try{
+      const j=await fetch(NOTIFY_URL+"/payment/test",{method:"POST",body:JSON.stringify({accessToken:liff.getAccessToken()})}).then(r=>r.json());
+      if(j.ok)location.href=j.paymentUrl;else{alert(j.error||"建立付款失敗");b.disabled=false}
+    }catch(e){alert("連不到伺服器");b.disabled=false}};
+  document.body.appendChild(b);
+}
 async function staffCheck(){ try{ if(!(window.liff&&liff.isLoggedIn&&liff.isLoggedIn()))return; const tk=liff.getAccessToken(); if(!tk)return;
   const j=await fetch(NOTIFY_URL+"/pets/me",{method:"POST",body:JSON.stringify({accessToken:tk})}).then(r=>r.json());
-  if(j&&j.ok&&j.staff){ isStaff=true; if(document.getElementById("hmXl"))renderHome(); else if(storePick&&step===1)renderStorePick() } }catch(e){} }
+  if(j&&j.ok&&j.staff){ isStaff=true; if(/go(=|%3D)lptest/i.test(location.href))lpTestBtn(); if(document.getElementById("hmXl"))renderHome(); else if(storePick&&step===1)renderStorePick() } }catch(e){} }
 function hmTilesHtml(g){
   const T=[], bonus=myMember&&myMember.bonus>0&&!g.jp?myMember.bonus:0;
   if(tgOn())T.push(`<button type="button" class="ht ht-tg" id="hmTg"><b class="ht-t">幫梵谷接火雞</b><span class="ht-p" id="tgPct">${tgLast}</span><small id="tgMe">收藏 0 / 4 款</small><span class="ht-go">🦃 去接火雞</span><img src="catch-video/vg/v4.webp?v=20261115b" alt=""></button>`);
