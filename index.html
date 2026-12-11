@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.03</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.04</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -1812,7 +1812,7 @@ function tripDemo(){ return [{id:"demo",title:"坐下，聊花",sub:"Otto2 ARTCL
   meals:["香煎雞腿","炙燒牛排","奶油鮭魚"],mealOpen:true,
   trip:{checkin:"18:00 開始入場",seated:"18:30 正式入席",addr:"408臺中市南屯區三厝里永春東七路758號",dress:"花漾穿搭",dressNote:"以「花」為主題搭配服裝。\n下身請搭配深色服裝。",
     items:[{t:"🌷 花語相遇",d:"簽名留念、拍照交流"},{t:"🎨 猜猜誰的作品",d:"一起回味創作時的趣事"}],note:"請於18:00起入場報到。",outro:"五年了，再坐到一起。",mealBy:"2026-12-15"},
-  me:{rid:"r1",name:"王小明",dinner:2,diners:[{k:"s",who:"本人",name:"王小明",meal:"",seat:"第 3 桌"},{k:"c1",who:"攜伴",name:"",meal:"",seat:""}]}}] }
+  me:{rid:"r1",name:"王小明",dinner:2,diners:[{k:"s",who:"本人",name:"王小明",meal:"",seat:"Q3 桌"},{k:"c1",who:"攜伴",name:"",meal:"",seat:"Q3 桌"}]}}] }
 let tripCur=-1, tripPick={};
 function tripOpen(i){ tripCur=i; const e=myTrips[i]; tripPick={}; e.me.diners.forEach(d=>tripPick[d.k]=d.meal||""); tripDraw() }
 function tripClose(){ const o=document.getElementById("tripOv"); if(o)o.remove(); document.body.style.overflow="" }
