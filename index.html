@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v4.98</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v4.99</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -710,6 +710,7 @@ const gtOk=()=>GUOTU_OPEN||isStaff;
 const inStore=v=>{v=v||"flagship";return v==="both"||v===store};
 const GT_BANK="銀行：永豐銀行 新莊副都心分行\n銀行代碼：807-1321\n戶名：美林藝術文創股份有限公司\n帳號：132-018-0110186-5";
 const GT_PAY=[
+  {name:"LINE Pay 訂金",desc:"送出後線上付款，完成截圖回傳 LINE",amount:900,type:"linepay",info:"https://qrcodepay.line.me/qr/payment/bZNVhRHwfIwFTMPLpmwfS23agRVAnIidJM2naxXN05SCsFtBfyp2lrxZ%252BlS6A7av"},
   {name:"銀行匯款",desc:"轉帳後請將末五碼回傳 LINE",amount:900,type:"transfer",info:GT_BANK},
   {name:"儲值金扣點",desc:"預扣點數，上課當日核銷",amount:900,type:"points",info:""}
 ];
