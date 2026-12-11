@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.04</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.05</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -1797,10 +1797,10 @@ function tripTk(){ try{ return window.liff&&liff.isLoggedIn&&liff.isLoggedIn()?l
 async function tripApi(path,body){
   const j=await (await fetch(NOTIFY_URL+path,{method:"POST",body:JSON.stringify(Object.assign({accessToken:tripTk()},body||{}))})).json();
   if(!j||!j.ok)throw new Error((j&&j.error)||"連線失敗，請稍後再試"); return j }
-function tripNeedMeal(e){ return e.mealOpen&&e.meals.length&&e.me.diners.some(d=>!d.meal) }
+function tripNeedMeal(e){ return !!e.me&&e.mealOpen&&e.meals.length&&e.me.diners.some(d=>!d.meal) }
 function tripBtnsHtml(){
   return (myTrips||[]).map((e,i)=>`<button type="button" class="tp-btn" onclick="tripOpen(${i})">
-      <span class="tp-ic">🌷</span><span class="tp-tx"><b>${esc(e.title)}</b><small>${esc(e.date.slice(5).replace("-","/"))} 行前資訊${tripNeedMeal(e)?"・<em>請點選主餐</em>":"・點我查看"}</small></span><span class="tp-ar">›</span></button>`).join("") }
+      <span class="tp-ic">🌷</span><span class="tp-tx"><b>${esc(e.title)}</b><small>${esc(e.date.slice(5).replace("-","/"))} 行前資訊${e.me?(tripNeedMeal(e)?"・<em>請點選主餐</em>":"・點我查看"):"・工作人員檢視"}</small></span><span class="tp-ar">›</span></button>`).join("") }
 async function tripFill(){
   if(myTrips===null&&!tripP){
     if(TRIP_DEMO){ myTrips=tripDemo() }
@@ -1814,7 +1814,7 @@ function tripDemo(){ return [{id:"demo",title:"坐下，聊花",sub:"Otto2 ARTCL
     items:[{t:"🌷 花語相遇",d:"簽名留念、拍照交流"},{t:"🎨 猜猜誰的作品",d:"一起回味創作時的趣事"}],note:"請於18:00起入場報到。",outro:"五年了，再坐到一起。",mealBy:"2026-12-15"},
   me:{rid:"r1",name:"王小明",dinner:2,diners:[{k:"s",who:"本人",name:"王小明",meal:"",seat:"Q3 桌"},{k:"c1",who:"攜伴",name:"",meal:"",seat:"Q3 桌"}]}}] }
 let tripCur=-1, tripPick={};
-function tripOpen(i){ tripCur=i; const e=myTrips[i]; tripPick={}; e.me.diners.forEach(d=>tripPick[d.k]=d.meal||""); tripDraw() }
+function tripOpen(i){ tripCur=i; const e=myTrips[i]; tripPick={}; if(e.me)e.me.diners.forEach(d=>tripPick[d.k]=d.meal||""); tripDraw() }
 function tripClose(){ const o=document.getElementById("tripOv"); if(o)o.remove(); document.body.style.overflow="" }
 function tripDraw(msg){
   const e=myTrips[tripCur]; if(!e)return; const t=e.trip||{}, br=v=>esc(v).replace(/\n/g,"<br>");
@@ -1822,7 +1822,7 @@ function tripDraw(msg){
   const row=(k,v)=>v?`<div class="tp-r"><b>${k}</b><span>${v}</span></div>`:"";
   const wd=d=>"（"+"日一二三四五六"[new Date(d+"T00:00:00").getDay()]+"）";
   const by=t.mealBy?`${t.mealBy.slice(5).replace("-","/")}${wd(t.mealBy)} 晚上 12 點前`:"";
-  const ds=e.me.diners, canMeal=e.meals.length>0;
+  const ds=e.me?e.me.diners:[], canMeal=e.meals.length>0;
   const dinerHtml=ds.map(d=>`<div class="tp-d"><div class="tp-dn"><b>${esc(d.name||d.who)}</b>${d.name&&d.who!=="本人"?`<small>${esc(d.who)}</small>`:""}${d.seat?`<span class="tp-seat">${esc(d.seat)}</span>`:""}</div>
       ${!canMeal?"":e.mealOpen?`<div class="tp-ms">${e.meals.map(m=>`<button type="button" class="${tripPick[d.k]===m?"on":""}" onclick="tripPick['${d.k}']=this.dataset.m;tripDraw()" data-m="${esc(m)}">${esc(m)}</button>`).join("")}</div>`
         :`<div class="tp-m1">主餐：${d.meal?esc(d.meal):"未選（請私訊小編）"}</div>`}</div>`).join("");
@@ -1839,7 +1839,8 @@ function tripDraw(msg){
   o.innerHTML=`<div class="tp-bar"><button type="button" onclick="tripClose()">‹ 返回</button></div>
     <div class="tp-in">
       <div class="tp-hero"><div class="tp-k">${esc(e.sub)}</div><h2>${esc(e.title)}</h2><div class="tp-s">行前提醒</div></div>
-      ${card("🎫 我的報名",`<div class="tp-who">${esc(e.me.name)}・餐敘 <b>${ds.length}</b> 位</div>${seated?"":`<div class="tp-tip">座位安排中，排好後這裡會顯示桌號。</div>`}${dinerHtml}${mealFoot}`)}
+      ${!e.me?card("👀 工作人員檢視",`<p>你是工作人員，沒報名也看得到這頁。報名的家長在這裡還會多一格「我的報名」：看自己的桌號、幫每位用餐者點主餐${e.meals.length?"（"+e.meals.map(esc).join("、")+"）":""}。</p>`):""}
+      ${!e.me?"":card("🎫 我的報名",`<div class="tp-who">${esc(e.me.name)}・餐敘 <b>${ds.length}</b> 位</div>${seated?"":`<div class="tp-tip">座位安排中，排好後這裡會顯示桌號。</div>`}${dinerHtml}${mealFoot}`)}
       ${card("📅 時間地點",row("日期",esc(e.date.replace(/-/g,"/"))+wd(e.date))+row("報到",esc(t.checkin))+row("入席",esc(t.seated))+row("地點",(e.place?`<b>${esc(e.place)}</b>`:"")+(t.addr?"<br>"+esc(t.addr):""))+nav)}
       ${card("🌸 Dress Code"+(t.dress?"｜"+esc(t.dress):""),t.dressNote?`<p>${br(t.dressNote)}</p>`:"")}
       ${card("✨ 當晚活動",(t.items||[]).map(x=>`<div class="tp-i"><b>${esc(x.t)}</b>${x.d?`<small>${esc(x.d)}</small>`:""}</div>`).join(""))}
