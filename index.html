@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.05</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.06</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -1791,7 +1791,7 @@ function hmTilesHtml(g){
    只有後台「📝 報名登記」名單上有他電話的家長，首頁才會出現這顆按鈕（伺服器 /event/mytrip 用 LINE 登入驗身分，名單外的人拿不到內容）。
    點開一格一格看：我的報名（位數、桌號）、時間地點、Dress Code、當晚活動、溫馨提醒；主餐每位自己點，截止日前可以改（/event/mymeal）。
    行前資訊在後台「活動公告 → 編輯 → 🌷 行前資訊」填。測試：?trip=demo 用假資料看畫面 */
-let myTrips=null, tripP=null;
+let myTrips=null, tripP=null, tripWhy="";
 const TRIP_DEMO=/[?&]trip=demo/.test(location.search);
 function tripTk(){ try{ return window.liff&&liff.isLoggedIn&&liff.isLoggedIn()?liff.getAccessToken():"" }catch(e){ return "" } }
 async function tripApi(path,body){
@@ -1804,7 +1804,12 @@ function tripBtnsHtml(){
 async function tripFill(){
   if(myTrips===null&&!tripP){
     if(TRIP_DEMO){ myTrips=tripDemo() }
-    else{ if(!tripTk())return; tripP=tripApi("/event/mytrip").then(j=>{ myTrips=j.events||[] }).catch(()=>{}).finally(()=>{ tripP=null }); await tripP }
+    else{
+      /* ?trip=why：首頁直接寫出伺服器怎麼說（有沒有綁到電話、是不是工作人員、幾個活動填了行前資訊），查看不到按鈕用 */
+      const why=/[?&]trip(=|%3D)why/i.test(location.href), say=t=>{ if(why){ const el=document.getElementById("hmTrip"); if(el)el.insertAdjacentHTML("afterbegin",`<div style="background:#fff3cd;padding:8px;border-radius:8px;font-size:13px;margin-bottom:8px">${esc(t)}</div>`) } };
+      if(!tripTk()){ say("診斷：還沒拿到 LINE 登入"); return }
+      tripP=tripApi("/event/mytrip").then(j=>{ myTrips=j.events||[]; tripWhy="診斷："+JSON.stringify(j.why||{})+" 活動數="+myTrips.length }).catch(e=>{ tripWhy="診斷：錯誤 "+e.message }).finally(()=>{ tripP=null }); await tripP;
+      const el=document.getElementById("hmTrip"); if(el)el.innerHTML=tripBtnsHtml(); say(tripWhy); return }
   }
   const el=document.getElementById("hmTrip"); if(el)el.innerHTML=tripBtnsHtml();
 }
