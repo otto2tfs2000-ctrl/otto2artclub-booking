@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.06</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.07</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -1797,10 +1797,10 @@ function tripTk(){ try{ return window.liff&&liff.isLoggedIn&&liff.isLoggedIn()?l
 async function tripApi(path,body){
   const j=await (await fetch(NOTIFY_URL+path,{method:"POST",body:JSON.stringify(Object.assign({accessToken:tripTk()},body||{}))})).json();
   if(!j||!j.ok)throw new Error((j&&j.error)||"連線失敗，請稍後再試"); return j }
-function tripNeedMeal(e){ return !!e.me&&e.mealOpen&&e.meals.length&&e.me.diners.some(d=>!d.meal) }
+function tripNeedMeal(e){ return !!e.me&&!e._demo&&e.mealOpen&&e.meals.length&&e.me.diners.some(d=>!d.meal) }
 function tripBtnsHtml(){
   return (myTrips||[]).map((e,i)=>`<button type="button" class="tp-btn" onclick="tripOpen(${i})">
-      <span class="tp-ic">🌷</span><span class="tp-tx"><b>${esc(e.title)}</b><small>${esc(e.date.slice(5).replace("-","/"))} 行前資訊${e.me?(tripNeedMeal(e)?"・<em>請點選主餐</em>":"・點我查看"):"・工作人員檢視"}</small></span><span class="tp-ar">›</span></button>`).join("") }
+      <span class="tp-ic">🌷</span><span class="tp-tx"><b>${esc(e.title)}</b><small>${esc(e.date.slice(5).replace("-","/"))} 行前資訊${e.staff?"・工作人員看示範":tripNeedMeal(e)?"・<em>請點選主餐</em>":"・點我查看"}</small></span><span class="tp-ar">›</span></button>`).join("") }
 async function tripFill(){
   if(myTrips===null&&!tripP){
     if(TRIP_DEMO){ myTrips=tripDemo() }
@@ -1817,9 +1817,12 @@ function tripDemo(){ return [{id:"demo",title:"坐下，聊花",sub:"Otto2 ARTCL
   meals:["香煎雞腿","炙燒牛排","奶油鮭魚"],mealOpen:true,
   trip:{checkin:"18:00 開始入場",seated:"18:30 正式入席",addr:"408臺中市南屯區三厝里永春東七路758號",dress:"花漾穿搭",dressNote:"以「花」為主題搭配服裝。\n下身請搭配深色服裝。",
     items:[{t:"🌷 花語相遇",d:"簽名留念、拍照交流"},{t:"🎨 猜猜誰的作品",d:"一起回味創作時的趣事"}],note:"請於18:00起入場報到。",outro:"五年了，再坐到一起。",mealBy:"2026-12-15"},
-  me:{rid:"r1",name:"王小明",dinner:2,diners:[{k:"s",who:"本人",name:"王小明",meal:"",seat:"Q3 桌"},{k:"c1",who:"攜伴",name:"",meal:"",seat:"Q3 桌"}]}}] }
+  me:{rid:"r1",name:"王小明",dinner:2,diners:[{k:"s",who:"本人",name:"王小明",meal:"",seat:"Q3 桌",sk:"2-0"},{k:"c1",who:"攜伴",name:"",meal:"",seat:"Q3 桌",sk:"2-1"}]}}] }
 let tripCur=-1, tripPick={};
-function tripOpen(i){ tripCur=i; const e=myTrips[i]; tripPick={}; if(e.me)e.me.diners.forEach(d=>tripPick[d.k]=d.meal||""); tripDraw() }
+/* 工作人員（沒報名）看示範：假的「示範家長」2 位坐 Q4，可以點主餐、看座位閃爍，但不會存，家長問的時候照這個畫面教 */
+function tripOpen(i){ tripCur=i; const e=myTrips[i]; tripPick={};
+  if(e.staff&&!e.me){ e._demo=true; e.me={rid:"demo",name:"示範家長",dinner:2,diners:[{k:"s",who:"本人",name:"示範家長",meal:"",seat:"Q4 桌",sk:"3-1"},{k:"c1",who:"攜伴",name:"",meal:"",seat:"Q4 桌",sk:"3-2"}]} }
+  if(e.me)e.me.diners.forEach(d=>tripPick[d.k]=d.meal||""); tripDraw() }
 function tripClose(){ const o=document.getElementById("tripOv"); if(o)o.remove(); document.body.style.overflow="" }
 function tripDraw(msg){
   const e=myTrips[tripCur]; if(!e)return; const t=e.trip||{}, br=v=>esc(v).replace(/\n/g,"<br>");
@@ -1844,8 +1847,9 @@ function tripDraw(msg){
   o.innerHTML=`<div class="tp-bar"><button type="button" onclick="tripClose()">‹ 返回</button></div>
     <div class="tp-in">
       <div class="tp-hero"><div class="tp-k">${esc(e.sub)}</div><h2>${esc(e.title)}</h2><div class="tp-s">行前提醒</div></div>
-      ${!e.me?card("👀 工作人員檢視",`<p>你是工作人員，沒報名也看得到這頁。報名的家長在這裡還會多一格「我的報名」：看自己的桌號、幫每位用餐者點主餐${e.meals.length?"（"+e.meals.map(esc).join("、")+"）":""}。</p>`):""}
+      ${e._demo?card("👀 工作人員看示範",`<p>下面就是家長看到的畫面。「我的報名」跟座位是<b>假資料</b>（示範家長，坐 Q4），主餐可以點點看，<b>不會真的存</b>。家長來問的時候，照這個畫面教就好。</p>`):""}
       ${!e.me?"":card("🎫 我的報名",`<div class="tp-who">${esc(e.me.name)}・餐敘 <b>${ds.length}</b> 位</div>${seated?"":`<div class="tp-tip">座位安排中，排好後這裡會顯示桌號。</div>`}${dinerHtml}${mealFoot}`)}
+      ${tripMapCard(e)}
       ${card("📅 時間地點",row("日期",esc(e.date.replace(/-/g,"/"))+wd(e.date))+row("報到",esc(t.checkin))+row("入席",esc(t.seated))+row("地點",(e.place?`<b>${esc(e.place)}</b>`:"")+(t.addr?"<br>"+esc(t.addr):""))+nav)}
       ${card("🌸 Dress Code"+(t.dress?"｜"+esc(t.dress):""),t.dressNote?`<p>${br(t.dressNote)}</p>`:"")}
       ${card("✨ 當晚活動",(t.items||[]).map(x=>`<div class="tp-i"><b>${esc(x.t)}</b>${x.d?`<small>${esc(x.d)}</small>`:""}</div>`).join(""))}
@@ -1855,10 +1859,27 @@ function tripDraw(msg){
     </div>`;
   o.scrollTop=top;
 }
+/* 🪑 座位圖（2026-12-11）：跟後台同一張鹽與胡椒平面圖（Q3～Q7 直桌、Q2／Q1 橫桌、中島、投影布幕、入口），
+   只畫格子不寫名字；自己這組的位子粉紅色閃爍，關掉的位子不畫。後台改擺法要兩邊一起改（events.js seatRoom） */
+function tripMapCard(e){
+  const ds=e.me?e.me.diners:[], mine={}; ds.forEach(d=>{ if(d.sk)mine[d.sk]=1 });
+  if(!Object.keys(mine).length)return "";
+  const off={}; (e.off||[]).forEach(k=>off[k]=1);
+  const cell=(t,i,a)=>{ const k=t+"-"+i; return `<i class="tm-s${mine[k]?" me":off[k]?" off":""}" style="grid-area:${a}"></i>` };
+  const myT={}; Object.keys(mine).forEach(k=>myT[k.split("-")[0]]=1);
+  const tb=t=>`<b class="tm-t${myT[t]?" me":""}">Q${t+1}</b>`;
+  const V=t=>`<div class="tm-v">${cell(t,0,"a")}${cell(t,1,"l1")}${cell(t,2,"l2")}${tb(t)}${cell(t,3,"r1")}${cell(t,4,"r2")}${cell(t,5,"b")}</div>`;
+  const H=t=>`<div class="tm-h">${cell(t,0,"a1")}${cell(t,1,"a2")}${cell(t,2,"l")}${tb(t)}${cell(t,3,"r")}${cell(t,4,"b1")}${cell(t,5,"b2")}</div>`;
+  const where=[...new Set(ds.filter(d=>d.seat).map(d=>d.seat))].join("、");
+  return `<section class="tp-c"><h3>🪑 我的座位</h3><div class="tm-lg"><i class="tm-s me"></i> 閃爍的是您的位子：<b>${esc(where)}</b></div>
+    <div class="tm"><div class="tm-w">靠窗</div><div class="tm-m"><div class="tm-top">${[2,3,4,5,6].map(V).join("")}<div class="tm-scr">投影</div></div>
+    <div class="tm-bot"><div class="tm-hs">${[1,0].map(H).join("")}</div><div class="tm-bf">中島 buffet</div></div></div>
+    <div class="tm-sd"><span>音響</span><span>廁所</span><span class="in">入口</span></div></div></section>`;
+}
 async function tripSave(btn){
   const e=myTrips[tripCur]; btn.disabled=true; btn.textContent="儲存中…";
   try{
-    if(TRIP_DEMO){ e.me.diners.forEach(d=>d.meal=tripPick[d.k]) }
+    if(TRIP_DEMO||e._demo){ e.me.diners.forEach(d=>d.meal=tripPick[d.k]); if(e._demo){ tripDraw("示範：家長按下去就存好了（這裡是示範，沒有真的存）"); return } }
     else{ const j=await tripApi("/event/mymeal",{id:e.id,meals:tripPick}); myTrips=j.events||[]; tripCur=myTrips.findIndex(x=>x.id===e.id); if(tripCur<0)return tripClose() }
     tripDraw("✓ 已儲存，餐廳會照這個準備");
     const el=document.getElementById("hmTrip"); if(el)el.innerHTML=tripBtnsHtml();
@@ -1891,6 +1912,22 @@ async function tripSave(btn){
 .tp-save{display:block;width:100%;margin-top:10px;border:0;border-radius:22px;padding:12px;font:inherit;font-size:16px;font-weight:800;background:#d9688a;color:#fff;cursor:pointer}
 .tp-save:disabled{background:#eadadd;color:#8a6f6f}
 .tp-msg{text-align:center;margin-top:8px;font-weight:700;color:#b84a6e}
+.tm-lg{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:10px}
+.tm{display:flex;gap:4px;justify-content:center;background:#fbf7f3;border:1px solid #f1dde0;border-radius:12px;padding:10px 6px}
+.tm-w{writing-mode:vertical-rl;font-size:10px;color:#a08a8a;border-right:2px double #d8c6c9;padding-right:2px;letter-spacing:3px;text-align:center}
+.tm-m{display:flex;flex-direction:column;gap:14px}.tm-top{display:flex;gap:6px;align-items:center}
+.tm-scr{writing-mode:vertical-rl;background:#3b2a2a;color:#fff;font-size:9px;padding:5px 1px;border-radius:2px;margin-left:2px}
+.tm-bot{display:flex;gap:10px;align-items:center}.tm-hs{display:flex;flex-direction:column;gap:10px}
+.tm-bf{flex:1;border:1.5px solid #c9b6b9;border-radius:6px;padding:14px 4px;font-size:11px;color:#8a6f6f;text-align:center;background:#fff}
+.tm-sd{display:flex;flex-direction:column;gap:4px;width:24px;font-size:9px;color:#8a6f6f;text-align:center}.tm-sd span{border:1px solid #d8c6c9;border-radius:3px;padding:2px 0;background:#fff}.tm-sd .in{margin-top:auto}
+.tm-v{display:grid;grid-template-columns:13px 10px 13px;gap:2px;grid-template-areas:"a a a" "l1 t r1" "l2 t r2" "b b b"}
+.tm-h{display:grid;grid-template-columns:13px 13px 13px 13px;gap:2px;grid-template-areas:". a1 a2 ." "l t t r" ". b1 b2 ."}
+.tm-v>.tm-s:first-child,.tm-v>.tm-s:last-child{justify-self:center}
+.tm-t{grid-area:t;background:#eadcc4;border-radius:2px;font-size:8px;color:#7a6440;display:flex;align-items:center;justify-content:center;min-height:12px}
+.tm-v .tm-t{writing-mode:vertical-rl}.tm-t.me{background:#d9688a;color:#fff}
+.tm-s{display:block;width:13px;height:13px;border-radius:50%;background:#e4d8da}.tm-s.off{visibility:hidden}
+.tm-s.me{background:#d9688a;animation:tmB 1s ease-in-out infinite}
+@keyframes tmB{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(217,104,138,.7)}50%{transform:scale(1.35);box-shadow:0 0 0 5px rgba(217,104,138,0)}}
 .tp-end{text-align:center;padding:12px 8px;font-size:17px}.tp-ft{text-align:center;color:#8a6f6f;font-size:14px;margin-top:6px}`;
   document.head.appendChild(st) })();
 function renderHome(){
