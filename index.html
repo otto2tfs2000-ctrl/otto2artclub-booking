@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.01</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.02</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -2441,10 +2441,12 @@ function renderDone(id,payUrl){
     payHtml=`<p style="margin-top:12px">已使用你先前預付的訂金 <b>NT$${(usedHoldAmt||0).toLocaleString()}</b>，<br>不用再付款，當天見！</p>`;
   else if(o.type==="linepay"&&payUrl)
     payHtml=`<a class="paybtn" href="${payUrl}">前往 LINE Pay 付訂金 NT$${o.amount}</a>
-      <p style="margin-top:12px">付款完成後系統會<b>自動確認</b>，<br>位子就正式保留成功，不用再截圖回傳。</p>`;
-  else if(o.type==="linepay"&&o.info)
+      <p style="margin-top:12px">付款完成後系統會<b>自動確認</b>，<br>位子就正式保留成功。</p>`;
+  else if(o.type==="linepay"&&o.info&&isGt())   /* 國圖沒有線上付款，掃收款碼後截圖給小編 */
     payHtml=`<a class="paybtn" href="${o.info}" target="_blank">前往 LINE Pay 付訂金 NT$${o.amount}</a>
       <p style="margin-top:12px">付款完成後請<b>截圖回傳 LINE</b>，<br>小編確認訂金後預約才算保留成功。</p>`;
+  else if(o.type==="linepay")
+    payHtml=`<p style="margin-top:12px">付款頁暫時開不了，<br>請<b>私訊小編</b>協助付訂金 NT$${o.amount}。</p>`;
   else if(o.type==="transfer")
     payHtml=`<div class="acct">${(o.info||"匯款資訊請洽小編").replace(/\n/g,"<br>")}</div>
       <p style="margin-top:12px">請轉帳 <b>NT$${o.amount}</b>，完成後將<b>帳號末五碼回傳 LINE</b>，<br>小編確認後預約才算保留成功。</p>`;
@@ -2566,7 +2568,7 @@ async function submitBooking(){
     try{ await api("/liff/refimg",{bookingId:rec.id,images:refPics}) }catch(e){ refFailed=true }
     refPics=[];
   }
-  /* 每筆預約開自己的 LINE Pay 帳單，付完後台才知道是誰；開單失敗就退回固定收款連結＋截圖 */
+  /* 每筆預約開自己的 LINE Pay 帳單，付完後台才知道是誰；開單失敗請客人私訊小編 */
   let payUrl="";
   const po=pays()[+deposit]||{};
   if(NOTIFY_URL&&rec.id&&deposit!=="hold"&&po.type==="linepay"){
