@@ -647,9 +647,16 @@ const AD_LEAD_DAYS=4;   /* 叫料 3 天＋下單 1 天 */
 const adMinDay=()=>{const d=new Date();d.setDate(d.getDate()+AD_LEAD_DAYS);return dstr(d.getFullYear(),d.getMonth()+1,d.getDate())};
 const adFeat=g=>/主打/.test(g.cat)||g.variants.some(v=>v._row&&v._row.feat);
 const adHas=g=>g.variants.some(v=>v._row&&v._row.ad!=null?v._row.ad:adFeat(g)||/選圖/.test(g.cat+g.name));
-const adGroups=()=>{const l=groups.filter(adHas);return l.filter(adFeat).concat(l.filter(g=>!adFeat(g)))};
+/* 有帶孩子時，簡易版另外列出孩子年齡上得了的課（2026-12-14 大熊）：就算不是本月主打也列。
+   大熊說 5 歲可以獨立做：黑光畫、極光、海洋流動、微光聖誕樹；選圖繪畫 5 歲可以畫但可選的圖較少。
+   年齡門檻照課程管理的「最小年齡」，這裡只決定哪幾門課可以「為了孩子」加列。 */
+const AD_KID_EXTRA=/黑光畫|極光|海洋流動|微光聖誕樹|選圖繪畫/;
+const adKidCourse=g=>AD_KID_EXTRA.test(g.name);
+const adKidExtra=g=>!adHas(g)&&adKidCourse(g)&&kidAges.slice(0,kids).some(a=>a&&(+g.minAge||0)<=a);
+const adGroups=()=>{const l=groups.filter(g=>adHas(g)||adKidExtra(g));const kidFirst=kids>0&&kidAges.slice(0,kids).some(a=>a&&a<8);
+  const rank=g=>kidFirst&&adKidCourse(g)?0:adFeat(g)?1:2;return l.slice().sort((a,b)=>rank(a)-rank(b))};
 /* 有孩子小到每一門都不能上 */
-const adTooYoung=()=>{const l=AD?adGroups():[];return l.length>0&&kidAges.slice(0,kids).some(a=>a&&!l.some(g=>(+g.minAge||0)<=a))};
+const adTooYoung=()=>{const l=AD?groups.filter(g=>adHas(g)||adKidCourse(g)):[];return l.length>0&&kidAges.slice(0,kids).some(a=>a&&!l.some(g=>(+g.minAge||0)<=a))};
 
 let step=AD?1:0, groups=[], cats=[], activeCat="", picks={}, coursesLoaded=false;   /* 0=分岔畫面  8=AI小幫手  9=查詢點數 */
 let aiHistory=[], aiBusy=false, aiUnmatched=[];
@@ -2415,7 +2422,7 @@ function renderCourses(){
     <div class="needbar ${now?(now===need?'ok':'warn'):''}">
       共 <b>${need} 位</b>${ageTxt}，請為每位選擇課程（可選不同課程）。
       ${now?(now===need?`　已選滿 ✓`:`　已選 <b>${now}</b>，還差 ${need-now} 位`):''}
-    </div>
+    </div>${AD&&kids>0?`<div class="desc" style="margin-top:6px;font-size:12.5px;line-height:1.6;color:var(--ink-soft)">孩子上得了的課都列在這裡。黑光畫、極光、海洋流動、微光聖誕樹 5 歲可以自己完成；選圖繪畫 5 歲也能畫，可選的圖比較少。教室座位優先給上課的學員，家長想在旁陪同要看當天座位。</div>`:''}
   </div>
   ${AD?"":`<nav class="tabs" id="tabs">${cats.map(c=>`<button class="tab ${c===activeCat?'on':''}" data-cat="${c}">${c}</button>`).join("")}</nav>`}<main class="list" id="list"></main>`;
   v.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;render()});
