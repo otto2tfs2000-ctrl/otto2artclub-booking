@@ -111,11 +111,11 @@ function apply(){
   for(let i=0;i<3;i++){const w=(opt.works||[]).find(x=>x.id===st.art[i]);put('art'+i,makeFrame(w),SPOT['art'+i])}
 }
 
-/* ── 發亮圓點 ── */
-function dotTex(){const c=cvs(128,128),x=c.getContext('2d'),gr=x.createRadialGradient(64,64,6,64,64,62);gr.addColorStop(0,'rgba(255,255,230,1)');gr.addColorStop(.35,'rgba(255,214,90,.95)');gr.addColorStop(1,'rgba(255,170,40,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);return tex(c)}
-function buildDots(){const t=dotTex();
-  [['couplet',[.15,SPOT.couplet[1]-.75,SPOT.couplet[2]+.75]],['lamp',[SPOT.lamp[0],SPOT.lamp[1]-.75,SPOT.lamp[2]]],['plant',[SPOT.plant[0]-.25,.55,SPOT.plant[2]+.45]],['art0',[SPOT.art0[0],SPOT.art0[1]-.6,.15]],['art1',[SPOT.art1[0],SPOT.art1[1]-.6,.15]],['art2',[SPOT.art2[0],SPOT.art2[1]-.6,.15]]]
-  .forEach(([k,p])=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.renderOrder=10;s.position.copy(V(p));s.userData.slot=k;s.scale.set(.6,.6,1);root.add(s);dots.push(s)})}
+/* ── 點東西本身就能換（大熊 12/13：不要發亮圓點）。每個位置放一塊看不見的感應區，拿掉之後原位置照樣點得到 ── */
+function buildDots(){const m=new THREE.MeshBasicMaterial();
+  [['couplet',[.06,1.65,2.0],[.12,1.9,1.9]],['lamp',[SPOT.lamp[0],SPOT.lamp[1]+.1,SPOT.lamp[2]],[.75,1.1,.75]],['plant',[SPOT.plant[0],.75,SPOT.plant[2]],[.95,1.5,.95]],
+   ['art0',[SPOT.art0[0],SPOT.art0[1],.06],[1,1,.12]],['art1',[SPOT.art1[0],SPOT.art1[1],.06],[1,1,.12]],['art2',[SPOT.art2[0],SPOT.art2[1],.06],[1,1,.12]]]
+  .forEach(([k,p,z])=>{const h=new THREE.Mesh(new THREE.BoxGeometry(z[0],z[1],z[2]),m);h.visible=false;h.position.copy(V(p));h.userData.slot=k;root.add(h);dots.push(h)})}
 
 /* ── 下方選單 ── */
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -148,7 +148,6 @@ function fit(){const w=R.domElement.clientWidth||innerWidth,h=R.domElement.clien
   if(ownR)R.setSize(w,h,false)}
 
 function tick(t){raf=requestAnimationFrame(tick);const s=(t-t0)/1000;
-  dots.forEach((d,i)=>{const k=.58+Math.sin(s*3+i)*.08;d.scale.set(k,k,1)});
   if(slots.lamp)slots.lamp.rotation.z=Math.sin(s*1.3)*.04;
   R.render(sc,cam)}
 

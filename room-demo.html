@@ -31,10 +31,10 @@ html,body{margin:0;height:100%;background:#fff6e8;font-family:"Noto Sans TC","Pi
 </head>
 <body>
 <div id="top"><b>過年房間・試玩</b><select id="who" aria-label="選一間小屋"><option>讀取中…</option></select><button id="reset" type="button">重來</button></div>
-<div id="tip">點發亮的圓點，就能擺東西</div>
+<div id="tip">點春聯、燈籠、畫、花盆，就能換</div>
 <div id="room"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="room3d.js?v=20261213a"></script>
+<script src="room3d.js?v=20261213b"></script>
 <script>
 /* 試玩版（A1）：不登入、不存伺服器，擺設只存在這支手機（localStorage）。正式版存檔是 A2。 */
 const NOTIFY_URL='https://otto2-notify-production.up.railway.app',$=id=>document.getElementById(id);
@@ -55,7 +55,7 @@ async function data(){
   $('who').innerHTML=houses.map((h,i)=>`<option value="${i}">${h.name.replace(/[<>&]/g,'')}（${h.works.length} 件）</option>`).join('');
   $('who').onchange=e=>show(+e.target.value);
   $('reset').onclick=()=>{const h=houses[+$('who').value];localStorage.removeItem(KEY(h.id));show(+$('who').value)};
-  show(0);setTimeout(()=>$('tip').remove(),6000);
+  show(0);   // 沒有圓點了，提示一直留著
 })();
 </script>
 </body>
