@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.09</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.10</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -784,6 +784,7 @@ async function initLiff(){
       const p=await liff.getProfile();
       lineUser={userId:p.userId,displayName:p.displayName};
       goldCheck();staffCheck();
+      if(TRIP_LINK)tripFill();   /* 餐敘連結：不等會員資料，先開行前資訊 */
       /* 2026-11-26 大熊：打開首頁會先閃「查詢點數」那張再跳成會員畫面。
          上次查到的會員資料記在這支手機，一打開先顯示，背景再去伺服器更新。 */
       const mc=memCacheGet();
@@ -1562,6 +1563,7 @@ function parkToken(){ try{ if(window.liff&&liff.isLoggedIn&&liff.isLoggedIn()){ 
 /* 2026-10-05 大熊要的：家長從 LINE 打開預約頁（有登入）跳一次「作品小屋開放了」，每個 LINE 帳號看過一次就不再跳。
    彈窗不在 #bkRoot 裡，顏色一律寫死色碼（var(--bk…) 在這裡會失效） */
 function artOpenNotice(){
+  if(TRIP_LINK)return;   /* 從餐敘連結進來不跳，別蓋住點主餐；下次從一般連結進來再跳 */
   if(!lineUser||!lineUser.userId||document.getElementById("artOpen"))return;
   const key="otto2-artopen-"+lineUser.userId;
   try{ if(localStorage.getItem(key))return; localStorage.setItem(key,"1") }catch(e){ return }  /* 2026-10-05 大熊要預約頁、扭蛋頁各跳一次，不共用 */
@@ -1793,6 +1795,13 @@ function hmTilesHtml(g){
    行前資訊在後台「活動公告 → 編輯 → 🌷 行前資訊」填。測試：?trip=demo 用假資料看畫面 */
 let myTrips=null, tripP=null, tripWhy="";
 const TRIP_DEMO=/[?&]trip=demo/.test(location.search);
+/* ?trip=1（2026-12-13）：發給報名家長的餐敘連結，點開直接進行前資訊。LINE 對得上的直接點主餐，對不上的填一次姓名或手機（/event/claim） */
+const TRIP_LINK=/trip(=|%3D)1(?!\d)/i.test(location.href);
+let tripAuto=TRIP_LINK, tripQv="";
+function tripWait(t){
+  let o=document.getElementById("tripOv");
+  if(!o){ o=document.createElement("div"); o.id="tripOv"; document.body.appendChild(o); document.body.style.overflow="hidden" }
+  o.innerHTML=`<div class="tp-bar"><button type="button" onclick="tripClose()">‹ 返回</button></div><div class="tp-in"><div class="tp-hero"><h2>🌷</h2><div class="tp-s">${t}</div></div></div>` }
 function tripTk(){ try{ return window.liff&&liff.isLoggedIn&&liff.isLoggedIn()?liff.getAccessToken():"" }catch(e){ return "" } }
 async function tripApi(path,body){
   const j=await (await fetch(NOTIFY_URL+path,{method:"POST",body:JSON.stringify(Object.assign({accessToken:tripTk()},body||{}))})).json();
@@ -1802,14 +1811,21 @@ function tripBtnsHtml(){
   return (myTrips||[]).map((e,i)=>`<button type="button" class="tp-btn" onclick="tripOpen(${i})">
       <span class="tp-ic">🌷</span><span class="tp-tx"><b>${esc(e.title)}</b><small>${esc(e.date.slice(5).replace("-","/"))} 行前資訊${e.staff?"・工作人員看示範":tripNeedMeal(e)?"・<em>請點選主餐</em>":"・點我查看"}</small></span><span class="tp-ar">›</span></button>`).join("") }
 async function tripFill(){
+  if(tripAuto&&!document.getElementById("tripOv"))tripWait("讀取中…");
+  if(TRIP_LINK&&memberLoading&&!tripTk())return;   /* LINE 登入還沒跑完，等 memberDone 再來 */
   if(myTrips===null&&!tripP){
     if(TRIP_DEMO){ myTrips=tripDemo() }
     else{
       /* ?trip=why：首頁直接寫出伺服器怎麼說（有沒有綁到電話、是不是工作人員、幾個活動填了行前資訊），查看不到按鈕用 */
       const why=/[?&]trip(=|%3D)why/i.test(location.href), say=t=>{ if(why){ const el=document.getElementById("hmTrip"); if(el)el.insertAdjacentHTML("afterbegin",`<div style="background:#fff3cd;padding:8px;border-radius:8px;font-size:13px;margin-bottom:8px">${esc(t)}</div>`) } };
-      if(!tripTk()){ say("診斷：還沒拿到 LINE 登入"); return }
-      tripP=tripApi("/event/mytrip").then(j=>{ myTrips=j.events||[]; tripWhy="診斷："+JSON.stringify(j.why||{})+" 活動數="+myTrips.length }).catch(e=>{ tripWhy="診斷：錯誤 "+e.message }).finally(()=>{ tripP=null }); await tripP;
-      const el=document.getElementById("hmTrip"); if(el)el.innerHTML=tripBtnsHtml(); say(tripWhy); return }
+      if(!tripTk()&&!TRIP_LINK){ say("診斷：還沒拿到 LINE 登入"); return }
+      tripP=tripApi("/event/mytrip",{link:TRIP_LINK}).then(j=>{ myTrips=j.events||[]; tripWhy="診斷："+JSON.stringify(j.why||{})+" 活動數="+myTrips.length }).catch(e=>{ tripWhy="診斷：錯誤 "+e.message }).finally(()=>{ tripP=null }); await tripP;
+      const el=document.getElementById("hmTrip"); if(el)el.innerHTML=tripBtnsHtml(); say(tripWhy);
+      if(tripAuto){
+        if(!myTrips)tripWait(`連線不太順，請再試一次<button type="button" class="tp-save" onclick="location.reload()">重新整理</button>`);
+        else if(myTrips.length)tripOpen(0); else tripWait("這個活動已經結束囉，謝謝你來！");
+      }
+      return }
   }
   const el=document.getElementById("hmTrip"); if(el)el.innerHTML=tripBtnsHtml();
 }
@@ -1819,11 +1835,31 @@ function tripDemo(){ return [{id:"demo",title:"坐下，聊花",sub:"Otto2 ARTCL
     items:[{t:"🌷 花語相遇",d:"簽名留念、拍照交流"},{t:"🎨 猜猜誰的作品",d:"一起回味創作時的趣事"}],note:"請於18:00起入場報到。",outro:"五年了，再坐到一起。",mealBy:"2026-12-15"},
   me:{rid:"r1",name:"王小明",dinner:2,diners:[{k:"s",who:"本人",name:"王小明",meal:"",seat:"Q3 桌",sk:"2-0"},{k:"c1",who:"攜伴",name:"",meal:"",seat:"Q3 桌",sk:"2-1"}]}}] }
 let tripCur=-1, tripPick={};
+/* 名單對不上的家長：填一次報名的姓名或手機，之後這個 LINE 就記住了 */
+function tripClaimCard(e){
+  return `<section class="tp-c"><h3>🍽️ 點主餐、看座位</h3>${tripTk()
+    ?`<label class="tp-ql" for="tripQ">請填報名時的姓名或手機，填一次就好</label>
+      <input id="tripQ" class="ta-q" type="text" maxlength="30" autocomplete="name" placeholder="例：王小明 或 0912345678" value="${esc(tripQv)}" onkeydown="if(event.key==='Enter'&&!event.isComposing)tripClaim()">
+      <button type="button" class="tp-save" id="tripQb" onclick="tripClaim()">看我的報名</button><div class="tp-msg" id="tripQm" role="alert"></div>`
+    :`<p>登入 LINE 就能點主餐、看自己坐哪一桌。</p><button type="button" class="tp-save" onclick="liff.login({redirectUri:location.href.split('#')[0]})">用 LINE 登入</button>`}</section>` }
+async function tripClaim(){
+  const e=myTrips[tripCur], b=document.getElementById("tripQb"), m=document.getElementById("tripQm");
+  tripQv=document.getElementById("tripQ").value.trim();
+  if(b.disabled)return;
+  if(!tripQv){ m.textContent="請先填姓名或手機"; return }
+  b.disabled=true; b.textContent="查詢中…"; m.textContent="";
+  try{
+    const j=await tripApi("/event/claim",{id:e.id,q:tripQv}); myTrips=j.events||[];
+    const i=myTrips.findIndex(x=>x.id===e.id); if(i<0)return tripClose();
+    tripOpen(i); const el=document.getElementById("hmTrip"); if(el)el.innerHTML=tripBtnsHtml();
+  }catch(er){ b.disabled=false; b.textContent="看我的報名"; m.textContent=er.message }
+}
+function tripNotMe(){ const e=myTrips[tripCur]; e.me=null; e.guest=true; tripQv=""; tripDraw() }
 /* 工作人員（沒報名）看示範：假的「示範家長」2 位坐 Q4，可以點主餐、看座位閃爍，但不會存，家長問的時候照這個畫面教 */
-function tripOpen(i){ tripCur=i; const e=myTrips[i]; tripPick={};
+function tripOpen(i){ tripAuto=false; tripCur=i; const e=myTrips[i]; tripPick={};
   if(e.staff&&!e.me){ e._demo=true; e.me={rid:"demo",name:"示範家長",dinner:2,diners:[{k:"s",who:"本人",name:"示範家長",meal:"",seat:"Q4 桌",sk:"3-1"},{k:"c1",who:"攜伴",name:"",meal:"",seat:"Q4 桌",sk:"3-2"}]} }
   if(e.me)e.me.diners.forEach(d=>tripPick[d.k]=d.meal||""); tripDraw() }
-function tripClose(){ const o=document.getElementById("tripOv"); if(o)o.remove(); document.body.style.overflow="" }
+function tripClose(){ tripAuto=false; const o=document.getElementById("tripOv"); if(o)o.remove(); document.body.style.overflow="" }
 function tripDraw(msg){
   const e=myTrips[tripCur]; if(!e)return; const t=e.trip||{}, br=v=>esc(v).replace(/\n/g,"<br>");
   const card=(h,b)=>b?`<section class="tp-c"><h3>${h}</h3>${b}</section>`:"";
@@ -1849,7 +1885,7 @@ function tripDraw(msg){
       <div class="tp-hero"><div class="tp-k">${esc(e.sub)}</div><h2>${esc(e.title)}</h2><div class="tp-s">行前提醒</div></div>
       ${e._demo?card("👀 工作人員看示範",`<p>下面就是家長看到的畫面。「我的報名」跟座位是<b>假資料</b>（示範家長，坐 Q4），主餐可以點點看，<b>不會真的存</b>。家長來問的時候，照這個畫面教就好。</p>`):""}
       ${tripAllCard(e)}
-      ${!e.me?"":card("🎫 我的報名",`<div class="tp-who">${esc(e.me.name)}・餐敘 <b>${ds.length}</b> 位</div>${seated?"":`<div class="tp-tip">座位安排中，排好後這裡會顯示桌號。</div>`}${dinerHtml}${mealFoot}`)}
+      ${!e.me?(e.guest?tripClaimCard(e):""):card("🎫 我的報名",`<div class="tp-who">${esc(e.me.name)}・餐敘 <b>${ds.length}</b> 位${e._demo||TRIP_DEMO?"":`<button type="button" class="tp-nm" onclick="tripNotMe()">不是你？</button>`}</div>${seated?"":`<div class="tp-tip">座位安排中，排好後這裡會顯示桌號。</div>`}${dinerHtml}${mealFoot}`)}
       ${tripMapCard(e)}
       ${card("📅 時間地點",row("日期",esc(e.date.replace(/-/g,"/"))+wd(e.date))+row("報到",esc(t.checkin))+row("入席",esc(t.seated))+row("地點",(e.place?`<b>${esc(e.place)}</b>`:"")+(t.addr?"<br>"+esc(t.addr):""))+nav)}
       ${/坐下/.test(e.title)?tripOutfitCard():""}
@@ -1939,6 +1975,7 @@ async function tripSave(btn){
 .tp-go{display:block;margin-top:10px;text-align:center;text-decoration:none;background:#d9688a;color:#fff;border-radius:22px;padding:11px;font-weight:800}
 .tp-i{padding:9px 0;border-top:1px dashed #f1dde0}.tp-i:first-child{border-top:0}.tp-i b{display:block}.tp-i small{color:#8a6f6f;font-size:14px}
 .tp-who{font-size:17px;margin-bottom:4px}
+.tp-nm{border:0;background:none;font:inherit;font-size:14px;color:#8a6f6f;text-decoration:underline;padding:6px 8px;cursor:pointer}.tp-ql{display:block;margin-bottom:8px}
 .tp-d{padding:10px 0;border-top:1px dashed #f1dde0}.tp-dn{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tp-dn small{color:#8a6f6f}
 .tp-seat{margin-left:auto;background:#fde4ea;color:#b84a6e;border-radius:10px;padding:1px 10px;font-size:14px;font-weight:700}
 .tp-ms{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
