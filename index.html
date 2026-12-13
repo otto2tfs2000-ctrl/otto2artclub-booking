@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.11</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.12</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -2713,7 +2713,7 @@ function renderDone(id,payUrl){
     <p><b>${selDate}　${timeLabel()}</b><br>共 ${totalPeople()} 位・NT$${totalPrice().toLocaleString()}<br>
     ${FIREBASE_URL?'':'（示範模式，未實際寫入）'}編號：${id}</p>
     ${payHtml}
-    ${AD&&!lineUser?`<p style="margin-top:18px">最後一步：<b>加入官方 LINE</b>，把編號 <b>${id}</b> 傳給小編，<br>確認訂金、上課提醒都從這裡通知你。</p>
+    ${AD&&!lineUser?`<p style="margin-top:18px">最後一步：<b>加入官方 LINE</b>，<br>把編號 <b>${id}</b> 傳給小編，<br>我們在那裡幫你確認訂金和上課時間。</p>
     <a class="paybtn" style="background:#06C755;color:#fff" href="${LINE_OA_URL}" target="_blank">加入官方 LINE</a>`:""}</div>`;
 }
 function planNow(){
