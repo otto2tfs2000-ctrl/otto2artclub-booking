@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>大羊家過年・佈置試玩</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2d4f49;font-family:"Noto Sans TC","PingFang TC",sans-serif;color:#3b2018;overflow:hidden}
+button,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#app{position:relative;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(#a9cdbf,#d6e4cf 62%,#eadfc0)}
+#night{position:absolute;inset:0;opacity:0;transition:opacity .9s;background:radial-gradient(circle at 50% 78%,#6a4660 0,transparent 55%),linear-gradient(#141b3d,#2b2c5c 60%,#4a3a5e)}
+.dark #night{opacity:1}
+#sky,#clouds{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#clouds{transition:opacity .9s}.dark #clouds{opacity:.16}
+#three{position:absolute;inset:0}
+#grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.34}
+#top{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;pointer-events:none}
+#top h1{margin:0;font:700 27px "LXGW WenKai TC","Kaiti TC",serif;color:#7d1c1c;transition:color .9s}
+.dark #top h1{color:#ffe3a6}
+#top button{pointer-events:auto;min-height:46px;padding:0 18px;border:2px solid #7d1c1c;border-radius:23px;background:#fff6e0;color:#7d1c1c;font-size:17px;font-weight:700}
+.dark #top button{background:#ffdf9a;border-color:#ffdf9a}
+#panel{position:relative;z-index:6;background:#fff8ea;padding-bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 -3px 0 #b5292b,0 -7px 0 #e5b04a}
+#tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:8px 8px 0}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;min-height:46px;padding:0 13px;border:0;background:none;font-size:18px;color:#7a5d4a;border-bottom:4px solid transparent;white-space:nowrap}
+#tabs button[aria-selected=true]{color:#b5292b;font-weight:700;border-color:#b5292b}
+#items{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px 0;height:134px}
+#items button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0;padding:4px 2px 7px;border:2px solid #ead8b4;border-radius:14px;background:#fffdf6;font-size:16px;line-height:1.2}
+#items button canvas{flex:1;min-height:0;width:100%;object-fit:contain}
+#items button.on{border-color:#b5292b;background:#ffeedd;font-weight:700}
+#items button.off{justify-content:center;color:#7a5d4a;border-style:dashed;background:none}
+#items.art{display:block;height:134px;padding-top:6px}
+#artbar{display:flex;gap:8px;align-items:center;height:44px}
+#artbar button{display:block;min-height:42px;padding:0 13px;border-radius:21px;white-space:nowrap}
+#artbar select{flex:1;min-width:0;min-height:42px;padding:0 8px;border:2px solid #ead8b4;border-radius:21px;background:#fffdf6;font-size:16px}
+#strip{display:flex;gap:8px;overflow-x:auto;padding-top:8px}
+#items #strip button{flex:none;display:block;width:70px;height:70px;padding:0;overflow:hidden;border-width:3px;border-radius:10px}
+#strip img{display:block;width:100%;height:100%;object-fit:cover}
+button:focus-visible,select:focus-visible{outline:3px solid #1f5fa8;outline-offset:-3px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="night"></div>
+    <svg id="clouds" viewBox="0 0 375 560" preserveAspectRatio="xMidYMin slice" fill="none" stroke="#fff8e6" stroke-width="3.2" stroke-linecap="round" opacity=".85" aria-hidden="true"><defs><g id="c"><path d="M-46 16h94M-30 8c-16 0-16-18-2-18 0-16 24-18 27-3 12-12 30 0 23 12 14-4 20 9 8 9M-14 2a7 7 0 1 1 8 5M10 3a6 6 0 1 1 7 5M-20 24h72"/></g></defs><use href="#c" x="62" y="92"/><use href="#c" transform="translate(318 108) scale(.82)"/><use href="#c" transform="translate(40 470) scale(.7)"/><use href="#c" transform="translate(340 490) scale(.8)"/></svg>
+    <canvas id="sky"></canvas>
+    <div id="three"></div>
+    <canvas id="grain" width="10" height="10"></canvas>
+    <div id="top"><h1>大羊家過年</h1><button id="mood" type="button">看除夕夜</button></div>
+  </div>
+  <div id="panel"><div id="tabs" role="tablist"></div><div id="items"></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="newyear-room.js?v=20261214e"></script>
+<script>
+/* 過年老屋佈置試玩：獨立測試頁，不登入、不碰伺服器，擺設只存這支手機。點房間裡的東西或下面的分類都能換。 */
+const NOTIFY_URL='https://otto2-notify-production.up.railway.app',$=id=>document.getElementById(id),KEY='otto2-nyroom-demo';
+const CAT=[['theme','整組換'],['couplet','門聯',{spring:'紅紙春聯',cloth:'花布春聯',gold:'金字春聯'}],['lantern','燈籠',{red:'大紅燈籠',cloth:'花布燈籠',palace:'六角宮燈'}],['flower','盆花',{kumquat:'金桔樹',peach:'桃花',willow:'銀柳'}],['table','年菜',{hotpot:'圍爐鍋',feast:'年夜飯',cake:'發糕茶點'}],['desk','長案',{pineapple:'旺來橘子',candy:'糖果盒',narcissus:'水仙'}],['art','掛軸'],['rug','地毯',{cloud:'祥雲紅毯',cloth:'花布毯',indigo:'藍染毯'}],['front','門前',{lion:'醒獅頭',basket:'年貨籃',cracker:'鞭炮'}],['sheep','大羊',{scarf:'紅圍巾',hood:'大蝴蝶結',hat:'財神帽'}]];
+const THEME={red:['喜氣紅',{couplet:'spring',lantern:'red',flower:'kumquat',table:'hotpot',desk:'pineapple',rug:'cloud',front:'lion',sheep:'scarf'}],cloth:['台味花布',{couplet:'cloth',lantern:'cloth',flower:'peach',table:'cake',desk:'candy',rug:'cloth',front:'basket',sheep:'hood'}],calm:['素雅',{couplet:'gold',lantern:'palace',flower:'willow',table:'feast',desk:'narcissus',rug:'indigo',front:'cracker',sheep:'hat'}]};
+const SLOTS=CAT.filter(c=>c[2]).map(c=>c[0]),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+console.assert(Object.values(THEME).every(t=>SLOTS.every(s=>NYRoom.has(s,t[1][s])))&&CAT.every(c=>!c[2]||Object.keys(c[2]).every(i=>NYRoom.has(c[0],i))),'擺設清單和模型對不上');
+const LOWMEM=(()=>{try{return Date.now()-(+localStorage.getItem('otto2-gl-lost')||0)<864e5}catch(e){return false}})();
+let st=(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}})()||{...THEME.red[1],art:{}},tab='theme',side=0,houses=[],house=null,thumbs={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}},esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pic=(s,i)=>{const k=s+i;return thumbs[k]||(thumbs[k]=NYRoom.thumb(s,i))};
+function tabs(){$('tabs').innerHTML=CAT.map(c=>`<button type="button" role="tab" aria-selected="${c[0]===tab}" data-t="${c[0]}">${c[1]}</button>`).join('');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+  const on=$('tabs').querySelector('[aria-selected=true]');$('tabs').scrollTo({left:on.offsetLeft-$('tabs').clientWidth/2+on.offsetWidth/2,behavior:calm?'auto':'smooth'})}
+function go(t){tab=t;tabs();items()}
+function card(name,on,cv,fn,cls=''){const b=document.createElement('button');b.type='button';b.className=(on?'on ':'')+cls;b.setAttribute('aria-pressed',!!on);if(cv)b.append(cv);b.append(name);b.onclick=fn;return b}
+function items(){const box=$('items');box.className=tab==='art'?'art':'';box.replaceChildren();
+  if(tab==='theme'){for(const k in THEME){const[t,m]=THEME[k],src=pic('lantern',m.lantern),cv=document.createElement('canvas');cv.width=cv.height=150;cv.getContext('2d').drawImage(src,0,0);box.append(card(t,SLOTS.every(s=>st[s]===m[s]),cv,()=>all(m)))}
+    box.append(card('全部收掉',SLOTS.every(s=>!st[s]),null,()=>all({}),'off'));return}
+  if(tab==='art')return arts(box);
+  const c=CAT.find(x=>x[0]===tab);for(const i in c[2])box.append(card(c[2][i],st[tab]===i,pic(tab,i),()=>put(tab,i)));box.append(card('收起來',!st[tab],null,()=>put(tab,null),'off'))}
+function put(s,i){st[s]=i;NYRoom.set(s,i,!calm);save();items()}
+function all(m){SLOTS.forEach((s,k)=>setTimeout(()=>NYRoom.set(s,st[s],!calm),calm?0:k*110));SLOTS.forEach(s=>st[s]=m[s]||null);save();items()}
+function arts(box){box.innerHTML=`<div id="artbar"><button type="button" class="${side?'':'on'}">左幅</button><button type="button" class="${side?'on':''}">右幅</button><select aria-label="看誰的作品">${houses.map((h,i)=>`<option value="${i}"${h===house?' selected':''}>${esc(h.name)}</option>`).join('')||'<option>作品讀取中</option>'}</select></div><div id="strip">${house?house.works.map((w,i)=>`<button type="button" data-i="${i}" class="${st.art[side]===w.img?'on':''}"><img loading="lazy" src="${esc(w.img)}" alt="${esc(w.title||'作品')}"></button>`).join(''):''}</div>`;
+  box.querySelectorAll('#artbar button').forEach((b,i)=>b.onclick=()=>{side=i;items()});box.querySelector('select').onchange=e=>{house=houses[+e.target.value]||null;items()};
+  box.querySelectorAll('#strip button').forEach(b=>b.onclick=()=>{st.art[side]=house.works[+b.dataset.i].img;NYRoom.setArt(side,st.art[side],!calm);save();box.querySelectorAll('#strip button').forEach(x=>x.classList.toggle('on',x===b))})}
+async function data(){
+  try{const j=await fetch(NOTIFY_URL+'/island/data?t='+Date.now()).then(r=>r.json());if(!j.ok)throw 0;return j.houses.map(h=>({name:h.name,works:h.works.map(w=>({img:`${NOTIFY_URL}/island/img/${w.id}/t`,title:w.title}))}))}
+  catch(e){return (await fetch('guest-island.json').then(r=>r.json())).houses}}   // 伺服器讀不到就用體驗版快照
+
+/* 紙紋：整張畫面蓋一層淡淡的顆粒，看起來像畫在紙上 */
+(()=>{const c=$('grain'),w=c.width=220,x=c.getContext('2d');c.height=w;const d=x.createImageData(w,w);for(let i=0;i<d.data.length;i+=4){const v=228+Math.random()*27;d.data[i]=v;d.data[i+1]=v-3;d.data[i+2]=v-9;d.data[i+3]=255}x.putImageData(d,0,0);const e=document.createElement('div');e.id='grain';e.style.background=`url(${c.toDataURL()})`;c.replaceWith(e)})();
+/* 除夕夜的星星和煙火（畫在房子後面） */
+let dark=false,fw=[],nx=0;const sky=$('sky'),sx=sky.getContext('2d'),stars=Array.from({length:46},()=>[Math.random(),Math.random()*.6,Math.random()*1.3+.5]);
+function night(t){if(!dark)return;requestAnimationFrame(night);const w=sky.clientWidth,h=sky.clientHeight;if(sky.width!==w){sky.width=w;sky.height=h}sx.clearRect(0,0,w,h);sx.fillStyle='#ffeec2';stars.forEach((s,i)=>{sx.globalAlpha=.45+.4*Math.sin(t/700+i);sx.fillRect(s[0]*w,s[1]*h,s[2],s[2])});
+  if(!calm&&t>nx){nx=t+900+Math.random()*900;const x=w*(Math.random()<.5?.08+Math.random()*.24:.68+Math.random()*.24),y=h*(.12+Math.random()*.16),c=['#ffd36b','#ff7d6b','#8fe0c8','#ffb3c8'][Math.random()*4|0],n=26,r=38+Math.random()*26;for(let k=0;k<2;k++)for(let i=0;i<n;i++)fw.push({x,y,a:i/n*6.283,r:r*(k?.55:1),t,c:k?'#fff1c4':c})}
+  fw=fw.filter(p=>{const q=(t-p.t)/1500;if(q>1)return false;if(q<0)return true;const e=1-Math.pow(1-q,3);sx.globalAlpha=1-q*q;sx.strokeStyle=p.c;sx.lineWidth=2;sx.beginPath();[Math.max(0,e-.13),e].forEach((v,i)=>sx[i?'lineTo':'moveTo'](p.x+Math.cos(p.a)*p.r*v,p.y+Math.sin(p.a)*p.r*v+q*q*14));sx.stroke();return true});sx.globalAlpha=1}
+$('mood').onclick=()=>{dark=!dark;$('app').classList.toggle('dark',dark);$('mood').textContent=dark?'看白天':'看除夕夜';NYRoom.night(dark);if(dark)requestAnimationFrame(night);else{fw=[];sx.clearRect(0,0,sky.width,sky.height)}};
+
+(async()=>{
+  try{await Promise.race([document.fonts.load('700 40px "LXGW WenKai TC"','羊開福至花好人圓新春大吉一家滿四季平安歡喜過年回地人間氣洋囍掛上作品'),new Promise(r=>setTimeout(r,3000))])}catch(e){}   // 春聯要用楷體寫，等字型；3 秒沒到就用手機內建的
+  tabs();NYRoom.open({host:$('three'),lowmem:LOWMEM,calm,top:58,onTap:s=>{if(/^art/.test(s)){side=+s[3];go('art')}else{go(s);if(s==='sheep')NYRoom.hop()}}});
+  SLOTS.forEach(s=>NYRoom.set(s,st[s]));[0,1].forEach(i=>NYRoom.setArt(i,st.art[i]));items();
+  try{houses=(await data()).filter(h=>h.works.length).sort((a,b)=>b.works.length-a.works.length);house=houses[0];
+    if(house)[0,1].forEach(i=>{if(!st.art[i]){const w=house.works[[0,5][i]]||house.works[i];if(w){st.art[i]=w.img;NYRoom.setArt(i,w.img)}}});if(tab==='art')items()}catch(e){}
+})();
+</script>
+</body>
+</html>
