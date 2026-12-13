@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.08</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.09</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -1852,6 +1852,7 @@ function tripDraw(msg){
       ${!e.me?"":card("🎫 我的報名",`<div class="tp-who">${esc(e.me.name)}・餐敘 <b>${ds.length}</b> 位</div>${seated?"":`<div class="tp-tip">座位安排中，排好後這裡會顯示桌號。</div>`}${dinerHtml}${mealFoot}`)}
       ${tripMapCard(e)}
       ${card("📅 時間地點",row("日期",esc(e.date.replace(/-/g,"/"))+wd(e.date))+row("報到",esc(t.checkin))+row("入席",esc(t.seated))+row("地點",(e.place?`<b>${esc(e.place)}</b>`:"")+(t.addr?"<br>"+esc(t.addr):""))+nav)}
+      ${/坐下/.test(e.title)?tripOutfitCard():""}
       ${card("🌸 Dress Code"+(t.dress?"｜"+esc(t.dress):""),t.dressNote?`<p>${br(t.dressNote)}</p>`:"")}
       ${card("✨ 當晚活動",(t.items||[]).map(x=>`<div class="tp-i"><b>${esc(x.t)}</b>${x.d?`<small>${esc(x.d)}</small>`:""}</div>`).join(""))}
       ${card("💌 溫馨提醒",t.note?`<p>${br(t.note)}</p>`:"")}
@@ -1859,6 +1860,26 @@ function tripDraw(msg){
       <div class="tp-ft">🌸 Otto2 ARTCLUB 敬邀</div>
     </div>`;
   o.scrollTop=top;
+}
+/* 👗 那晚怎麼穿（2026-12-13）：老闆給的固定文字＋三張示意圖，只在《坐下，聊花》出現；圖在 dinner-outfit/，點圖全螢幕放大 */
+function tripOutfitCard(){
+  const im=n=>`<img class="tp-oimg" src="dinner-outfit/outfit-${n}.webp" alt="穿搭示意 ${n}" loading="lazy" onclick="tripZoom(this.src)">`;
+  const w=(h,b)=>`<div class="tp-i"><b>${h}</b><small>${b}</small></div>`;
+  return `<section class="tp-c"><h3>🌷 那晚怎麼穿？身上帶一朵花就好</h3>
+    <p>不用特地買新衣服。衣櫃裡的深色衣服，加一點花，就很好看。</p>
+    ${im(1)}
+    <div class="tp-osub">3 種穿法，挑一種</div>
+    ${w("① 花上衣＋深色下身","碎花襯衫或彩色花上衣，配黑色、深藍寬褲。最不容易出錯。")}
+    ${w("② 全身深色＋一個花配件","黑洋裝別一朵胸花。男生穿深色襯衫長褲，圍一條花絲巾。平常不穿花的人選這個。")}
+    ${w("③ 花洋裝＋深色外套","想當那晚的主角就穿它。外面搭一件深藍或黑色開襟衫，保暖又顯俐落。")}
+    <div class="tp-o2">${im(2)}${im(3)}</div>
+    <div class="tp-osub">小提醒</div>
+    <ul class="tp-ul"><li>你的作品絲巾當天領取，穿素色深色的人，拿到直接圍上就完成了</li><li>袖口選方便捲起的，吃飯、動手都自在</li><li>鞋子以好走好站為主，拍合照會站一陣子</li><li>照片是穿搭示意，有那個感覺就可以，不必一模一樣</li></ul>
+    <div class="tp-tip">📅 12/19（六）18:00 進場，18:30 開始</div></section>`;
+}
+function tripZoom(src){
+  const z=document.createElement("div"); z.className="tp-zoom"; z.onclick=()=>z.remove();
+  z.innerHTML=`<img src="${src}" alt=""><span>點一下關閉</span>`; document.body.appendChild(z);
 }
 /* 🪑 座位圖（2026-12-11）：跟後台同一張鹽與胡椒平面圖（Q3～Q7 直桌、Q2／Q1 橫桌、中島、投影布幕、入口），
    只畫格子不寫名字；自己這組的位子粉紅色閃爍，關掉的位子不畫。後台改擺法要兩邊一起改（events.js seatRoom） */
@@ -1925,6 +1946,13 @@ async function tripSave(btn){
 .tp-ms button.on{background:#d9688a;border-color:#d9688a;color:#fff;font-weight:700}
 .tp-m1{margin-top:4px;color:#3b2a2a}
 .tp-tip{font-size:14px;color:#8a6f6f;margin-top:8px}
+.tp-oimg{display:block;width:100%;height:auto;margin:12px 0;border-radius:12px;background:#f5ebe8;cursor:zoom-in}
+.tp-o2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tp-o2 .tp-oimg{margin:6px 0}
+@media(max-width:600px){.tp-o2{grid-template-columns:1fr}}
+.tp-osub{margin:14px 0 4px;font-weight:800;color:#b84a6e}
+.tp-ul{margin:0;padding-left:1.2em}.tp-ul li{margin:4px 0}
+.tp-zoom{position:fixed;inset:0;z-index:400;background:rgba(20,12,12,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
+.tp-zoom img{max-width:100%;max-height:calc(100% - 40px);object-fit:contain;border-radius:8px}.tp-zoom span{color:#fff;font-size:14px;opacity:.8}
 .tp-save{display:block;width:100%;margin-top:10px;border:0;border-radius:22px;padding:12px;font:inherit;font-size:16px;font-weight:800;background:#d9688a;color:#fff;cursor:pointer}
 .tp-save:disabled{background:#eadadd;color:#8a6f6f}
 .tp-msg{text-align:center;margin-top:8px;font-weight:700;color:#b84a6e}
