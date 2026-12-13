@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>過年房間試玩</title>
+<style>
+html,body{margin:0;height:100%;background:#fff6e8;font-family:"Noto Sans TC","PingFang TC",sans-serif;color:#3a2414;overflow:hidden}
+#top{position:fixed;left:0;right:0;top:0;z-index:5;padding:10px 12px calc(8px);background:rgba(255,246,232,.92);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#top b{font-size:18px}
+#top select,#top button{font-size:16px;padding:6px 10px;border-radius:12px;border:2px solid #d9b98a;background:#fff;color:#3a2414}
+#tip{position:fixed;left:0;right:0;top:108px;z-index:4;text-align:center;font-size:18px;font-weight:700;color:#c8202a}
+#room{position:fixed;inset:0}
+.rm-s{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fffaf2;border-top:3px solid #e2b048;border-radius:20px 20px 0 0;padding:12px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+.rm-h{display:flex;justify-content:space-between;align-items:center;font-size:19px;margin-bottom:10px}
+.rm-x,.rm-off{font-size:17px;padding:8px 16px;border-radius:14px;border:2px solid #d9b98a;background:#fff;color:#3a2414}
+.rm-off{display:block;width:100%;margin-top:10px}
+.rm-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.rm-c{flex:0 0 80px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 6px;border-radius:16px;border:3px solid #ead7b6;background:#fff;color:#3a2414;font-size:16px}
+.rm-c b{font-size:34px;line-height:1.1;color:#c8202a;font-family:"Noto Serif TC",serif}
+.rm-c img{width:68px;height:68px;object-fit:cover;border-radius:8px}
+.rm-c span{font-size:16px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm-c i{font-style:normal;font-size:12px;color:#8a7a68;line-height:1.3}
+.rm-c.on{border-color:#c8202a;background:#fff0ec}
+.rm-c.lock{background:#f1ede6;opacity:.75}
+.rm-c.lock b{filter:grayscale(1)}
+.rm-e{font-size:16px;padding:20px}
+.rm-t{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:9;background:rgba(40,25,10,.88);color:#fff;font-size:17px;padding:12px 18px;border-radius:14px;max-width:80vw;text-align:center}
+</style>
+</head>
+<body>
+<div id="top"><b>過年房間・試玩</b><select id="who" aria-label="選一間小屋"><option>讀取中…</option></select><button id="reset" type="button">重來</button></div>
+<div id="tip">點發亮的圓點，就能擺東西</div>
+<div id="room"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="room3d.js?v=20261213a"></script>
+<script>
+/* 試玩版（A1）：不登入、不存伺服器，擺設只存在這支手機（localStorage）。正式版存檔是 A2。 */
+const NOTIFY_URL='https://otto2-notify-production.up.railway.app',$=id=>document.getElementById(id);
+const LOWMEM=(()=>{try{return Date.now()-(+localStorage.getItem('otto2-gl-lost')||0)<864e5}catch(e){return false}})();
+const KEY=h=>'otto2-room-demo-'+h;
+let houses=[];
+function load(h){try{return JSON.parse(localStorage.getItem(KEY(h)))||null}catch(e){return null}}
+function show(i){const h=houses[i];if(!h)return;
+  Room3D.open({host:$('room'),works:h.works,state:load(h.id)||{couplet:'fu',lamp:'red',plant:'narcissus',art:h.works.slice(0,3).map(w=>w.id)},lowmem:LOWMEM,
+    onChange:s=>{try{localStorage.setItem(KEY(h.id),JSON.stringify(s))}catch(e){}}})}
+async function data(){
+  try{const j=await fetch(NOTIFY_URL+'/island/data?t='+Date.now()).then(r=>r.json());if(!j.ok)throw 0;
+    return j.houses.map(h=>({id:h.id,name:h.name,works:h.works.map(w=>({id:w.id,img:`${NOTIFY_URL}/island/img/${w.id}/t`,title:w.title}))}))}
+  catch(e){const j=await fetch('guest-island.json').then(r=>r.json());   // 伺服器讀不到就用體驗版快照
+    return j.houses.map((h,i)=>({id:'g'+i,name:h.name,works:h.works.map((w,k)=>({id:'g'+i+'-'+k,img:w.img,title:w.title}))}))}}
+(async()=>{
+  houses=(await data()).filter(h=>h.works.length).sort((a,b)=>b.works.length-a.works.length);
+  $('who').innerHTML=houses.map((h,i)=>`<option value="${i}">${h.name.replace(/[<>&]/g,'')}（${h.works.length} 件）</option>`).join('');
+  $('who').onchange=e=>show(+e.target.value);
+  $('reset').onclick=()=>{const h=houses[+$('who').value];localStorage.removeItem(KEY(h.id));show(+$('who').value)};
+  show(0);setTimeout(()=>$('tip').remove(),6000);
+})();
+</script>
+</body>
+</html>
