@@ -525,7 +525,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.12</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.13</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -2357,7 +2357,12 @@ function renderParty(){
     ${total===0?`<div class="agewarn">至少要有 1 位才能繼續。</div>`:''}
     ${total>=6?`<div class="agewarn">${T("步驟1.人數上限",total)}</div>`:''}
     <div class="totalbar">${T("步驟1.合計",total)}</div>
-    <div class="keynotes">
+    ${AD?`<div class="keynotes">
+      <div class="kn"><span>⏱</span><span><b>約 1 分鐘填完</b>，不用註冊，也不用等人回覆。</span></div>
+      <div class="kn"><span>🔒</span><span>這裡<b>不會</b>請你填信用卡、密碼或驗證碼。</span></div>
+      <div class="kn"><span>📍</span><span><b>Otto2 ARTCLUB藝術工作室・旗艦店</b><br>台中市南屯區干城街328號4樓　<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("台中市南屯區干城街328號")}" target="_blank">看地圖</a></span></div>
+      <div class="kn"><span>💬</span><span>想先問清楚？<a href="${LINE_OA_URL}" target="_blank">官方 LINE @otto2artclub</a></span></div>
+    </div>`:`<div class="keynotes">
       ${notes().key.map((n,i)=>`<div class="kn"><span class="ki">${i+1}</span><span>${n.body}</span></div>`).join("")}
     </div>
     <details class="notes">
@@ -2365,7 +2370,7 @@ function renderParty(){
       <div class="ncontent">
         ${notes().detail.map(n=>`<div class="nsec">${n.title?`<h4>${n.title}</h4>`:''}<p>${n.body}</p></div>`).join("")}
       </div>
-    </details>
+    </details>`}
   </div>`;
   v.querySelectorAll("[data-age]").forEach(sel=>sel.onchange=()=>{
     kidAges[+sel.dataset.age]=+sel.value||0; picks={}; render();
@@ -2438,7 +2443,7 @@ function renderCourses(){
         <div class="qty"><span>這門課幾位？</span><div class="stepper"><button data-act="minus">−</button><b>${p?p.qty:1}</b><button data-act="plus">＋</button></div></div>
         ${g.seats>0?`<div class="longnote">這門課要用到專用設備，不管幾位都佔 ${g.seats} 個位子。</div>`:''}
         ${durMinutes(g.dur)>SLOT_MINUTES?`<div class="longnote">此課程創作時間約 ${Math.round(durMinutes(g.dur)/60*10)/10} 小時，選時段時會顯示實際上課時間，請預留完整時間。</div>`:''}
-        ${(p&&(ads.length||g.multiSession))?(()=>{
+        ${(!AD&&p&&(ads.length||g.multiSession))?(()=>{
           const addonsChosen=p.addons&&Object.values(p.addons).some(Boolean);
           const sessionChosen=p.sessions===2;
           return `<details class="more" ${addonsChosen||sessionChosen?'open':''}><summary>更多選項（加時／加購）</summary><div class="morebox">`+
@@ -2455,6 +2460,7 @@ function renderCourses(){
         })():''}
       </div><div class="tick">✓</div></div>`;
   }).join("")||`<div class="state">這個分類目前沒有上架課程。</div>`;
+  if(AD)list.insertAdjacentHTML("beforeend",`<div class="agewarn" style="font-size:14px">沒看到想做的課？我們還有很多種，<a href="${LINE_OA_URL}" target="_blank"><b>加 LINE 告訴我們</b></a>就好。</div>`);
   list.querySelectorAll(".card").forEach(el=>{
     const id=el.dataset.id;
     const elig=+el.dataset.elig||0;
@@ -2636,9 +2642,9 @@ function renderForm(){
     <div class="recap" id="recapBox">${recapHtml()}</div>
     <div class="field"><label>姓名 *</label><input id="fName" value="${customer.name}" placeholder="請填寫聯絡人姓名"></div>
     <div class="field"><label>手機 *</label><input id="fPhone" value="${customer.phone}" inputmode="tel" placeholder="09xx-xxx-xxx"></div>
-    ${kids>0?`<div class="field"><label>小朋友姓名（選填）</label><input id="fChildName" value="${customer.childName||""}" placeholder="方便老師點名、稱呼小朋友"></div>`:''}
+    ${!AD&&kids>0?`<div class="field"><label>小朋友姓名（選填）</label><input id="fChildName" value="${customer.childName||""}" placeholder="方便老師點名、稱呼小朋友"></div>`:''}
     <div class="field"><label>備註</label><textarea id="fNote" rows="3" placeholder="特殊需求、想做的圖案等">${customer.note}</textarea></div>
-    ${!isGt()&&hasPaint()?`<div class="field"><label for="fRef">想畫的圖（選填，最多 3 張）</label>
+    ${!AD&&!isGt()&&hasPaint()?`<div class="field"><label for="fRef">想畫的圖（選填，最多 3 張）</label>
       <div style="font-size:13px;color:var(--ink-soft);margin-bottom:6px">已經選好圖片可以先傳給老師，還沒決定也沒關係。</div>
       <input type="file" id="fRef" accept="image/*" multiple>
       <div id="refList" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px"></div></div>`:''}
@@ -2655,6 +2661,7 @@ function renderForm(){
   };
   drawRefs();
   if(hold())deposit="hold";
+  else if(AD)deposit=String(Math.max(0,pays().findIndex(o=>o.type==="linepay")));   /* 廣告版不用選付款方式，送出後再付 */
   drawDep();
   ["fName","fPhone","fNote","fChildName"].forEach(id=>{
     const el=v.querySelector("#"+id); if(!el)return;
@@ -2675,8 +2682,12 @@ function drawDep(){
       這次預約會直接使用，<b>不用再付款</b>。</div>`;
     return;
   }
+  if(AD){
+    box.innerHTML=`<div class="holdnote">訂金 <b>NT$${(pays()[+deposit]||{}).amount||0}</b>，可抵學費。<b>送出後再付</b>，這一步不用付錢。</div>`;
+    return;
+  }
   box.innerHTML=`<label>訂金方式 *</label><div class="dep">
-      ${pays().map((o,i)=>AD&&o.type==="points"?"":`
+      ${pays().map((o,i)=>`
       <button class="dopt ${deposit===String(i)?'on':''}" data-dep="${i}">
         <span><b>${o.name}</b><div class="dsub">${o.desc}</div></span>
         <span class="dtag">${o.amount?(o.type==="points"?o.amount+" 點":"NT$"+o.amount.toLocaleString()):"現場"}</span></button>`).join("")}
@@ -2707,14 +2718,15 @@ function renderDone(id,payUrl){
   const onSite=o.type==="card"||deposit==="hold";
   const head=onSite
     ? `<h2>預約完成！</h2>`
+    : AD?`<h2>登記完成！</h2><div class="pendtag">付好訂金，位子才會正式保留</div>`
     : `<h2>預約已送出</h2><div class="pendtag">尚未完成訂金 · 位子暫留中</div>`;
   document.getElementById("view").innerHTML=`<div class="done">
     <div class="big">★</div>${head}
     <p><b>${selDate}　${timeLabel()}</b><br>共 ${totalPeople()} 位・NT$${totalPrice().toLocaleString()}<br>
     ${FIREBASE_URL?'':'（示範模式，未實際寫入）'}編號：${id}</p>
     ${payHtml}
-    ${AD&&!lineUser?`<p style="margin-top:18px">最後一步：<b>加入官方 LINE</b>，<br>把編號 <b>${id}</b> 傳給小編，<br>我們在那裡幫你確認訂金和上課時間。</p>
-    <a class="paybtn" style="background:#06C755;color:#fff" href="${LINE_OA_URL}" target="_blank">加入官方 LINE</a>`:""}</div>`;
+    ${AD?`<p style="margin-top:22px">想改用匯款，或有任何問題，<br>加官方 LINE，把編號 <b>${id}</b> 傳給我們。</p>
+    <a class="paybtn" style="background:#fff;color:#06A94A;border:1.5px solid #06C755" href="${LINE_OA_URL}" target="_blank">加入官方 LINE</a>`:""}</div>`;
 }
 function planNow(){
   const list=curSlots();
