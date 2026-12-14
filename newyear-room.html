@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>大羊家過年・佈置試玩</title>
+<title>我家過年・佈置試玩</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap">
 <style>
@@ -25,14 +25,23 @@ button,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent
 #top button{pointer-events:auto;min-height:46px;padding:0 18px;border:2px solid #7d1c1c;border-radius:23px;background:#fff6e0;color:#7d1c1c;font-size:17px;font-weight:700}
 .dark #top button{background:#ffdf9a;border-color:#ffdf9a}
 #panel{position:relative;z-index:6;background:#fff8ea;padding-bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 -3px 0 #b5292b,0 -7px 0 #e5b04a}
-#tabs{display:grid;grid-template-columns:repeat(5,1fr);padding:4px 8px 0}
+#tabs{display:grid;grid-template-columns:repeat(6,1fr);padding:4px 8px 0}
 #tabs button{min-height:var(--th,44px);padding:0;border:0;background:none;font-size:18px;color:#7a5d4a;border-bottom:4px solid transparent;white-space:nowrap}
 #tabs button[aria-selected=true]{color:#b5292b;font-weight:700;border-color:#b5292b}
-#items{display:grid;grid-template-columns:1fr 1fr 1fr .62fr;grid-template-rows:minmax(0,1fr);gap:8px;padding:10px 12px 0;height:var(--ih,134px)}
-#items button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0;padding:4px 2px 7px;border:2px solid #ead8b4;border-radius:14px;background:#fffdf6;font-size:16px;line-height:1.2}
-#items button canvas{flex:1;min-height:0;width:100%;object-fit:contain}
+#items{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:8px;padding:10px 12px 0;height:var(--ih,134px)}
+#items::-webkit-scrollbar{display:none}
+@media(hover:hover){#items,#strip{scrollbar-width:thin;scrollbar-color:#d9b98a transparent}}
+#items>button{flex:0 0 var(--cw,90px)}#items>.off{flex-basis:54px}
+#items .sep{flex:none;writing-mode:vertical-rl;text-align:center;font-size:15px;letter-spacing:3px;color:#b5292b;padding:0 2px}
+#items button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0;padding:4px 2px 7px;border:2px solid #ead8b4;border-radius:14px;background:#fffdf6;font-size:15px;line-height:1.2}
+#items button canvas,#items>button img{flex:1;min-height:0;width:100%;object-fit:contain}
+#items button.tile canvas{object-fit:cover;border-radius:9px}
 #items button.on{border-color:#b5292b;background:#ffeedd;font-weight:700}
 #items button.off{white-space:pre-line;justify-content:center;color:#7a5d4a;border-style:dashed;background:none}
+#items.grow{display:block}
+#grow p{display:flex;justify-content:space-between;margin:2px 2px 8px;font-size:18px;font-weight:700}#grow p span{font-weight:400;color:#7a5d4a}
+#bar{height:12px;border-radius:6px;background:#ead8b4;overflow:hidden}#bar i{display:block;height:100%;border-radius:6px;background:#4f8b4a;transition:width .5s}
+#grow div.row{display:flex;gap:8px;margin-top:12px}#items #grow button{display:block;min-height:46px;border-radius:23px;padding:0 14px;font-size:17px}#items #grow .go{flex:1;background:#b5292b;border-color:#b5292b;color:#fff;font-weight:700}#items #grow .go:disabled{background:#d9c7a4;border-color:#d9c7a4}
 #items.art{display:block;height:max(var(--ih,134px),134px);padding-top:6px}
 #artbar{display:flex;gap:8px;align-items:center;height:44px}
 #artbar button{display:block;min-height:42px;padding:0 13px;border-radius:21px;white-space:nowrap}
@@ -52,21 +61,38 @@ button:focus-visible,select:focus-visible{outline:3px solid #1f5fa8;outline-offs
     <canvas id="sky"></canvas>
     <div id="three"></div>
     <canvas id="grain" width="10" height="10"></canvas>
-    <div id="top"><h1>大羊家過年</h1><button id="mood" type="button">看除夕夜</button></div>
+    <div id="top"><h1>我家過年</h1><button id="mood" type="button">看除夕夜</button></div>
   </div>
   <div id="panel"><div id="tabs" role="tablist"></div><div id="items"></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="newyear-room.js?v=20261214j"></script>
+<script src="folk3d/GLTFLoader.js?v=r128"></script>
+<script src="folk3d.js?v=20261129a"></script>
+<script src="newyear-room.js?v=20261214k"></script>
 <script>
 /* 過年老屋佈置試玩：獨立測試頁，不登入、不碰伺服器，擺設只存這支手機。點房間裡的東西或下面的分類都能換。 */
 const NOTIFY_URL='https://otto2-notify-production.up.railway.app',$=id=>document.getElementById(id),KEY='otto2-nyroom-demo';
-const CAT=[['theme','整組換'],['couplet','門聯',{spring:'紅紙春聯',cloth:'花布春聯',gold:'金字春聯'}],['lantern','燈籠',{red:'大紅燈籠',cloth:'花布燈籠',palace:'六角宮燈'}],['flower','盆花',{kumquat:'金桔樹',peach:'桃花',willow:'銀柳'}],['table','年菜',{hotpot:'圍爐鍋',feast:'年夜飯',cake:'發糕茶點'}],['desk','長案',{pineapple:'旺來橘子',candy:'糖果盒',narcissus:'水仙'}],['art','掛軸'],['rug','地毯',{cloud:'祥雲紅毯',cloth:'花布毯',indigo:'藍染毯'}],['front','門前',{lion:'醒獅頭',basket:'年貨籃',cracker:'鞭炮'}],['sheep','大羊',{scarf:'紅圍巾',hood:'大蝴蝶結',hat:'財神帽'}]];
-const THEME={red:['喜氣紅',{couplet:'spring',lantern:'red',flower:'kumquat',table:'hotpot',desk:'pineapple',rug:'cloud',front:'lion',sheep:'scarf'}],cloth:['台味花布',{couplet:'cloth',lantern:'cloth',flower:'peach',table:'cake',desk:'candy',rug:'cloth',front:'basket',sheep:'hood'}],calm:['素雅',{couplet:'gold',lantern:'palace',flower:'willow',table:'feast',desk:'narcissus',rug:'indigo',front:'cracker',sheep:'hat'}]};
-const SLOTS=CAT.filter(c=>c[2]).map(c=>c[0]),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-console.assert(Object.values(THEME).every(t=>SLOTS.every(s=>NYRoom.has(s,t[1][s])))&&CAT.every(c=>!c[2]||Object.keys(c[2]).every(i=>NYRoom.has(c[0],i))),'擺設清單和模型對不上');
+const CAT=[['theme','整組'],['grow','水仙'],['who','角色'],['room','房子'],
+  ['couplet','門聯',{spring:'紅紙春聯',cloth:'花布春聯',gold:'金字春聯',jade:'墨綠灑金',indigo:'藍染春聯',pink:'桃粉春聯'}],['lantern','燈籠',{red:'大紅燈籠',cloth:'花布燈籠',palace:'六角宮燈',orange:'橘子燈籠',fish:'年年有魚',indigo:'青花燈籠'}],
+  ['flower','盆花',{kumquat:'金桔樹',peach:'桃花',willow:'銀柳',orchid:'蝴蝶蘭',sweet:'臘梅',bamboo:'開運竹'}],['table','年菜',{hotpot:'圍爐鍋',feast:'年夜飯',cake:'發糕茶點',dumpling:'包水餃',mahjong:'打麻將',tea:'泡茶'}],
+  ['desk','長案',{pineapple:'旺來橘子',candy:'糖果盒',persimmon:'柿柿如意',tv:'老電視',pot:'聚寶盆',ink:'寫春聯'}],['art','掛軸'],['rug','地毯',{cloud:'祥雲紅毯',cloth:'花布毯',indigo:'藍染毯',jade:'翡翠毯',pink:'桃粉毯',mat:'春字草蓆'}],
+  ['front','門前',{lion:'紅醒獅',lionG:'金醒獅',lionB:'青醒獅',basket:'年貨籃',cracker:'鞭炮',drum:'大鼓',gift:'伴手禮'}]];
+const HOUSE=[['wall','牆面',{cream:'米黃',mint:'薄荷綠',peach:'粉桃',sky:'天空藍',sun:'暖陽黃',wine:'酒紅'}],['floor','地板',{brick:'六角紅磚',sage:'六角綠磚',wood:'木地板',terrazzo:'磨石子',checker:'綠白格',flower:'花磚'}],['door','門窗',{jade:'老綠',red:'朱紅',navy:'深藍',wood:'原木',pink:'粉紅',ink:'墨黑'}]];
+const FOLK={giftelf:['禮物精靈','xmas-giftelf-still.webp'],baker:['薑餅烘焙師','xmas-baker-still.webp'],elf:['彩繪精靈','mascot-elf-still.webp'],queen:['粉雪女王','xmas-queen-still.webp'],yeti:['薄荷雪怪','xmas-yeti-still.webp']};
+const T=(n,wall,floor,door,couplet,lantern,flower,table,desk,rug,front)=>[n,{wall,floor,door,couplet,lantern,flower,table,desk,rug,front}];
+const THEME={red:T('喜氣紅','cream','brick','jade','spring','red','kumquat','hotpot','pineapple','cloud','lion'),cloth:T('台味花布','mint','wood','red','cloth','cloth','peach','cake','candy','cloth','basket'),calm:T('素雅','cream','terrazzo','wood','gold','palace','willow','tea','ink','mat','cracker'),
+  blue:T('青花藍','sky','flower','navy','indigo','indigo','orchid','feast','persimmon','indigo','lionB'),sun:T('金橘','sun','checker','jade','jade','orange','sweet','mahjong','tv','jade','lionG'),pink:T('桃粉','peach','sage','pink','pink','fish','bamboo','dumpling','pot','pink','gift')};
+const SURF=HOUSE.map(c=>c[0]),SLOTS=[...SURF,...CAT.filter(c=>c[2]).map(c=>c[0])],NAMES=[...HOUSE,...CAT.filter(c=>c[2])],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+console.assert(Object.values(THEME).every(t=>SLOTS.every(s=>NYRoom.has(s,t[1][s])))&&NAMES.every(c=>Object.keys(c[2]).every(i=>NYRoom.has(c[0],i))),'擺設清單和模型對不上');
 const LOWMEM=(()=>{try{return Date.now()-(+localStorage.getItem('otto2-gl-lost')||0)<864e5}catch(e){return false}})();
-let st=(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}})()||{...THEME.red[1],art:{}},tab='theme',side=0,houses=[],house=null,thumbs={};
+let st=(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}})()||{},tab='theme',side=0,houses=[],house=null,thumbs={};
+/* 舊存檔少了新格子、或有已經拿掉的擺設，就補預設的 */
+st={who:'giftelf',day:0,art:{},...THEME.red[1],...st};SLOTS.forEach(s=>{if(st[s]?!NYRoom.has(s,st[s]):SURF.includes(s))st[s]=THEME.red[1][s]});if(st.who&&!FOLK[st.who])st.who='giftelf';
+/* 水仙：澆 30 次全開，六張圖。from＝第幾次換圖，h＝剛換圖時的高度。試玩版可以一直澆；正式版一天一次、次數由伺服器記 */
+const DAYS=30,STAGE=[[0,1,'球根睡得正香'],[3,.6,'冒出小綠芽了'],[7,.4,'葉子一天比一天高'],[14,.62,'花苞藏不住了'],[21,.94,'開了第一朵'],[26,.93,'一朵接一朵地開']];
+const stageOf=d=>STAGE.filter(s=>d>=s[0]).length-1,heightOf=d=>{const i=stageOf(d),[a,h]=STAGE[i],end=(STAGE[i+1]||[DAYS+1])[0]-1;return end>a?h+(1-h)*(d-a)/(end-a):1};
+console.assert(stageOf(0)===0&&stageOf(6)===1&&stageOf(7)===2&&stageOf(30)===5&&heightOf(30)===1&&heightOf(13)===1,'水仙天數算錯');
+st.day=Math.max(0,Math.min(DAYS,st.day|0));const showGrow=()=>NYRoom.grow(stageOf(st.day),heightOf(st.day));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}},esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pic=(s,i)=>{const k=s+i;return thumbs[k]||(thumbs[k]=NYRoom.thumb(s,i))};
 /* 手機瀏覽器和 LINE 的工具列會蓋住底部：高度只用真正看得到的範圍（兩指放大時不算） */
@@ -74,13 +100,25 @@ const vv=window.visualViewport,seen=()=>{if(!vv||Math.abs(vv.scale-1)<.01)docume
 function tabs(){$('tabs').innerHTML=CAT.map(c=>`<button type="button" role="tab" aria-selected="${c[0]===tab}" data-t="${c[0]}">${c[1]}</button>`).join('');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));}
 function go(t){tab=t;tabs();items()}
 function card(name,on,cv,fn,cls=''){const b=document.createElement('button');b.type='button';b.className=(on?'on ':'')+cls;b.setAttribute('aria-pressed',!!on);if(cv)b.append(cv);b.append(name);b.onclick=fn;return b}
-function items(){const box=$('items');box.className=tab==='art'?'art':'';box.replaceChildren();
-  if(tab==='theme'){for(const k in THEME){const[t,m]=THEME[k],src=pic('lantern',m.lantern),cv=document.createElement('canvas');cv.width=cv.height=150;cv.getContext('2d').drawImage(src,0,0);box.append(card(t,SLOTS.every(s=>st[s]===m[s]),cv,()=>all(m)))}
-    box.append(card('全部\n收掉',SLOTS.every(s=>!st[s]),null,()=>all({}),'off'));return}
+let was='';
+function items(){const box=$('items'),x=was===tab?box.scrollLeft:-1;was=tab;box.className=tab==='art'?'art':tab==='grow'?'grow':'';box.replaceChildren();fill(box);const on=box.querySelector(':scope>.on');box.scrollLeft=x>=0?x:on?on.offsetLeft-box.offsetLeft-box.clientWidth/2+on.offsetWidth/2:0}
+function row(box,s,names,tile){for(const i in names)box.append(card(names[i],st[s]===i,pic(s,i),()=>put(s,i),tile?'tile':''))}
+function fill(box){
+  if(tab==='theme'){box.append(card('隨機\n配',false,null,lucky,'off'));for(const k in THEME){const[t,m]=THEME[k],src=pic('lantern',m.lantern),cv=document.createElement('canvas');cv.width=cv.height=150;cv.getContext('2d').drawImage(src,0,0);box.append(card(t,SLOTS.every(s=>st[s]===m[s]),cv,()=>all(m)))}
+    box.append(card('全部\n收掉',SLOTS.every(s=>SURF.includes(s)||!st[s]),null,()=>all({}),'off'));return}
+  if(tab==='grow')return growing(box);
+  if(tab==='who'){box.append(card('不放',!st.who,null,()=>live(null),'off'));for(const k in FOLK){const im=new Image();im.src=FOLK[k][1];im.alt='';box.append(card(FOLK[k][0],st.who===k,im,()=>live(k)))}return}
+  if(tab==='room'){HOUSE.forEach(([s,n,names])=>{const d=document.createElement('span');d.className='sep';d.textContent=n;box.append(d);row(box,s,names,s!=='door')});return}
   if(tab==='art')return arts(box);
-  const c=CAT.find(x=>x[0]===tab);for(const i in c[2])box.append(card(c[2][i],st[tab]===i,pic(tab,i),()=>put(tab,i)));box.append(card('收起來',!st[tab],null,()=>put(tab,null),'off'))}
+  box.append(card('不放',!st[tab],null,()=>put(tab,null),'off'));row(box,tab,CAT.find(x=>x[0]===tab)[2])}
+function live(k){st.who=k;NYRoom.who(k);save();items()}
+function growing(box){const i=stageOf(st.day),done=st.day>=DAYS;box.innerHTML=`<div id="grow"><p>${done?'水仙全開了，新年快樂':STAGE[i][2]}<span>${st.day?`第 ${st.day} 天`:'還沒澆水'}</span></p><div id="bar"><i style="width:${st.day/DAYS*100}%"></i></div><div class="row"><button type="button" class="go"${done?' disabled':''}>${done?'種好了':'澆水'}</button><button type="button"${done?' disabled':''}>快轉 5 天</button><button type="button">從頭種</button></div></div>`;
+  const b=box.querySelectorAll('button'),drink=n=>{st.day=Math.min(DAYS,st.day+n);save();if(!calm)NYRoom.water();setTimeout(showGrow,calm?0:500);items()};b[0].onclick=()=>drink(1);b[1].onclick=()=>drink(5);b[2].onclick=()=>{st.day=0;save();showGrow();items()}}
+function lucky(){const m={};NAMES.forEach(([s,,n])=>{const k=Object.keys(n).filter(i=>i!==st[s]);m[s]=k[Math.random()*k.length|0]});all(m)}
+/* 電腦滑鼠滾輪也能左右捲 */
+$('items').addEventListener('wheel',e=>{const b=e.target.closest('#strip')||$('items');if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&b.scrollWidth>b.clientWidth){b.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 function put(s,i){st[s]=i;NYRoom.set(s,i,!calm);save();items()}
-function all(m){SLOTS.forEach((s,k)=>setTimeout(()=>NYRoom.set(s,st[s],!calm),calm?0:k*110));SLOTS.forEach(s=>st[s]=m[s]||null);save();items()}
+function all(m){SLOTS.forEach((s,k)=>setTimeout(()=>NYRoom.set(s,st[s],!calm),calm?0:k*90));SLOTS.forEach(s=>st[s]=m[s]||(SURF.includes(s)?st[s]:null));save();items()}
 function arts(box){box.innerHTML=`<div id="artbar"><button type="button" class="${side?'':'on'}">左幅</button><button type="button" class="${side?'on':''}">右幅</button><select aria-label="看誰的作品">${houses.map((h,i)=>`<option value="${i}"${h===house?' selected':''}>${esc(h.name)}</option>`).join('')||'<option>作品讀取中</option>'}</select></div><div id="strip">${house?house.works.map((w,i)=>`<button type="button" data-i="${i}" class="${st.art[side]===w.img?'on':''}"><img loading="lazy" src="${esc(w.img)}" alt="${esc(w.title||'作品')}"></button>`).join(''):''}</div>`;
   box.querySelectorAll('#artbar button').forEach((b,i)=>b.onclick=()=>{side=i;items()});box.querySelector('select').onchange=e=>{house=houses[+e.target.value]||null;items()};
   box.querySelectorAll('#strip button').forEach(b=>b.onclick=()=>{st.art[side]=house.works[+b.dataset.i].img;NYRoom.setArt(side,st.art[side],!calm);save();box.querySelectorAll('#strip button').forEach(x=>x.classList.toggle('on',x===b))})}
@@ -99,13 +137,15 @@ $('mood').onclick=()=>{dark=!dark;$('app').classList.toggle('dark',dark);$('mood
 
 (async()=>{
   try{await Promise.race([document.fonts.load('700 40px "LXGW WenKai TC"','羊開福至花好人圓新春大吉一家滿四季平安歡喜過年回地人間氣洋囍掛上作品'),new Promise(r=>setTimeout(r,3000))])}catch(e){}   // 春聯要用楷體寫，等字型；3 秒沒到就用手機內建的
-  tabs();NYRoom.open({host:$('three'),lowmem:LOWMEM,calm,top:58,onTap:s=>{if(/^art/.test(s)){side=+s[3];go('art')}else{go(s);if(s==='sheep')NYRoom.hop()}}});
+  tabs();NYRoom.open({host:$('three'),lowmem:LOWMEM,calm,top:58,onTap:s=>{if(/^art/.test(s)){side=+s[3];go('art')}else if(s==='sheep')NYRoom.hop();else{go(s==='door'?'room':s);if(s==='who')NYRoom.wave()}}});
   /* 房子和選單剛好填滿視窗：電腦視窗高就整個放大；手機寬度不夠放大時，多的高度給分類列和上方天空 */
-  const room=()=>{NYRoom.fit();const A=$('app'),h=A.clientHeight,short=h<=640,t=short?40:44,top=NYRoom.need(0),s=NYRoom.need(1)-top,fix=top+$('panel').offsetHeight-$('items').offsetHeight-$('tabs').offsetHeight+4+2*t,card=w=>(w-48)/3.62+44;
-    A.style.maxWidth=Math.max(560,Math.min(900,(h-fix-card(0))/(s+1/3.62)))+'px';const w=A.clientWidth,spare=h-fix-w*s-card(w);
-    A.style.setProperty('--th',t+Math.max(0,Math.min(12,spare/6))+'px');A.style.setProperty('--ih',Math.round(Math.max(short?112:134,card(w)+Math.min(0,spare)))+'px')};
+  const room=()=>{NYRoom.fit();const A=$('app'),h=A.clientHeight,short=h<=640,t=short?40:44,top=NYRoom.need(0),s=NYRoom.need(1)-top,cw=w=>w<480?(w-24)/4.2:w*.155,fix=top+$('panel').offsetHeight-$('items').offsetHeight-$('tabs').offsetHeight+4+2*t,card=w=>cw(w)+50;
+    A.style.maxWidth=Math.max(560,Math.min(900,(h-fix-50)/(s+.155)))+'px';const w=A.clientWidth,spare=h-fix-w*s-card(w);
+    A.style.setProperty('--cw',Math.round(cw(w))+'px');A.style.setProperty('--th',t+Math.max(0,Math.min(12,spare/6))+'px');A.style.setProperty('--ih',Math.round(Math.max(short?112:134,card(w)+Math.min(0,spare)))+'px')};
   room();if(window.ResizeObserver){const o=new ResizeObserver(room);o.observe($('app'));o.observe($('stage'))}
-  SLOTS.forEach(s=>NYRoom.set(s,st[s]));[0,1].forEach(i=>NYRoom.setArt(i,st.art[i]));items();
+  SLOTS.forEach(s=>NYRoom.set(s,st[s]));[0,1].forEach(i=>NYRoom.setArt(i,st.art[i]));NYRoom.set('grow','stand');showGrow();NYRoom.who(st.who);items();
+  /* 大羊串門子：過一陣子從門口進來，換不同裝扮，待 15 秒就走。正式版會走到每個人的房間 */
+  let n=0;const call=()=>{NYRoom.visit(['scarf','hat','hood'][n++%3]);setTimeout(()=>{NYRoom.bye();setTimeout(call,30000)},15000)};setTimeout(call,6000);
   try{houses=(await data()).filter(h=>h.works.length).sort((a,b)=>b.works.length-a.works.length);house=houses[0];
     if(house)[0,1].forEach(i=>{if(!st.art[i]){const w=house.works[[0,5][i]]||house.works[i];if(w){st.art[i]=w.img;NYRoom.setArt(i,w.img)}}});if(tab==='art')items()}catch(e){}
 })();
