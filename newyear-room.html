@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#2d4f49;font-family:"Noto Sans TC","PingFang TC",sans-serif;color:#3b2018;overflow:hidden}
 button,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
-#app{position:relative;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
+#app{position:relative;height:100%;height:100dvh;height:var(--vh,100dvh);max-width:560px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(#a9cdbf,#d6e4cf 62%,#eadfc0)}
 #night{position:absolute;inset:0;opacity:0;transition:opacity .9s;background:radial-gradient(circle at 50% 78%,#6a4660 0,transparent 55%),linear-gradient(#141b3d,#2b2c5c 60%,#4a3a5e)}
 .dark #night{opacity:1}
@@ -25,9 +25,8 @@ button,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent
 #top button{pointer-events:auto;min-height:46px;padding:0 18px;border:2px solid #7d1c1c;border-radius:23px;background:#fff6e0;color:#7d1c1c;font-size:17px;font-weight:700}
 .dark #top button{background:#ffdf9a;border-color:#ffdf9a}
 #panel{position:relative;z-index:6;background:#fff8ea;padding-bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 -3px 0 #b5292b,0 -7px 0 #e5b04a}
-#tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:8px 8px 0}
-#tabs::-webkit-scrollbar{display:none}
-#tabs button{flex:none;min-height:46px;padding:0 13px;border:0;background:none;font-size:18px;color:#7a5d4a;border-bottom:4px solid transparent;white-space:nowrap}
+#tabs{display:grid;grid-template-columns:repeat(5,1fr);padding:4px 8px 0}
+#tabs button{min-height:44px;padding:0;border:0;background:none;font-size:18px;color:#7a5d4a;border-bottom:4px solid transparent;white-space:nowrap}
 #tabs button[aria-selected=true]{color:#b5292b;font-weight:700;border-color:#b5292b}
 #items{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px 0;height:134px}
 #items button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0;padding:4px 2px 7px;border:2px solid #ead8b4;border-radius:14px;background:#fffdf6;font-size:16px;line-height:1.2}
@@ -41,6 +40,7 @@ button,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent
 #strip{display:flex;gap:8px;overflow-x:auto;padding-top:8px}
 #items #strip button{flex:none;display:block;width:70px;height:70px;padding:0;overflow:hidden;border-width:3px;border-radius:10px}
 #strip img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-height:640px){#tabs button{min-height:40px;font-size:17px}#items:not(.art){height:112px;padding-top:6px}#panel{padding-bottom:calc(6px + env(safe-area-inset-bottom))}}
 button:focus-visible,select:focus-visible{outline:3px solid #1f5fa8;outline-offset:-3px}
 </style>
 </head>
@@ -69,8 +69,9 @@ const LOWMEM=(()=>{try{return Date.now()-(+localStorage.getItem('otto2-gl-lost')
 let st=(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}})()||{...THEME.red[1],art:{}},tab='theme',side=0,houses=[],house=null,thumbs={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}},esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pic=(s,i)=>{const k=s+i;return thumbs[k]||(thumbs[k]=NYRoom.thumb(s,i))};
-function tabs(){$('tabs').innerHTML=CAT.map(c=>`<button type="button" role="tab" aria-selected="${c[0]===tab}" data-t="${c[0]}">${c[1]}</button>`).join('');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
-  const on=$('tabs').querySelector('[aria-selected=true]');$('tabs').scrollTo({left:on.offsetLeft-$('tabs').clientWidth/2+on.offsetWidth/2,behavior:calm?'auto':'smooth'})}
+/* 手機瀏覽器和 LINE 的工具列會蓋住底部：高度只用真正看得到的範圍（兩指放大時不算） */
+const vv=window.visualViewport,seen=()=>{if(!vv||Math.abs(vv.scale-1)<.01)document.documentElement.style.setProperty('--vh',Math.min(innerHeight,vv?vv.height:innerHeight)+'px')};seen();addEventListener('resize',seen);if(vv)vv.addEventListener('resize',seen);
+function tabs(){$('tabs').innerHTML=CAT.map(c=>`<button type="button" role="tab" aria-selected="${c[0]===tab}" data-t="${c[0]}">${c[1]}</button>`).join('');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));}
 function go(t){tab=t;tabs();items()}
 function card(name,on,cv,fn,cls=''){const b=document.createElement('button');b.type='button';b.className=(on?'on ':'')+cls;b.setAttribute('aria-pressed',!!on);if(cv)b.append(cv);b.append(name);b.onclick=fn;return b}
 function items(){const box=$('items');box.className=tab==='art'?'art':'';box.replaceChildren();
@@ -99,6 +100,7 @@ $('mood').onclick=()=>{dark=!dark;$('app').classList.toggle('dark',dark);$('mood
 (async()=>{
   try{await Promise.race([document.fonts.load('700 40px "LXGW WenKai TC"','羊開福至花好人圓新春大吉一家滿四季平安歡喜過年回地人間氣洋囍掛上作品'),new Promise(r=>setTimeout(r,3000))])}catch(e){}   // 春聯要用楷體寫，等字型；3 秒沒到就用手機內建的
   tabs();NYRoom.open({host:$('three'),lowmem:LOWMEM,calm,top:58,onTap:s=>{if(/^art/.test(s)){side=+s[3];go('art')}else{go(s);if(s==='sheep')NYRoom.hop()}}});
+  if(window.ResizeObserver)new ResizeObserver(()=>NYRoom.fit()).observe($('stage'));
   SLOTS.forEach(s=>NYRoom.set(s,st[s]));[0,1].forEach(i=>NYRoom.setArt(i,st.art[i]));items();
   try{houses=(await data()).filter(h=>h.works.length).sort((a,b)=>b.works.length-a.works.length);house=houses[0];
     if(house)[0,1].forEach(i=>{if(!st.art[i]){const w=house.works[[0,5][i]]||house.works[i];if(w){st.art[i]=w.img;NYRoom.setArt(i,w.img)}}});if(tab==='art')items()}catch(e){}
