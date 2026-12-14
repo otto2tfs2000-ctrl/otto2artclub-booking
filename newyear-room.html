@@ -26,7 +26,7 @@ button,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent
 .dark #top button{background:#ffdf9a;border-color:#ffdf9a}
 #panel{position:relative;z-index:6;background:#fff8ea;padding-bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 -3px 0 #b5292b,0 -7px 0 #e5b04a}
 #tabs{display:grid;grid-template-columns:repeat(5,1fr);padding:4px 8px 0}
-#tabs button{min-height:44px;padding:0;border:0;background:none;font-size:18px;color:#7a5d4a;border-bottom:4px solid transparent;white-space:nowrap}
+#tabs button{min-height:var(--th,44px);padding:0;border:0;background:none;font-size:18px;color:#7a5d4a;border-bottom:4px solid transparent;white-space:nowrap}
 #tabs button[aria-selected=true]{color:#b5292b;font-weight:700;border-color:#b5292b}
 #items{display:grid;grid-template-columns:1fr 1fr 1fr .62fr;grid-template-rows:minmax(0,1fr);gap:8px;padding:10px 12px 0;height:var(--ih,134px)}
 #items button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0;padding:4px 2px 7px;border:2px solid #ead8b4;border-radius:14px;background:#fffdf6;font-size:16px;line-height:1.2}
@@ -40,7 +40,7 @@ button,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent
 #strip{display:flex;gap:8px;overflow-x:auto;padding-top:8px}
 #items #strip button{flex:none;display:block;width:calc(max(var(--ih,134px),134px) - 64px);height:calc(max(var(--ih,134px),134px) - 64px);padding:0;overflow:hidden;border-width:3px;border-radius:10px}
 #strip img{display:block;width:100%;height:100%;object-fit:cover}
-@media(max-height:640px){#tabs button{min-height:40px;font-size:17px}#items:not(.art){padding-top:6px}#panel{padding-bottom:calc(6px + env(safe-area-inset-bottom))}}
+@media(max-height:640px){#tabs button{font-size:17px}#items:not(.art){padding-top:6px}#panel{padding-bottom:calc(6px + env(safe-area-inset-bottom))}}
 button:focus-visible,select:focus-visible{outline:3px solid #1f5fa8;outline-offset:-3px}
 </style>
 </head>
@@ -57,7 +57,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #1f5fa8;outline-offs
   <div id="panel"><div id="tabs" role="tablist"></div><div id="items"></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="newyear-room.js?v=20261214h"></script>
+<script src="newyear-room.js?v=20261214i"></script>
 <script>
 /* 過年老屋佈置試玩：獨立測試頁，不登入、不碰伺服器，擺設只存這支手機。點房間裡的東西或下面的分類都能換。 */
 const NOTIFY_URL='https://otto2-notify-production.up.railway.app',$=id=>document.getElementById(id),KEY='otto2-nyroom-demo';
@@ -100,7 +100,10 @@ $('mood').onclick=()=>{dark=!dark;$('app').classList.toggle('dark',dark);$('mood
 (async()=>{
   try{await Promise.race([document.fonts.load('700 40px "LXGW WenKai TC"','羊開福至花好人圓新春大吉一家滿四季平安歡喜過年回地人間氣洋囍掛上作品'),new Promise(r=>setTimeout(r,3000))])}catch(e){}   // 春聯要用楷體寫，等字型；3 秒沒到就用手機內建的
   tabs();NYRoom.open({host:$('three'),lowmem:LOWMEM,calm,top:58,onTap:s=>{if(/^art/.test(s)){side=+s[3];go('art')}else{go(s);if(s==='sheep')NYRoom.hop()}}});
-  const room=()=>{NYRoom.fit();const a=$('app').clientHeight,i=a-NYRoom.need()-$('panel').offsetHeight+$('items').offsetHeight;$('items').style.setProperty('--ih',Math.round(Math.max(a<=640?112:134,Math.min(($('app').clientWidth-48)/3.62+44,i)))+'px')};   // 卡片高＝方形小圖＋一行名字，不留空白；螢幕矮就縮
+  /* 房子和選單剛好填滿視窗：電腦視窗高就整個放大；手機寬度不夠放大時，多的高度給分類列和上方天空 */
+  const room=()=>{NYRoom.fit();const A=$('app'),h=A.clientHeight,short=h<=640,t=short?40:44,top=NYRoom.need(0),s=NYRoom.need(1)-top,fix=top+$('panel').offsetHeight-$('items').offsetHeight-$('tabs').offsetHeight+4+2*t,card=w=>(w-48)/3.62+44;
+    A.style.maxWidth=Math.max(560,Math.min(900,(h-fix-card(0))/(s+1/3.62)))+'px';const w=A.clientWidth,spare=h-fix-w*s-card(w);
+    A.style.setProperty('--th',t+Math.max(0,Math.min(12,spare/6))+'px');A.style.setProperty('--ih',Math.round(Math.max(short?112:134,card(w)+Math.min(0,spare)))+'px')};
   room();if(window.ResizeObserver){const o=new ResizeObserver(room);o.observe($('app'));o.observe($('stage'))}
   SLOTS.forEach(s=>NYRoom.set(s,st[s]));[0,1].forEach(i=>NYRoom.setArt(i,st.art[i]));items();
   try{houses=(await data()).filter(h=>h.works.length).sort((a,b)=>b.works.length-a.works.length);house=houses[0];
