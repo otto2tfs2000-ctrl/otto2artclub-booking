@@ -299,6 +299,6 @@ function open(o){opt=o;host=o.host;low=!!o.lowmem;R=new T.WebGLRenderer({antiali
   fit();mood();addEventListener('resize',fit);let dn=null;R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);R.domElement.addEventListener('pointerup',e=>{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<12){const s=pick(e);if(s&&opt.onTap)opt.onTap(s)}dn=null});
   raf=requestAnimationFrame(tick)}
 /* 年獸頁（nian-demo）借用同一套捏東西的工具、畫風和角色衣服 */
-const lab=()=>{paints();return{kit,G,C,box,cyl,sph,tor,lathe,rbox,tube,cvs,flower,cloudPaint:cloud,KAI,hexFloor,wallTex,matT,glowMat,oneLamp,blossom,plum,dressUp,FOLK_H}};
+const lab=()=>{paints();return{kit,G,C,box,cyl,sph,tor,lathe,rbox,tube,cvs,flower,cloudPaint:cloud,KAI,hexFloor,wallTex,matT,glowMat,oneLamp,lion,blossom,plum,dressUp,FOLK_H}};
 window.NYRoom={lab,open,need:w=>w*asp+(opt.top||0)+GAP,has:(s,i)=>!!((SURF[s]||B[s]||{})[i]),set,setArt,thumb,fit,night:v=>{isNight=v},who,wave,grow,water,visit,bye,hop:()=>{if(sheepG&&!anim.some(a=>a.o===sheepG))anim.push({o:sheepG,z:SIZE.sheep,t:0,y:0,hop:1})},retone:()=>tone(),draw:()=>R.render(sc,cam),info:()=>R.info.render};
 })();
