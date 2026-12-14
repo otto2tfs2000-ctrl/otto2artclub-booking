@@ -184,9 +184,10 @@ const set=(s,id,b)=>mount(s,id&&B[s][id]?B[s][id]():null,b),setArt=(i,u,b)=>moun
 
 /* ── 鏡頭與迴圈 ── */
 const EL=.4,DIR=new T.Vector3(Math.cos(EL)*Math.SQRT1_2,Math.sin(EL),Math.cos(EL)*Math.SQRT1_2);
+let asp=1;   // 房子的高寬比，頁面用它算舞台最少要多高
 function fit(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;R.setSize(w,h,false);const A=new T.Vector3(S/2-.1,1.55,S/2-.1);cam.position.copy(A).addScaledVector(DIR,20);cam.lookAt(A);cam.updateMatrixWorld();
   let x=0,y0=9,y1=-9;[[-.3,-.6,S+.75],[S+.75,-.6,-.3],[S+.4,-.6,S+.4],[-.4,WH+1.05,S+.5],[S+.5,WH+1.05,-.4],[-.3,WH+3.6,-.3]].forEach(p=>{const v=new T.Vector3(...p).applyMatrix4(cam.matrixWorldInverse);x=Math.max(x,Math.abs(v.x));y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)});
-  const top=opt.top||0,u=Math.max(2*x*1.0/w,(y1-y0)/(h-top-8)),mid=(y0+y1)/2+top/2*u;cam.left=-w/2*u;cam.right=w/2*u;cam.top=mid+h/2*u;cam.bottom=mid-h/2*u;cam.updateProjectionMatrix()}
+  const top=opt.top||0,u=Math.max(2*x*1.0/w,(y1-y0)/(h-top-8)),ct=y1+(top+Math.max(0,h-top-8-(y1-y0)/u)*.3)*u;asp=(y1-y0)/x/2;cam.left=-w/2*u;cam.right=w/2*u;cam.top=ct;cam.bottom=ct-h*u;cam.updateProjectionMatrix()}
 const DAY={s:[0xfff0d2,.66],h:[0xfff6ea,0xd8a888,.6]},NIGHT={s:[0x8f9ad6,.3],h:[0x8480b4,0x8a4a48,.56]},c1=new T.Color(),c2=new T.Color();
 function mood(){const k=nk,mx=(a,b)=>c1.setHex(a).lerp(c2.setHex(b),k);sun.color.copy(mx(DAY.s[0],NIGHT.s[0]));sun.intensity=DAY.s[1]+(NIGHT.s[1]-DAY.s[1])*k;hemi.color.copy(mx(DAY.h[0],NIGHT.h[0]));hemi.groundColor.copy(mx(DAY.h[1],NIGHT.h[1]));hemi.intensity=DAY.h[2]+(NIGHT.h[2]-DAY.h[2])*k;lampL.forEach((l,i)=>l.intensity=k*[1.05,.7,.75][i]);tone()}
 function tone(){glow.forEach(m=>{if(m.emissive)m.emissiveIntensity=.12+nk*.75;else m.color.setHex(0xffffff).lerp(c2.setHex(0xc9a59c),nk)})}
@@ -216,5 +217,5 @@ function open(o){opt=o;host=o.host;low=!!o.lowmem;R=new T.WebGLRenderer({antiali
   sc.add(house(),plum());const hm=new T.MeshBasicMaterial();Object.keys(HIT).forEach(s=>{const p=HIT[s],h=new T.Mesh(box(p[3],p[4],p[5]),hm);h.position.set(p[0],p[1],p[2]);h.visible=false;h.userData.slot=s;sc.add(h);hits.push(h)});
   fit();mood();addEventListener('resize',fit);let dn=null;R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);R.domElement.addEventListener('pointerup',e=>{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<12){const s=pick(e);if(s&&opt.onTap)opt.onTap(s)}dn=null});
   raf=requestAnimationFrame(tick)}
-window.NYRoom={open,has:(s,i)=>!!(B[s]&&B[s][i]),set,setArt,thumb,fit,night:v=>{isNight=v},hop:()=>{if(sheepG&&!anim.some(a=>a.o===sheepG))anim.push({o:sheepG,z:SIZE.sheep,t:0,y:0,hop:1})},retone:()=>tone(),draw:()=>R.render(sc,cam),info:()=>R.info.render};
+window.NYRoom={open,need:()=>host.clientWidth*asp+(opt.top||0)+8,has:(s,i)=>!!(B[s]&&B[s][i]),set,setArt,thumb,fit,night:v=>{isNight=v},hop:()=>{if(sheepG&&!anim.some(a=>a.o===sheepG))anim.push({o:sheepG,z:SIZE.sheep,t:0,y:0,hop:1})},retone:()=>tone(),draw:()=>R.render(sc,cam),info:()=>R.info.render};
 })();

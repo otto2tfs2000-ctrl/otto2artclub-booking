@@ -28,19 +28,19 @@ button,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent
 #tabs{display:grid;grid-template-columns:repeat(5,1fr);padding:4px 8px 0}
 #tabs button{min-height:44px;padding:0;border:0;background:none;font-size:18px;color:#7a5d4a;border-bottom:4px solid transparent;white-space:nowrap}
 #tabs button[aria-selected=true]{color:#b5292b;font-weight:700;border-color:#b5292b}
-#items{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px 0;height:134px}
+#items{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px 0;height:var(--ih,134px)}
 #items button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0;padding:4px 2px 7px;border:2px solid #ead8b4;border-radius:14px;background:#fffdf6;font-size:16px;line-height:1.2}
 #items button canvas{flex:1;min-height:0;width:100%;object-fit:contain}
 #items button.on{border-color:#b5292b;background:#ffeedd;font-weight:700}
 #items button.off{justify-content:center;color:#7a5d4a;border-style:dashed;background:none}
-#items.art{display:block;height:134px;padding-top:6px}
+#items.art{display:block;height:max(var(--ih,134px),134px);padding-top:6px}
 #artbar{display:flex;gap:8px;align-items:center;height:44px}
 #artbar button{display:block;min-height:42px;padding:0 13px;border-radius:21px;white-space:nowrap}
 #artbar select{flex:1;min-width:0;min-height:42px;padding:0 8px;border:2px solid #ead8b4;border-radius:21px;background:#fffdf6;font-size:16px}
 #strip{display:flex;gap:8px;overflow-x:auto;padding-top:8px}
-#items #strip button{flex:none;display:block;width:70px;height:70px;padding:0;overflow:hidden;border-width:3px;border-radius:10px}
+#items #strip button{flex:none;display:block;width:calc(max(var(--ih,134px),134px) - 64px);height:calc(max(var(--ih,134px),134px) - 64px);padding:0;overflow:hidden;border-width:3px;border-radius:10px}
 #strip img{display:block;width:100%;height:100%;object-fit:cover}
-@media(max-height:640px){#tabs button{min-height:40px;font-size:17px}#items:not(.art){height:112px;padding-top:6px}#panel{padding-bottom:calc(6px + env(safe-area-inset-bottom))}}
+@media(max-height:640px){#tabs button{min-height:40px;font-size:17px}#items:not(.art){padding-top:6px}#panel{padding-bottom:calc(6px + env(safe-area-inset-bottom))}}
 button:focus-visible,select:focus-visible{outline:3px solid #1f5fa8;outline-offset:-3px}
 </style>
 </head>
@@ -57,7 +57,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #1f5fa8;outline-offs
   <div id="panel"><div id="tabs" role="tablist"></div><div id="items"></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="newyear-room.js?v=20261214g"></script>
+<script src="newyear-room.js?v=20261214h"></script>
 <script>
 /* 過年老屋佈置試玩：獨立測試頁，不登入、不碰伺服器，擺設只存這支手機。點房間裡的東西或下面的分類都能換。 */
 const NOTIFY_URL='https://otto2-notify-production.up.railway.app',$=id=>document.getElementById(id),KEY='otto2-nyroom-demo';
@@ -100,7 +100,8 @@ $('mood').onclick=()=>{dark=!dark;$('app').classList.toggle('dark',dark);$('mood
 (async()=>{
   try{await Promise.race([document.fonts.load('700 40px "LXGW WenKai TC"','羊開福至花好人圓新春大吉一家滿四季平安歡喜過年回地人間氣洋囍掛上作品'),new Promise(r=>setTimeout(r,3000))])}catch(e){}   // 春聯要用楷體寫，等字型；3 秒沒到就用手機內建的
   tabs();NYRoom.open({host:$('three'),lowmem:LOWMEM,calm,top:58,onTap:s=>{if(/^art/.test(s)){side=+s[3];go('art')}else{go(s);if(s==='sheep')NYRoom.hop()}}});
-  if(window.ResizeObserver)new ResizeObserver(()=>NYRoom.fit()).observe($('stage'));
+  const room=()=>{NYRoom.fit();const a=$('app').clientHeight,i=a-NYRoom.need()-$('panel').offsetHeight+$('items').offsetHeight;$('items').style.setProperty('--ih',Math.round(Math.max(a<=640?112:134,Math.min(220,$('app').clientWidth*.47,i)))+'px')};   // 房子用不到的高度都給下面的欄位
+  room();if(window.ResizeObserver){const o=new ResizeObserver(room);o.observe($('app'));o.observe($('stage'))}
   SLOTS.forEach(s=>NYRoom.set(s,st[s]));[0,1].forEach(i=>NYRoom.setArt(i,st.art[i]));items();
   try{houses=(await data()).filter(h=>h.works.length).sort((a,b)=>b.works.length-a.works.length);house=houses[0];
     if(house)[0,1].forEach(i=>{if(!st.art[i]){const w=house.works[[0,5][i]]||house.works[i];if(w){st.art[i]=w.img;NYRoom.setArt(i,w.img)}}});if(tab==='art')items()}catch(e){}
