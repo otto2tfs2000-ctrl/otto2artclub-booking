@@ -228,9 +228,22 @@ function set(s,id,b){if(SURF[s]){if(!SURF[s][id])return;const t=SURF[s][id]();[]
 
 /* ── 住在這裡的聖誕角色：直接用聖誕活動的模型和動作（folk3d.js），不改那支檔案。它原本是替換「立牌」，所以這裡給它一個空立牌 ── */
 const HOME=[5.75,0,3.45],FOLK_H={giftelf:2.35,baker:2.4,elf:2.3,queen:2.5,yeti:2.45};
-function who(id){if(folkId===id)return;folkId=id;if(folk){sc.remove(folk);folk.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material)n.material.dispose()});folk=null}if(!id||!window.Folk3D||!FOLK_H[id])return;
+function who(id){if(folkId===id)return;folkId=id;if(folk){sc.remove(folk);folk.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material&&n.material!==G.toon){if(n.material.userData.ny)n.material.map.dispose();n.material.dispose()}});folk=null}if(!id||!window.Folk3D||!FOLK_H[id])return;
   const g=new T.Group(),st=new T.Group(),sp=new T.Mesh(box(.1,.1,.1)),sh=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshBasicMaterial({color:0x4b1d12,transparent:true,opacity:.4,depthWrite:false}));sh.rotation.x=-PI/2;st.add(sp);g.add(sh,st);sp.visible=false;g.userData={st,sp,csh:sh,slot:'who'};g.position.set(...HOME);st.rotation.y=PI/4;sc.add(g);folk=g;
   Folk3D.attach(g,id,FOLK_H[id],{roam:opt.calm?0:.75,ok:(x,z)=>x<6.1&&z>1.9&&z<5.6&&Math.hypot(x-3.2,z-3.2)>2.15});wave()}
+/* 過年裝：貼圖換成 folk3d/ny/ 重畫的那張（聖誕帽、拐杖糖、薑餅人、雪花杖已挖空），再把過年道具掛到頭和手的骨頭上。
+   聖誕活動用的原檔沒有動。座標＝模型原始座標（身高 -.95～.95），PROP＝[骨頭, 做法]，骨頭 2 頭、3 左手、4 右手。貼圖沒下載到就維持原本的衣服 */
+const CAP=(k,c,x=0)=>{const q=new T.SphereGeometry(1,28,14,0,PI*2,0,PI*.56);k.a(q,c,x,.35,-.04,{s:[.505,.46,.47],r:[-.36,0,0]})};
+const PROP={giftelf:[[2,k=>{CAP(k,C.red);k.a(tor(1,.085,8,40),C.gold,0,.33,-.045,{s:[.5,.465,.6],r:[PI/2-.36,0,0]});
+    [-1,1].forEach(v=>{k.a(sph(.13,14,10),C.red,v*.31,.76,-.02,{s:[1,1,.5]}).a(sph(.085,12,8),0xffd3c0,v*.31,.76,.04,{s:[1,1,.4]}).a(sph(.075,12,10),C.white,v*.15,.68,.265,{s:[1,1,.6]}).a(sph(.04,10,8),0x221411,v*.14,.68,.31,{s:[1,1,.6]}).a(rbox(.15,.035,.03,.01),0x221411,v*.16,.775,.23,{r:[-.5,0,-v*.3]}).a(sph(.07,10,8),C.white,v*.055,.575,.36,{s:[1.1,.8,.6]}).a(sph(.06,10,8),C.gold,v*.5,.33,.02)});
+    k.a(sph(.045,10,8),C.red,0,.61,.405,{s:[1.2,.8,.7],b:C.deep});[0,1,2].forEach(i=>k.a(rbox(.15-.03*(i%2),.026,.03,.008),C.gold,0,.755+i*.04,.235-i*.035,{r:[-.7,0,0]}));k.a(rbox(.026,.1,.03,.008),C.gold,0,.795,.2,{r:[-.7,0,0]})}]],
+  baker:[[4,k=>{k.a(lathe([[0,0],[.07,0],[.08,.03],[.17,.12],[.15,.12],[0,.08]],22),C.red,.37,-.3,.25,{b:C.deep}).a(tor(.163,.012,5,24),C.gold,.37,-.185,.25,{r:[PI/2,0,0]}).a(sph(.15,16,10),0xf2929c,.37,-.18,.25,{s:[1,.75,1]});[0,1,2,3].forEach(i=>k.a(sph(.075,10,8),i%2?0xffc3c6:0xf9a9b0,.37+Math.cos(i*1.57+.6)*.07,-.085,.25+Math.sin(i*1.57+.6)*.07,{s:[1,1.15,1]}));k.a(sph(.03),C.red,.37,.0,.25)}]],
+  elf:[[2,k=>{CAP(k,0x17110f,-.085);[-1,1].forEach(v=>{const x=-.085+v*.33;k.a(sph(.175,16,12),0x1d1512,x,.8,-.04).a(tor(.135,.04,8,24),C.red,x-v*.035,.68,-.02,{r:[PI/2,v*.35,0]}).a(sph(.045),C.gold,x-v*.02,.69,.13);[-1,1].forEach(w=>k.a(sph(.075,10,8),C.red,x-v*.02+w*.085,.69,.12,{s:[1.1,.7,.4],r:[0,0,w*.4]}))})}],
+    [3,k=>{k.a(cyl(.014,.014,.9,7),0xd2a35c,-.43,-.2,.17);for(let i=0;i<5;i++)k.a(sph(.075,14,10),0xd5252b,-.43,-.12+i*.115,.17,{b:0xb3161e}).a(sph(.02,6,5),0xffd9cf,-.455,-.09+i*.115,.232)}]],
+  queen:[[3,k=>{const b=0x6a3b25;k.a(tube([[-.4,-.55,.3],[-.41,-.35,.31],[-.48,-.12,.33],[-.46,.08,.32],[-.54,.26,.3]],.018,16),b).a(tube([[-.47,-.12,.33],[-.58,-.02,.34],[-.63,.1,.33]],.013,10),b).a(tube([[-.465,.05,.32],[-.38,.13,.34],[-.36,.22,.34]],.011,10),b);
+    [[-.54,.26,.33,.1],[-.49,.12,.36,.085],[-.63,.1,.36,.09],[-.56,-.02,.37,.075],[-.36,.22,.37,.08],[-.47,-.06,.37,.07]].forEach(([x,y,z,q],i)=>flower(k,x,y,z,q,i%2?0xffd9de:0xee6f86,C.gold));k.a(sph(.022),C.red,-.4,.14,.35).a(sph(.022),C.red,-.52,.2,.33)}]]};
+function dressUp(g,id){const f=g.userData.f3,m=f.mesh;g.userData.ny=1;m.visible=false;new T.TextureLoader().load('folk3d/ny/'+id+'.webp?v=1',t=>{if(!g.parent){t.dispose();return}t.flipY=false;t.anisotropy=4;Object.assign(m.material,{map:t,emissiveMap:t,alphaTest:.5,side:T.DoubleSide});m.material.userData.ny=1;m.material.needsUpdate=true;m.visible=true;
+    (PROP[id]||[]).forEach(([b,fn])=>{const k=kit(0);fn(k);const o=k.done();o.matrixAutoUpdate=false;o.matrix.copy(m.skeleton.boneInverses[b]).multiply(new T.Matrix4().makeTranslation(0,.95*f.s,0)).multiply(new T.Matrix4().makeScale(f.s,f.s,f.s));f.bn[b].add(o)})},undefined,()=>{m.visible=true})}
 function wave(a='wave'){const u=folk&&folk.userData;if(u&&!u.anim){u.anim=a;u.a0=0}}
 
 /* ── 水仙：放在右邊花几上。盆口以上照天數拉高；圖是大熊自己生的六張 ── */
@@ -258,7 +271,7 @@ function tick(t){raf=requestAnimationFrame(tick);if(t-last<(low?48:30))return;co
   if(nk!==(isNight?1:0)){nk=Math.max(0,Math.min(1,nk+(isNight?dt:-dt)*1.6));mood()}
   if(!opt.calm){const L=slots.lantern;if(L)L.children.forEach(l=>{l.rotation.z=Math.sin(s*1.2+l.userData.ph)*.045;l.rotation.x=Math.cos(s*.9+l.userData.ph)*.03})}
   if(sheepG&&!opt.calm&&!anim.some(a=>a.o===sheepG)){const b=Math.sin(s*2)*.012;sheepG.scale.set(1-b,1+b,1-b).multiplyScalar(SIZE.sheep)}
-  if(folk){const u=folk.userData;if(u.f3){if(u.anim){if(!u.a0)u.a0=t;if(t-u.a0>1500)u.anim=null}Folk3D.tick(folk,t,!u.anim,{y:0,sx:1,sy:1},cam);u.f3.mesh.material.emissiveIntensity=.5-nk*.06}}
+  if(folk){const u=folk.userData;if(u.f3){if(!u.ny)dressUp(folk,folkId);if(u.anim){if(!u.a0)u.a0=t;if(t-u.a0>1500)u.anim=null}Folk3D.tick(folk,t,!u.anim,{y:0,sx:1,sy:1},cam);u.f3.mesh.material.emissiveIntensity=.5-nk*.06}}
   if(plant&&!opt.calm)plant.up.rotation.z=Math.sin(s*1.1)*.012;
   anim=anim.filter(a=>{a.t+=dt/.55;const q=Math.min(1,a.t);if(a.rain){a.o.position.y=2.6-q*q*1.5;if(q>=1){sc.remove(a.o);drop(a.o)}return q<1}if(a.bye){a.o.scale.setScalar(SIZE.sheep*Math.max(.01,1-q*q));if(q>=1&&sheepG===a.o)visit(null);return q<1}if(a.hop){const j=Math.abs(Math.sin(q*PI*2))*(1-q*.4)*.45;a.o.position.y=a.y+j}else{const e=1-Math.pow(1-q,3),w=Math.sin(q*PI*3)*(1-q)*.16;a.o.position.y=a.y+(a.wall?0:(1-e)*.7);a.o.scale.set(a.wall?.9+.1*e+w*.3:1+w,a.wall?.9+.1*e+w*.3:1-w,a.wall?1:1+w).multiplyScalar(a.z)}if(q>=1){a.o.position.y=a.y;a.o.scale.setScalar(a.z);R.shadowMap.needsUpdate=true}return q<1});
   R.render(sc,cam)}
@@ -274,14 +287,18 @@ function thumb(slot,id){const n=150;if(SURF[slot]){const t=SURF[slot][id](),c=do
   const pr=R.getPixelRatio();R.setPixelRatio(1);R.setViewport(0,0,n,n);R.setScissor(0,0,n,n);R.setScissorTest(true);R.render(s2,q);const cv=document.createElement('canvas');cv.width=cv.height=n;cv.getContext('2d').drawImage(R.domElement,0,R.domElement.height-n,n,n,0,0,n,n);
   R.setScissorTest(false);R.setPixelRatio(pr);drop(o);fit();R.render(sc,cam);return cv}
 
+function paints(){if(G.toon)return;
+  toonMap=new T.DataTexture(new Uint8Array([150,150,150,255,196,196,196,255,232,232,232,255,255,255,255,255]),4,1,T.RGBAFormat);toonMap.minFilter=toonMap.magFilter=T.LinearFilter;toonMap.needsUpdate=true;
+  G.toon=new T.MeshToonMaterial({vertexColors:true,gradientMap:toonMap});G.ink=new T.MeshBasicMaterial({color:INK,side:T.BackSide});}
 function open(o){opt=o;host=o.host;low=!!o.lowmem;R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,low?1.25:2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
   R.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation';host.appendChild(R.domElement);
-  toonMap=new T.DataTexture(new Uint8Array([150,150,150,255,196,196,196,255,232,232,232,255,255,255,255,255]),4,1,T.RGBAFormat);toonMap.minFilter=toonMap.magFilter=T.LinearFilter;toonMap.needsUpdate=true;
-  G.toon=new T.MeshToonMaterial({vertexColors:true,gradientMap:toonMap});G.ink=new T.MeshBasicMaterial({color:INK,side:T.BackSide});
+  paints();
   sc=new T.Scene();cam=new T.OrthographicCamera(-5,5,5,-5,.1,60);hemi=new T.HemisphereLight(0xffffff,0xd8a888,.6);sun=new T.DirectionalLight(0xfff0d2,.66);sun.position.set(6.5,11,9.5);sun.target.position.set(2.8,0,2.8);sun.castShadow=true;const z=sun.shadow;z.mapSize.set(low?1024:2048,low?1024:2048);Object.assign(z.camera,{left:-6.5,right:6.5,top:6.5,bottom:-6.5,near:1,far:30});z.bias=-.0015;z.normalBias=.03;z.radius=3;sc.add(hemi,sun,sun.target);
   lampL=[[1.5,2.8,1.5,7],[3.3,2.6,3.3,6],[6.2,3.2,6.2,7]].map(p=>{const l=new T.PointLight(0xffa35a,0,p[3],1.4);l.position.set(p[0],p[1],p[2]);sc.add(l);return l});
   sc.add(house(),plum());const hm=new T.MeshBasicMaterial();Object.keys(HIT).forEach(s=>{const p=HIT[s],h=new T.Mesh(box(p[3],p[4],p[5]),hm);h.position.set(p[0],p[1],p[2]);h.visible=false;h.userData.slot=s;sc.add(h);hits.push(h)});
   fit();mood();addEventListener('resize',fit);let dn=null;R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);R.domElement.addEventListener('pointerup',e=>{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<12){const s=pick(e);if(s&&opt.onTap)opt.onTap(s)}dn=null});
   raf=requestAnimationFrame(tick)}
-window.NYRoom={open,need:w=>w*asp+(opt.top||0)+GAP,has:(s,i)=>!!((SURF[s]||B[s]||{})[i]),set,setArt,thumb,fit,night:v=>{isNight=v},who,wave,grow,water,visit,bye,hop:()=>{if(sheepG&&!anim.some(a=>a.o===sheepG))anim.push({o:sheepG,z:SIZE.sheep,t:0,y:0,hop:1})},retone:()=>tone(),draw:()=>R.render(sc,cam),info:()=>R.info.render};
+/* 年獸頁（nian-demo）借用同一套捏東西的工具、畫風和角色衣服 */
+const lab=()=>{paints();return{kit,G,C,box,cyl,sph,tor,lathe,rbox,tube,cvs,flower,cloudPaint:cloud,KAI,hexFloor,wallTex,matT,glowMat,oneLamp,blossom,plum,dressUp,FOLK_H}};
+window.NYRoom={lab,open,need:w=>w*asp+(opt.top||0)+GAP,has:(s,i)=>!!((SURF[s]||B[s]||{})[i]),set,setArt,thumb,fit,night:v=>{isNight=v},who,wave,grow,water,visit,bye,hop:()=>{if(sheepG&&!anim.some(a=>a.o===sheepG))anim.push({o:sheepG,z:SIZE.sheep,t:0,y:0,hop:1})},retone:()=>tone(),draw:()=>R.render(sc,cam),info:()=>R.info.render};
 })();
