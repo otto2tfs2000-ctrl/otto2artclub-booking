@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>敲年獸・試玩</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1b2145;font-family:"Noto Sans TC","PingFang TC",sans-serif;color:#3b2018;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#app{position:relative;height:100%;height:100dvh;max-width:620px;margin:0 auto;overflow:hidden;background:linear-gradient(#141b3d,#2f2f62 52%,#7a4a5c 78%,#c8795a);user-select:none;-webkit-user-select:none}
+#clouds{position:absolute;inset:0;width:100%;height:100%;opacity:.2}
+#three{position:absolute;inset:0;touch-action:none}
+#top{position:absolute;left:14px;right:14px;top:max(12px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#ffe3a6}
+#top h1{margin:0;font:700 28px "LXGW WenKai TC","Kaiti TC",serif}
+#clock{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+#say{position:absolute;left:0;right:0;top:16%;text-align:center;font:700 40px "LXGW WenKai TC","Kaiti TC",serif;color:#ffe3a6;text-shadow:0 3px 0 #7d1c1c,0 0 14px #141b3d;pointer-events:none;opacity:0}
+#say.on{animation:say .8s ease-out}@keyframes say{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.1)}75%{opacity:1;transform:none}to{opacity:0;transform:translateY(-16px)}}
+#panel{position:absolute;left:0;right:0;bottom:0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));background:#fff8ea;box-shadow:0 -3px 0 #b5292b,0 -7px 0 #e5b04a;text-align:center}
+#panel p{margin:0 0 12px;font-size:18px;line-height:1.5}#panel b{color:#b5292b}
+#panel .row{display:flex;gap:10px}
+#panel button{flex:1;min-height:56px;border-radius:28px;border:2px solid #ead8b4;background:#fffdf6;font-size:19px;font-weight:700}
+#panel .go{background:#b5292b;border-color:#b5292b;color:#fff}
+#panel[hidden]{display:none}
+#hint{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font-size:18px;font-weight:700;color:#fff3d6;text-shadow:0 1px 4px #3b2018;pointer-events:none}
+button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#say.on{animation-timing-function:step-end}}
+</style>
+</head>
+<body>
+<div id="app">
+  <svg id="clouds" viewBox="0 0 375 700" preserveAspectRatio="xMidYMin slice" fill="none" stroke="#fff8e6" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><defs><path id="c" d="M-46 16h94M-30 8c-16 0-16-18-2-18 0-16 24-18 27-3 12-12 30 0 23 12 14-4 20 9 8 9M-14 2a7 7 0 1 1 8 5M10 3a6 6 0 1 1 7 5M-20 24h72"/></defs><use href="#c" x="58" y="120"/><use href="#c" transform="translate(322 190) scale(.8)"/><use href="#c" transform="translate(52 300) scale(.65)"/></svg>
+  <div id="three"></div>
+  <div id="top"><h1>敲年獸</h1><span id="clock"></span></div>
+  <div id="say" aria-live="polite"></div>
+  <div id="hint"></div>
+  <div id="panel"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="folk3d/GLTFLoader.js?v=r128"></script>
+<script src="folk3d.js?v=20261129a"></script>
+<script src="newyear-room.js?v=20261214l"></script>
+<script>
+/* 年獸疊疊樂試玩：獨立測試頁，不登入、不碰伺服器。年獸的身體是一節一節的木塊，木槌敲掉最下面那節，牠就變矮。
+   晃手機或點畫面都算敲一下；身體剛好站直時敲，一次掉兩節；太久不敲，牠會偷吃顏料長回一節。 */
+const $=id=>document.getElementById(id),T=THREE,PI=Math.PI,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const N=12,BH=.5,LAZY=3.2,WHO=(()=>{try{return JSON.parse(localStorage.getItem('otto2-nyroom-demo')||'{}').who}catch(e){}})()||'yeti';
+
+/* ── 晃手機：去掉重力後的加速度，衝過門檻算敲一下，要先緩下來才算下一下（不然一次揮會算好幾下） ── */
+const HIT=11,REST=5,COOL=260;
+function swinger(){let armed=true,at=-1e9,g=null;return(a,ag,now)=>{let v=a&&a.x!=null?Math.hypot(a.x,a.y,a.z):null;
+  if(v==null){if(!ag||ag.x==null)return false;g=g?{x:g.x*.9+ag.x*.1,y:g.y*.9+ag.y*.1,z:g.z*.9+ag.z*.1}:{x:ag.x,y:ag.y,z:ag.z};v=Math.hypot(ag.x-g.x,ag.y-g.y,ag.z-g.z)}
+  if(v<REST)armed=true;if(v>HIT&&armed&&now-at>COOL){armed=false;at=now;return true}return false}}
+{const s=swinger(),v=x=>({x,y:0,z:0});console.assert([[2,0],[18,50],[20,90],[3,140],[18,200],[2,300],[18,400]].map(([x,t])=>s(v(x),null,t)).join()==='false,true,false,false,false,false,true','晃動判斷算錯')}
+let swing=swinger(),felt=false,useShake=false;
+const onMove=e=>{const a=e.acceleration,ag=e.accelerationIncludingGravity;if((a&&a.x!=null)||(ag&&ag.x!=null))felt=true;if(swing(a,ag,performance.now())&&useShake)hit()};
+/* 一定要從按鈕按下去那一刻呼叫，iPhone 才會跳「允許」 */
+async function askShake(){const D=window.DeviceMotionEvent;if(!D)return 'none';if(D.requestPermission){try{if(await D.requestPermission()!=='granted')return 'no'}catch(e){return 'no'}}
+  removeEventListener('devicemotion',onMove);addEventListener('devicemotion',onMove);await new Promise(r=>setTimeout(r,700));return felt?'ok':'none'}
+
+/* ── 聲音：木頭「叩」、掉落「咚」、贏了一串鞭炮，全部現場合成 ── */
+let ac=null;const tone=(f,t,d,v,type='sine',f2)=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)};
+const noise=(t,d,v)=>{const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**3;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(ac.destination);s.start(ac.currentTime+t)};
+const snd=k=>{if(!ac)return;if(k==='hit'){tone(900,0,.07,.35,'triangle',420);tone(210,0,.13,.4,'sine',120);noise(0,.04,.25)}else if(k==='two'){snd('hit');tone(1320,.06,.16,.16)}else if(k==='eat'){tone(220,0,.16,.2,'sawtooth',120);tone(330,.16,.14,.16,'sine',520)}else for(let i=0;i<26;i++)noise(.05+i*.07+Math.random()*.03,.07,.3)};
+
+/* ── 場景 ── */
+const L=NYRoom.lab(),{kit,G,C,cyl,sph,tor,rbox,tube,cvs,KAI}=L,host=$('three'),R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.domElement.style.cssText='width:100%;height:100%;display:block';host.append(R.domElement);
+const sc=new T.Scene(),cam=new T.OrthographicCamera(-5,5,5,-5,.1,80),sun=new T.DirectionalLight(0xffe6c0,.72);sun.position.set(-5,11,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-6,right:6,top:9,bottom:-3,near:1,far:30});sun.shadow.bias=-.002;sun.shadow.normalBias=.03;sc.add(new T.HemisphereLight(0xfff2e0,0xb0748a,.62),sun);
+function yard(){const g=new T.Group(),t=L.hexFloor();t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2.4,1.6);const f=new T.Mesh(new T.PlaneGeometry(18,11),L.matT(t));f.rotation.x=-PI/2;f.position.set(0,0,1.5);f.receiveShadow=true;g.add(f);
+  const w=L.wallTex('cream');w.wrapS=T.RepeatWrapping;w.repeat.set(2.6,1);const m=new T.Mesh(new T.PlaneGeometry(18,3.6),L.matT(w));m.position.set(0,1.8,-2.6);m.receiveShadow=true;g.add(m);
+  const k=kit(.02);k.a(rbox(18,.2,.5,.05),C.cream,0,3.72,-2.6);k.a(rbox(18,.4,.3,.05),0x9c4a30,0,3.92,-2.5);for(let i=0;i<33;i++)k.a(rbox(.3,.5,.3,.13),i%2?0xc9633f:0xd87550,-8+i*.5,3.93,-2.4).a(cyl(.15,.15,.06,16),0xe59a5f,-8+i*.5,3.76,-2.2,{r:[PI/2,0,0]});k.a(rbox(18,.22,.26,.08),0xf3e4bd,0,4.16,-2.65);g.add(k.done());
+  g.add((()=>{const x=kit(.02);x.a(cyl(1.5,1.62,.22,40),0xd8b06a,0,.11,0,{b:0x9a6a35}).a(tor(1.52,.05,6,44),C.red,0,.2,0,{r:[PI/2,0,0]});return x.done()})());
+  [[-2.75,3.4],[2.75,3.4]].forEach(([x,y])=>{const l=L.oneLamp('red',1.25);l.position.set(x,y+.1,-1.7);g.add(l)});
+  [-2.6,2.6].forEach((x,i)=>{const c=cvs(160,560,(q,W,H)=>{q.fillStyle='#c42c27';q.fillRect(0,0,W,H);q.strokeStyle='#f0c25c';q.lineWidth=6;q.strokeRect(9,9,W-18,H-18);q.fillStyle='#2a1512';q.font=`700 112px ${KAI}`;q.textAlign='center';q.textBaseline='middle';[...(i?'越敲越旺':'越敲越矮')].forEach((ch,j)=>q.fillText(ch,W/2,84+j*131))}),p=new T.Mesh(new T.PlaneGeometry(.62,2.17),L.matT(c));p.position.set(x*.58,2.42,-2.55);g.add(p)});return g}
+
+/* 年獸的頭：藍綠鬃毛大圓臉、一根獨角、吃到顏料的花舌頭 */
+const FUR=0x2f8f93,FUR2=0x1f6a72;let eyes=[],brow;
+function head(){const g=new T.Group(),k=kit(.024);
+  for(let i=0;i<15;i++){const a=-.5+i*(PI+1)/14;k.a(new T.ConeGeometry(.3,.85,7),[0xf08a3c,0xe4574f,0xf3b93f][i%3],Math.cos(a)*1.12,1.02+Math.sin(a)*.98,-.28,{r:[0,0,a-PI/2],s:[1,1,.6]})}
+  k.a(sph(1.06,28,20),FUR,0,1.0,0,{s:[1.1,.94,.92],b:FUR2}).a(sph(.6,22,14),0xf6e3c2,0,.66,.62,{s:[1.15,.72,.62]}).a(sph(.2,14,10),0xe4574f,0,.98,.98,{s:[1.35,.85,.8]});
+  k.a(sph(.42,18,12),0x4a1420,0,.5,.86,{s:[1.25,.62,.5]}).a(sph(.3,16,10),0xf08fa0,.03,.36,1.0,{s:[1.15,.55,.6]});[[-.12,.4,0x3f8fd0],[.12,.36,0xf3b93f],[.02,.28,0x57b36a]].forEach(([x,y,c])=>k.a(sph(.07,8,6),c,x,y,1.17,{s:[1.3,.8,.5],line:0}));
+  [-1,1].forEach(v=>{k.a(new T.ConeGeometry(.1,.26,8),C.white,v*.36,.6,1.0,{r:[PI,0,0]}).a(sph(.3,16,12),C.white,v*.42,1.28,.78,{s:[1,1.08,.6]}).a(new T.ConeGeometry(.26,.5,8),FUR,v*.98,1.62,0,{r:[0,0,-v*.75]}).a(sph(.13,10,8),0xf29aa5,v*.74,.86,.76,{s:[1,.65,.4],line:0});
+    k.a(sph(.26,14,10),FUR,v*.98,.12,.62,{s:[1,.8,1.05],b:FUR2});[-1,0,1].forEach(q=>k.a(sph(.07,8,6),C.white,v*.98+q*.13,.06,.86))});
+  k.a(new T.ConeGeometry(.2,.85,12),C.gold,0,2.26,.16,{r:[.16,0,0],b:0xc77d1c});[0,1,2].forEach(i=>k.a(tor(.165-i*.045,.022,6,16),0xc77d1c,0,2.06+i*.2,.13+i*.03,{r:[PI/2+.16,0,0],line:0}));
+  k.a(tube([[0,.35,-.8],[.5,.2,-1.1],[1.1,.5,-1.1],[1.3,1.0,-.9]],.13,16),FUR).a(sph(.3,12,10),0xf08a3c,1.34,1.22,-.86,{s:[1,1.25,1]});g.add(k.done());
+  eyes=[-1,1].map(v=>{const q=kit(0);q.a(sph(.14,12,10),0x221411).a(sph(.045,8,6),0xffffff,-.04,.06,.11);const o=q.done();o.position.set(v*.4,1.27,.93);g.add(o);return o});
+  brow=[-1,1].map(v=>{const q=kit(.016);q.a(tube([[-.28,0,0],[0,.1,.03],[.28,.02,0]],.065,10),0xf3b93f);const o=q.done();o.position.set(v*.44,1.66,.78);o.userData.v=v;g.add(o);return o});return g}
+/* 身體木塊：六種花色輪流 */
+const PAL=[[0xc8322b,0xf3c04a],[0xf3b93f,0xc8322b],[0x2f7a68,0xf6e3c2],[0xf6e8cc,0xe4574f],[0x35608c,0xf3c04a],[0xe98a86,0xfff6e0]];
+function block(i){const[a,b]=PAL[i%6],k=kit(.02);k.a(cyl(.98,.98,BH*.96,36),a,0,0,0).a(tor(.975,.035,6,40),b,0,BH*.36,0,{r:[PI/2,0,0],line:0}).a(tor(.975,.035,6,40),b,0,-BH*.36,0,{r:[PI/2,0,0],line:0});
+  for(let j=0;j<12;j++){const t=j*PI/6+.26;if(i%3===0)L.flower(k,Math.cos(t)*.98,0,Math.sin(t)*.98,.085,b,a,PI/2-t);else if(i%3===1)k.a(rbox(.2,.2,.04,.015),b,Math.cos(t)*.98,0,Math.sin(t)*.98,{r:[0,PI/2-t,PI/4],line:0});else k.a(sph(.085,10,8),b,Math.cos(t)*.97,0,Math.sin(t)*.97,{s:[1,1,1],line:0})}
+  const g=k.done();g.userData.v=0;return g}
+function hammer(){const g=new T.Group(),k=kit(.02);k.a(cyl(.065,.075,2.1,10),0xd2a35c,0,0,.95,{r:[PI/2,0,0],b:C.wood}).a(cyl(.36,.36,.95,24),0xb87848,0,0,2.05,{r:[0,0,PI/2],b:0x8a5230}).a(tor(.365,.04,8,28),C.red,-.3,0,2.05,{r:[0,PI/2,0]}).a(tor(.365,.04,8,28),C.red,.3,0,2.05,{r:[0,PI/2,0]});g.add(k.done());return g}
+
+let blocks=[],fly=[],face=head(),mal=hammer(),man,state='idle',t0=0,tEnd=0,lastHit=0,sw=0,hitT=-9,view=0,puff=[],bye=0,hits=0;
+sc.add(yard(),face,mal);mal.position.set(-2.5,.5,1.15);
+/* 敲的人：用玩家在自己房間選的那位 */
+man=(()=>{const g=new T.Group(),st=new T.Group(),sp=new T.Mesh(new T.BoxGeometry(.1,.1,.1)),sh=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshBasicMaterial({color:0x4b1d12,transparent:true,opacity:.4,depthWrite:false}));sh.rotation.x=-PI/2;sp.visible=false;st.add(sp);g.add(sh,st);g.userData={st,sp,csh:sh};g.position.set(-2.4,0,.75);st.rotation.y=.9;sc.add(g);Folk3D.attach(g,WHO,L.FOLK_H[WHO]||2.4,{roam:0});return g})();
+const base=.24,yOf=i=>base+BH*(i+.5);
+function build(){blocks.concat(fly).forEach(b=>free(b));blocks=[];fly=[];for(let i=0;i<N;i++){const b=block(N-1-i);b.position.y=yOf(i);b.userData.v=0;sc.add(b);blocks.push(b)}face.position.set(0,base+N*BH,0);face.scale.setScalar(1);face.rotation.set(0,0,0);face.userData.v=0;bye=0}
+function free(o){sc.remove(o);o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material&&n.material!==G.toon&&n.material!==G.ink)n.material.dispose()})}
+const say=t=>{const e=$('say');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')};
+const lean=()=>Math.sin(sw*1.9);
+function hit(){if(state!=='play')return;const now=performance.now();if(now-lastHit<170)return;lastHit=now;hits++;hitT=now/1000;const two=Math.abs(lean())<.3&&blocks.length>1,n=two?2:1;
+  for(let i=0;i<n;i++){const b=blocks.shift();if(!b)break;b.userData={vx:7.5+Math.random()*2-i*1.2,vy:2.2+i*1.8+Math.random(),vz:1.2+Math.random()*1.6,r:-7-Math.random()*4,t:0};fly.push(b)}
+  if(navigator.vibrate)navigator.vibrate(two?[30,30,40]:28);snd(two?'two':'hit');if(two)say('敲得準，兩節！');const u=man.userData;u.anim='throw';u.a0=now;
+  if(!blocks.length){state='win';tEnd=now;snd('win');say('年獸認輸了！');setTimeout(done,2300)}}
+function eat(){const b=block(Math.random()*6|0);b.position.y=face.position.y+BH/2;b.scale.setScalar(.2);b.userData.v=0;sc.add(b);blocks.push(b);face.userData.v=4;snd('eat');say('偷吃顏料，長高了')}
+function fit(){const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);view=0}addEventListener('resize',fit);
+function frame(){/* 年獸越矮鏡頭越近，但左右永遠看得到敲的人和木槌 */const w=host.clientWidth,h=host.clientHeight,pan=$('panel').hidden?58:$('panel').offsetHeight,top=72,need=Math.max(4.6,face.position.y+2.9),H=h-pan-top,u=Math.max(need/H,6.9/w);view=view?view+(u-view)*.06:u;cam.left=-w/2*view;cam.right=w/2*view;const lo=-.75-pan*view;cam.bottom=lo;cam.top=lo+h*view;cam.position.set(0,5.2,22);cam.rotation.set(-.12,0,0);cam.position.y=22*Math.tan(.12);cam.updateProjectionMatrix()}
+let last=0;const look={position:new T.Vector3(6,0,9)};
+function tick(t){requestAnimationFrame(tick);const dt=Math.min(.04,(t-last)/1000);last=t;const s=t/1000;sw+=dt*(state==='play'?1.15+(N-Math.min(N,blocks.length))*.05:.7);
+  const n=blocks.length,amp=(state==='win'?0:calm?.08:.2+.05*Math.min(n,12)),l=lean();let y=base;
+  const at=k=>l*amp*Math.pow(k/N,1.5)*1.45;
+  const fall=(o,to)=>{const u=o.userData;if(o.position.y>to+.001||u.v>0){u.v-=26*dt;o.position.y+=u.v*dt;if(o.position.y<=to){o.position.y=to;if(u.v<-3){u.v*=-.18;u.q=1}else u.v=0}}else{o.position.y=to;u.v=0}u.q=(u.q||0)*Math.exp(-dt*9)};
+  let prev=-1;blocks.forEach((b,i)=>{let to=yOf(i);fall(b,Math.max(to,0));b.position.x=at(i);b.rotation.z=-l*amp*.05*i;const g=b.scale.x<1?Math.min(1,b.scale.x+dt*4):1,q=(b.userData.q||0)*.12;b.scale.set(g*(1+q),g*(1-q),g*(1+q))});
+  if(state!=='win'||!bye)fall(face,base+n*BH);face.position.x=at(n);face.rotation.z=-l*amp*.05*n;const q=(face.userData.q||0)*.14,scared=1-Math.min(1,n/N);face.scale.set(1+q,1-q,1+q).multiplyScalar(1.14);
+  eyes.forEach((e,i)=>{e.scale.setScalar(1-.35*scared);e.position.x=(i?1:-1)*.4-l*.05-(state==='play'?.05:0);e.position.y=1.27-.06*scared});brow.forEach(b=>{b.rotation.z=b.userData.v*(.35-.85*scared);b.position.y=1.66+.08*scared});
+  if(state==='win'&&t-tEnd>700){bye=Math.min(1,(t-tEnd-700)/1400);face.position.x=bye*bye*9;face.position.y=base+Math.abs(Math.sin(bye*14))*.5*(1-bye*.4);face.rotation.z=-Math.sin(bye*14)*.12;face.rotation.y=bye*1.2;face.scale.multiplyScalar(1-.35*bye)}
+  fly=fly.filter(b=>{const u=b.userData;u.t+=dt;u.vy-=15*dt;b.position.x+=u.vx*dt;b.position.y+=u.vy*dt;b.position.z+=u.vz*dt;b.rotation.z+=u.r*dt;if(b.position.y<BH/2&&u.vy<0){b.position.y=BH/2;u.vy*=-.45;u.vx*=.8}if(u.t>1.6){free(b);return false}return true});
+  /* 木槌：平常舉在後面，敲的時候橫掃過去 */
+  const h=s-hitT,k=h<.09?h/.09:h<.16?1:h<.5?1-(h-.16)/.34:0,e=k*k*(3-2*k);mal.rotation.set(-.5*(1-e),-.75+e*2.02,0);mal.position.y=.55+.35*(1-e);
+  const u=man.userData;if(u.f3){if(!u.ny)L.dressUp(man,WHO);if(u.anim&&t-u.a0>900)u.anim=null;if(state==='win'&&!u.anim){u.anim='hop';u.a0=t}Folk3D.tick(man,t,false,{y:u.anim==='hop'?Math.max(0,Math.sin(Math.min(1,(t-u.a0)/750)*PI))*.5:0,sx:1,sy:1},look)}
+  if(state==='play'){$('clock').textContent=((t-t0)/1000).toFixed(1)+' 秒';if(t-Math.max(lastHit,t0)>LAZY*1000&&n<N+2){lastHit=t;eat()}}
+  frame();R.render(sc,cam)}
+/* ── 開始／結束：都在畫面下方，不跳視窗 ── */
+const best=()=>+localStorage.getItem('otto2-nian-best')||0;
+function panel(html,btn){const p=$('panel');p.hidden=false;p.innerHTML=html+'<div class="row">'+btn.map(([t,c],i)=>`<button type="button"${c?` class="${c}"`:''} data-i="${i}">${t}</button>`).join('')+'</div>';btn.forEach((b,i)=>p.querySelector(`[data-i="${i}"]`).onclick=b[2]);$('hint').textContent=''}
+function wake(){if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(ac&&ac.state==='suspended')ac.resume()}
+function menu(note){state='idle';$('clock').textContent=best()?'最快 '+best().toFixed(1)+' 秒':'';panel(`<p>${note||'敲掉年獸的身體，讓牠<b>越來越矮</b>。<br>牠<b>站直</b>的時候敲，一次掉兩節。'}</p>`,[['晃手機敲','go',shake],['用手指敲','',()=>{useShake=false;start()}]])}
+async function shake(){wake();const ok=await askShake();if(ok==='ok'){useShake=true;start()}else menu(ok==='no'?'要晃手機玩，請在手機詢問時按<b>「允許」</b>。<br>剛才按錯了，把這頁關掉重開就會再問。':'這支手機現在感應不到晃動，<br>先用手指敲，一樣好玩。')}
+function start(){wake();build();$('panel').hidden=true;hits=0;state='ready';$('hint').textContent=useShake?'手機抓緊，像拿木槌一樣揮':'點畫面任何地方就是敲';
+  let c=3;const go=()=>{if(c){say(String(c--));if(ac)tone(520,0,.12,.2);setTimeout(go,700)}else{say('敲！');if(ac)tone(880,0,.25,.22);swing=swinger();state='play';t0=lastHit=performance.now()}};go()}
+function done(){const s=(tEnd-t0)/1000,b=best(),rec=!b||s<b;if(rec)localStorage.setItem('otto2-nian-best',s.toFixed(1));$('clock').textContent='';panel(`<p>敲了 ${hits} 下，<b>${s.toFixed(1)} 秒</b>把年獸趕跑了。<br>${rec?'這是您最快的一次！':'最快紀錄 '+b.toFixed(1)+' 秒'}</p>`,[['再敲一次','go',()=>start()],['換玩法','',()=>{build();menu()}]])}
+host.addEventListener('pointerdown',hit);addEventListener('keydown',e=>{if(e.code==='Space'&&state==='play'){e.preventDefault();hit()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){build();menu('剛才離開了一下，重新來過。')}});
+build();fit();menu();requestAnimationFrame(tick);document.fonts.load(`700 40px "LXGW WenKai TC"`,'越敲矮旺').then(()=>{const o=sc.children.find(c=>c.type==='Group');sc.remove(o);sc.add(yard())}).catch(()=>{});
+</script>
+</body>
+</html>
