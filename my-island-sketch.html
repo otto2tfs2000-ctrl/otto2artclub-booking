@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>我的小島・草稿</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&family=LXGW+WenKai+TC:wght@700&display=swap">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;font-family:"Noto Sans TC","PingFang TC",sans-serif;overscroll-behavior:none;color:#3b2018}
-body{background:#ece3cf}
+body{background:linear-gradient(180deg,#5b9fcb 0%,#80b9dc 42%,#b3d5e7 78%,#d3e6ec 100%)}
 button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#top{position:fixed;left:14px;right:14px;top:max(12px,env(safe-area-inset-top));color:#6b4a36;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start}
-#top h1{margin:0;font:700 26px "LXGW WenKai TC","Kaiti TC",serif}#top p{margin:2px 0 0;font-size:14px;opacity:.85}#lv{text-align:right;font-weight:700;font-size:16px;line-height:1.5}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#fff8ea;box-shadow:0 -3px 0 #9c4a3a,0 -7px 0 #c9a86a}
-#tabs{display:flex;gap:8px;margin-bottom:8px}#tabs button{flex:1;min-height:44px;border-radius:22px;border:2px solid #ead8b4;background:#fffdf6;font-size:17px;font-weight:700}
-#tabs button.on{background:#9c4a3a;border-color:#9c4a3a;color:#fff}
-#msg{font-size:15px;line-height:1.5;min-height:46px;margin:0 2px 8px}#msg b{color:#9c4a3a}
-#pal{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}#pal button,#acts button{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:14px;border:2px solid #ead8b4;background:#fffdf6;font-size:16px;font-weight:700}
-#pal button.on{border-color:#9c4a3a;background:#f3e3d6}#acts{display:flex;gap:8px;flex-wrap:wrap}#acts a{color:#9c4a3a;font-weight:700}
+#top{position:fixed;left:14px;right:14px;top:max(12px,env(safe-area-inset-top));color:#1d2a44;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.5);display:flex;justify-content:space-between;align-items:flex-start}
+#top h1{margin:0;font:600 24px "Noto Serif TC",serif;letter-spacing:.12em}#top p{margin:2px 0 0;font-size:14px;opacity:.85}#lv{text-align:right;font-weight:700;font-size:16px;line-height:1.5}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#fbf6ec;box-shadow:0 -3px 0 #c4553b,0 -7px 0 #f2c14e}
+#tabs{display:flex;gap:8px;margin-bottom:8px}#tabs button{flex:1;min-height:44px;border-radius:22px;border:2px solid #e4d9c6;background:#fff;font-size:17px;font-weight:700}
+#tabs button.on{background:#c4553b;border-color:#c4553b;color:#fff}
+#msg{font-size:15px;line-height:1.5;min-height:46px;margin:0 2px 8px}#msg b{color:#c4553b}
+#pal{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}#pal button,#acts button{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:14px;border:2px solid #e4d9c6;background:#fff;font-size:16px;font-weight:700}
+#pal button.on{border-color:#c4553b;background:#f8e6df}#acts{display:flex;gap:8px;flex-wrap:wrap}#acts a{color:#c4553b;font-weight:700}
 [hidden]{display:none!important}
 button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 </style>
@@ -41,40 +41,40 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 /* 草稿頁：給大熊看「一家一座小島」長什麼樣子。不登入、不存伺服器，重新整理就回到原樣。 */
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,C,cyl,sph,tor,rbox,cvs,KAI,oneLamp}=L,$=id=>document.getElementById(id);
 const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
-const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.3,300);sc.background=new T.Color(0xece3cf);sc.fog=new T.Fog(0xece3cf,30,70);
-sc.add(new T.HemisphereLight(0xfff4e0,0xb8a88a,.95));const sun=new T.DirectionalLight(0xffe6c4,.62);sun.position.set(-12,20,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:60});sun.shadow.bias=-.0015;sun.shadow.normalBias=.03;sc.add(sun);
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.3,300);sc.background=null;sc.fog=new T.Fog(0xa9d3e4,30,70);
+sc.add(new T.HemisphereLight(0xffffff,0x9db27f,.62));const sun=new T.DirectionalLight(0xfff0d4,.62);sun.position.set(-12,20,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:60});sun.shadow.bias=-.0015;sun.shadow.normalBias=.03;sc.add(sun);
 let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
-const water=new T.Mesh(new T.CircleGeometry(150,64),new T.MeshToonMaterial({color:0x86b2b0}));water.rotation.x=-PI/2;water.position.y=-.9;sc.add(water);L.G.ink.color.setHex(0x6b5444);   /* 描邊改成淡淡的咖啡色，不要黑線 */
+const water=new T.Mesh(new T.CircleGeometry(150,64),new T.MeshToonMaterial({color:0x8fd0dc}));water.rotation.x=-PI/2;water.position.y=-.9;sc.add(water);L.G.ink.color.setHex(0x6b5444);   /* 描邊改成淡淡的咖啡色，不要黑線 */
 /* 島：不規則的圓＋石頭岸邊 */
 function blob(r,sd){const sh=new T.Shape(),n=56;for(let i=0;i<=n;i++){const a=i/n*PI*2,q=r*(1+.05*Math.sin(3*a+sd)+.03*Math.sin(5*a+sd*2.3)+.015*Math.sin(9*a+sd*.7)),x=Math.cos(a)*q,y=Math.sin(a)*q;i?sh.lineTo(x,y):sh.moveTo(x,y)}return sh}
 function landMesh(r){const g=new T.Group(),k=kit(.02);s=11;
-  k.a(new T.ExtrudeGeometry(blob(r*.96,3),{depth:1.3,bevelEnabled:false,curveSegments:2}),0xb7927a,0,-1.36,0,{r:[-PI/2,0,0],b:0x7d5e4e});
-  k.a(new T.ExtrudeGeometry(blob(r*.93,3),{depth:.2,bevelEnabled:true,bevelSize:.12,bevelThickness:.08,bevelSegments:2,curveSegments:2}),0x8ca56c,0,-.14,0,{r:[-PI/2,0,0]});
+  k.a(new T.ExtrudeGeometry(blob(r*.96,3),{depth:1.3,bevelEnabled:false,curveSegments:2}),0xc9b48e,0,-1.36,0,{r:[-PI/2,0,0],b:0x9b8a6c});
+  k.a(new T.ExtrudeGeometry(blob(r*.93,3),{depth:.2,bevelEnabled:true,bevelSize:.12,bevelThickness:.08,bevelSegments:2,curveSegments:2}),0x7d9444,0,-.14,0,{r:[-PI/2,0,0]});
   /* 草地深淺：幾塊顏色深一點的草皮 */
-  for(let i=0;i<Math.round(r*1.4);i++){const a=rnd()*PI*2,q=rnd()*(r-1.8);k.a(cyl(.7+rnd()*.7,.7+rnd()*.7,.02,14),i%2?0x84a066:0x98b27a,Math.cos(a)*q,.19,Math.sin(a)*q,{line:0})}
+  for(let i=0;i<Math.round(r*1.4);i++){const a=rnd()*PI*2,q=rnd()*(r-1.8);k.a(cyl(.7+rnd()*.7,.7+rnd()*.7,.02,14),i%2?0x6c843a:0x86a04c,Math.cos(a)*q,.19,Math.sin(a)*q,{line:0})}
   /* 岸邊石頭：大小不一，有的長青苔 */
   const n=Math.round(r*5.5);for(let i=0;i<n;i++){const a=i/n*PI*2+rnd()*.2;if(Math.abs(((a-PI*1.5+PI*3)%(PI*2))-PI)<.25)continue;const q=r*(1+.05*Math.sin(3*a+3)+.03*Math.sin(5*a+6.9)+.015*Math.sin(9*a+2.1))*.97,sz=.16+rnd()*.3,x=Math.cos(a)*q,z=-Math.sin(a)*q;
-    k.a(sph(sz,10,7),[0x9aa59c,0x8c978f,0xaab0a6][i%3],x,-.05,z,{s:[1.3,.6+rnd()*.3,1.1],line:.012});if(i%3===0)k.a(sph(sz*.8,8,5),0x8aa06e,x,-.05+sz*.42,z,{s:[1.2,.3,1],line:0})}
+    k.a(sph(sz,10,7),[0xd9cbab,0xc9b994,0xd2c3a3][i%3],x,-.05,z,{s:[1.3,.6+rnd()*.3,1.1],line:.012});if(i%3===0)k.a(sph(sz*.8,8,5),0x7d9444,x,-.05+sz*.42,z,{s:[1.2,.3,1],line:0})}
   /* 石板小路：每一步兩塊不規則的石板 */
   let st=0;for(let z=r-.55;z>-.7;z-=.62)for(const v of[-.24,.22]){const c=[0xd9c6a0,0xcbb894,0xe2d3b0,0xc9bda6][st++%4];k.a(cyl(.24+rnd()*.06,.26+rnd()*.06,.08,7),c,v+(rnd()-.5)*.1,.21,z+(rnd()-.5)*.12,{r:[0,rnd()*PI,0],b:0xa8987a,line:.01})}
   /* 橋頭：木板＋紅欄杆＋柱頭 */
   for(let i=0;i<7;i++)k.a(rbox(1.3,.1,.28,.02),i%2?0xb07a4c:0xa36d42,0,.14,r-.2+i*.32);[-.62,.62].forEach(x=>{k.a(rbox(.06,.06,2.2,.02),C.red,x,.5,r+.75,{line:0});[0,1,2].forEach(j=>k.a(cyl(.05,.06,.5,6),C.deep,x,.36,r-.1+j*.9).a(sph(.07,8,6),0xf3c04a,x,.63,r-.1+j*.9,{line:0}))});
-  /* 竹籬笆：沿著島的後半圈 */
-  for(let a=PI*1.12;a<PI*1.88;a+=.13){const x=Math.cos(a)*(r-.55),z=-Math.sin(a)*(r-.55)*-1;k.a(cyl(.045,.05,.8,6),0xb59a6a,x,.55,z,{line:.01});const a2=a+.13;if(a2<PI*1.88){const x2=Math.cos(a2)*(r-.55),z2=Math.sin(a2)*(r-.55),mx=(x+x2)/2,mz=(z+z2)/2,ry=Math.atan2(-(z2-z),x2-x),l=Math.hypot(x2-x,z2-z);k.at(mx,0,mz,ry,1,k=>{for(let j=0;j<3;j++)k.a(rbox(l,.06,.04,.01),j%2?0xc9b083:0xbfa476,0,.32+j*.15,0,{line:0})})}}
-  /* 竹叢 */
-  {const bx=-(r-1.3),bz=.4;fixed.add(key(Math.floor(bx),Math.floor(bz)));for(let i=0;i<9;i++){const x=bx+(rnd()-.5)*.8,z=bz+(rnd()-.5)*.8,h=1.6+rnd()*1.2;k.a(cyl(.04,.05,h,6),0x8aa06a,x,.2+h/2,z,{r:[(rnd()-.5)*.15,0,(rnd()-.5)*.15],line:.008});for(let j=0;j<4;j++)k.a(new T.ConeGeometry(.06,.45,4),0x7d9364,x+(j%2?.15:-.15),.6+h*(.5+j*.12),z,{r:[0,j,(j%2?-1:1)*1.1],s:[1,1,.3],line:0})}}
+  /* 木頭小柵欄：沿著島的後半圈 */
+  for(let a=PI*1.12;a<PI*1.88;a+=.13){const x=Math.cos(a)*(r-.55),z=-Math.sin(a)*(r-.55)*-1;k.a(rbox(.1,.62,.06,.02),0xf3eee4,x,.5,z,{line:.01}).a(new T.ConeGeometry(.07,.12,4),0xf3eee4,x,.87,z,{r:[0,PI/4,0],line:.01});const a2=a+.13;if(a2<PI*1.88){const x2=Math.cos(a2)*(r-.55),z2=Math.sin(a2)*(r-.55),mx=(x+x2)/2,mz=(z+z2)/2,ry=Math.atan2(-(z2-z),x2-x),l=Math.hypot(x2-x,z2-z);k.at(mx,0,mz,ry,1,k=>{for(let j=0;j<2;j++)k.a(rbox(l,.06,.04,.01),0xe8dfcf,0,.38+j*.22,0,{line:0})})}}
+  /* 圓圓的灌木叢 */
+  {const bx=-(r-1.3),bz=.4;fixed.add(key(Math.floor(bx),Math.floor(bz)));[[0,0,.45],[.42,.12,.34],[-.36,-.18,.36],[.1,-.42,.3],[-.1,.4,.3]].forEach(([x,z,q],j)=>k.a(sph(q,12,9),[0x7d9444,0x6c843a,0x768d40,0x5f7734][j%4],bx+x,.2+q*.8,bz+z,{line:.012}));for(let j=0;j<6;j++)k.a(sph(.05,6,5),0xf6d8e2,bx+Math.cos(j*1.1)*.45,.55+(j%2)*.2,bz+Math.sin(j*1.1)*.45,{line:0})}
   g.add(k.done());
   /* 蓮葉和蓮花：浮在島邊的水上 */
   {const lp=[];for(let t=0;t<300&&lp.length<28;t++){const a=rnd()*PI*2;if(Math.abs(((a-PI*1.5+PI*3)%(PI*2))-PI)<.4)continue;const q=r+.6+rnd()*2.4;lp.push([Math.cos(a)*q,-Math.sin(a)*q])}
-    const pad=new T.InstancedMesh(new T.CylinderGeometry(.32,.32,.03,14,1,false,.3,PI*2-.3),new T.MeshToonMaterial({color:0x7f9a70}),lp.length),m5=new T.Matrix4();lp.forEach(([x,z],i)=>{m5.makeRotationY(rnd()*6.28).setPosition(x,-.87,z);m5.scale(new T.Vector3(.8+rnd()*.6,1,.8+rnd()*.6));pad.setMatrixAt(i,m5)});g.add(pad);
-    const lo=lp.filter((_,i)=>i%4===0),lot=new T.InstancedMesh(new T.ConeGeometry(.12,.18,6),new T.MeshToonMaterial({color:0xe6b9bc}),lo.length);lo.forEach(([x,z],i)=>{m5.makeRotationX(PI).setPosition(x+.05,-.74,z);lot.setMatrixAt(i,m5)});g.add(lot);
-    const rd=new T.InstancedMesh(new T.ConeGeometry(.03,.9,4),new T.MeshToonMaterial({color:0x95a676}),36);for(let i=0;i<36;i++){const c=lp[(i%3)*7]||[r+1,0];m5.makeRotationZ((rnd()-.5)*.3).setPosition(c[0]+(rnd()-.5)*.6,-.45,c[1]+(rnd()-.5)*.6);rd.setMatrixAt(i,m5)}g.add(rd)}
+    const pad=new T.InstancedMesh(new T.CylinderGeometry(.32,.32,.03,14,1,false,.3,PI*2-.3),new T.MeshToonMaterial({color:0x587538}),lp.length),m5=new T.Matrix4();lp.forEach(([x,z],i)=>{m5.makeRotationY(rnd()*6.28).setPosition(x,-.87,z);m5.scale(new T.Vector3(.8+rnd()*.6,1,.8+rnd()*.6));pad.setMatrixAt(i,m5)});g.add(pad);
+    const lo=lp.filter((_,i)=>i%4===0),lot=new T.InstancedMesh(new T.ConeGeometry(.12,.18,6),new T.MeshToonMaterial({color:0xf6d8e2}),lo.length);lo.forEach(([x,z],i)=>{m5.makeRotationX(PI).setPosition(x+.05,-.74,z);lot.setMatrixAt(i,m5)});g.add(lot);
+    const rd=new T.InstancedMesh(new T.ConeGeometry(.03,.9,4),new T.MeshToonMaterial({color:0x6c843a}),36);for(let i=0;i<36;i++){const c=lp[(i%3)*7]||[r+1,0];m5.makeRotationZ((rnd()-.5)*.3).setPosition(c[0]+(rnd()-.5)*.6,-.45,c[1]+(rnd()-.5)*.6);rd.setMatrixAt(i,m5)}g.add(rd)}
   /* 草叢和小花：一次畫完 */
   const spots=[];for(let t=0;t<900&&spots.length<240;t++){const a=rnd()*PI*2,q=Math.sqrt(rnd())*(r-.7),x=Math.cos(a)*q,z=Math.sin(a)*q;if(fixed.has(key(Math.floor(x),Math.floor(z))))continue;spots.push([x,z])}
   const gm=new T.MeshToonMaterial({color:0xffffff}),tuft=new T.InstancedMesh(new T.ConeGeometry(.045,.3,4),gm,spots.length*3),m4=new T.Matrix4(),q4=new T.Quaternion(),e=new T.Euler(),col=new T.Color();let ti=0;
-  spots.forEach(([x,z],i)=>{for(let b=0;b<3;b++){e.set((rnd()-.5)*.6,0,(rnd()-.5)*.6);q4.setFromEuler(e);const h=.6+rnd()*.7;m4.compose(new T.Vector3(x+(rnd()-.5)*.14,.2+.15*h,z+(rnd()-.5)*.14),q4,new T.Vector3(1,h,1));tuft.setMatrixAt(ti,m4);tuft.setColorAt(ti++,col.setHex([0x8aa06a,0x97ab76,0x7d9364][b]))}});g.add(tuft);
+  spots.forEach(([x,z],i)=>{for(let b=0;b<3;b++){e.set((rnd()-.5)*.6,0,(rnd()-.5)*.6);q4.setFromEuler(e);const h=.6+rnd()*.7;m4.compose(new T.Vector3(x+(rnd()-.5)*.14,.2+.15*h,z+(rnd()-.5)*.14),q4,new T.Vector3(1,h,1));tuft.setMatrixAt(ti,m4);tuft.setColorAt(ti++,col.setHex([0x557238,0x617e3e,0x5c793b][b]))}});g.add(tuft);
   const fl=spots.filter((_,i)=>i%3===0),fm=new T.InstancedMesh(new T.SphereGeometry(.06,6,5),new T.MeshToonMaterial({color:0xffffff}),fl.length);
-  fl.forEach(([x,z],i)=>{m4.makeTranslation(x+.08,.36,z+.05);fm.setMatrixAt(i,m4);fm.setColorAt(i,col.setHex([0xf3ead8,0xe2c784,0xe6b9bc,0xd99a92][i%4]))});g.add(fm);
+  fl.forEach(([x,z],i)=>{m4.makeTranslation(x+.08,.36,z+.05);fm.setMatrixAt(i,m4);fm.setColorAt(i,col.setHex([0xefece2,0xdccb82,0xd8afb5,0xd4a576][i%4]))});g.add(fm);
   return g}
 let land=null,LV=0;const LEVELS=[{r:5.6,max:12},{r:7,max:20},{r:8.4,max:30}];
 /* 樹：大小看養成階段 */
@@ -83,7 +83,7 @@ function treeK(k,kind){k.a(cyl(.09,.16,1,8),0x7a4a2c,0,.5,0,{b:0x5a3520});
   if(kind==='plum'){const tips=[[.55,1.5,.1],[-.5,1.6,.2],[.1,1.85,-.4],[-.25,1.3,-.5],[.42,1.3,.45],[-.35,1.95,-.1],[.25,2,.25]];tips.forEach(t=>br(...t));
     tips.forEach(([x,y,z],j)=>{for(let q=0;q<9;q++){const a=q*2.3+j,f=.35+q/9*.65;k.a(sph(.07,7,5),q%3?0xe9b7bf:0xf6e6e6,x*f+Math.cos(a)*.13,.85+(y-.85)*f+Math.sin(q*1.7)*.08,z*f+Math.sin(a)*.13,{line:0})}});return}
   [[.4,1.4,.15],[-.4,1.45,-.1],[.1,1.6,-.4]].forEach(t=>br(...t,.06));
-  const P={gui:[0x6f8f62,0x7e9d6c,0x8daa79],maple:[0xb8553e,0xc96e48,0xd9956a]}[kind];
+  const P={gui:[0x6c843a,0x7d9444,0x5f7734],maple:[0xc4553b,0xcf7448,0xa9773f]}[kind];
   [[0,1.5,0,.55],[.45,1.3,.15,.42],[-.42,1.32,-.08,.44],[.1,1.92,.05,.4],[-.15,1.45,.45,.4],[.2,1.42,-.45,.4],[-.32,1.82,-.25,.32],[.36,1.78,.3,.3]].forEach(([x,y,z,r],j)=>k.a(sph(r,12,9),P[j%3],x,y,z,{line:.012}));
   if(kind==='gui')for(let i=0;i<30;i++){const a=i*2.39,h=1.1+(i%7)*.13,rr=.5+(i%3)*.1;k.a(sph(.05,6,5),i%4?0xf3c04a:0xfbe08a,Math.cos(a)*rr,h,Math.sin(a)*rr,{line:0})}
   if(kind==='maple')for(let i=0;i<9;i++){const a=i*.75;k.a(sph(.08,6,4),[0xc96e48,0xd9956a,0xb8553e][i%3],Math.cos(a)*(.6+i%3*.2),.23,Math.sin(a)*(.6+i%3*.2),{s:[1,.2,1],line:0})}}
@@ -100,24 +100,24 @@ const ITEMS={
   fire:{n:'鞭炮',make(){const k=kit(.015);k.a(cyl(.18,.22,.1,8),0xa9a49a,0,.05,0).a(cyl(.04,.05,1.6,6),0x7a4a2c,0,.8,0).a(rbox(.42,.05,.05,.02),0x7a4a2c,.19,1.58,0).a(cyl(.012,.012,.12,4),0xf3c04a,.36,1.5,0,{line:0});for(let i=0;i<10;i++){const y=1.4-i*.11;[-1,1].forEach(v=>k.a(cyl(.035,.035,.13,8),C.red,.36+v*.06,y,0,{r:[0,0,v*.9],b:0x9d1f22}).a(cyl(.036,.036,.02,8),0xf3c04a,.36+v*.1,y+.045,0,{r:[0,0,v*.9],line:0}))}k.a(new T.ConeGeometry(.07,.22,8),0xf3c04a,.36,.2,0,{r:[PI,0,0]});for(let i=0;i<6;i++)k.a(rbox(.07,.01,.05,.005),C.red,.1+i*.13,.22,.2-(i%2)*.3,{r:[0,i,0],line:0});return k.done()}},
   bench:{n:'長椅',make(){const k=kit(.02);for(let i=0;i<3;i++)k.a(rbox(1.3,.06,.12,.02),i%2?0xb07a4c:0xa36d42,0,.44,-.13+i*.13);for(let i=0;i<2;i++)k.a(rbox(1.3,.1,.05,.02),0xb07a4c,0,.66+i*.16,-.22,{r:[-.12,0,0]});[-.55,.55].forEach(x=>k.a(rbox(.08,.44,.4,.02),0x5a3520,x,.22,0).a(rbox(.08,.36,.06,.02),0x5a3520,x,.64,-.24));k.a(sph(.08,8,6),C.red,.4,.55,0,{s:[1,.6,1]});return k.done()}}};
 /* 作品屋：作品越多越高（草稿固定 4 層），窗框、花台、每層的腰線 */
-function workHouse(){const k=kit(.02),rf=C.jade;for(let f=0;f<4;f++){const y=f*.72;k.a(rbox(1.6,.72,1.5,.06),f%2?0xf6e8cc:0xf3d7d2,0,y+.36,0).a(rbox(1.72,.06,1.62,.02),0xe2cfae,0,y+.72,0);
+function workHouse(){const k=kit(.02),rf=0xcf7448;for(let f=0;f<4;f++){const y=f*.72;k.a(rbox(1.6,.72,1.5,.06),f%2?0xf6e8cc:0xf3d7d2,0,y+.36,0).a(rbox(1.72,.06,1.62,.02),0xe2cfae,0,y+.72,0);
     [-.42,.42].forEach((v,j)=>{if(f===0&&j===0&&false)return;k.a(rbox(.38,.4,.05,.02),0x7a4a2c,v,y+.42,.75).a(rbox(.3,.32,.04,.01),0xffd27a,v,y+.42,.77,{line:0}).a(rbox(.02,.32,.05,.005),0x7a4a2c,v,y+.42,.79,{line:0}).a(rbox(.3,.02,.05,.005),0x7a4a2c,v,y+.42,.79,{line:0}).a(rbox(.42,.08,.14,.02),0xb9583c,v,y+.2,.83);
       [-1,0,1].forEach(q=>k.a(sph(.055,6,5),[C.pink,0xf3c04a,0xfffaf0,C.red][(f+j+q+1)%4],v+q*.12,y+.27,.85,{line:0}))})}
-  k.a(new T.ConeGeometry(1.25,.7,4),rf,0,4*.72+.35,0,{r:[0,PI/4,0],b:C.jade2}).a(rbox(1.9,.08,1.8,.03),rf,0,2.9,0).a(sph(.1,8,6),0xf3c04a,0,3.7,0);
+  k.a(new T.ConeGeometry(1.25,.7,4),rf,0,4*.72+.35,0,{r:[0,PI/4,0],b:0xb8613b}).a(rbox(1.9,.08,1.8,.03),rf,0,2.9,0).a(sph(.1,8,6),0xf3c04a,0,3.7,0);
   k.a(rbox(.42,.56,.05,.02),C.deep,0,.28,.76).a(sph(.03,6,4),0xf3c04a,.12,.3,.8,{line:0}).a(rbox(.66,.05,.34,.02),C.red,0,.64,.9,{r:[.35,0,0]}).a(rbox(.6,.08,.3,.02),0xc9b79a,0,.04,.92);return k.done()}
 /* 過年小屋：翹起來的灰瓦屋頂、紅柱、雙開紅門、春聯、窗花、石階、燈籠 */
-function roofGeo(len){const top=[[-1.5,1.7],[-1.32,1.6],[-1,1.72],[-.6,1.98],[-.25,2.22],[0,2.3],[.25,2.22],[.6,1.98],[1,1.72],[1.32,1.6],[1.5,1.7]],sh=new T.Shape();
+function roofGeo(len){const top=[[-1.55,1.58],[0,2.34],[1.55,1.58]],sh=new T.Shape();
   top.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));top.slice().reverse().forEach(([x,y])=>sh.lineTo(x*.97,y-.14));const g=new T.ExtrudeGeometry(sh,{depth:len,bevelEnabled:false,curveSegments:2});g.translate(0,0,-len/2);return g}
 const paperTex=(txt,v)=>cvs(v?96:320,v?320:96,(q,W,H)=>{q.fillStyle='#d9382c';q.fillRect(0,0,W,H);q.strokeStyle='#f0c25c';q.lineWidth=5;q.strokeRect(6,6,W-12,H-12);q.fillStyle='#2a1512';q.font=`700 66px ${KAI}`;q.textAlign='center';q.textBaseline='middle';[...txt].forEach((c,i)=>v?q.fillText(c,W/2,46+i*76):q.fillText(c,48+i*75,H/2+4))});
 const pic=(tex,w,h,x,y,z)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);return m};
 function cnyHouse(){const g=new T.Group(),k=kit(.022);
   k.a(rbox(3.3,.28,2.4,.05),0xbfb3a0,0,.14,0,{b:0x9c907c});[0,1].forEach(i=>k.a(rbox(1.2-i*.0,.13,.3,.03),0xc9bda6,0,.07+i*.13,1.35-i*.25));
   k.a(rbox(2.8,1.3,1.8,.04),0xf6e8cc,0,.93,0);[-1.3,-.45,.45,1.3].forEach(x=>k.a(cyl(.1,.1,1.32,12),C.red,x,.94,1.02,{b:C.deep}).a(cyl(.13,.13,.08,12),0xf3c04a,x,1.6,1.02,{line:0}).a(cyl(.13,.13,.08,12),0x8a7d68,x,.32,1.02));
-  k.a(rbox(2.9,.12,.12,.02),C.red,0,1.62,1.02);for(let i=0;i<6;i++)k.a(rbox(.3,.06,.04,.01),i%2?C.jade:0x35608c,-1.1+i*.44,1.62,1.09,{line:0});
+  k.a(rbox(2.9,.12,.12,.02),C.red,0,1.62,1.02);for(let i=0;i<6;i++)k.a(rbox(.3,.06,.04,.01),i%2?0xf2c14e:0xf3eee4,-1.1+i*.44,1.62,1.09,{line:0});
   [-.21,.21].forEach(x=>{k.a(rbox(.4,1,.06,.02),C.red,x,.8,.92,{b:C.deep});for(let a=0;a<3;a++)for(let b=0;b<3;b++)k.a(sph(.025,6,4),0xf3c04a,x-.11+a*.11,1.1-b*.22,.96,{line:0});k.a(tor(.05,.012,6,12),0xf3c04a,x*.45,.82,.97)});
   k.a(rbox(1,.08,.08,.02),0x7a4a2c,0,1.32,.95);
-  const roof=roofGeo(3.6);k.a(roof,0x7a8690,0,0,0,{r:[0,PI/2,0],b:0x5a6570});for(let i=0;i<12;i++)k.a(cyl(.035,.035,1.5,6),0x4b5a6c,-1.65+i*.3,1.95,.62,{r:[-.85,0,0],line:0}).a(cyl(.035,.035,1.5,6),0x4b5a6c,-1.65+i*.3,1.95,-.62,{r:[.85,0,0],line:0});
-  k.a(cyl(.1,.1,3.7,10),0x3d4b5c,0,2.34,0,{r:[0,0,PI/2]});[-1,1].forEach(v=>{k.a(tor(.17,.055,6,14,PI*1.3),0x3d4b5c,v*1.85,2.5,0,{r:[0,0,v>0?-.3:PI+.3]});[-1,1].forEach(w=>k.a(new T.ConeGeometry(.07,.32,6),0x3d4b5c,v*1.82,1.78,w*1.45,{r:[w*.5,0,-v*.9]}))});
+  const roof=roofGeo(3.6);k.a(roof,0xcf7448,0,0,0,{r:[0,PI/2,0],b:0xb8613b});for(let i=0;i<5;i++)k.a(rbox(3.62,.04,.05,.01),0xb8613b,0,1.72+i*.13,1.36-i*.27,{line:0}).a(rbox(3.62,.04,.05,.01),0xb8613b,0,1.72+i*.13,-1.36+i*.27,{line:0});k.a(rbox(.4,.6,.4,.03),0xf3eee4,1,2.2,-.5).a(rbox(.48,.08,.48,.02),0xb8613b,1,2.52,-.5);
+  k.a(rbox(3.7,.1,.16,.03),0xb8613b,0,2.33,0);
   g.add(k.done());
   g.add(pic(paperTex('年年有餘',1),.2,.68,-.66,.86,.93),pic(paperTex('歲歲平安',1),.2,.68,.66,.86,.93),pic(paperTex('新春大吉',0),.72,.22,0,1.47,.93));
   const win=cvs(160,160,(q,W,H)=>{q.fillStyle='#ffd27a';q.fillRect(0,0,W,H);q.strokeStyle='#7a4a2c';q.lineWidth=9;q.strokeRect(4,4,W-8,H-8);q.lineWidth=5;for(let i=1;i<4;i++){q.beginPath();q.moveTo(i*W/4,0);q.lineTo(i*W/4,H);q.moveTo(0,i*H/4);q.lineTo(W,i*H/4);q.stroke()}q.fillStyle='#d9382c';q.beginPath();q.arc(W/2,H/2,26,0,7);q.fill()});
@@ -181,7 +181,7 @@ function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);const pr
 const rt=new (T.WebGLMultisampleRenderTarget||T.WebGLRenderTarget)(1,1),ps=new T.Scene(),pc=new T.OrthographicCamera(-1,1,1,-1,0,1);
 ps.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{t:{value:rt.texture}},depthTest:false,
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:'uniform sampler2D t;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec3 c=texture2D(t,v).rgb;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,.8);c*=vec3(1.02,1.,.94);c=c*.92+vec3(.055,.045,.03);c+=(h(gl_FragCoord.xy)-.5)*.03;c*=mix(.9,1.,smoothstep(.95,.35,length(v-.5)));gl_FragColor=vec4(c,1.);}'})));
+  fragmentShader:'uniform sampler2D t;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec3 c=texture2D(t,v).rgb;float l=dot(c,vec3(.299,.587,.114));vec4 o=texture2D(t,v);c=mix(vec3(l),c,.92);gl_FragColor=vec4(c,o.a);}'})));
 addEventListener('resize',resize);
 land=landMesh(LEVELS[0].r);sc.add(land);look();lvTxt();resize();dist=goalD;
 let last=performance.now();
