@@ -16,9 +16,9 @@ body.night{background:linear-gradient(180deg,#141c44 0%,#22306a 50%,#3b4c8c 100%
 body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 #top h1{margin:0;font:600 24px "Noto Serif TC",serif;letter-spacing:.12em}#top p{margin:2px 0 0;font-size:14px;opacity:.85}
 #nt{position:fixed;right:14px;top:max(12px,env(safe-area-inset-top));min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #e4d9c6;background:#fbf6ec;font-weight:700;font-size:15px;font-family:inherit;color:#1d2a44}
-#card{position:fixed;left:0;right:0;bottom:0;background:#fbf6ec;border-radius:22px 22px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(29,42,68,.18);font-size:15px;line-height:1.6}
-#card b{color:#c4553b}#card h2{margin:0 0 4px;font:600 19px "Noto Serif TC",serif;color:#1d2a44}
-#card .row{display:flex;gap:8px;margin-top:12px}#card button{flex:1;min-height:50px;border:0;border-radius:14px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.08);font-weight:700;font-size:16px;font-family:inherit;color:#3b2a20}
+#card{position:fixed;left:0;right:0;bottom:0;background:#fbf6ec;border-radius:22px 22px 0 0;padding:10px 14px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(29,42,68,.18);font-size:14px;line-height:1.5}
+#card b{color:#c4553b}#card h2{margin:0 0 2px;font:600 17px "Noto Serif TC",serif;color:#1d2a44}
+#card .row{display:flex;gap:8px;margin-top:8px}#card button{flex:1;min-height:42px;border:0;border-radius:12px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.08);font-weight:700;font-size:15px;font-family:inherit;color:#3b2a20}
 #card .main{background:#c4553b;color:#fff}
 button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 </style>
@@ -94,11 +94,11 @@ sc.add(hub.done());label('廣場・大樹',0,10,0,9);hitCyl(HUB,4,0,1,0,{spot:'h
 /* ── 廣場旁邊五座島（比住家高一點），點了直接過去 ── */
 const R1=12.5,R2=19,H=1.4,SR=2.9;
 const SPOTS=[
- {n:'選品館',d:'點進去就直接到<b>選品館</b>，店長在門口跟你打招呼。門口那台扭蛋機用紅利扭<b>實體的好禮</b>。'},
- {n:'遊戲島',d:'一間<b>遊戲室</b>：走格子、敲木塊都在這裡。正中間的扭蛋機用紅利<b>碰運氣</b>，扭到的擺設可以拿回家佈置小島。'},
- {n:'吉祥物島',d:'嘎逼、卡布、摩卡、小熊、蛙蛙叫住在這裡。點進去就是原本的吉祥物島：<b>餵食、集小卡、動物日記</b>都照舊。'},
- {n:'萬神殿',d:'點進去就直接到<b>萬神殿</b>。'},
- {n:'年獸島',d:'過年主題活動：<b>年獸住在這裡</b>，點進去玩敲木塊。過完年可以換成別的主題。'}];
+ {go:[['進選品館','park.html?isl=oct&shop=1']],n:'選品館',d:'點進去就直接到<b>選品館</b>，店長在門口跟你打招呼。門口那台扭蛋機用紅利扭<b>實體的好禮</b>。'},
+ {go:[['走格子','park.html?isl=walk'],['扭蛋','park.html?isl=oct'],['敲木塊','nian-demo.html']],n:'遊戲島',d:'一間<b>遊戲室</b>：走格子、敲木塊都在這裡。正中間的扭蛋機用紅利<b>碰運氣</b>，扭到的擺設可以拿回家佈置小島。'},
+ {go:[['進吉祥物島','park.html?isl=mascot']],n:'吉祥物島',d:'嘎逼、卡布、摩卡、小熊、蛙蛙叫住在這裡。點進去就是原本的吉祥物島：<b>餵食、集小卡、動物日記</b>都照舊。'},
+ {go:[['進萬神殿','art.html?hall=1']],n:'萬神殿',d:'點進去就直接到<b>萬神殿</b>。'},
+ {go:[['跟年獸玩','nian-demo.html']],n:'年獸島',d:'過年主題活動：<b>年獸住在這裡</b>，點進去玩敲木塊。過完年可以換成別的主題。'}];
 const spotPos=[];
 SPOTS.forEach((o,i)=>{const a=i/5*PI*2+PI/5,x=Math.sin(a)*R1,z=Math.cos(a)*R1,face=a+PI,base=kit(.02),k=kit(.02);spotPos.push([x,z,face]);base.at(x,0,z,0,1,k=>land(k,SR,H,i*2.9));sc.add(base.done());
   /* k 畫在島面高度 0，最後整組抬高 H；世界座標的燈和窗戶要自己加 H */
@@ -167,8 +167,8 @@ addEventListener('pointerup',e=>{pts2.delete(e.pointerId);if(drag&&moved<8&&!pts
 cv.addEventListener('wheel',e=>{goal.d=Math.max(10,Math.min(170,goal.d*(1+e.deltaY*.001)))},{passive:true});
 const ray=new T.Raycaster();
 function tap(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);const h=ray.intersectObjects(hits)[0];if(!h)return;const u=h.object.userData,p=h.object.position;
-  if(u.spot==='hub'){go(0,0,30);return card('<h2>廣場・大樹</h2>大樹就是原本的<b>大樹相簿</b>，上課的照片都在這裡。晚上會有人放天燈。',[['回到全景',home]])}
-  if(u.spot!=null){const o=SPOTS[u.spot];go(p.x,p.z,22);return card(`<h2>${o.n}</h2>${o.d}<br><span style="color:#8a7864;font-size:13px">（草稿：正式版按「直接過去」就跳到那一頁，中間沒有過場。）</span>`,[['直接過去',()=>card(`<h2>${o.n}</h2>正式版這裡會直接打開<b>${o.n}</b>的頁面。`,[['回到全景',home,1]]),1],['回到全景',home]])}
+  if(u.spot==='hub'){go(0,0,30);return card('<h2>廣場・大樹</h2>大樹就是原本的<b>大樹相簿</b>，上課的照片都在這裡。晚上會有人放天燈。',[['看大樹相簿',()=>location.href='art.html#album',1],['回全景',home]])}
+  if(u.spot!=null){const o=SPOTS[u.spot];go(p.x,p.z,22);return card(`<h2>${o.n}</h2>${o.d}<br><span style="color:#8a7864;font-size:12px">（現在連到的是聖誕版的頁面，12/28 會換成過年版。）</span>`,o.go.map(([t,u])=>[t,()=>location.href=u,1]).concat([['回全景',home]]))}
   go(p.x,p.z,20);card(`<h2>第 ${u.i+1} 家的小島</h2>${u.wide?'作品屋<b>往旁邊蓋</b>':'作品屋<b>往上蓋 '+u.fl+' 層</b>'}，旁邊是<b>過年小屋</b>，種了一棵${{gui:'桂花樹',plum:'梅花樹',maple:'紅楓'}[u.tk]}。<br><span style="color:#8a7864;font-size:13px">（草稿裡的房子是隨機生的。）</span>`,[['進去看看',()=>location.href='my-island-sketch.html',1],['回到全景',home]])}
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;const ch=$('card').offsetHeight;cam.setViewOffset(w,h,0,ch/2-20,w,h);cam.updateProjectionMatrix();if(!goal.d||goal.x===0&&goal.z===0)goal.d=fitD()}
 addEventListener('resize',resize);home();resize();dist=goal.d;autoNight();setInterval(autoNight,60000);

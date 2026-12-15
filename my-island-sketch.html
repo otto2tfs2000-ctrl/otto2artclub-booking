@@ -14,18 +14,18 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #top{position:fixed;left:14px;right:14px;top:max(12px,env(safe-area-inset-top));color:#1d2a44;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.5);display:flex;justify-content:space-between;align-items:flex-start}
 #top h1{margin:0;font:600 24px "Noto Serif TC",serif;letter-spacing:.12em}#top p{margin:2px 0 0;font-size:14px;opacity:.85}#lv{text-align:right;font-weight:700;font-size:16px;line-height:1.5}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:#fbf6ec;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(29,42,68,.18)}
-#tabs{display:flex;background:#efe6d6;border-radius:16px;padding:4px;margin-bottom:10px}#tabs button{flex:1;min-height:42px;border:0;border-radius:12px;background:none;font-size:16px;font-weight:700;color:#6b5a48;display:flex;align-items:center;justify-content:center;gap:6px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(6px + env(safe-area-inset-bottom));background:#fbf6ec;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(29,42,68,.18)}
+#tabs{display:flex;background:#efe6d6;border-radius:14px;padding:3px;margin-bottom:6px}#tabs button{flex:1;min-height:36px;border:0;border-radius:12px;background:none;font-size:15px;font-weight:700;color:#6b5a48;display:flex;align-items:center;justify-content:center;gap:6px}
 #tabs button.on{background:#fff;color:#c4553b;box-shadow:0 2px 6px rgba(60,40,10,.12)}
-#msg{font-size:15px;line-height:1.55;margin:0 4px 10px;color:#3b2a20}#msg b{color:#c4553b}
-#acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}#acts button{min-height:52px;border-radius:14px;border:0;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.08);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}#acts button i{font-style:normal;font-size:20px}
+#msg{font-size:14px;line-height:1.45;margin:0 4px 6px;color:#3b2a20}#msg b{color:#c4553b}
+#acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}#acts button{min-height:42px;border-radius:12px;border:0;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.08);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px}#acts button i{font-style:normal;font-size:17px}
 #acts button.main{background:#c4553b;color:#fff}
-#cats{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}#cats button{flex:0 0 auto;min-height:34px;padding:0 14px;border-radius:17px;border:0;background:none;font-size:14px;font-weight:700;color:#8a7864}#cats button.on{background:#1d2a44;color:#fff}
+#cats{display:flex;gap:6px;margin-bottom:6px;overflow-x:auto}#cats button{flex:0 0 auto;min-height:30px;padding:0 14px;border-radius:17px;border:0;background:none;font-size:14px;font-weight:700;color:#8a7864}#cats button.on{background:#1d2a44;color:#fff}
 #pal{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity}
-.card{flex:0 0 78px;scroll-snap-align:start;border:0;border-radius:16px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 3px 10px rgba(60,40,10,.08);padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:700;color:#3b2a20}
-.card img{width:62px;height:62px;border-radius:12px;background:radial-gradient(circle at 50% 60%,#f6efe0,#efe4cf)}
+.card{flex:0 0 66px;scroll-snap-align:start;border:0;border-radius:16px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 3px 10px rgba(60,40,10,.08);padding:5px 3px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:700;color:#3b2a20}
+.card img{width:52px;height:52px;border-radius:12px;background:radial-gradient(circle at 50% 60%,#f6efe0,#efe4cf)}
 .card:active{transform:scale(.95)}
-#hint{font-size:13px;color:#8a7864;margin:4px 4px 0;line-height:1.5}
+#hint{font-size:12px;color:#8a7864;margin:2px 4px 0;line-height:1.5}
 #tool{position:fixed;z-index:5;transform:translate(-50%,-100%);display:flex;gap:6px;background:#fff;border-radius:18px;padding:6px;box-shadow:0 6px 18px rgba(29,42,68,.25)}
 #tool:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 #tool button{width:54px;min-height:50px;border:0;border-radius:13px;background:#f6efe2;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}#tool button small{font-size:11px;font-weight:700;color:#6b5a48}
@@ -183,7 +183,7 @@ const hint=h=>{$('hint').innerHTML=h};
 const count=()=>placed.size,lvTxt=()=>{$('lv').innerHTML=`小島大小 ${LV+1} / ${UNL+1}<br>擺設 ${count()} / ${LEVELS[LV].max}`};
 const LOOK_BTNS=()=>[['澆水',water1,'💧'],['島變大',grow,'➕'],['島變小',shrink,'➖']];
 function look(){mode='look';select(null);$('tLook').classList.add('on');$('tEdit').classList.remove('on');$('lookP').hidden=false;$('editP').hidden=true;grid.visible=false;
-  say('點<b>過年小屋</b>可以走進去、點<b>桂花樹</b>澆水、點<b>年獸</b>跟牠玩。',LOOK_BTNS());resize()}
+  say('點<b>過年小屋</b>走進去、點<b>桂花樹</b>澆水、點<b>年獸</b>玩遊戲。',LOOK_BTNS());resize()}
 function edit(){mode='edit';$('tEdit').classList.add('on');$('tLook').classList.remove('on');$('lookP').hidden=true;$('editP').hidden=false;drawGrid();palette();hint('點一樣東西，它會出現在島上。<b>用手指拖著它</b>就能換位置。');resize()}
 /* 分類＋小圖卡（小圖是把 3D 東西拍成照片） */
 const CATS=[['小攤子',['candy','lstall','cstall']],['植物',['gui','plum','maple','daff','orange','bed']],['過年',['gold','fire','lionh','drum']],['燈飾',['lamp','stone']],['休閒',['bench','swing','pond']]];let cat=0;
