@@ -122,7 +122,7 @@ cv.addEventListener('wheel',e=>{goal.d=Math.max(8,Math.min(160,goal.d*(1+e.delta
 const ray=new T.Raycaster();
 function tap(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);const h=ray.intersectObjects(hits)[0];if(!h)return;const u=h.object.userData,p=h.object.position;
   if(u.spot){goal={x:p.x,z:p.z,d:28,p:.8};card(`<b>${u.spot}</b>：之後點這裡就直接走進去，不用坐熱氣球。`,'回廣場');return}
-  goal={x:p.x,z:p.z,d:24,p:.8};card(`這是<b>第 ${u.i+1} 家</b>的小島（草稿裡的房子是隨機生的）。<br>${u.wide?'選了<b>往旁邊蓋</b>，院子圍了籬笆':'選了<b>往上蓋</b>，現在 '+u.fl+' 層'}，種了一棵${{gui:'桂花樹',plum:'梅花樹',maple:'紅楓樹'}[u.tk]}，門口掛燈籠、貼春聯。<br>自己的院子要擺什麼，自己布置。`,'回廣場')}
+  goal={x:p.x,z:p.z,d:24,p:.8};card(`這是<b>第 ${u.i+1} 家</b>的小島（草稿裡的房子是隨機生的）。<br>${u.wide?'選了<b>往旁邊蓋</b>，院子圍了籬笆':'選了<b>往上蓋</b>，現在 '+u.fl+' 層'}，種了一棵${{gui:'桂花樹',plum:'梅花樹',maple:'紅楓樹'}[u.tk]}，門口掛燈籠、貼春聯。<br>整座島要擺什麼，自己布置。<br><a href="my-island-sketch.html" style="color:#b5292b;font-weight:700">走進一座布置好的小島看看 ›</a>`,'回廣場')}
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!goal.d||goal.x===0&&goal.z===0)goal.d=fitD()}
 addEventListener('resize',resize);resize();dist=goal.d;home();
 let last=performance.now();
