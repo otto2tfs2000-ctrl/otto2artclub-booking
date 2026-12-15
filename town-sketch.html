@@ -36,10 +36,14 @@ let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
 const W=(cx,cz,ry,lx,ly,lz)=>[cx+lx*Math.cos(ry)+lz*Math.sin(ry),ly,cz-lx*Math.sin(ry)+lz*Math.cos(ry)];
 const lamps=[],hits=[];
 /* 水面 */
-const water=new T.Mesh(new T.CircleGeometry(200,64),new T.MeshToonMaterial({color:0x4d76a8}));water.rotation.x=-PI/2;water.position.y=-.9;sc.add(water);
+const water=new T.Mesh(new T.CircleGeometry(200,64),new T.MeshToonMaterial({color:0x5b93cf}));water.rotation.x=-PI/2;water.position.y=-.9;sc.add(water);
 /* 島的底：土＋草 */
-function land(k,r,grass=0x86b35c){k.a(cyl(r,r*.55,1.6,28),0x9a6a45,0,-.8,0,{b:0x5a3a28}).a(cyl(r,r,.22,28),grass,0,.05,0)}
-function tree(k,x,z,kind){k.a(cyl(.1,.15,.9,7),C.wood,x,.6,z);const c=kind==='plum'?0xf0a0b4:0x4f8b4a;[[0,1.3,0,.55],[.3,1.1,.15,.4],[-.3,1.12,-.1,.42],[.05,1.6,.05,.35]].forEach(([a,b,d,r])=>k.a(sph(r,10,8),c,x+a,b,z+d,{line:.012}));
+/* 島的形狀：不規則的圓，邊緣一圈石頭。h＝島面墊高多少 */
+function blob(r,sd){const sh=new T.Shape(),n=44;for(let i=0;i<=n;i++){const a=i/n*PI*2,q=r*(1+.06*Math.sin(3*a+sd)+.04*Math.sin(5*a+sd*2.3)+.02*Math.sin(9*a+sd*.7)),x=Math.cos(a)*q,y=Math.sin(a)*q;i?sh.lineTo(x,y):sh.moveTo(x,y)}return sh}
+function land(k,r,grass=0x86b35c,h=0,sd=r*7.3){k.a(new T.ExtrudeGeometry(blob(r*.96,sd),{depth:1.3+h,bevelEnabled:false,curveSegments:2}),0x8593a6,0,-1.36,0,{r:[-PI/2,0,0],b:0x4b5568});
+  k.a(new T.ExtrudeGeometry(blob(r*.93,sd),{depth:.2,bevelEnabled:true,bevelSize:.12,bevelThickness:.08,bevelSegments:2,curveSegments:2}),grass,0,h-.14,0,{r:[-PI/2,0,0]});
+  const n=Math.round(r*4);for(let i=0;i<n;i++){const a=i/n*PI*2+rnd()*.3,q=r*(1+.06*Math.sin(3*a+sd)+.04*Math.sin(5*a+sd*2.3)+.02*Math.sin(9*a+sd*.7))*.98;k.a(sph(.22+rnd()*.18,9,6),i%3?0x9aa6b8:0x7f8da2,Math.cos(a)*q,h-.05,-Math.sin(a)*q,{s:[1.3,.55,1.1],line:.012})}}
+function tree(k,x,z,kind){k.a(cyl(.1,.15,.9,7),C.wood,x,.6,z);const c=kind==='plum'?0xf0a0b4:kind==='maple'?0xc8452f:0x4f8b4a,c2=kind==='maple'?0xe57a3a:c;[[0,1.3,0,.55],[.3,1.1,.15,.4],[-.3,1.12,-.1,.42],[.05,1.6,.05,.35]].forEach(([a,b,d,r],j)=>k.a(sph(r,10,8),j%2?c2:c,x+a,b,z+d,{line:.012}));
   if(kind==='gui')for(let i=0;i<9;i++){const a=i*2.4;k.a(sph(.06,6,5),0xf3c04a,x+Math.cos(a)*.5,1.1+(i%3)*.22,z+Math.sin(a)*.5,{line:0})}}
 /* 一間房子：往上蓋（tall）或往旁邊蓋（wide），門朝外 */
 const WALL=[0xf6e8cc,0xe9c9a0,0xf3d7d2,0xd7e4d9,0xe8dcc0],ROOF=[0xc8322b,0x2f7a68,0x35608c,0x9d1f22];
@@ -53,50 +57,56 @@ function house(k,cx,cz,ry,fl,wide,ci){const w=WALL[ci%5],rf=ROOF[ci%4];k.at(cx,0
 const lamp=(p)=>lamps.push(p);
 /* 每一家的小島 */
 const homes=[];
-function islet(i,cx,cz){const r=2.3+rnd()*.4,ry=Math.atan2(cx,cz),k=kit(.02),wide=rnd()<.35,fl=wide?1:1+Math.floor(rnd()*5),tk=['gui','plum','gui'][i%3];k.at(cx,0,cz,0,1,k=>land(k,r));
+function islet(i,cx,cz){const r=2.1+rnd()*.35,ry=Math.atan2(cx,cz),k=kit(.02),wide=rnd()<.35,fl=wide?1:1+Math.floor(rnd()*5),tk=['gui','maple','plum','maple'][i%4];k.at(cx,0,cz,0,1,k=>land(k,r,0x86b35c,0,i*1.7));
   house(k,cx,cz,ry,fl,wide,i);const t=W(cx,cz,ry,wide?1.3:-1.25,0,wide?-1:.6);tree(k,t[0],t[2],tk);
   const pots=1+Math.floor(rnd()*3);for(let j=0;j<pots;j++){const p=W(cx,cz,ry,1.1-j*.4,0,1.35);k.a(cyl(.13,.1,.22,10),0xb9583c,p[0],.27,p[2]).a(sph(.13,8,6),j%2?C.pink:0xf3c04a,p[0],.45,p[2])}
   [[-.45,1.05],[.45,1.05]].forEach(([x,y])=>lamp(W(cx,cz,ry,(wide?-.55:0)+x,y+(wide?0:0),.75)));
   for(let j=0;j<3;j++){const a=ry+PI/2+(j-1)*.9,p=[cx+Math.sin(a)*(r-.25),2.1+rnd()*.2,cz+Math.cos(a)*(r-.25)];k.a(cyl(.025,.025,2,5),C.dark,p[0],1,p[2],{line:0});lamp([p[0],2,p[2]])}
+  if(!wide){const t2=W(cx,cz,ry,1.25,0,-.9);tree(k,t2[0],t2[2],tk==='maple'?'gui':'maple')}
   const g=k.done();sc.add(g);const hit=new T.Mesh(new T.CylinderGeometry(r,r,3,12),new T.MeshBasicMaterial({visible:false}));hit.position.set(cx,1,cz);hit.userData={i,fl,wide,tk};sc.add(hit);hits.push(hit);homes.push({x:cx,z:cz,r})}
 /* 小橋：兩點之間鋪木板、兩邊欄杆 */
-function bridge(k,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz),ry=Math.atan2(-dz,dx);k.at((ax+bx)/2,0,(az+bz)/2,ry,1,k=>{k.a(rbox(l,.12,.8,.03),0xb07a4c,0,.1,0);[-.38,.38].forEach(z=>k.a(rbox(l,.06,.06,.02),C.red,0,.42,z,{line:0}))});
-  const n=Math.max(1,Math.floor(l/3));for(let i=0;i<=n;i++){const t=i/n;lamp([ax+dx*t,.62,az+dz*t])}}
-const edge=(a,b,ra,rb)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);return[a[0]+dx/l*ra,a[1]+dz/l*ra,b[0]-dx/l*rb,b[1]-dz/l*rb]};
+function bridge(k,ax,az,bx,bz,ya=0,yb=0){const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz),ry=Math.atan2(-dz,dx),dy=yb-ya,tl=Math.atan2(dy,l),L2=Math.hypot(l,dy);k.at((ax+bx)/2,(ya+yb)/2,(az+bz)/2,ry,1,k=>{k.a(rbox(L2,.12,.8,.03),0xb07a4c,0,.1,0,{r:[0,0,tl]});[-.38,.38].forEach(z=>k.a(rbox(L2,.06,.06,.02),C.red,0,.42,z,{r:[0,0,tl],line:0}))});
+  const n=Math.max(1,Math.floor(l/3));for(let i=0;i<=n;i++){const t=i/n;lamp([ax+dx*t,ya+dy*t+.62,az+dz*t])}}
+const edge=(a,b,ra,rb)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),g=l-ra-rb;if(g<1.2){ra-=(1.2-g)/2;rb-=(1.2-g)/2}return[a[0]+dx/l*ra,a[1]+dz/l*ra,b[0]-dx/l*rb,b[1]-dz/l*rb]};
 /* 招牌字 */
-function label(t,x,y,z,w=7){const m=new T.Sprite(new T.SpriteMaterial({map:cvs(512,128,(q,W,H)=>{q.fillStyle='rgba(181,41,43,.92)';q.beginPath();q.roundRect?q.roundRect(8,8,W-16,H-16,40):q.rect(8,8,W-16,H-16);q.fill();q.strokeStyle='#f0c25c';q.lineWidth=6;q.stroke();q.fillStyle='#fff3d6';q.font=`700 64px ${KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText(t,W/2,H/2+4)}),depthTest:false}));m.scale.set(w,w/4,1);m.position.set(x,y,z);m.renderOrder=9;sc.add(m);return m}
+function label(t,x,y,z,w=7){const m=new T.Sprite(new T.SpriteMaterial({map:cvs(512,128,(q,W,H)=>{q.fillStyle='rgba(181,41,43,.92)';q.beginPath();q.roundRect?q.roundRect(8,8,W-16,H-16,40):q.rect(8,8,W-16,H-16);q.fill();q.strokeStyle='#f0c25c';q.lineWidth=6;q.stroke();q.fillStyle='#fff3d6';q.font=`700 64px ${KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText(t,W/2,H/2+4)}),depthTest:false}));m.scale.set(w,w/4,1);m.position.set(x,y,z);m.renderOrder=9;sc.add(m);labs.push(m);return m}const labs=[];
 /* ── 中間：廣場島 ── */
-const hub=kit(.02);land(hub,7.5);hub.a(cyl(3.4,3.4,.08,40),0xd9c6a0,0,.2,0).a(cyl(1.2,1.4,.3,24),0xb9583c,0,.3,0);
+const hub=kit(.02);land(hub,6.8,0x86b35c,0,2);hub.a(cyl(3.4,3.4,.08,40),0xd9c6a0,0,.2,0).a(cyl(1.2,1.4,.3,24),0xb9583c,0,.3,0);
 tree(hub,0,0,'gui');hub.at(0,0,0,0,2.4,k=>tree(k,0,0,'gui'));
 for(let i=0;i<6;i++){const a=i*PI/3+.5,x=Math.sin(a)*5.3,z=Math.cos(a)*5.3;hub.at(x,0,z,a,1,k=>{k.a(rbox(1.6,.6,.7,.05),C.wood,0,.5,0);[[-.7,-.3],[.7,-.3],[-.7,.3],[.7,.3]].forEach(([u,v])=>k.a(cyl(.04,.04,1.3,5),C.dark,u,.85,v,{line:0}));
   for(let j=0;j<4;j++)k.a(rbox(.45,.08,1,.02),j%2?0xfff3e0:C.red,-.6+j*.4,1.55,0,{r:[.25,0,0]});k.a(sph(.14,8,6),[0xf3c04a,C.orange,C.pink][i%3],-.3,.9,0).a(sph(.14,8,6),[0xf3c04a,C.orange,C.pink][(i+1)%3],.3,.9,0)});
   for(let j=0;j<5;j++){const b=a+PI/3*j/5;lamp([Math.sin(b)*4.4,2.2+Math.sin(j/4*PI)*.3,Math.cos(b)*4.4])}}
+[[3.5,-4.3],[-4.6,-2.6],[5.6,1.4]].forEach(([x,z])=>tree(hub,x,z,'maple'));for(let i=0;i<7;i++){const a=i*.9;lamp([Math.cos(a)*1.6*2.4/2.4*1.25,2.7+(i%3)*.45,Math.sin(a)*1.6])}
 sc.add(hub.done());label('廣場・放天燈',0,9,0,10);
 /* ── 接在廣場旁邊的四座島：點一下直接過去 ── */
-const R1=12.5,R2=19,SPOT=[['選品館',PI/4],['萬神殿',PI*3/4],['走格子',PI*5/4],['年獸疊疊樂',PI*7/4]],rings=new T.Group();sc.add(rings);
-SPOT.forEach(([n,a],i)=>{const x=Math.sin(a)*R1,z=Math.cos(a)*R1,k=kit(.02);k.at(x,0,z,0,1,k=>land(k,2.7,0x9cc26a));
+const R1=11,R2=17,H=1.4,SPOT=[['選品館',PI/4],['萬神殿',PI*3/4],['走格子',PI*5/4],['年獸疊疊樂',PI*7/4]],rings=new T.Group();sc.add(rings);
+SPOT.forEach(([n,a],i)=>{const x=Math.sin(a)*R1,z=Math.cos(a)*R1,base=kit(.02),k=kit(.02);base.at(x,0,z,0,1,k=>land(k,2.8,0x9cc26a,H,i*2.9));sc.add(base.done());
   if(i===0)k.at(x,0,z,a,1,k=>{k.a(rbox(3,1.6,2,.08),0xf6e8cc,0,1,0).a(new T.ConeGeometry(2.3,.9,4),C.jade,0,2.2,0,{r:[0,PI/4,0]});for(let j=0;j<7;j++)k.a(rbox(.43,.08,.8,.02),j%2?0xfff3e0:C.red,-1.3+j*.43,1.6,1.2,{r:[.35,0,0]})});
   if(i===1)k.at(x,0,z,a,1,k=>{k.a(cyl(1.8,1.8,.3,24),0xeee4d0,0,.3,0);for(let j=0;j<10;j++){const b=j*PI/5;k.a(cyl(.12,.12,1.5,8),0xfffaf0,Math.sin(b)*1.5,1.2,Math.cos(b)*1.5)}k.a(cyl(1.8,1.8,.25,24),0xeee4d0,0,2,0).a(new T.SphereGeometry(1.4,20,10,0,PI*2,0,PI/2),0x6f87a8,0,2.1,0)});
   if(i===2)for(let u=0;u<4;u++)for(let v=0;v<4;v++)k.a(rbox(.9,.12,.9,.03),(u+v)%2?0xf3c04a:C.red,x-1.4+u*.95,.24,z-1.4+v*.95,{line:0});
   if(i===2)k.a(rbox(.8,.8,.8,.12),0xfffaf0,x,.75,z);
   if(i===3)for(let j=0;j<6;j++)k.a(cyl(.9,.9,.45,24),[C.red,0xf3b93f,C.jade,0xf6e8cc,0x35608c,C.pink][j],x,.4+j*.47,z);
-  sc.add(k.done());const e=edge([0,0],[x,z],7.3,2.7),b=kit(.02);bridge(b,...e);sc.add(b.done());label(n,x,i===3?7.5:5.6,z,8);
+  const cg=k.done();cg.position.y=H;sc.add(cg);const e=edge([0,0],[x,z],6.8,2.8),b=kit(.02);bridge(b,...e,0,H);sc.add(b.done());label(n,x,(i===3?7.5:5.6)+H,z,8);
   const hit=new T.Mesh(new T.CylinderGeometry(3,3,4,12),new T.MeshBasicMaterial({visible:false}));hit.position.set(x,1,z);hit.userData={spot:n};sc.add(hit);hits.push(hit)});
 /* 年獸坐在疊疊樂上面 */
-new T.GLTFLoader().load('nian3d/nian.glb?v=20261215a',gl=>{const m=gl.scene,a=PI*7/4;m.scale.setScalar(2.2);m.position.set(Math.sin(a)*R1,3.25,Math.cos(a)*R1);m.rotation.y=a-PI/2;m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}});sc.add(m);
+new T.GLTFLoader().load('nian3d/nian.glb?v=20261215a',gl=>{const m=gl.scene,a=PI*7/4;m.scale.setScalar(2.2);m.position.set(Math.sin(a)*R1,3.25+H,Math.cos(a)*R1);m.rotation.y=a-PI/2;m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}});sc.add(m);
   const mx=new T.AnimationMixer(m),c=gl.animations.find(x=>x.name==='dog_idle');if(c)mx.clipAction(c).play();window._mx=mx});
 /* ── 外面兩圈：每一家一座小島 ── */
 /* 內圈 12 格：每 3 格一座遊戲島，其他住人；外圈 18 家。彼此只隔約 1 格，橋很短 */
 const ring=[],outer=[];
-for(let j=0;j<12;j++){const a=j/12*PI*2+PI/4,p=[Math.sin(a)*R1,Math.cos(a)*R1];if(j%3===0)ring.push({p,r:2.7});else{islet(homes.length,...p);ring.push({p,r:homes[homes.length-1].r,home:1})}}
+for(let j=0;j<12;j++){const a=j/12*PI*2+PI/4,p=[Math.sin(a)*R1,Math.cos(a)*R1];if(j%3===0)ring.push({p,r:2.8,y:H});else{islet(homes.length,...p);ring.push({p,r:homes[homes.length-1].r,home:1})}}
 for(let i=0;i<18;i++){const a=(i+.5)/18*PI*2+PI/4,p=[Math.sin(a)*R2,Math.cos(a)*R2];islet(homes.length,...p);outer.push({p,r:homes[homes.length-1].r})}
 const br=kit(.02);
-ring.forEach((o,j)=>{const q=ring[(j+1)%12];bridge(br,...edge(o.p,q.p,o.r,q.r));if(j%3===1)bridge(br,...edge([0,0],o.p,7.3,o.r))});
-outer.forEach((o,i)=>{let best=ring[0],bd=1e9;ring.forEach(q=>{const d=Math.hypot(o.p[0]-q.p[0],o.p[1]-q.p[1]);if(d<bd){bd=d;best=q}});if(i%2===0)bridge(br,...edge(best.p,o.p,best.r,o.r));const q=outer[(i+1)%18];if(i%3!==2)bridge(br,...edge(o.p,q.p,o.r,q.r))});
+ring.forEach((o,j)=>{const q=ring[(j+1)%12];bridge(br,...edge(o.p,q.p,o.r,q.r),o.y||0,q.y||0);if(j%3===1)bridge(br,...edge([0,0],o.p,6.8,o.r))});
+outer.forEach((o,i)=>{let best=ring[0],bd=1e9;ring.forEach(q=>{const d=Math.hypot(o.p[0]-q.p[0],o.p[1]-q.p[1]);if(d<bd){bd=d;best=q}});if(i%2===0)bridge(br,...edge(best.p,o.p,best.r,o.r),best.y||0,0);const q=outer[(i+1)%18];if(i%3!==2)bridge(br,...edge(o.p,q.p,o.r,q.r))});
 sc.add(br.done());
 /* 所有小燈籠 */
 const lampMat=glowMat(0xdb3a30,0xff6a3a);lampMat.emissiveIntensity=.35;
 const LM=new T.InstancedMesh(new T.SphereGeometry(.17,10,8),lampMat,lamps.length),mt=new T.Matrix4();lamps.forEach((p,i)=>{mt.makeScale(1,.85,1).setPosition(p[0],p[1],p[2]);LM.setMatrixAt(i,mt)});sc.add(LM);
+/* 水上蓮花燈：散在小島之間 */
+{const isl=[[0,0,7.6]].concat(homes.map(h=>[h.x,h.z,h.r*1.15]),SPOT.map(([,a])=>[Math.sin(a)*R1,Math.cos(a)*R1,3.2])),pts=[];let n=0;
+  while(pts.length<46&&n++<4000){const a=rnd()*PI*2,d=8+rnd()*16;const x=Math.sin(a)*d,z=Math.cos(a)*d;if(isl.every(([ix,iz,r])=>Math.hypot(ix-x,iz-z)>r+.5))pts.push([x,z])}
+  const lm=glowMat(0xf2a0b4,0xff9ab0);lm.emissiveIntensity=.4;const LT=new T.InstancedMesh(new T.CylinderGeometry(.32,.16,.26,6),lm,pts.length);pts.forEach(([x,z],i)=>{mt.makeTranslation(x,-.78,z);LT.setMatrixAt(i,mt)});sc.add(LT)}
 /* 天燈：從廣場慢慢飛上去 */
 const skyMat=glowMat(0xe8703a,0xff8a3a);skyMat.emissiveIntensity=.55;const SK=22,sky=new T.InstancedMesh(new T.CylinderGeometry(.7,.5,1.1,8),skyMat,SK),sk=[];
 for(let i=0;i<SK;i++)sk.push({x:(rnd()-.5)*10,z:(rnd()-.5)*10,y:rnd()*30,v:.6+rnd()*.6,w:rnd()*6});sc.add(sky);
@@ -112,13 +122,13 @@ cv.addEventListener('wheel',e=>{goal.d=Math.max(8,Math.min(160,goal.d*(1+e.delta
 const ray=new T.Raycaster();
 function tap(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);const h=ray.intersectObjects(hits)[0];if(!h)return;const u=h.object.userData,p=h.object.position;
   if(u.spot){goal={x:p.x,z:p.z,d:28,p:.8};card(`<b>${u.spot}</b>：之後點這裡就直接走進去，不用坐熱氣球。`,'回廣場');return}
-  goal={x:p.x,z:p.z,d:24,p:.8};card(`這是<b>第 ${u.i+1} 家</b>的小島（草稿裡的房子是隨機生的）。<br>${u.wide?'選了<b>往旁邊蓋</b>，院子圍了籬笆':'選了<b>往上蓋</b>，現在 '+u.fl+' 層'}，種了一棵${{gui:'桂花樹',plum:'梅花樹'}[u.tk]}，門口掛燈籠、貼春聯。<br>自己的院子要擺什麼，自己布置。`,'回廣場')}
+  goal={x:p.x,z:p.z,d:24,p:.8};card(`這是<b>第 ${u.i+1} 家</b>的小島（草稿裡的房子是隨機生的）。<br>${u.wide?'選了<b>往旁邊蓋</b>，院子圍了籬笆':'選了<b>往上蓋</b>，現在 '+u.fl+' 層'}，種了一棵${{gui:'桂花樹',plum:'梅花樹',maple:'紅楓樹'}[u.tk]}，門口掛燈籠、貼春聯。<br>自己的院子要擺什麼，自己布置。`,'回廣場')}
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!goal.d||goal.x===0&&goal.z===0)goal.d=fitD()}
 addEventListener('resize',resize);resize();dist=goal.d;home();
 let last=performance.now();
 (function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(auto)yaw+=dt*.05;if(window._mx)_mx.update(dt);
   const k=1-Math.exp(-dt*3);tx+=(goal.x-tx)*k;tz+=(goal.z-tz)*k;dist+=(goal.d-dist)*k;pitch+=(goal.p-pitch)*k;
-  cam.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,tz+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(tx,1,tz);
+  cam.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,tz+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(tx,1,tz);labs.forEach(l=>l.visible=dist>42);
   sk.forEach((o,i)=>{o.y+=o.v*dt;if(o.y>30){o.y=0;o.x=(Math.random()-.5)*8;o.z=(Math.random()-.5)*8}const sp=1+o.y*.1;mt.makeTranslation(o.x*sp+Math.sin(t/1500+o.w)*.6,2+o.y,o.z*sp);sky.setMatrixAt(i,mt)});sky.instanceMatrix.needsUpdate=true;
   R.render(sc,cam)})(last);
 </script>
