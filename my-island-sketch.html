@@ -14,12 +14,22 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #top{position:fixed;left:14px;right:14px;top:max(12px,env(safe-area-inset-top));color:#1d2a44;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.5);display:flex;justify-content:space-between;align-items:flex-start}
 #top h1{margin:0;font:600 24px "Noto Serif TC",serif;letter-spacing:.12em}#top p{margin:2px 0 0;font-size:14px;opacity:.85}#lv{text-align:right;font-weight:700;font-size:16px;line-height:1.5}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#fbf6ec;box-shadow:0 -3px 0 #c4553b,0 -7px 0 #f2c14e}
-#tabs{display:flex;gap:8px;margin-bottom:8px}#tabs button{flex:1;min-height:44px;border-radius:22px;border:2px solid #e4d9c6;background:#fff;font-size:17px;font-weight:700}
-#tabs button.on{background:#c4553b;border-color:#c4553b;color:#fff}
-#msg{font-size:15px;line-height:1.5;min-height:46px;margin:0 2px 8px}#msg b{color:#c4553b}
-#pal{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}#pal button,#acts button{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:14px;border:2px solid #e4d9c6;background:#fff;font-size:16px;font-weight:700}
-#pal button.on{border-color:#c4553b;background:#f8e6df}#acts{display:flex;gap:8px;flex-wrap:wrap}#acts a{color:#c4553b;font-weight:700}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:#fbf6ec;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(29,42,68,.18)}
+#tabs{display:flex;background:#efe6d6;border-radius:16px;padding:4px;margin-bottom:10px}#tabs button{flex:1;min-height:42px;border:0;border-radius:12px;background:none;font-size:16px;font-weight:700;color:#6b5a48;display:flex;align-items:center;justify-content:center;gap:6px}
+#tabs button.on{background:#fff;color:#c4553b;box-shadow:0 2px 6px rgba(60,40,10,.12)}
+#msg{font-size:15px;line-height:1.55;margin:0 4px 10px;color:#3b2a20}#msg b{color:#c4553b}
+#acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}#acts button{min-height:52px;border-radius:14px;border:0;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.08);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}#acts button i{font-style:normal;font-size:20px}
+#acts button.main{background:#c4553b;color:#fff}
+#cats{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}#cats button{flex:0 0 auto;min-height:34px;padding:0 14px;border-radius:17px;border:0;background:none;font-size:14px;font-weight:700;color:#8a7864}#cats button.on{background:#1d2a44;color:#fff}
+#pal{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity}
+.card{flex:0 0 78px;scroll-snap-align:start;border:0;border-radius:16px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 3px 10px rgba(60,40,10,.08);padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:700;color:#3b2a20}
+.card img{width:62px;height:62px;border-radius:12px;background:radial-gradient(circle at 50% 60%,#f6efe0,#efe4cf)}
+.card:active{transform:scale(.95)}
+#hint{font-size:13px;color:#8a7864;margin:4px 4px 0;line-height:1.5}
+#tool{position:fixed;z-index:5;transform:translate(-50%,-100%);display:flex;gap:6px;background:#fff;border-radius:18px;padding:6px;box-shadow:0 6px 18px rgba(29,42,68,.25)}
+#tool:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+#tool button{width:54px;min-height:50px;border:0;border-radius:13px;background:#f6efe2;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}#tool button small{font-size:11px;font-weight:700;color:#6b5a48}
+#tool button.ok{background:#c4553b}#tool button.ok,#tool button.ok small{color:#fff}
 [hidden]{display:none!important}
 #nt{position:fixed;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 54px);min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #e4d9c6;background:#fbf6ec;font-size:15px;font-weight:700;color:#1d2a44}
 body.night{background:linear-gradient(180deg,#141c44 0%,#22306a 50%,#3b4c8c 100%)}body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
@@ -30,11 +40,11 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <canvas id="c"></canvas>
 <button type="button" id="nt">🌙 晚上</button>
 <div id="top"><div><h1>我的小島</h1><p>草稿・整座島都是自己的</p></div><div id="lv"></div></div>
+<div id="tool" hidden><button type="button" id="bRot">↻<small>轉向</small></button><button type="button" id="bDel">🗑<small>收起來</small></button><button type="button" id="bOk" class="ok">✓<small>好了</small></button></div>
 <div id="bar">
-  <div id="tabs"><button type="button" id="tLook" class="on">逛逛</button><button type="button" id="tEdit">布置</button></div>
-  <div id="msg"></div>
-  <div id="pal" hidden></div>
-  <div id="acts"></div>
+  <div id="tabs"><button type="button" id="tLook" class="on"><span aria-hidden="true">🏝️</span>逛逛</button><button type="button" id="tEdit"><span aria-hidden="true">🪴</span>佈置小島</button></div>
+  <div id="lookP"><div id="msg"></div><div id="acts"></div></div>
+  <div id="editP" hidden><div id="cats"></div><div id="pal"></div><div id="hint"></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
@@ -146,38 +156,55 @@ new T.GLTFLoader().load('nian3d/nian.glb?v=20261215a',gl=>{nian=gl.scene;nian.sc
   mix=new T.AnimationMixer(nian);gl.animations.forEach(a=>acts[a.name]=mix.clipAction(a));act('dog_idle')});
 function act(n){const a=acts[n];if(!a||a===cur)return;if(cur)cur.fadeOut(.25);a.reset().fadeIn(.25).play();cur=a}
 /* ── 介面 ── */
-let mode='look',pick=null,sel=null;
-const say=(h,btns=[])=>{$('msg').innerHTML=h;const a=$('acts');a.innerHTML='';btns.forEach(([t,f])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;a.appendChild(b)})};
+let mode='look',sel=null;
+const say=(h,btns=[])=>{if(mode==='edit')return hint(h);$('msg').innerHTML=h;const a=$('acts');a.innerHTML='';btns.forEach(([t,f,ic,main])=>{const b=document.createElement('button');b.type='button';if(main)b.className='main';b.innerHTML=(ic?`<i aria-hidden="true">${ic}</i>`:'')+t;b.onclick=f;a.appendChild(b)})};
+const hint=h=>{$('hint').innerHTML=h};
 const count=()=>placed.size,lvTxt=()=>{$('lv').innerHTML=`第 ${LV+1} 級小島<br>擺設 ${count()} / ${LEVELS[LV].max}`};
-function look(){mode='look';sel=null;pick=null;$('tLook').classList.add('on');$('tEdit').classList.remove('on');$('pal').hidden=true;grid.visible=false;
-  say('點<b>過年小屋</b>走進去、點<b>院子的桂花樹</b>澆水、點<b>年獸</b>跟牠玩。<br>想擺東西換到「布置」。',[['澆水',water1],['島長大一圈',grow]])}
-function edit(){mode='edit';$('tEdit').classList.add('on');$('tLook').classList.remove('on');$('pal').hidden=false;drawGrid();palette();say('先選下面一樣東西，再點地上<b>白色的格子</b>放上去。<br>點已經擺好的東西可以轉方向或收起來。')}
-function palette(){const p=$('pal');p.innerHTML='';Object.entries(ITEMS).forEach(([id,o])=>{const b=document.createElement('button');b.type='button';b.textContent=o.n;if(pick===id)b.className='on';b.onclick=()=>{pick=id;sel=null;palette();say(`選了<b>${o.n}</b>，點白色格子放上去。`)};p.appendChild(b)})}
+const LOOK_BTNS=()=>[['澆水',water1,'💧'],['島長大一圈',grow,'🌱']];
+function look(){mode='look';select(null);$('tLook').classList.add('on');$('tEdit').classList.remove('on');$('lookP').hidden=false;$('editP').hidden=true;grid.visible=false;
+  say('點<b>過年小屋</b>可以走進去、點<b>桂花樹</b>澆水、點<b>年獸</b>跟牠玩。',LOOK_BTNS());resize()}
+function edit(){mode='edit';$('tEdit').classList.add('on');$('tLook').classList.remove('on');$('lookP').hidden=true;$('editP').hidden=false;drawGrid();palette();hint('點一樣東西，它會出現在島上。<b>用手指拖著它</b>就能換位置。');resize()}
+/* 分類＋小圖卡（小圖是把 3D 東西拍成照片） */
+const CATS=[['植物',['gui','plum','maple','daff']],['燈飾',['lamp','stone']],['過年',['gold','fire']],['休閒',['bench']]];let cat=0;
+const thumbs={};let tR=null;
+function thumbOf(id){if(thumbs[id])return thumbs[id];if(!tR){tR=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tR.setSize(124,124)}
+  const s2=new T.Scene(),o=ITEMS[id].make();o.rotation.y=-.5;s2.add(o,new T.HemisphereLight(0xffffff,0x9db27f,.7));const d=new T.DirectionalLight(0xfff0d4,.7);d.position.set(3,6,5);s2.add(d);o.updateMatrixWorld(true);
+  const bb=new T.Box3().setFromObject(o),c=bb.getCenter(new T.Vector3()),r=bb.getSize(new T.Vector3()).length()*.48,q=new T.OrthographicCamera(-r,r,r,-r,.1,60);q.position.copy(c).add(new T.Vector3(5,6,12));q.lookAt(c);
+  tR.render(s2,q);return thumbs[id]=tR.domElement.toDataURL()}
+function palette(){const cs=$('cats');cs.innerHTML='';CATS.forEach(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;if(i===cat)b.className='on';b.onclick=()=>{cat=i;palette()};cs.appendChild(b)});
+  const p=$('pal');p.innerHTML='';CATS[cat][1].forEach(id=>{const b=document.createElement('button');b.type='button';b.className='card';b.innerHTML=`<img alt="" src="${thumbOf(id)}"><span>${ITEMS[id].n}</span>`;b.onclick=()=>addItem(id);p.appendChild(b)})}
 $('tLook').onclick=look;$('tEdit').onclick=edit;
-function water1(){if(stage>=3){say('桂花樹已經是<b>大樹</b>了！正式版每天來澆水、或來上一堂課，樹就會長大一點。',[['澆水',water1],['島長大一圈',grow]]);return}stage++;say(`澆水了！桂花樹變成<b>${STG[stage]}</b>。${stage<3?'再澆一次會再長大。':''}<br>（正式版：每天澆一次，來上課會長得特別快。）`,[['澆水',water1],['島長大一圈',grow]])}
-function grow(){if(LV>=2){say('已經是<b>最大的小島</b>了（草稿最多 3 級）。',[['澆水',water1]]);return}LV++;sc.remove(land);land=landMesh(LEVELS[LV].r);sc.add(land);if(night)applyNight();drawGrid();lvTxt();goalD=fitD();say(`小島長大一圈了！可以擺 <b>${LEVELS[LV].max}</b> 樣東西。<br>（正式版：上課、玩遊戲累積到一定程度，島就會長大。）`,[['澆水',water1],['島長大一圈',grow]])}
+/* 放東西：點小圖卡 → 直接出現在島上（選好的狀態）→ 拖著移動 → 按「好了」 */
+const freeCell=(i,j,self)=>inIsle(i,j)&&!fixed.has(key(i,j))&&(!placed.has(key(i,j))||placed.get(key(i,j))===self);
+function addItem(id){if(count()>=LEVELS[LV].max)return hint(`小島最多擺 <b>${LEVELS[LV].max}</b> 樣。到「逛逛」讓島長大一圈，就能擺更多。`);
+  const n=Math.ceil(LEVELS[LV].r);let best=null,bd=1e9;for(let i=-n;i<n;i++)for(let j=-n;j<n;j++){if(!freeCell(i,j))continue;const[x,z]=cen(i,j),d=Math.hypot(x-.5,z-1.5);if(d<bd){bd=d;best=[i,j]}}
+  if(!best)return hint('島上沒有空位了，先收起一些東西吧。');const o=place(id,best[0],best[1],0);if(night)applyNight();lvTxt();drawGrid();select(o);hint(`<b>${ITEMS[id].n}</b>放上去了！用手指拖著它換位置，或按上面的按鈕。`)}
+function moveTo(o,i,j){if(!freeCell(i,j,o)||(i===o.userData.i&&j===o.userData.j))return;placed.delete(key(o.userData.i,o.userData.j));o.userData.i=i;o.userData.j=j;placed.set(key(i,j),o);const[x,z]=cen(i,j);o.position.x=x;o.position.z=z;if(night)applyNight();drawGrid()}
+function select(o){if(sel&&sel!==o)sel.position.y=.2;sel=o;$('tool').hidden=!o}
+$('bRot').onclick=()=>{if(sel)sel.rotation.y+=PI/2};
+$('bDel').onclick=()=>{if(!sel)return;const n=ITEMS[sel.userData.id].n;sc.remove(sel);placed.delete(key(sel.userData.i,sel.userData.j));select(null);if(night)applyNight();drawGrid();lvTxt();hint(`<b>${n}</b>收起來了。`)};
+$('bOk').onclick=()=>{select(null);hint('擺好了！再點下面的東西可以繼續放。')};
+function water1(){if(stage>=3){say('桂花樹已經是<b>大樹</b>了！正式版每天來澆水、或來上一堂課，樹就會長大一點。',LOOK_BTNS());return}stage++;say(`澆水了！桂花樹變成<b>${STG[stage]}</b>。${stage<3?'再澆一次會再長大。':''}<br>（正式版：每天澆一次，來上課會長得特別快。）`,LOOK_BTNS())}
+function grow(){if(LV>=2){say('已經是<b>最大的小島</b>了（草稿最多 3 級）。',[['澆水',water1,'💧']]);return}LV++;sc.remove(land);land=landMesh(LEVELS[LV].r);sc.add(land);if(night)applyNight();drawGrid();lvTxt();goalD=fitD();say(`小島長大一圈了！可以擺 <b>${LEVELS[LV].max}</b> 樣東西。<br>（正式版：上課、玩遊戲累積到一定程度，島就會長大。）`,LOOK_BTNS())}
 /* 點畫面 */
 const ray=new T.Raycaster(),floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshBasicMaterial({visible:false}));floor.rotation.x=-PI/2;floor.position.y=.2;sc.add(floor);
 const isIn=(o,root)=>{for(;o;o=o.parent)if(o===root)return true;return false};
 function tap(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);
   const objs=[...placed.values()],hit=ray.intersectObjects(objs.concat([CH,yard].concat(nian?[nian]:[])),true)[0];
   if(mode==='look'&&hit){const o=hit.object;
-    if(isIn(o,CH))return say('這是<b>過年小屋</b>，走進去就是「我家過年」那間房間。',[['走進去看看',()=>location.href='newyear-room.html'],['回到逛逛',look]]);
+    if(isIn(o,CH))return say('這是<b>過年小屋</b>。走進去就是「我家過年」，屋子裡面也可以佈置。',[['走進去',()=>location.href='newyear-room.html','🚪',1],['回到逛逛',look,'🏝️']]);
     if(isIn(o,yard))return water1();
-    if(nian&&isIn(o,nian))return say('年獸跑來你家玩了！點牠就能玩<b>敲木塊</b>。',[['去敲木塊',()=>location.href='nian-demo.html'],['回到逛逛',look]])}
+    if(nian&&isIn(o,nian))return say('年獸跑來你家玩了！要跟牠玩<b>敲木塊</b>嗎？',[['去敲木塊',()=>location.href='nian-demo.html','🔨',1],['回到逛逛',look,'🏝️']])}
   if(mode!=='edit')return;
-  const own=hit&&objs.find(x=>isIn(hit.object,x));if(own){sel=own;pick=null;palette();return say(`選了<b>${ITEMS[own.userData.id].n}</b>。`,[['轉方向',()=>{own.rotation.y+=PI/2}],['收起來',()=>{sc.remove(own);placed.delete(key(own.userData.i,own.userData.j));if(night)applyNight();drawGrid();lvTxt();say('收起來了。')}]])}
-  const f=ray.intersectObject(floor)[0];if(!f||!pick)return;const i=Math.floor(f.point.x),j=Math.floor(f.point.z),k2=key(i,j);
-  if(!inIsle(i,j)||fixed.has(k2)||placed.has(k2))return say('這一格不能放（太靠邊，或已經有東西、是小路）。');
-  if(count()>=LEVELS[LV].max)return say(`小島最多擺 <b>${LEVELS[LV].max}</b> 樣，讓島長大就能擺更多。`);
-  place(pick,i,j,Math.floor(rnd()*4)*PI/2);if(night)applyNight();drawGrid();lvTxt();say(`放好<b>${ITEMS[pick].n}</b>了！可以繼續點格子放。`)}
+  const own=hit&&objs.find(x=>isIn(hit.object,x));if(own){select(own);return hint(`選了<b>${ITEMS[own.userData.id].n}</b>，拖著它換位置，或按上面的按鈕。`)}
+  const f=ray.intersectObject(floor)[0];if(!f||!sel)return select(null);moveTo(sel,Math.floor(f.point.x),Math.floor(f.point.z))}
 /* 鏡頭：拖曳轉方向，兩指或滾輪縮放 */
 let yaw=.5,pitch=.82,dist=30,goalD=30,auto=true,drag=null,moved=0;const pts=new Map();let pinch=0;
 function fitD(){const a=innerWidth/(innerHeight-barH());return Math.min(90,(LEVELS[LV].r*2+3)/(2*Math.tan(20*PI/180)*Math.min(a,1.3)))}
 const barH=()=>$('bar').offsetHeight;
-cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};moved=0;auto=false;if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+let carry=false;cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};moved=0;auto=false;carry=false;if(mode==='edit'&&sel){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);carry=ray.intersectObject(sel,true).length>0}if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)goalD=Math.max(8,Math.min(90,goalD*pinch/d));pinch=d;moved=99;return}
-  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);yaw-=dx*.007;pitch=Math.max(.35,Math.min(1.25,pitch+dy*.004));drag={x:e.clientX,y:e.clientY}});
+  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(carry&&sel){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);const f=ray.intersectObject(floor)[0];if(f)moveTo(sel,Math.floor(f.point.x),Math.floor(f.point.z));moved=99;drag={x:e.clientX,y:e.clientY};return}yaw-=dx*.007;pitch=Math.max(.35,Math.min(1.25,pitch+dy*.004));drag={x:e.clientX,y:e.clientY}});
 addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(drag&&moved<8&&!pts.size)tap(e);if(!pts.size){drag=null;pinch=0}});
 cv.addEventListener('wheel',e=>{goalD=Math.max(8,Math.min(90,goalD*(1+e.deltaY*.001)))},{passive:true});
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);const pr=R.getPixelRatio();rt.setSize(w*pr,h*pr);cam.aspect=w/h;cam.setViewOffset(w,h,0,barH()/2-30,w,h);cam.updateProjectionMatrix();goalD=fitD()}
@@ -230,7 +257,7 @@ let last=performance.now();
   const ys=SC[stage];yard.scale.x+=(ys-yard.scale.x)*dt*3;yard.scale.y=yard.scale.z=yard.scale.x;
   if(nian&&mix){mix.update(dt);if(walk){const dx=walk[0]-nian.position.x,dz=walk[1]-nian.position.z,d=Math.hypot(dx,dz);if(d<.1){walk=null;wait=2+Math.random()*3;act('dog_idle')}else{const sp=Math.min(d,dt*1.1);nian.position.x+=dx/d*sp;nian.position.z+=dz/d*sp;nian.rotation.y=Math.atan2(-dz,dx)}}
     else if((wait-=dt)<0){const r=LEVELS[LV].r-1.6;for(let n=0;n<20;n++){const a=Math.random()*PI*2,q=Math.random()*r,x=Math.cos(a)*q,z=Math.sin(a)*q;if(!fixed.has(key(Math.floor(x),Math.floor(z)))&&!placed.has(key(Math.floor(x),Math.floor(z)))&&z>-1){walk=[x,z];act('dog_walk');break}}wait=1}}
-  cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,.6,0);sc.fog.near=dist+10;sc.fog.far=dist+55;R.setRenderTarget(rt);R.render(sc,cam);R.setRenderTarget(null);R.render(ps,pc)})(last);
+  cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,.6,0);if(sel){sel.position.y=.32+Math.sin(t/220)*.06;const v=sel.position.clone();v.y+=2.1;v.project(cam);const tl=$('tool').style;tl.left=Math.max(100,Math.min(innerWidth-100,(v.x+1)/2*innerWidth))+'px';tl.top=Math.max(130,(1-v.y)/2*innerHeight)+'px'}sc.fog.near=dist+10;sc.fog.far=dist+55;R.setRenderTarget(rt);R.render(sc,cam);R.setRenderTarget(null);R.render(ps,pc)})(last);
 </script>
 </body>
 </html>
