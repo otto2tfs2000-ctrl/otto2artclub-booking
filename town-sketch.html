@@ -5,131 +5,179 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>過年群島小鎮・草稿</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&family=LXGW+WenKai+TC:wght@700&display=swap">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;font-family:"Noto Sans TC","PingFang TC",sans-serif;overscroll-behavior:none}
-body{background:linear-gradient(#1d2552,#3b3f78 45%,#8a5a78 75%,#d58a66)}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Noto Sans TC","PingFang TC",sans-serif;overscroll-behavior:none;color:#3b2a20}
+body{background:linear-gradient(180deg,#5b9fcb 0%,#80b9dc 42%,#b3d5e7 78%,#d3e6ec 100%)}
+body.night{background:linear-gradient(180deg,#141c44 0%,#22306a 50%,#3b4c8c 100%)}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#top{position:fixed;left:14px;right:14px;top:max(12px,env(safe-area-inset-top));color:#ffe3a6;pointer-events:none}
-#top h1{margin:0;font:700 26px "LXGW WenKai TC","Kaiti TC",serif}#top p{margin:2px 0 0;font-size:14px;opacity:.85}
-#card{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#fff8ea;border-radius:18px;padding:14px 16px;box-shadow:0 -3px 0 #b5292b inset,0 6px 20px rgba(0,0,0,.3);color:#3b2018;font-size:16px;line-height:1.55}
-#card b{color:#b5292b}#card button{margin-top:10px;width:100%;min-height:50px;border:0;border-radius:25px;background:#b5292b;color:#fff;font:700 18px inherit;font-family:inherit}
-#card[hidden]{display:none}
+#top{position:fixed;left:14px;right:120px;top:max(12px,env(safe-area-inset-top));color:#1d2a44;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+#top h1{margin:0;font:600 24px "Noto Serif TC",serif;letter-spacing:.12em}#top p{margin:2px 0 0;font-size:14px;opacity:.85}
+#nt{position:fixed;right:14px;top:max(12px,env(safe-area-inset-top));min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #e4d9c6;background:#fbf6ec;font-weight:700;font-size:15px;font-family:inherit;color:#1d2a44}
+#card{position:fixed;left:0;right:0;bottom:0;background:#fbf6ec;border-radius:22px 22px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(29,42,68,.18);font-size:15px;line-height:1.6}
+#card b{color:#c4553b}#card h2{margin:0 0 4px;font:600 19px "Noto Serif TC",serif;color:#1d2a44}
+#card .row{display:flex;gap:8px;margin-top:12px}#card button{flex:1;min-height:50px;border:0;border-radius:14px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.08);font-weight:700;font-size:16px;font-family:inherit;color:#3b2a20}
+#card .main{background:#c4553b;color:#fff}
+button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="top"><h1>過年群島小鎮</h1><p>草稿・遠看是一座小鎮，每一家其實是自己的小島</p></div>
+<div id="top"><h1>過年群島小鎮</h1><p>草稿・中間是廣場，每一家都是自己的小島</p></div>
+<button type="button" id="nt">🌙 晚上</button>
 <div id="card"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
 <script>
-/* 草稿頁：只給大熊看樣子，不登入、不碰伺服器、不動作品小屋。房子都是隨機生的，不是真的會員。 */
+/* 草稿頁：只給大熊看樣子，不登入、不碰伺服器、不動作品小屋。家長的房子都是隨機生的，不是真的會員。
+   顏色跟「我的小島」、作品小屋同一套；廣場旁五座島點了直接過去（不坐火車、不坐熱氣球）。 */
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,C,cyl,sph,rbox,cvs,KAI,glowMat}=L,$=id=>document.getElementById(id);
 const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
-const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.5,600);sc.fog=new T.Fog(0x4a4a80,80,260);
-sc.add(new T.HemisphereLight(0xc8d4ff,0x6a4a5a,.8));const sun=new T.DirectionalLight(0xffd2a0,.75);sun.position.set(-30,50,40);sc.add(sun);
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.5,600);sc.fog=new T.Fog(0xa9d3e4,90,190);
+const hemi=new T.HemisphereLight(0xffffff,0x9db27f,.62),sun=new T.DirectionalLight(0xfff0d4,.62);sun.position.set(-30,50,40);sc.add(hemi,sun);
+L.G.ink.color.setHex(0x6b5444);
 let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
 const W=(cx,cz,ry,lx,ly,lz)=>[cx+lx*Math.cos(ry)+lz*Math.sin(ry),ly,cz-lx*Math.sin(ry)+lz*Math.cos(ry)];
-const lamps=[],hits=[];
-/* 水面 */
-const water=new T.Mesh(new T.CircleGeometry(200,64),new T.MeshToonMaterial({color:0x5b93cf}));water.rotation.x=-PI/2;water.position.y=-.9;sc.add(water);
-/* 島的底：土＋草 */
-/* 島的形狀：不規則的圓，邊緣一圈石頭。h＝島面墊高多少 */
+const lamps=[],hits=[],labs=[],wins=[];
+const water=new T.Mesh(new T.CircleGeometry(220,64),new T.MeshToonMaterial({color:0x8fd0dc}));water.rotation.x=-PI/2;water.position.y=-.9;sc.add(water);
+const winM=new T.MeshToonMaterial({color:0xffd27a,emissive:0xffa648,emissiveIntensity:0});
+/* 世界座標的燈籠／窗戶（local 的要先用 W 換算） */
+const lampW=p=>lamps.push(p),winW=(p,ry)=>wins.push([p,ry]);
+/* 島：不規則的圓＋米色石頭岸邊 */
 function blob(r,sd){const sh=new T.Shape(),n=44;for(let i=0;i<=n;i++){const a=i/n*PI*2,q=r*(1+.06*Math.sin(3*a+sd)+.04*Math.sin(5*a+sd*2.3)+.02*Math.sin(9*a+sd*.7)),x=Math.cos(a)*q,y=Math.sin(a)*q;i?sh.lineTo(x,y):sh.moveTo(x,y)}return sh}
-function land(k,r,grass=0x86b35c,h=0,sd=r*7.3){k.a(new T.ExtrudeGeometry(blob(r*.96,sd),{depth:1.3+h,bevelEnabled:false,curveSegments:2}),0x8593a6,0,-1.36,0,{r:[-PI/2,0,0],b:0x4b5568});
-  k.a(new T.ExtrudeGeometry(blob(r*.93,sd),{depth:.2,bevelEnabled:true,bevelSize:.12,bevelThickness:.08,bevelSegments:2,curveSegments:2}),grass,0,h-.14,0,{r:[-PI/2,0,0]});
-  const n=Math.round(r*4);for(let i=0;i<n;i++){const a=i/n*PI*2+rnd()*.3,q=r*(1+.06*Math.sin(3*a+sd)+.04*Math.sin(5*a+sd*2.3)+.02*Math.sin(9*a+sd*.7))*.98;k.a(sph(.22+rnd()*.18,9,6),i%3?0x9aa6b8:0x7f8da2,Math.cos(a)*q,h-.05,-Math.sin(a)*q,{s:[1.3,.55,1.1],line:.012})}}
-function tree(k,x,z,kind){k.a(cyl(.1,.15,.9,7),C.wood,x,.6,z);const c=kind==='plum'?0xf0a0b4:kind==='maple'?0xc8452f:0x4f8b4a,c2=kind==='maple'?0xe57a3a:c;[[0,1.3,0,.55],[.3,1.1,.15,.4],[-.3,1.12,-.1,.42],[.05,1.6,.05,.35]].forEach(([a,b,d,r],j)=>k.a(sph(r,10,8),j%2?c2:c,x+a,b,z+d,{line:.012}));
-  if(kind==='gui')for(let i=0;i<9;i++){const a=i*2.4;k.a(sph(.06,6,5),0xf3c04a,x+Math.cos(a)*.5,1.1+(i%3)*.22,z+Math.sin(a)*.5,{line:0})}}
-/* 一間房子：往上蓋（tall）或往旁邊蓋（wide），門朝外 */
-const WALL=[0xf6e8cc,0xe9c9a0,0xf3d7d2,0xd7e4d9,0xe8dcc0],ROOF=[0xc8322b,0x2f7a68,0x35608c,0x9d1f22];
-function house(k,cx,cz,ry,fl,wide,ci){const w=WALL[ci%5],rf=ROOF[ci%4];k.at(cx,0,cz,ry,1,k=>{
-  const one=(x,z,n,bw)=>{for(let f=0;f<n;f++){const y=.16+f*.72;k.a(rbox(bw,.72,1.15,.06),f%2?w:w,x,y+.36,z);
-      [-.3,.3].forEach(v=>k.a(rbox(.24,.28,.04,.02),0xffd27a,x+v*bw/1.3,y+.44,z+.58,{line:0}))}
-    const top=.16+n*.72;k.a(new T.ConeGeometry(bw*.82,.62,4),rf,x,top+.3,z,{r:[0,PI/4,0]});k.a(rbox(bw+.25,.08,1.4,.03),rf,x,top+.02,z)};
-  if(wide){one(-.55,0,1,1.25);one(.75,-.15,1,1);for(let i=0;i<9;i++)k.a(rbox(.08,.32,.08,.02),C.wood,-1.5+i*.37,.3,1.5)}else one(0,0,fl,1.2);
-  k.a(rbox(.32,.48,.05,.02),C.deep,wide?-.55:0,.42,.6).a(rbox(.1,.5,.03,.01),C.red,(wide?-.55:0)-.3,.46,.6,{line:0}).a(rbox(.1,.5,.03,.01),C.red,(wide?-.55:0)+.3,.46,.6,{line:0})})}
-/* 小燈籠：全部用同一個網格一次畫 */
-const lamp=(p)=>lamps.push(p);
-/* 每一家的小島 */
+function land(k,r,h=0,sd=r*7.3){k.a(new T.ExtrudeGeometry(blob(r*.96,sd),{depth:1.3+h,bevelEnabled:false,curveSegments:2}),0xc9b48e,0,-1.36,0,{r:[-PI/2,0,0],b:0x9b8a6c});
+  k.a(new T.ExtrudeGeometry(blob(r*.93,sd),{depth:.2,bevelEnabled:true,bevelSize:.12,bevelThickness:.08,bevelSegments:2,curveSegments:2}),0x7d9444,0,h-.14,0,{r:[-PI/2,0,0]});
+  for(let i=0;i<Math.round(r*.9);i++){const a=rnd()*PI*2,q=rnd()*(r-1.2);k.a(cyl(.5+rnd()*.5,.5+rnd()*.5,.02,12),i%2?0x6c843a:0x86a04c,Math.cos(a)*q,h+.19,Math.sin(a)*q,{line:0})}
+  const n=Math.round(r*4);for(let i=0;i<n;i++){const a=i/n*PI*2+rnd()*.3,q=r*(1+.06*Math.sin(3*a+sd)+.04*Math.sin(5*a+sd*2.3)+.02*Math.sin(9*a+sd*.7))*.98;k.a(sph(.22+rnd()*.18,9,6),[0xd9cbab,0xc9b994,0xd2c3a3][i%3],Math.cos(a)*q,h-.05,-Math.sin(a)*q,{s:[1.3,.55,1.1],line:.012})}}
+function tree(k,x,z,kind){k.a(cyl(.1,.15,.9,7),0x7a4a2c,x,.6,z);const P={gui:[0x6c843a,0x7d9444],maple:[0xc4553b,0xcf7448],plum:[0xe9b7bf,0xf6e6e6]}[kind];
+  [[0,1.3,0,.55],[.3,1.1,.15,.4],[-.3,1.12,-.1,.42],[.05,1.6,.05,.35]].forEach(([a,b,d,r],j)=>k.a(sph(r,10,8),P[j%2],x+a,b,z+d,{line:.012}));
+  if(kind==='gui')for(let i=0;i<9;i++){const a=i*2.4;k.a(sph(.06,6,5),0xf2c14e,x+Math.cos(a)*.5,1.1+(i%3)*.22,z+Math.sin(a)*.5,{line:0})}}
+/* 小人：店長、遊戲室的老師（在 k.at 的本地座標裡畫） */
+function person(k,x,z,shirt,hair){k.a(cyl(.2,.26,.62,10),shirt,x,.5,z).a(rbox(.34,.3,.05,.03),0xfbf6ec,x,.54,z+.2,{line:0}).a(sph(.22,12,10),0xf6d6bc,x,1.02,z).a(sph(.23,12,8),hair,x,1.1,z-.03,{s:[1,.75,1]}).a(sph(.025,6,4),0x3a2a20,x-.08,1.02,z+.2,{line:0}).a(sph(.025,6,4),0x3a2a20,x+.08,1.02,z+.2,{line:0}).a(cyl(.05,.05,.36,6),shirt,x+.28,.78,z+.06,{r:[0,0,-2.2]}).a(sph(.06,6,5),0xf6d6bc,x+.44,.96,z+.08)}
+/* 扭蛋機：紅底座＋扭蛋（透明圓頂另外加） */
+const domes=[];
+function gacha(k,x,z,s2,cx,cz,ry){k.at(x,0,z,0,s2,k=>{k.a(rbox(1,1.1,1,.08),0xc4553b,0,.75,0,{b:0x8e3826}).a(rbox(1.08,.1,1.08,.03),0xf2c14e,0,1.32,0).a(cyl(.16,.16,.08,16),0xf2c14e,0,.9,.52,{r:[PI/2,0,0]}).a(rbox(.22,.06,.08,.02),0xfbf6ec,0,.9,.58).a(rbox(.32,.2,.06,.03),0x3a2a20,0,.5,.5);
+  for(let i=0;i<22;i++){const a=i*2.4,h=1.45+(i%5)*.1,r2=.12+(i%3)*.12;k.a(sph(.1,8,6),[0xc4553b,0xf2c14e,0x6aaab4,0xd8afb5,0x7d9444][i%5],Math.cos(a)*r2,h,Math.sin(a)*r2,{line:0})}
+  k.a(cyl(.18,.24,.14,12),0xc4553b,0,2.18,0).a(sph(.1,8,6),0xf2c14e,0,2.3,0)});domes.push([W(cx,cz,ry,x,1.75*s2,z),s2])}
+/* 一般住家：作品屋＋獨立的過年小屋＋樹＋小路，有的有小攤子 */
+const WALLS=[0xd9907e,0xe2bc6e,0x8fb2c8,0x9cc29a,0xc79bb6,0xeadcbc,0x7fa7a1,0xd6a37c,0xa7a6cf,0xe6a9a0];
+function workH(k,x,z,fl,wall,cx,cz,ry){for(let f=0;f<fl;f++){const y=.16+f*.72;k.a(rbox(1.2,.72,1.15,.06),wall,x,y+.36,z).a(rbox(1.28,.05,1.22,.02),0xf3eee4,x,y+.72,z);[-.3,.3].forEach(v=>winW(W(cx,cz,ry,x+v,y+.44,z+.585),ry))}
+  const top=.16+fl*.72;k.a(new T.ConeGeometry(.98,.62,4),0xcf7448,x,top+.3,z,{r:[0,PI/4,0],b:0xb8613b}).a(rbox(1.45,.08,1.4,.03),0xcf7448,x,top+.02,z)}
+function cnyH(k,x,z,cx,cz,ry){k.a(rbox(1.4,.7,1,.05),0xf3eee4,x,.52,z).a(new T.ConeGeometry(1.1,.55,4),0xcf7448,x,1.15,z,{r:[0,PI/4,0],b:0xb8613b});[-.42,.42].forEach(v=>k.a(cyl(.05,.05,.7,6),0xc4553b,x+v,.52,z+.52));
+  k.a(rbox(.34,.5,.04,.02),0xc8362a,x,.42,z+.51).a(rbox(.08,.4,.02,.01),0xc8362a,x-.25,.5,z+.52,{line:0}).a(rbox(.08,.4,.02,.01),0xc8362a,x+.25,.5,z+.52,{line:0});[-.42,.42].forEach(v=>lampW(W(cx,cz,ry,x+v,.95,z+.62)))}
+function stall(k,x,z,awn){k.a(rbox(.9,.06,.5,.02),0xb07a4c,x,.6,z).a(rbox(.92,.24,.03,.01),awn,x,.48,z+.26,{line:0});[[-.42,-.22],[.42,-.22],[-.42,.22],[.42,.22]].forEach(([u,v])=>k.a(rbox(.05,1.2,.05,.02),0x7a4a2c,x+u,.75,z+v));for(let i=0;i<5;i++)k.a(rbox(.18,.04,.7,.01),i%2?0xfbf6ec:awn,x-.36+i*.18,1.38,z+.04,{r:[.25,0,0]})}
 const homes=[];
-function islet(i,cx,cz){const r=2.1+rnd()*.35,ry=Math.atan2(cx,cz),k=kit(.02),wide=rnd()<.35,fl=wide?1:1+Math.floor(rnd()*5),tk=['gui','maple','plum','maple'][i%4];k.at(cx,0,cz,0,1,k=>land(k,r,0x86b35c,0,i*1.7));
-  house(k,cx,cz,ry,fl,wide,i);const t=W(cx,cz,ry,wide?1.3:-1.25,0,wide?-1:.6);tree(k,t[0],t[2],tk);
-  const pots=1+Math.floor(rnd()*3);for(let j=0;j<pots;j++){const p=W(cx,cz,ry,1.1-j*.4,0,1.35);k.a(cyl(.13,.1,.22,10),0xb9583c,p[0],.27,p[2]).a(sph(.13,8,6),j%2?C.pink:0xf3c04a,p[0],.45,p[2])}
-  [[-.45,1.05],[.45,1.05]].forEach(([x,y])=>lamp(W(cx,cz,ry,(wide?-.55:0)+x,y+(wide?0:0),.75)));
-  for(let j=0;j<3;j++){const a=ry+PI/2+(j-1)*.9,p=[cx+Math.sin(a)*(r-.25),2.1+rnd()*.2,cz+Math.cos(a)*(r-.25)];k.a(cyl(.025,.025,2,5),C.dark,p[0],1,p[2],{line:0});lamp([p[0],2,p[2]])}
-  if(!wide){const t2=W(cx,cz,ry,1.25,0,-.9);tree(k,t2[0],t2[2],tk==='maple'?'gui':'maple')}
-  const g=k.done();sc.add(g);const hit=new T.Mesh(new T.CylinderGeometry(r,r,3,12),new T.MeshBasicMaterial({visible:false}));hit.position.set(cx,1,cz);hit.userData={i,fl,wide,tk};sc.add(hit);hits.push(hit);homes.push({x:cx,z:cz,r})}
-/* 小橋：兩點之間鋪木板、兩邊欄杆 */
-function bridge(k,ax,az,bx,bz,ya=0,yb=0){const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz),ry=Math.atan2(-dz,dx),dy=yb-ya,tl=Math.atan2(dy,l),L2=Math.hypot(l,dy);k.at((ax+bx)/2,(ya+yb)/2,(az+bz)/2,ry,1,k=>{k.a(rbox(L2,.12,.8,.03),0xb07a4c,0,.1,0,{r:[0,0,tl]});[-.38,.38].forEach(z=>k.a(rbox(L2,.06,.06,.02),C.red,0,.42,z,{r:[0,0,tl],line:0}))});
-  const n=Math.max(1,Math.floor(l/3));for(let i=0;i<=n;i++){const t=i/n;lamp([ax+dx*t,ya+dy*t+.62,az+dz*t])}}
+function islet(i,cx,cz){const r=2.2+rnd()*.35,ry=Math.atan2(cx,cz),k=kit(.02),wide=rnd()<.3,fl=1+Math.floor(rnd()*4),tk=['gui','maple','plum','maple'][i%4],wall=WALLS[i%10];
+  k.at(cx,0,cz,0,1,k=>land(k,r,0,i*1.7));
+  k.at(cx,0,cz,ry,1,k=>{workH(k,-.75,-.35,wide?1:fl,wall,cx,cz,ry);if(wide)workH(k,.35,-.75,1,WALLS[(i+3)%10],cx,cz,ry);cnyH(k,.85,.15,cx,cz,ry);tree(k,-1.15,.95,tk);if(i%3===0)stall(k,.3,1.25,[0xc4553b,0xf2c14e,0x587538][(i/3|0)%3]);
+    for(let j=0;j<4;j++)k.a(rbox(.34,.05,.3,.02),0xe2d3b0,0,.2,r-.4-j*.42,{line:0})});
+  for(let j=0;j<3;j++){const a=ry+PI/2+(j-1)*.9,p=[cx+Math.sin(a)*(r-.3),cz+Math.cos(a)*(r-.3)];k.a(cyl(.025,.03,1.7,5),0x7a4a2c,p[0],.95,p[1],{line:0});lampW([p[0],1.85,p[1]])}
+  sc.add(k.done());const hit=new T.Mesh(new T.CylinderGeometry(r,r,3,12),new T.MeshBasicMaterial({visible:false}));hit.position.set(cx,1,cz);hit.userData={i,fl:wide?1:fl,wide,tk};sc.add(hit);hits.push(hit);homes.push({x:cx,z:cz,r})}
+/* 小橋 */
+function bridge(k,ax,az,bx,bz,ya=0,yb=0){const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz),ry=Math.atan2(-dz,dx),dy=yb-ya,tl=Math.atan2(dy,l),L2=Math.hypot(l,dy);k.at((ax+bx)/2,(ya+yb)/2,(az+bz)/2,ry,1,k=>{k.a(rbox(L2,.12,.8,.03),0xb07a4c,0,.1,0,{r:[0,0,tl]});[-.38,.38].forEach(z=>k.a(rbox(L2,.06,.06,.02),0xc4553b,0,.42,z,{r:[0,0,tl],line:0}))});
+  const n=Math.max(1,Math.floor(l/3));for(let i=0;i<=n;i++){const t=i/n;lampW([ax+dx*t,ya+dy*t+.62,az+dz*t])}}
 const edge=(a,b,ra,rb)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),g=l-ra-rb;if(g<1.2){ra-=(1.2-g)/2;rb-=(1.2-g)/2}return[a[0]+dx/l*ra,a[1]+dz/l*ra,b[0]-dx/l*rb,b[1]-dz/l*rb]};
-/* 招牌字 */
-function label(t,x,y,z,w=7){const m=new T.Sprite(new T.SpriteMaterial({map:cvs(512,128,(q,W,H)=>{q.fillStyle='rgba(181,41,43,.92)';q.beginPath();q.roundRect?q.roundRect(8,8,W-16,H-16,40):q.rect(8,8,W-16,H-16);q.fill();q.strokeStyle='#f0c25c';q.lineWidth=6;q.stroke();q.fillStyle='#fff3d6';q.font=`700 64px ${KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText(t,W/2,H/2+4)}),depthTest:false}));m.scale.set(w,w/4,1);m.position.set(x,y,z);m.renderOrder=9;sc.add(m);labs.push(m);return m}const labs=[];
-/* ── 中間：廣場島 ── */
-const hub=kit(.02);land(hub,6.8,0x86b35c,0,2);hub.a(cyl(3.4,3.4,.08,40),0xd9c6a0,0,.2,0).a(cyl(1.2,1.4,.3,24),0xb9583c,0,.3,0);
-tree(hub,0,0,'gui');hub.at(0,0,0,0,2.4,k=>tree(k,0,0,'gui'));
-for(let i=0;i<6;i++){const a=i*PI/3+.5,x=Math.sin(a)*5.3,z=Math.cos(a)*5.3;hub.at(x,0,z,a,1,k=>{k.a(rbox(1.6,.6,.7,.05),C.wood,0,.5,0);[[-.7,-.3],[.7,-.3],[-.7,.3],[.7,.3]].forEach(([u,v])=>k.a(cyl(.04,.04,1.3,5),C.dark,u,.85,v,{line:0}));
-  for(let j=0;j<4;j++)k.a(rbox(.45,.08,1,.02),j%2?0xfff3e0:C.red,-.6+j*.4,1.55,0,{r:[.25,0,0]});k.a(sph(.14,8,6),[0xf3c04a,C.orange,C.pink][i%3],-.3,.9,0).a(sph(.14,8,6),[0xf3c04a,C.orange,C.pink][(i+1)%3],.3,.9,0)});
-  for(let j=0;j<5;j++){const b=a+PI/3*j/5;lamp([Math.sin(b)*4.4,2.2+Math.sin(j/4*PI)*.3,Math.cos(b)*4.4])}}
-[[3.5,-4.3],[-4.6,-2.6],[5.6,1.4]].forEach(([x,z])=>tree(hub,x,z,'maple'));for(let i=0;i<7;i++){const a=i*.9;lamp([Math.cos(a)*1.6*2.4/2.4*1.25,2.7+(i%3)*.45,Math.sin(a)*1.6])}
-sc.add(hub.done());label('廣場・放天燈',0,9,0,10);
-/* ── 接在廣場旁邊的四座島：點一下直接過去 ── */
-const R1=11,R2=17,H=1.4,SPOT=[['選品館',PI/4],['萬神殿',PI*3/4],['走格子',PI*5/4],['年獸疊疊樂',PI*7/4]],rings=new T.Group();sc.add(rings);
-SPOT.forEach(([n,a],i)=>{const x=Math.sin(a)*R1,z=Math.cos(a)*R1,base=kit(.02),k=kit(.02);base.at(x,0,z,0,1,k=>land(k,2.8,0x9cc26a,H,i*2.9));sc.add(base.done());
-  if(i===0)k.at(x,0,z,a,1,k=>{k.a(rbox(3,1.6,2,.08),0xf6e8cc,0,1,0).a(new T.ConeGeometry(2.3,.9,4),C.jade,0,2.2,0,{r:[0,PI/4,0]});for(let j=0;j<7;j++)k.a(rbox(.43,.08,.8,.02),j%2?0xfff3e0:C.red,-1.3+j*.43,1.6,1.2,{r:[.35,0,0]})});
-  if(i===1)k.at(x,0,z,a,1,k=>{k.a(cyl(1.8,1.8,.3,24),0xeee4d0,0,.3,0);for(let j=0;j<10;j++){const b=j*PI/5;k.a(cyl(.12,.12,1.5,8),0xfffaf0,Math.sin(b)*1.5,1.2,Math.cos(b)*1.5)}k.a(cyl(1.8,1.8,.25,24),0xeee4d0,0,2,0).a(new T.SphereGeometry(1.4,20,10,0,PI*2,0,PI/2),0x6f87a8,0,2.1,0)});
-  if(i===2)for(let u=0;u<4;u++)for(let v=0;v<4;v++)k.a(rbox(.9,.12,.9,.03),(u+v)%2?0xf3c04a:C.red,x-1.4+u*.95,.24,z-1.4+v*.95,{line:0});
-  if(i===2)k.a(rbox(.8,.8,.8,.12),0xfffaf0,x,.75,z);
-  if(i===3)for(let j=0;j<6;j++)k.a(cyl(.9,.9,.45,24),[C.red,0xf3b93f,C.jade,0xf6e8cc,0x35608c,C.pink][j],x,.4+j*.47,z);
-  const cg=k.done();cg.position.y=H;sc.add(cg);const e=edge([0,0],[x,z],6.8,2.8),b=kit(.02);bridge(b,...e,0,H);sc.add(b.done());label(n,x,(i===3?7.5:5.6)+H,z,8);
-  const hit=new T.Mesh(new T.CylinderGeometry(3,3,4,12),new T.MeshBasicMaterial({visible:false}));hit.position.set(x,1,z);hit.userData={spot:n};sc.add(hit);hits.push(hit)});
+/* 招牌：奶油底＋陶土紅字，跟作品小屋同一套 */
+function label(t,x,y,z,w=7){const m=new T.Sprite(new T.SpriteMaterial({map:cvs(512,128,(q,W,H)=>{q.fillStyle='rgba(251,246,236,.95)';q.beginPath();q.roundRect?q.roundRect(8,8,W-16,H-16,40):q.rect(8,8,W-16,H-16);q.fill();q.strokeStyle='#c4553b';q.lineWidth=6;q.stroke();q.fillStyle='#c4553b';q.font=`700 60px ${KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText(t,W/2,H/2+4)}),depthTest:false}));m.scale.set(w,w/4,1);m.position.set(x,y,z);m.renderOrder=9;sc.add(m);labs.push(m);return m}
+const hitCyl=(r,h,x,y,z,ud)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,h,12),new T.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);m.userData=ud;sc.add(m);hits.push(m)};
+/* ── 中間：廣場島＋大樹（大樹相簿）＋一圈小攤子 ── */
+const HUB=7.2,hub=kit(.02);land(hub,HUB,0,2);hub.a(cyl(3.6,3.6,.08,40),0xe2d3b0,0,.2,0).a(cyl(1.3,1.5,.3,24),0xd9cbab,0,.3,0);
+hub.at(0,0,0,0,2.6,k=>tree(k,0,0,'gui'));
+for(let i=0;i<6;i++){const a=i*PI/3+.5,x=Math.sin(a)*5.5,z=Math.cos(a)*5.5;hub.at(x,0,z,a,1,k=>stall(k,0,0,[0xc4553b,0xf2c14e,0x587538][i%3]));for(let j=0;j<5;j++){const b=a+PI/3*j/5;lampW([Math.sin(b)*4.6,2.3+Math.sin(j/4*PI)*.3,Math.cos(b)*4.6])}}
+[[3.6,-4.4],[-4.8,-2.6],[5.8,1.4]].forEach(([x,z])=>tree(hub,x,z,'maple'));
+sc.add(hub.done());label('廣場・大樹',0,10,0,9);hitCyl(HUB,4,0,1,0,{spot:'hub'});
+/* ── 廣場旁邊五座島（比住家高一點），點了直接過去 ── */
+const R1=12.5,R2=19,H=1.4,SR=2.9;
+const SPOTS=[
+ {n:'選品館',d:'點進去就直接到<b>選品館</b>，店長在門口跟你打招呼。門口那台扭蛋機用紅利扭<b>實體的好禮</b>。'},
+ {n:'遊戲島',d:'一間<b>遊戲室</b>：走格子、敲木塊都在這裡。正中間的扭蛋機用紅利<b>碰運氣</b>，扭到的擺設可以拿回家佈置小島。'},
+ {n:'吉祥物島',d:'嘎逼、卡布、摩卡、小熊、蛙蛙叫住在這裡。點進去就是原本的吉祥物島：<b>餵食、集小卡、動物日記</b>都照舊。'},
+ {n:'萬神殿',d:'點進去就直接到<b>萬神殿</b>。'},
+ {n:'年獸島',d:'過年主題活動：<b>年獸住在這裡</b>，點進去玩敲木塊。過完年可以換成別的主題。'}];
+const spotPos=[];
+SPOTS.forEach((o,i)=>{const a=i/5*PI*2+PI/5,x=Math.sin(a)*R1,z=Math.cos(a)*R1,face=a+PI,base=kit(.02),k=kit(.02);spotPos.push([x,z,face]);base.at(x,0,z,0,1,k=>land(k,SR,H,i*2.9));sc.add(base.done());
+  /* k 畫在島面高度 0，最後整組抬高 H；世界座標的燈和窗戶要自己加 H */
+  k.at(x,0,z,face,1,k=>{
+   if(i===0){k.a(rbox(3,1.7,1.9,.08),0xf3eee4,0,1,-.3).a(new T.ConeGeometry(2.25,.9,4),0xcf7448,0,2.3,-.3,{r:[0,PI/4,0],b:0xb8613b});for(let j=0;j<7;j++)k.a(rbox(.43,.06,.8,.02),j%2?0xfbf6ec:0xc4553b,-1.3+j*.43,1.75,.8,{r:[.35,0,0]});
+     k.a(rbox(.7,1,.05,.02),0x7a4a2c,0,.68,.66);[-1,1].forEach(v=>{k.a(rbox(.6,.5,.05,.02),0x7a4a2c,v*.95,1.1,.66);const p=W(x,z,face,v*.95,1.1+H,.69);winW(p,face)});person(k,.75,1.15,0x1d2a44,0x3a2a20);gacha(k,-1.2,1.05,.55,x,z,face)}
+   if(i===1){for(let u=0;u<5;u++)for(let v=0;v<5;v++){if(u>0&&u<4&&v>0&&v<4)continue;k.a(rbox(.78,.1,.78,.03),(u+v)%2?0xf2c14e:0xc4553b,-1.6+u*.8,.24,-1.6+v*.8,{line:0})}k.a(cyl(1.15,1.15,.12,24),0xe2d3b0,0,.26,0);gacha(k,0,0,1,x,z,face);person(k,1.2,1.2,0xc4553b,0x6b4a36)}
+   if(i===2){k.a(rbox(1.2,.8,1,.06),0xe2bc6e,-1,.6,-.9).a(new T.ConeGeometry(.95,.6,4),0xcf7448,-1,1.3,-.9,{r:[0,PI/4,0],b:0xb8613b}).a(new T.CircleGeometry(.22,16),0x3a2a20,-1,.45,-.39,{line:0});[[1.1,-.9],[1.4,.4]].forEach(([u,v])=>k.a(cyl(.28,.22,.12,12),0xc4553b,u,.26,v).a(sph(.18,8,6),0xe2bc6e,u,.33,v,{s:[1,.3,1],line:0}))}
+   if(i===3){k.a(cyl(1.9,1.9,.3,24),0xefe4cc,0,.3,0);for(let j=0;j<10;j++){const b=j*PI/5;k.a(cyl(.12,.12,1.5,8),0xfbf6ec,Math.sin(b)*1.55,1.2,Math.cos(b)*1.55)}k.a(cyl(1.9,1.9,.25,24),0xefe4cc,0,2,0).a(new T.SphereGeometry(1.45,20,10,0,PI*2,0,PI/2),0x8fb2c8,0,2.1,0)}
+   if(i===4)for(let j=0;j<6;j++)k.a(rbox(1.1,.45,1.1,.06),[0xc4553b,0xf2c14e,0x7d9444,0xf3eee4,0x8fb2c8,0xd8afb5][j],0,.4+j*.47,0,{r:[0,j*.3,0]});
+   tree(k,i===1?-2:1.9,i===1?.6:-1.3,['plum','maple','gui','plum','maple'][i])});
+  const cg=k.done();cg.position.y=H;sc.add(cg);const e=edge([0,0],[x,z],HUB,SR),b=kit(.02);bridge(b,...e,0,H);sc.add(b.done());label(o.n,x,(i===4?7.6:i===1?6:5.8)+H,z,7);
+  hitCyl(SR+.2,5,x,1.5,z,{spot:i})});
+/* 扭蛋機的透明圓頂 */
+domes.forEach(([p,s2])=>{const g=new T.Mesh(new T.SphereGeometry(.55,20,14),new T.MeshToonMaterial({color:0xdff3f6,transparent:true,opacity:.35}));g.scale.setScalar(s2);g.position.set(p[0],p[1]+H,p[2]);sc.add(g)});
 /* 年獸坐在疊疊樂上面 */
-new T.GLTFLoader().load('nian3d/nian.glb?v=20261215a',gl=>{const m=gl.scene,a=PI*7/4;m.scale.setScalar(2.2);m.position.set(Math.sin(a)*R1,3.25+H,Math.cos(a)*R1);m.rotation.y=a-PI/2;m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}});sc.add(m);
-  const mx=new T.AnimationMixer(m),c=gl.animations.find(x=>x.name==='dog_idle');if(c)mx.clipAction(c).play();window._mx=mx});
+const mixers=[],gl=new T.GLTFLoader(),dr=T.DRACOLoader?new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'):null,_d=dr&&gl.setDRACOLoader(dr),fixTex=m=>m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}});
+gl.load('nian3d/nian.glb?v=20261215a',g=>{const m=g.scene,[x,z,f]=spotPos[4];m.scale.setScalar(2.2);m.position.set(x,3.25+H,z);m.rotation.y=f-PI/2;fixTex(m);sc.add(m);
+  const mx=new T.AnimationMixer(m),c=g.animations.find(x=>x.name==='dog_idle');if(c)mx.clipAction(c).play();mixers.push(mx)});
+/* 吉祥物：四隻有 3D 模型，蛙蛙叫用程式畫 */
+const pets=[];{const[x,z,f]=spotPos[2];[['gabi',-.6,.7],['kabu',.4,1.3],['moka',.9,.1],['xiong',-.3,-.2]].forEach(([id,u,v],j)=>gl.load(`pets3d/${id}-lite.glb`,g=>{const m=g.scene,p=W(x,z,f,u,0,v);m.scale.setScalar(id==='xiong'?.6:.8);m.rotation.y=f+j*.8;fixTex(m);sc.add(m);pets.push({m,ox:p[0],oz:p[2],ph:j*1.7})}));
+  const fk=kit(.015),p=W(x,z,f,-1.4,0,1);fk.at(0,0,0,f,1,k=>{k.a(sph(.3,14,10),0x9cc29a,0,.2,0,{s:[1.2,.7,1.1]}).a(sph(.1,8,6),0x9cc29a,-.14,.38,.16).a(sph(.1,8,6),0x9cc29a,.14,.38,.16).a(sph(.05,6,5),0x3a2a20,-.14,.42,.24,{line:0}).a(sph(.05,6,5),0x3a2a20,.14,.42,.24,{line:0}).a(new T.ConeGeometry(.05,.12,5),0x6c843a,-.16,.5,.12,{line:0}).a(new T.ConeGeometry(.05,.12,5),0x6c843a,.16,.5,.12,{line:0}).a(sph(.12,8,6),0xe2bc6e,0,.12,.22,{s:[1.4,.5,.8],line:0})});const fg=fk.done();sc.add(fg);pets.push({m:fg,ox:p[0],oz:p[2],ph:9,frog:1})}
 /* ── 外面兩圈：每一家一座小島 ── */
-/* 內圈 12 格：每 3 格一座遊戲島，其他住人；外圈 18 家。彼此只隔約 1 格，橋很短 */
 const ring=[],outer=[];
-for(let j=0;j<12;j++){const a=j/12*PI*2+PI/4,p=[Math.sin(a)*R1,Math.cos(a)*R1];if(j%3===0)ring.push({p,r:2.8,y:H});else{islet(homes.length,...p);ring.push({p,r:homes[homes.length-1].r,home:1})}}
-for(let i=0;i<18;i++){const a=(i+.5)/18*PI*2+PI/4,p=[Math.sin(a)*R2,Math.cos(a)*R2];islet(homes.length,...p);outer.push({p,r:homes[homes.length-1].r})}
+for(let j=0;j<15;j++){const a=j/15*PI*2+PI/5,p=[Math.sin(a)*R1,Math.cos(a)*R1];if(j%3===0)ring.push({p,r:SR,y:H});else{islet(homes.length,...p);ring.push({p,r:homes[homes.length-1].r})}}
+for(let i=0;i<20;i++){const a=(i+.5)/20*PI*2+PI/5,p=[Math.sin(a)*R2,Math.cos(a)*R2];islet(homes.length,...p);outer.push({p,r:homes[homes.length-1].r})}
 const br=kit(.02);
-ring.forEach((o,j)=>{const q=ring[(j+1)%12];bridge(br,...edge(o.p,q.p,o.r,q.r),o.y||0,q.y||0);if(j%3===1)bridge(br,...edge([0,0],o.p,6.8,o.r))});
-outer.forEach((o,i)=>{let best=ring[0],bd=1e9;ring.forEach(q=>{const d=Math.hypot(o.p[0]-q.p[0],o.p[1]-q.p[1]);if(d<bd){bd=d;best=q}});if(i%2===0)bridge(br,...edge(best.p,o.p,best.r,o.r),best.y||0,0);const q=outer[(i+1)%18];if(i%3!==2)bridge(br,...edge(o.p,q.p,o.r,q.r))});
+ring.forEach((o,j)=>{const q=ring[(j+1)%15];bridge(br,...edge(o.p,q.p,o.r,q.r),o.y||0,q.y||0);if(j%3===1)bridge(br,...edge([0,0],o.p,HUB,o.r))});
+outer.forEach((o,i)=>{let best=ring[0],bd=1e9;ring.forEach(q=>{const d=Math.hypot(o.p[0]-q.p[0],o.p[1]-q.p[1]);if(d<bd){bd=d;best=q}});if(i%2===0)bridge(br,...edge(best.p,o.p,best.r,o.r),best.y||0,0);const q=outer[(i+1)%20];if(i%3!==2)bridge(br,...edge(o.p,q.p,o.r,q.r))});
 sc.add(br.done());
-/* 所有小燈籠 */
-const lampMat=glowMat(0xdb3a30,0xff6a3a);lampMat.emissiveIntensity=.35;
-const LM=new T.InstancedMesh(new T.SphereGeometry(.17,10,8),lampMat,lamps.length),mt=new T.Matrix4();lamps.forEach((p,i)=>{mt.makeScale(1,.85,1).setPosition(p[0],p[1],p[2]);LM.setMatrixAt(i,mt)});sc.add(LM);
-/* 水上蓮花燈：散在小島之間 */
-{const isl=[[0,0,7.6]].concat(homes.map(h=>[h.x,h.z,h.r*1.15]),SPOT.map(([,a])=>[Math.sin(a)*R1,Math.cos(a)*R1,3.2])),pts=[];let n=0;
-  while(pts.length<46&&n++<4000){const a=rnd()*PI*2,d=8+rnd()*16;const x=Math.sin(a)*d,z=Math.cos(a)*d;if(isl.every(([ix,iz,r])=>Math.hypot(ix-x,iz-z)>r+.5))pts.push([x,z])}
-  const lm=glowMat(0xf2a0b4,0xff9ab0);lm.emissiveIntensity=.4;const LT=new T.InstancedMesh(new T.CylinderGeometry(.32,.16,.26,6),lm,pts.length);pts.forEach(([x,z],i)=>{mt.makeTranslation(x,-.78,z);LT.setMatrixAt(i,mt)});sc.add(LT)}
-/* 天燈：從廣場慢慢飛上去 */
-const skyMat=glowMat(0xe8703a,0xff8a3a);skyMat.emissiveIntensity=.55;const SK=22,sky=new T.InstancedMesh(new T.CylinderGeometry(.7,.5,1.1,8),skyMat,SK),sk=[];
-for(let i=0;i<SK;i++)sk.push({x:(rnd()-.5)*10,z:(rnd()-.5)*10,y:rnd()*30,v:.6+rnd()*.6,w:rnd()*6});sc.add(sky);
-/* ── 鏡頭：拖曳轉方向，點小島拉近 ── */
-let yaw=.3,pitch=.72,dist=60,goal={x:0,z:0,d:0,p:.72},tx=0,tz=0,auto=true,drag=null,moved=0;
-function fitD(){const a=innerWidth/innerHeight;return Math.min(150,34/(2*Math.tan(20*PI/180)*Math.min(a,1.2)))}
-function home(){goal={x:0,z:0,d:fitD(),p:.72};auto=true;card(`遠遠看是一整座小鎮：<b>中間是廣場</b>，旁邊接著選品館、萬神殿、走格子、年獸疊疊樂，點一下就直接過去。<br>外面兩圈，<b>每一家都是自己的小島</b>。點一座小島看看。`)}
-function card(h,btn){const c=$('card');c.hidden=false;c.innerHTML=h+(btn?`<button type="button" id="back">${btn}</button>`:'');if(btn)$('back').onclick=home}
-cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0;auto=false});
-addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);yaw-=dx*.006;goal.p=Math.max(.35,Math.min(1.3,goal.p+dy*.004));drag={x:e.clientX,y:e.clientY}});
-addEventListener('pointerup',e=>{if(drag&&moved<8)tap(e);drag=null});
-cv.addEventListener('wheel',e=>{goal.d=Math.max(8,Math.min(160,goal.d*(1+e.deltaY*.001)))},{passive:true});
+/* 所有小燈籠、窗戶：一次畫完 */
+const lampMat=glowMat(0xc8362a,0xe8502a);lampMat.emissiveIntensity=.15;
+const mt=new T.Matrix4(),LM=new T.InstancedMesh(new T.SphereGeometry(.16,10,8),lampMat,lamps.length);lamps.forEach((p,i)=>{mt.makeScale(1,1.2,1).setPosition(p[0],p[1],p[2]);LM.setMatrixAt(i,mt)});sc.add(LM);
+const WM=new T.InstancedMesh(new T.PlaneGeometry(.24,.28),winM,wins.length);wins.forEach(([p,ry],i)=>{mt.makeRotationY(ry).setPosition(p[0],p[1],p[2]);WM.setMatrixAt(i,mt)});sc.add(WM);
+/* 水上蓮葉＋蓮花燈 */
+const lotusM=new T.MeshToonMaterial({color:0xf6d8e2,emissive:0xff7a2a,emissiveIntensity:0});
+{const isl=[[0,0,HUB+.8]].concat(homes.map(h=>[h.x,h.z,h.r*1.15]),spotPos.map(([x,z])=>[x,z,SR+.4])),pts=[];let n=0;
+  while(pts.length<70&&n++<6000){const a=rnd()*PI*2,d=8+rnd()*18;const x=Math.sin(a)*d,z=Math.cos(a)*d;if(isl.every(([ix,iz,r])=>Math.hypot(ix-x,iz-z)>r+.4))pts.push([x,z])}
+  const PD=new T.InstancedMesh(new T.CylinderGeometry(.4,.4,.03,14,1,false,.3,PI*2-.3),new T.MeshToonMaterial({color:0x587538}),pts.length),LT=new T.InstancedMesh(new T.ConeGeometry(.2,.26,6),lotusM,pts.length);
+  pts.forEach(([x,z],i)=>{mt.makeRotationY(i).setPosition(x,-.87,z);PD.setMatrixAt(i,mt);mt.makeRotationX(PI).setPosition(x+.1,-.72,z);LT.setMatrixAt(i,mt)});LT.count=Math.floor(pts.length/2);sc.add(PD,LT)}
+/* 天燈：只有晚上，從廣場慢慢飛上去 */
+const skyMat=glowMat(0xe8703a,0xff8a3a);skyMat.emissiveIntensity=.7;const SK=18,sky=new T.InstancedMesh(new T.CylinderGeometry(.55,.4,.85,8),skyMat,SK),sk=[];
+for(let i=0;i<SK;i++)sk.push({x:(rnd()-.5)*10,z:(rnd()-.5)*10,y:rnd()*30,v:.6+rnd()*.6,w:rnd()*6});sky.visible=false;sc.add(sky);
+/* 遠山 */
+const mtM=new T.MeshToonMaterial({color:0x8fb0b4}),mtM2=new T.MeshToonMaterial({color:0x7a9ea6});
+for(let i=0;i<16;i++){const a=i/16*PI*2+.2,R3=115+(i%3)*12,x=Math.cos(a)*R3,z=Math.sin(a)*R3;for(let j=0;j<3;j++){const h=16+((i*7+j*5)%14),m=new T.Mesh(new T.ConeGeometry(9+j*2.5,h,7),j%2?mtM2:mtM);m.position.set(x+(j-1)*8,h/2-2,z+(j-1)*4);m.rotation.y=i+j;sc.add(m)}}
+/* 晚上：深藍天＋月光，燈籠、窗戶、蓮花燈發光，天燈飛起來；照手機時間自動換，手動按過就照手動 */
+const hubL=[0,1,2,3].map(i=>{const l=new T.PointLight(0xffa04a,0,9,2);l.position.set(Math.sin(i*PI/2+.5)*3.5,2.5,Math.cos(i*PI/2+.5)*3.5);sc.add(l);return l});
+let night=false,manual=false;
+function applyNight(){const n=night;hemi.color.setHex(n?0x8aa4ff:0xffffff);hemi.groundColor.setHex(n?0x3a4a8e:0x9db27f);hemi.intensity=n?.72:.62;sun.color.setHex(n?0xb4c6ff:0xfff0d4);sun.intensity=n?.32:.62;
+  water.material.color.setHex(n?0x33497e:0x8fd0dc);sc.fog.color.setHex(n?0x2c3c80:0xa9d3e4);mtM.color.setHex(n?0x31407e:0x8fb0b4);mtM2.color.setHex(n?0x26346c:0x7a9ea6);
+  lampMat.emissiveIntensity=n?1.5:.15;winM.emissiveIntensity=n?1:0;lotusM.emissiveIntensity=n?.75:0;lotusM.color.setHex(n?0xb84a3a:0xf6d8e2);sky.visible=n;hubL.forEach(l=>l.intensity=n?1.4:0);
+  document.body.classList.toggle('night',n);$('nt').textContent=n?'☀️ 白天':'🌙 晚上'}
+$('nt').onclick=()=>{manual=true;night=!night;applyNight()};
+const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6;if(n!==night){night=n;applyNight()}};
+/* ── 鏡頭：拖曳轉方向，兩指縮放，點小島拉近 ── */
+let yaw=.3,pitch=.72,dist=60,goal={x:0,z:0,d:0,p:.72},tx=0,tz=0,auto=true,drag=null,moved=0;const pts2=new Map();let pinch=0;
+function fitD(){const a=innerWidth/innerHeight;return Math.min(170,44/(2*Math.tan(20*PI/180)*Math.min(a,1.2)))}
+function card(h,btns=[]){const c=$('card');c.innerHTML=h+(btns.length?'<div class="row"></div>':'');const r=c.querySelector('.row');btns.forEach(([t,f,main])=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(main)b.className='main';b.onclick=f;r.appendChild(b)})}
+function home(){goal={x:0,z:0,d:fitD(),p:.72};auto=true;card('<h2>過年群島小鎮</h2>中間是<b>廣場和大樹</b>，旁邊五座島：選品館、遊戲島、吉祥物島、萬神殿、年獸島，<b>點一下就直接過去</b>。外面兩圈，每一家都是自己的小島。')}
+const go=(x,z,d)=>{goal={x,z,d,p:.8};auto=false};
+cv.addEventListener('pointerdown',e=>{pts2.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};moved=0;auto=false;if(pts2.size===2){const[a,b]=[...pts2.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+addEventListener('pointermove',e=>{if(!pts2.has(e.pointerId))return;pts2.set(e.pointerId,[e.clientX,e.clientY]);if(pts2.size===2){const[a,b]=[...pts2.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)goal.d=Math.max(10,Math.min(170,goal.d*pinch/d));pinch=d;moved=99;return}
+  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);yaw-=dx*.006;goal.p=Math.max(.35,Math.min(1.3,goal.p+dy*.004));drag={x:e.clientX,y:e.clientY}});
+addEventListener('pointerup',e=>{pts2.delete(e.pointerId);if(drag&&moved<8&&!pts2.size)tap(e);if(!pts2.size){drag=null;pinch=0}});
+cv.addEventListener('wheel',e=>{goal.d=Math.max(10,Math.min(170,goal.d*(1+e.deltaY*.001)))},{passive:true});
 const ray=new T.Raycaster();
 function tap(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);const h=ray.intersectObjects(hits)[0];if(!h)return;const u=h.object.userData,p=h.object.position;
-  if(u.spot){goal={x:p.x,z:p.z,d:28,p:.8};card(`<b>${u.spot}</b>：之後點這裡就直接走進去，不用坐熱氣球。`,'回廣場');return}
-  goal={x:p.x,z:p.z,d:24,p:.8};card(`這是<b>第 ${u.i+1} 家</b>的小島（草稿裡的房子是隨機生的）。<br>${u.wide?'選了<b>往旁邊蓋</b>，院子圍了籬笆':'選了<b>往上蓋</b>，現在 '+u.fl+' 層'}，種了一棵${{gui:'桂花樹',plum:'梅花樹',maple:'紅楓樹'}[u.tk]}，門口掛燈籠、貼春聯。<br>整座島要擺什麼，自己佈置。<br><a href="my-island-sketch.html" style="color:#b5292b;font-weight:700">走進一座佈置好的小島看看 ›</a>`,'回廣場')}
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!goal.d||goal.x===0&&goal.z===0)goal.d=fitD()}
-addEventListener('resize',resize);resize();dist=goal.d;home();
+  if(u.spot==='hub'){go(0,0,30);return card('<h2>廣場・大樹</h2>大樹就是原本的<b>大樹相簿</b>，上課的照片都在這裡。晚上會有人放天燈。',[['回到全景',home]])}
+  if(u.spot!=null){const o=SPOTS[u.spot];go(p.x,p.z,22);return card(`<h2>${o.n}</h2>${o.d}<br><span style="color:#8a7864;font-size:13px">（草稿：正式版按「直接過去」就跳到那一頁，中間沒有過場。）</span>`,[['直接過去',()=>card(`<h2>${o.n}</h2>正式版這裡會直接打開<b>${o.n}</b>的頁面。`,[['回到全景',home,1]]),1],['回到全景',home]])}
+  go(p.x,p.z,20);card(`<h2>第 ${u.i+1} 家的小島</h2>${u.wide?'作品屋<b>往旁邊蓋</b>':'作品屋<b>往上蓋 '+u.fl+' 層</b>'}，旁邊是<b>過年小屋</b>，種了一棵${{gui:'桂花樹',plum:'梅花樹',maple:'紅楓'}[u.tk]}。<br><span style="color:#8a7864;font-size:13px">（草稿裡的房子是隨機生的。）</span>`,[['進去看看',()=>location.href='my-island-sketch.html',1],['回到全景',home]])}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;const ch=$('card').offsetHeight;cam.setViewOffset(w,h,0,ch/2-20,w,h);cam.updateProjectionMatrix();if(!goal.d||goal.x===0&&goal.z===0)goal.d=fitD()}
+addEventListener('resize',resize);home();resize();dist=goal.d;autoNight();setInterval(autoNight,60000);
 let last=performance.now();
-(function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(auto)yaw+=dt*.05;if(window._mx)_mx.update(dt);
+(function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(auto)yaw+=dt*.05;mixers.forEach(m=>m.update(dt));
+  pets.forEach(o=>{const q=t/1000+o.ph;o.m.position.set(o.ox+Math.sin(q*.5)*.3,H+.2+(o.frog?Math.max(0,Math.sin(q*3))*.25:Math.abs(Math.sin(q*4))*.04),o.oz+Math.cos(q*.4)*.3)});
   const k=1-Math.exp(-dt*3);tx+=(goal.x-tx)*k;tz+=(goal.z-tz)*k;dist+=(goal.d-dist)*k;pitch+=(goal.p-pitch)*k;
-  cam.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,tz+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(tx,1,tz);labs.forEach(l=>l.visible=dist>42);
-  sk.forEach((o,i)=>{o.y+=o.v*dt;if(o.y>30){o.y=0;o.x=(Math.random()-.5)*8;o.z=(Math.random()-.5)*8}const sp=1+o.y*.1;mt.makeTranslation(o.x*sp+Math.sin(t/1500+o.w)*.6,2+o.y,o.z*sp);sky.setMatrixAt(i,mt)});sky.instanceMatrix.needsUpdate=true;
+  cam.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,tz+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(tx,1,tz);labs.forEach(l=>l.visible=dist>40);
+  if(sky.visible){sk.forEach((o,i)=>{o.y+=o.v*dt;if(o.y>30){o.y=0;o.x=(Math.random()-.5)*8;o.z=(Math.random()-.5)*8}const sp=1+o.y*.1;mt.makeTranslation(o.x*sp+Math.sin(t/1500+o.w)*.6,3+o.y,o.z*sp);sky.setMatrixAt(i,mt)});sky.instanceMatrix.needsUpdate=true}
   R.render(sc,cam)})(last);
 </script>
 </body>
