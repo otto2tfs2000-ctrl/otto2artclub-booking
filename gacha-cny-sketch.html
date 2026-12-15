@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>過年扭蛋台・草稿</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Noto Sans TC","PingFang TC",sans-serif;overscroll-behavior:none;color:#3b2a20}
+body{background:linear-gradient(180deg,#5b9fcb 0%,#80b9dc 42%,#b3d5e7 78%,#d3e6ec 100%)}
+body.night{background:linear-gradient(180deg,#141c44 0%,#22306a 50%,#3b4c8c 100%)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:fixed;left:14px;right:120px;top:max(12px,env(safe-area-inset-top));color:#1d2a44;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+#top h1{margin:0;font:600 24px "Noto Serif TC",serif;letter-spacing:.12em}#top p{margin:2px 0 0;font-size:14px;opacity:.85}
+#nt{position:fixed;right:14px;top:max(12px,env(safe-area-inset-top));min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #e4d9c6;background:#fbf6ec;font-weight:700;font-size:15px;font-family:inherit;color:#1d2a44}
+#card{position:fixed;left:0;right:0;bottom:0;background:#fbf6ec;border-radius:22px 22px 0 0;padding:10px 14px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(29,42,68,.18);font-size:14px;line-height:1.5}
+#card b{color:#c4553b}
+#card .row{display:flex;gap:8px;margin-top:8px}#card button{flex:1;min-height:44px;border:0;border-radius:12px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.08);font-weight:700;font-size:15px;font-family:inherit;color:#3b2a20}
+#card .main{background:#c4553b;color:#fff}#card button:disabled{opacity:.5}
+/* 紅包：扭蛋掉進金盤後跳出來，點金色封印才打開 */
+#env{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(29,42,68,.45);z-index:5}
+#env.on{display:flex}
+.bag{width:260px;border-radius:26px;background:linear-gradient(180deg,#d4483a,#b8362c);box-shadow:0 14px 40px rgba(0,0,0,.3),inset 0 0 0 4px #e2a23a;padding:26px 18px 22px;text-align:center;color:#fbe7b8;position:relative;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.bag:before{content:"";position:absolute;left:0;right:0;top:0;height:92px;border-radius:26px 26px 50% 50%/26px 26px 40px 40px;background:#c23e32;box-shadow:inset 0 -3px 0 #e2a23a}
+.bag .t{position:relative;font:600 15px "Noto Serif TC",serif;letter-spacing:.2em}
+.seal{position:relative;margin:30px auto 14px;width:92px;height:92px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffe7a0,#e2a23a 70%);color:#8e2a20;font:600 34px "Noto Serif TC",serif;box-shadow:0 4px 0 #a8701e}
+.prize{display:none;position:relative;background:#fbf6ec;color:#3b2a20;border-radius:16px;padding:14px;margin-top:18px}
+.prize img{width:110px;height:110px;display:block;margin:0 auto 4px}.prize b{color:#c4553b;font-size:18px}
+.bag.open .seal{display:none}.bag.open .prize{display:block;animation:pop .3s}
+.bag .ok{margin-top:12px;width:100%;min-height:44px;border:0;border-radius:12px;background:#f2c14e;color:#5a2a10;font-weight:700;font-size:16px;font-family:inherit}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top"><h1>過年扭蛋台</h1><p>草稿・放在走格子島正中間</p></div>
+<button type="button" id="nt">🌙 晚上</button>
+<div id="card">
+  <div id="msg">中間是一座<b>小樓閣</b>，祥雲繞著它往下轉。按「扭一次」，扭蛋會<b>順著雲滑下來</b>，掉進前面的金盤，變成一個紅包。</div>
+  <div class="row"><button type="button" class="main" id="spin">🧧 扭一次</button></div>
+</div>
+<div id="env"><div class="bag" id="bag"><div class="t">新 春 好 運</div><button type="button" class="seal" id="seal" aria-label="打開紅包">福</button>
+  <div class="prize"><img id="pimg" alt=""><div>扭到 <b id="pname"></b></div><div style="font-size:13px;color:#8a7864">可以拿回家佈置小島</div></div>
+  <button type="button" class="ok" id="ok" hidden>收下</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="folk3d/GLTFLoader.js?v=r128"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+<script src="folk3d.js?v=20261129a"></script>
+<script src="newyear-room.js?v=20261214n"></script>
+<script>
+/* 草稿頁：只給大熊看「走格子島中間的扭蛋台」長什麼樣子，不登入、不扣紅利、不碰現在的走格子。 */
+const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,cyl,sph,rbox,tube,tor,cvs,KAI,glowMat}=L,$=id=>document.getElementById(id);
+const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.3,400);sc.fog=new T.Fog(0xa9d3e4,40,120);
+const hemi=new T.HemisphereLight(0xffffff,0x9db27f,.62),sun=new T.DirectionalLight(0xfff0d4,.62);sun.position.set(-12,20,14);sc.add(hemi,sun);
+L.G.ink.color.setHex(0x6b5444);
+let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const water=new T.Mesh(new T.CircleGeometry(150,48),new T.MeshToonMaterial({color:0x8fd0dc}));water.rotation.x=-PI/2;water.position.y=-.9;sc.add(water);
+const RED=0xc4553b,GOLD=0xf2c14e,CREAM=0xf3eee4,ROOF=0xcf7448,ROOFD=0xb8613b,TEAL=0x9fd3cc,PILL=0xb8362c;
+/* 島＋走格子一圈 */
+function blob(r,sd){const sh=new T.Shape(),n=48;for(let i=0;i<=n;i++){const a=i/n*PI*2,q=r*(1+.05*Math.sin(3*a+sd)+.03*Math.sin(5*a+sd*2.3)),x=Math.cos(a)*q,y=Math.sin(a)*q;i?sh.lineTo(x,y):sh.moveTo(x,y)}return sh}
+const isl=kit(.02),IR=6.4;
+isl.a(new T.ExtrudeGeometry(blob(IR*.96,2),{depth:1.3,bevelEnabled:false,curveSegments:2}),0xc9b48e,0,-1.36,0,{r:[-PI/2,0,0],b:0x9b8a6c})
+   .a(new T.ExtrudeGeometry(blob(IR*.93,2),{depth:.2,bevelEnabled:true,bevelSize:.12,bevelThickness:.08,bevelSegments:2,curveSegments:2}),0x7d9444,0,-.14,0,{r:[-PI/2,0,0]});
+for(let i=0;i<40;i++){const a=i/40*PI*2;isl.a(sph(.24+rnd()*.16,9,6),[0xd9cbab,0xc9b994,0xd2c3a3][i%3],Math.cos(a)*IR*.95,-.05,-Math.sin(a)*IR*.95,{s:[1.3,.55,1.1],line:.012})}
+for(let i=0;i<26;i++){const a=rnd()*PI*2,q=4+rnd()*1.8;isl.a(new T.ConeGeometry(.06,.22,4),0x557238,Math.cos(a)*q,.3,Math.sin(a)*q,{line:0})}
+/* 格子：外圈 7×7，奶油／陶土紅／金黃，幾格有過年圖案（作用照原本的格子） */
+const icon=(t,bg)=>cvs(128,128,(q,W,H)=>{q.fillStyle=bg;q.fillRect(0,0,W,H);q.font=`700 76px ${KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillStyle='#fbf6ec';q.fillText(t,W/2,H/2+4)});
+const SP={'3,0':['福',RED],'-3,1':['春',RED],'0,-3':['🧧','#e2a23a'],'1,3':['蛋','#7d9444'],'-2,-3':['吉',RED],'3,-2':['🧨','#e2a23a']};
+const tiles=[];for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){if(Math.max(Math.abs(i),Math.abs(j))<3)continue;const x=i*1.12,z=j*1.12,sp=SP[i+','+j];
+  isl.a(rbox(1,.14,1,.04),(i+j)&1?CREAM:[RED,GOLD][Math.abs((i-j)/2)%2],x,.2,z,{line:.012});tiles.push([x,z]);
+  if(sp){const m=new T.Mesh(new T.PlaneGeometry(.7,.7),new T.MeshToonMaterial({map:sp[0].length>1?cvs(128,128,(q,W,H)=>{q.fillStyle=sp[1];q.beginPath();q.arc(64,64,60,0,7);q.fill();q.font='70px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(sp[0],64,70)}):icon(sp[0],typeof sp[1]==='number'?'#'+sp[1].toString(16):sp[1]),transparent:true}));m.rotation.x=-PI/2;m.position.set(x,.28,z);sc.add(m)}}
+/* ── 中間：福運樓扭蛋台 ── */
+const k=kit(.02);
+/* 八角石台＋前面台階＋金盤（扭蛋最後掉在這裡） */
+k.a(cyl(2.25,2.4,.34,8),0xefe4cc,0,.42,0,{b:0xd9cbab}).a(cyl(2.05,2.05,.06,8),0xe2d3b0,0,.62,0,{line:0});
+[0,1].forEach(n=>k.a(rbox(1.1,.12,.34,.03),0xe2d3b0,0,.3+n*.12-.06,2.42-n*.26));
+k.a(cyl(.5,.42,.12,24),GOLD,0,.7,1.55,{b:0xd09a2a}).a(tor(.5,.05,6,28),0xe8b23a,0,.76,1.55,{r:[PI/2,0,0]});
+for(let i=0;i<7;i++){const a=i*.9+.4;k.a(cyl(.1,.1,.03,12),GOLD,Math.cos(a)*1.65,.66,Math.sin(a)*1.1-.2,{line:.01})}
+/* 一樓：白牆、紅柱、圓形月洞門（扭蛋從這裡轉出來）、匾額 */
+k.a(rbox(2.3,1.15,1.7,.06),CREAM,0,1.22,-.25);
+[-1.05,-.45,.45,1.05].forEach(x=>k.a(cyl(.07,.08,1.2,8),PILL,x,1.22,.66));
+k.a(new T.CircleGeometry(.4,28),0x3a2a20,0,1.12,.61,{line:0}).a(tor(.42,.06,8,32),GOLD,0,1.12,.62);
+[-.75,.75].forEach(x=>k.a(rbox(.14,.7,.03,.01),0xc8362a,x,1.18,.62,{line:0}));
+k.at(0,1.86,.63,0,1,q=>q.a(rbox(.9,.3,.05,.02),0x7a4a2c,0,0,0));
+const plaque=new T.Mesh(new T.PlaneGeometry(.82,.24),new T.MeshBasicMaterial({map:cvs(256,80,(q,W,H)=>{q.fillStyle='#2f3f5c';q.fillRect(0,0,W,H);q.fillStyle='#f2c14e';q.font=`700 50px ${KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText('福運樓',W/2,H/2+3)})}));plaque.position.set(0,1.86,.66);sc.add(plaque);
+/* 屋頂：四角微微翹起、金色角飾 */
+function roof(y,w,d,h,cx=0,cz=0){k.a(rbox(w+.3,.1,d+.3,.04),ROOFD,cx,y,cz).a(new T.ConeGeometry(.72,h,4),ROOF,cx,y+h/2+.04,cz,{r:[0,PI/4,0],s:[w,1,d],b:ROOFD});
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([u,v])=>k.a(new T.ConeGeometry(.08,.28,6),GOLD,cx+u*(w/2+.2),y+.14,cz+v*(d/2+.2),{r:[v*.5,0,-u*.5],line:.01}))}
+roof(1.84,2.3,1.75,.62,0,-.25);
+/* 二樓：小一點、往後退，上面浮著金元寶 */
+k.a(rbox(1.25,.72,1,.05),CREAM,-.05,2.62,-.4);[-.45,.45].forEach(x=>k.a(cyl(.05,.06,.72,8),PILL,x-.05,2.62,.12));
+k.a(rbox(.5,.42,.03,.01),0xe2bc6e,-.05,2.66,.11,{line:0});
+roof(3.0,1.25,1.05,.5,-.05,-.4);
+/* 兩邊梅花樹 */
+const plumAt=(x,z,s2,ry)=>{const g=new T.Group(),p=L.plum();g.add(p);g.scale.setScalar(s2);g.position.set(x,.2,z);g.rotation.y=ry;sc.add(g)};
+plumAt(-2.2,-1.7,.34,.6);plumAt(2.15,-1.5,.3,2.4);
+/* 屋簷下掛小燈籠 */
+const lamps=[];[[-1.25,.62],[1.25,.62],[-.62,.26],[.52,.26]].forEach(([x,z],i)=>{const g=L.oneLamp('red',1);g.scale.setScalar(i<2?.42:.32);g.position.set(x,i<2?1.6:2.72,i<2?z:z-.05);sc.add(g);lamps.push(g)});
+sc.add(isl.done(),k.done());
+/* 金元寶：慢慢轉、晚上會亮 */
+const ingotM=glowMat(GOLD,0xffb84a),ingot=new T.Group();
+{const a=new T.Mesh(new T.SphereGeometry(.34,20,12),ingotM);a.scale.set(1.3,.45,.8);const b=new T.Mesh(new T.SphereGeometry(.17,16,10),ingotM);b.position.y=.12;
+ const c=new T.Mesh(new T.TorusGeometry(.32,.07,8,24),ingotM);c.rotation.x=PI/2;c.scale.set(1.3,.8,1);c.position.y=.05;ingot.add(a,b,c)}
+ingot.position.set(-.05,3.95,-.4);sc.add(ingot);
+/* 祥雲：從元寶旁邊繞樓一圈半，滑到前面金盤 */
+const N=64,path=[];for(let i=0;i<=N;i++){const t=i/N,a=-2.75*PI*(1-t)+.0,r=2.12-.12*t+.08*Math.sin(t*PI*3),y=.92+(1-t)*2.75;path.push(new T.Vector3(Math.sin(a)*r*(t>.88?1-(t-.88)*2.8:1),y,Math.cos(a)*r*(t>.88?1-(t-.88)*2.8:1)+(t>.88?(t-.88)*5.5*.0:0)))}
+path[N].set(0,.98,1.55);
+const curve=new T.CatmullRomCurve3(path);
+const cloudK=kit(.016);cloudK.a(new T.TubeGeometry(curve,120,.2,8),TEAL,0,0,0,{b:0x7fbfb8});
+for(let i=0;i<=34;i++){const t=i/34,p=curve.getPoint(t),side=i%2?1:-1,o=new T.Vector3(p.x,0,p.z).normalize().multiplyScalar(.12*side);
+  cloudK.a(sph(.2+(i%3)*.05,10,8),i%4===0?0xf6efe0:0xb8e0d8,p.x+o.x,p.y+.12,p.z+o.z,{s:[1.2,.75,1.2],line:.012})}
+/* 雲的開頭捲一個漩渦 */
+{const p=curve.getPoint(0);for(let i=0;i<3;i++)cloudK.a(tor(.32-i*.09,.07,8,24,PI*1.6),i%2?0xf6efe0:TEAL,p.x,p.y+.1,p.z,{r:[0,.6,i*.8]})}
+sc.add(cloudK.done());
+/* 一顆顆扭蛋在雲上慢慢往下滑 */
+const CAPC=[0xc4553b,0xf2c14e,0x6aaab4,0xd8afb5,0x7d9444,0xfbf6ec];
+const caps=CAPC.map((c,i)=>{const g=new T.Group(),top=new T.Mesh(new T.SphereGeometry(.15,14,10,0,PI*2,0,PI/2),new T.MeshToonMaterial({color:c})),bot=new T.Mesh(new T.SphereGeometry(.15,14,10,0,PI*2,PI/2,PI/2),new T.MeshToonMaterial({color:0xfbf6ec}));g.add(top,bot);sc.add(g);return{g,t:i/CAPC.length*.85}});
+/* 吉祥物戴小紅帽，坐在樓的前面、二樓陽台 */
+const gl=new T.GLTFLoader();if(T.DRACOLoader)gl.setDRACOLoader(new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'));
+const fixTex=m=>m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}});
+const hatK=()=>{const h=kit(.012);h.a(new T.ConeGeometry(.2,.34,14),0xc8362a,0,.17,0).a(cyl(.21,.21,.06,16),0xfbf6ec,0,0,0,{line:0}).a(sph(.06,8,6),GOLD,0,.36,0,{line:0});return h.done()};
+const pets=[];
+[['gabi',-1.35,.62,1.35,.55,.3],['kabu',1.4,.62,1.25,.5,-.4],['xiong',.32,2.26,.22,.4,0]].forEach(([id,x,y,z,s2,ry],j)=>gl.load(`pets3d/${id}-lite.glb`,g=>{const m=g.scene;m.scale.setScalar(s2);m.position.set(x,y,z);m.rotation.y=ry;fixTex(m);
+  const b=new T.Box3().setFromObject(m),hat=hatK();hat.scale.setScalar(s2*1.6);hat.position.set(x,b.max.y-.04*s2,z);hat.rotation.z=.25;sc.add(m,hat);pets.push({m,hat,y,ph:j*2})}));
+/* 遠山 */
+const mtM=new T.MeshToonMaterial({color:0x8fb0b4});for(let i=0;i<12;i++){const a=i/12*PI*2,x=Math.cos(a)*60,z=Math.sin(a)*60,h=10+(i*5)%9,m=new T.Mesh(new T.ConeGeometry(7,h,7),mtM);m.position.set(x,h/2-2,z);sc.add(m)}
+/* 晚上 */
+const glows=[];sc.traverse(o=>{if(o.material&&o.material.userData&&o.material.userData.glow)glows.push(o.material)});
+const pl=new T.PointLight(0xffa04a,0,10,2);pl.position.set(0,2.4,1.6);sc.add(pl);
+let night=false,manual=false;
+function applyNight(){const n=night;hemi.color.setHex(n?0x8aa4ff:0xffffff);hemi.groundColor.setHex(n?0x3a4a8e:0x9db27f);hemi.intensity=n?.72:.62;sun.color.setHex(n?0xb4c6ff:0xfff0d4);sun.intensity=n?.32:.62;
+  water.material.color.setHex(n?0x33497e:0x8fd0dc);sc.fog.color.setHex(n?0x2c3c80:0xa9d3e4);mtM.color.setHex(n?0x31407e:0x8fb0b4);
+  [...new Set(glows.concat(ingotM))].forEach(m=>m.emissiveIntensity=n?1.3:.12);pl.intensity=n?1.6:0;document.body.classList.toggle('night',n);$('nt').textContent=n?'☀️ 白天':'🌙 晚上'}
+$('nt').onclick=()=>{manual=true;night=!night;applyNight()};
+const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6;if(n!==night){night=n;applyNight()}};
+/* 扭一次：雲上的扭蛋加速，一顆大扭蛋從頂端一路滑到金盤，再變紅包 */
+const PRIZES=[['lstall','燈籠攤'],['orange','年桔盆栽'],['drum','大鼓'],['lionh','舞獅頭'],['plum','梅花樹'],['gold','金元寶'],['cstall','春聯攤'],['fire','鞭炮']];
+let spin=null;
+const big=new T.Group();{const a=new T.Mesh(new T.SphereGeometry(.26,18,12,0,PI*2,0,PI/2),new T.MeshToonMaterial({color:RED})),b=new T.Mesh(new T.SphereGeometry(.26,18,12,0,PI*2,PI/2,PI/2),new T.MeshToonMaterial({color:GOLD}));big.add(a,b);big.visible=false;sc.add(big)}
+$('spin').onclick=()=>{if(spin)return;$('spin').disabled=true;spin={t:0};big.visible=true};
+function landed(){const p=PRIZES[Math.floor(Math.random()*PRIZES.length)];$('pname').textContent=p[1];$('pimg').src=thumb(p[0]);$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')}
+$('seal').onclick=()=>{$('bag').classList.add('open');$('ok').hidden=false};
+$('ok').onclick=()=>{$('env').classList.remove('on');big.visible=false;spin=null;$('spin').disabled=false};
+/* 獎品小圖：用簡單的 2D 畫（正式版改用小島擺設的 3D 縮圖） */
+function thumb(id){return cvs(220,220,(q,W,H)=>{q.fillStyle='#efe6d6';q.beginPath();q.arc(110,110,100,0,7);q.fill();q.font='110px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText({lstall:'🏮',orange:'🍊',drum:'🥁',lionh:'🦁',plum:'🌸',gold:'💰',cstall:'🧧',fire:'🧨'}[id],110,118)}).image.toDataURL()}
+/* ── 鏡頭：拖曳轉、兩指縮放 ── */
+let yaw=.35,pitch=.5,dist=15,gd=15,auto=true,drag=null;const pts=new Map();let pinch=0;
+cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};auto=false;if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)gd=Math.max(6,Math.min(30,gd*pinch/d));pinch=d;return}
+  if(!drag)return;yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(.15,Math.min(1.2,pitch+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});
+addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0}});
+cv.addEventListener('wheel',e=>{gd=Math.max(6,Math.min(30,gd*(1+e.deltaY*.001)))},{passive:true});
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.setViewOffset(w,h,0,$('card').offsetHeight/2-10,w,h);cam.updateProjectionMatrix();gd=dist=Math.max(13,17/Math.min(1,w/h*1.6))}
+addEventListener('resize',resize);resize();autoNight();setInterval(autoNight,60000);
+let last=performance.now();const up=new T.Vector3(0,.32,0);
+(function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(auto)yaw+=dt*.08;
+  const fast=spin?3:1;caps.forEach(c=>{c.t=(c.t+dt*.045*fast)%1;const p=curve.getPoint(c.t);c.g.position.copy(p).add(up);c.g.rotation.z+=dt*3*fast;c.g.visible=c.t<.93});
+  if(spin&&spin.t<1){spin.t=Math.min(1,spin.t+dt*.32);const p=curve.getPoint(spin.t);big.position.copy(p).add(up).add(new T.Vector3(0,.06,0));big.rotation.z-=dt*8;if(spin.t>=1){spin.t=2;big.position.y=1.08;setTimeout(landed,450)}}
+  ingot.rotation.y+=dt*.8;ingot.position.y=3.95+Math.sin(t/700)*.06;
+  lamps.forEach((g,i)=>g.rotation.z=Math.sin(t/900+i)*.06);
+  
+  dist+=(gd-dist)*Math.min(1,dt*4);cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist+1.6,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,1.7,0);
+  R.render(sc,cam)})(last);
+</script>
+</body>
+</html>
