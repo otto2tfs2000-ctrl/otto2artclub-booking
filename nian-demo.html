@@ -16,7 +16,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor
 #three{position:absolute;inset:0;touch-action:none}
 #top{position:absolute;left:14px;right:14px;top:max(12px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#ffe3a6}
 #top h1{margin:0;font:700 28px "LXGW WenKai TC","Kaiti TC",serif}
-#score{text-align:right;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}#bal{display:flex;gap:6px;align-items:center;justify-content:flex-end;font-size:17px;margin-top:2px}#bal[hidden]{display:none}#bal i{width:17px;height:17px;border-radius:50%;background:#e0493c;border:2px solid #ffd98a}#bal i.x{background:none;opacity:.45}
+#score{text-align:right;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}#bal{font-size:17px;margin-top:2px}#bal[hidden]{display:none}
 #say{position:absolute;left:0;right:0;top:16%;text-align:center;font:700 40px "LXGW WenKai TC","Kaiti TC",serif;color:#ffe3a6;text-shadow:0 3px 0 #7d1c1c,0 0 14px #141b3d;pointer-events:none;opacity:0}
 #say.on{animation:say .8s ease-out}@keyframes say{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.1)}75%{opacity:1;transform:none}to{opacity:0;transform:translateY(-16px)}}
 #panel{position:absolute;left:0;right:0;bottom:0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));background:#fff8ea;box-shadow:0 -3px 0 #b5292b,0 -7px 0 #e5b04a;text-align:center}
@@ -34,7 +34,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <div id="app">
   <svg id="clouds" viewBox="0 0 375 700" preserveAspectRatio="xMidYMin slice" fill="none" stroke="#fff8e6" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><defs><path id="c" d="M-46 16h94M-30 8c-16 0-16-18-2-18 0-16 24-18 27-3 12-12 30 0 23 12 14-4 20 9 8 9M-14 2a7 7 0 1 1 8 5M10 3a6 6 0 1 1 7 5M-20 24h72"/></defs><use href="#c" x="58" y="120"/><use href="#c" transform="translate(322 190) scale(.8)"/><use href="#c" transform="translate(52 300) scale(.65)"/></svg>
   <div id="three"></div>
-  <div id="top"><h1>舞獅疊疊樂</h1><div id="score"><span id="coin"></span><div id="bal" hidden>平衡<i></i><i></i><i></i></div></div></div>
+  <div id="top"><h1>舞獅疊疊樂</h1><div id="score"><span id="coin"></span><div id="bal" hidden></div></div></div>
   <div id="say" aria-live="polite"></div>
   <div id="hint"></div>
   <div id="panel"></div>
@@ -44,15 +44,15 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
 <script>
-/* 舞獅疊疊樂試玩：獨立測試頁，不登入、不碰伺服器。舞獅站在一疊木塊上，用木槌敲掉最下面那塊，不能讓牠倒下來。
-   牠會蹲一下再跳起來，人在空中時敲就會敲歪；歪三次整疊倒掉。連續敲對，金幣越賺越多。 */
+/* 舞獅疊疊樂試玩：獨立測試頁，不登入、不碰伺服器。年獸坐在一疊木塊上壓著，敲不動；牠跳起來才敲得掉最下面那塊。
+   跳到最高點敲一次飛兩塊。沒敲到，落地前又滾進一塊；整疊一起跳是騙人的，敲了揮空也多一塊。敲光贏，疊到 15 塊輸。 */
 const $=id=>document.getElementById(id),T=THREE,PI=Math.PI,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const N=12,BH=.5,LIVES=3,DUCK=.36,AIR=.72,COMBO=2600,WHO=(()=>{try{return JSON.parse(localStorage.getItem('otto2-nyroom-demo')||'{}').who}catch(e){}})()||'yeti';
+const START=8,MAXB=15,BH=.5,DUCK=.36,AIR=.72,COMBO=2600,WHO=(()=>{try{return JSON.parse(localStorage.getItem('otto2-nyroom-demo')||'{}').who}catch(e){}})()||'yeti';
 
 /* ── 聲音：木頭「叩」、掉落「咚」、贏了一串鞭炮，全部現場合成 ── */
 let ac=null;const tone=(f,t,d,v,type='sine',f2)=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)};
 const noise=(t,d,v)=>{const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**3;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(ac.destination);s.start(ac.currentTime+t)};
-const snd=k=>{if(!ac)return;if(k==='hit'){tone(900,0,.07,.35,'triangle',420);tone(210,0,.13,.4,'sine',120);noise(0,.04,.25)}else if(k==='coin'){tone(1320,.03,.1,.14);tone(1760,.1,.2,.14)}else if(k==='jump')tone(300,0,.2,.14,'sine',620);else if(k==='miss'){tone(170,0,.26,.35,'sawtooth',80);noise(0,.12,.3)}else if(k==='fall'){for(let i=0;i<9;i++){tone(260-i*12,i*.09,.12,.3,'triangle',110);noise(i*.09,.05,.25)}}else for(let i=0;i<26;i++)noise(.05+i*.07+Math.random()*.03,.07,.3)};
+const snd=k=>{if(!ac)return;if(k==='hit'){tone(900,0,.07,.35,'triangle',420);tone(210,0,.13,.4,'sine',120);noise(0,.04,.25)}else if(k==='coin'){tone(1320,.03,.1,.14);tone(1760,.1,.2,.14)}else if(k==='jump')tone(300,0,.2,.14,'sine',620);else if(k==='hehe'){tone(620,0,.07,.16,'square',820);tone(660,.11,.07,.16,'square',880);tone(700,.22,.09,.16,'square',940)}else if(k==='roll'){for(let i=0;i<4;i++)tone(140,i*.07,.08,.22,'triangle',100)}else if(k==='miss'){tone(170,0,.26,.35,'sawtooth',80);noise(0,.12,.3)}else if(k==='fall'){for(let i=0;i<9;i++){tone(260-i*12,i*.09,.12,.3,'triangle',110);noise(i*.09,.05,.25)}}else for(let i=0;i<26;i++)noise(.05+i*.07+Math.random()*.03,.07,.3)};
 
 /* ── 場景 ── */
 const L=NYRoom.lab(),{kit,G,C,cyl,sph,tor,rbox,tube,cvs,KAI}=L,host=$('three'),R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.domElement.style.cssText='width:100%;height:100%;display:block';host.append(R.domElement);
@@ -64,11 +64,12 @@ function yard(){const g=new T.Group(),t=L.hexFloor();t.wrapS=t.wrapT=T.RepeatWra
   [[-2.75,3.4],[2.75,3.4]].forEach(([x,y])=>{const l=L.oneLamp('red',1.25);l.position.set(x,y+.1,-1.7);g.add(l)});
   [-2.6,2.6].forEach((x,i)=>{const c=cvs(160,560,(q,W,H)=>{q.fillStyle='#c42c27';q.fillRect(0,0,W,H);q.strokeStyle='#f0c25c';q.lineWidth=6;q.strokeRect(9,9,W-18,H-18);q.fillStyle='#2a1512';q.font=`700 112px ${KAI}`;q.textAlign='center';q.textBaseline='middle';[...(i?'越敲越賺':'越打越旺')].forEach((ch,j)=>q.fillText(ch,W/2,84+j*131))}),p=new T.Mesh(new T.PlaneGeometry(.62,2.17),L.matT(c));p.position.set(x*.58,2.42,-2.55);g.add(p)});return g}
 
-/* 舞獅：和房間門前那隻同一個模型，踩在木塊上 */
-function head(){const g=new T.Group(),q=new T.Group(),m=L.lion(C.red,C.deep,C.gold),k=kit(.022);m.scale.setScalar(1.7);m.position.set(0,.62,.18);
-  k.a(sph(.72,22,14),C.red,0,.78,-.3,{s:[1.1,.78,1.05],b:C.deep});for(let j=0;j<2;j++)for(let i=0;i<13;i++){const a=-.35+i*(PI+.7)/12,R0=.84-j*.1;k.a(sph(.12,9,7),j?C.gold:C.white,Math.cos(a)*R0,.42+j*.17,-.3+Math.sin(a)*R0*.95)}
-  [-1,1].forEach(v=>{k.a(cyl(.2,.23,.42,14),C.gold,v*.42,.26,.12,{b:0xd9952a}).a(tor(.23,.06,7,18),C.white,v*.42,.2,.12,{r:[PI/2,0,0]}).a(sph(.2,12,8),C.red,v*.42,.1,.22,{s:[1.05,.6,1.4]})});
-  k.a(tube([[0,.95,-.95],[.2,1.35,-1.2],[.05,1.7,-1.15]],.09,10),C.gold).a(sph(.2,10,8),C.white,.04,1.82,-1.14);q.add(m,k.done());g.add(q);return g}
+/* 年獸：Meshy 做的立體模型（nian3d/nian.glb），外層 face 管位置，裡面 q 管跳起來的高度 */
+const face=new T.Group(),fq=new T.Group();face.add(fq);let mix=null,acts={},cur=null;
+new T.GLTFLoader().load('nian3d/nian.glb?v=20261215a',gl=>{const m=gl.scene;m.scale.setScalar(2.7);m.rotation.y=-PI/2+.35;
+  m.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;if(n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}}});
+  fq.add(m);mix=new T.AnimationMixer(m);gl.animations.forEach(a=>acts[a.name]=mix.clipAction(a));act('dog_idle')});
+function act(n,once){const a=acts[n];if(!a||(a===cur&&!once))return;if(cur&&cur!==a)cur.fadeOut(.2);a.reset().setLoop(once?T.LoopOnce:T.LoopRepeat).fadeIn(.2).play();a.clampWhenFinished=!!once;cur=a}
 /* 身體木塊：六種花色輪流 */
 const PAL=[[0xc8322b,0xf3c04a],[0xf3b93f,0xc8322b],[0x2f7a68,0xf6e3c2],[0xf6e8cc,0xe4574f],[0x35608c,0xf3c04a],[0xe98a86,0xfff6e0]];
 function block(i){const[a,b]=PAL[i%6],k=kit(.02);k.a(cyl(.98,.98,BH*.96,36),a,0,0,0).a(tor(.975,.035,6,40),b,0,BH*.36,0,{r:[PI/2,0,0],line:0}).a(tor(.975,.035,6,40),b,0,-BH*.36,0,{r:[PI/2,0,0],line:0});
@@ -76,52 +77,63 @@ function block(i){const[a,b]=PAL[i%6],k=kit(.02);k.a(cyl(.98,.98,BH*.96,36),a,0,
   const g=k.done();g.userData.v=0;return g}
 function hammer(){const g=new T.Group(),k=kit(.02);k.a(cyl(.065,.075,2.1,10),0xd2a35c,0,0,.95,{r:[PI/2,0,0],b:C.wood}).a(cyl(.36,.36,.95,24),0xb87848,0,0,2.05,{r:[0,0,PI/2],b:0x8a5230}).a(tor(.365,.04,8,28),C.red,-.3,0,2.05,{r:[0,PI/2,0]}).a(tor(.365,.04,8,28),C.red,.3,0,2.05,{r:[0,PI/2,0]});g.add(k.done());return g}
 
-let blocks=[],fly=[],face=head(),mal=hammer(),man,state='idle',tEnd=0,lastHit=0,sw=0,hitT=-9,view=0,miss=0,hits=0,money=0,combo=0,jolt=0,jp={k:'sit',at:0};
-sc.add(yard(),face,mal);mal.position.set(-2.5,.5,1.15);
+let blocks=[],fly=[],mal=hammer(),man,state='idle',tEnd=0,lock=0,lastHit=0,sw=0,hitT=-9,view=0,hits=0,money=0,combo=0,jolt=0,gig=-9,made=0,jp={k:'sit',at:0};
+const tower=new T.Group();sc.add(yard(),tower,mal);mal.position.set(-2.5,.5,1.15);
 /* 敲的人：用玩家在自己房間選的那位 */
 man=(()=>{const g=new T.Group(),st=new T.Group(),sp=new T.Mesh(new T.BoxGeometry(.1,.1,.1)),sh=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshBasicMaterial({color:0x4b1d12,transparent:true,opacity:.4,depthWrite:false}));sh.rotation.x=-PI/2;sp.visible=false;st.add(sp);g.add(sh,st);g.userData={st,sp,csh:sh};g.position.set(-2.4,0,.75);st.rotation.y=.9;sc.add(g);Folk3D.attach(g,WHO,L.FOLK_H[WHO]||2.4,{roam:0});return g})();
 const base=.24,yOf=i=>base+BH*(i+.5);
-function build(){blocks.concat(fly).forEach(free);blocks=[];fly=[];for(let i=0;i<N;i++){const b=block(N-1-i);b.position.y=yOf(i);sc.add(b);blocks.push(b)}face.position.set(0,base+N*BH,0);face.rotation.set(0,0,0);face.scale.setScalar(1);face.userData={v:0,air:0};miss=0;jolt=0;jp={k:'sit',at:0}}
-function free(o){sc.remove(o);if(o.userData.coin)return;o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material&&n.material!==G.toon&&n.material!==G.ink)n.material.dispose()})}
+function build(){blocks.concat(fly).forEach(free);blocks=[];fly=[];made=0;tower.position.y=0;tower.scale.set(1,1,1);for(let i=0;i<START;i++){const b=block(made++);b.position.y=yOf(i);tower.add(b);blocks.push(b)}
+  tower.add(face);face.position.set(0,base+START*BH,0);face.rotation.set(0,0,0);face.scale.setScalar(1);face.userData={v:0};jolt=0;jp={k:'sit',at:0};act('dog_idle')}
+function free(o){if(o.parent)o.parent.remove(o);if(o.userData.coin)return;o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material&&n.material!==G.toon&&n.material!==G.ink)n.material.dispose()})}
 const say=t=>{const e=$('say');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')};
-const lean=()=>Math.sin(sw*1.9);
 /* 金幣共用一個模型，只複製位置 */
 const coin0=(()=>{const k=kit(.014);k.a(cyl(.17,.17,.05,18),0xf3c04a,0,0,0,{r:[PI/2,0,0],b:0xd9952a}).a(rbox(.1,.1,.07,.01),0xc77d1c,0,0,0,{line:0});return k.done()})();
 function coins(n){for(let i=0;i<n;i++){const c=coin0.clone();c.position.set(.9,.6,1.1);c.userData={coin:1,vx:1+Math.random()*3.2,vy:5+Math.random()*4.5,vz:.6+Math.random()*1.5,r:6+Math.random()*8,t:0};sc.add(c);fly.push(c)}}
-const status=()=>{$('coin').textContent=money+' 金幣';document.querySelectorAll('#bal i').forEach((e,i)=>e.className=i<LIVES-miss?'':'x')};
-/* 下一次跳：隔一小段不固定的時間；敲越多塊跳得越勤。偶爾只蹲不跳，騙人的 */
-const plan=t=>{jp={k:'sit',at:t+(350+Math.random()*(1500-hits*70))}};
-const inAir=t=>jp.k==='air'&&t-jp.at>AIR*60&&t-jp.at<AIR*940;
-function hit(){if(state!=='play')return;const now=performance.now();if(now-lastHit<420)return;if(now-lastHit>COMBO)combo=0;lastHit=now;hitT=now/1000;const u=man.userData;u.anim='throw';u.a0=now;if(navigator.vibrate)navigator.vibrate(28);
-  if(inAir(now)){miss++;combo=0;jolt=1;snd('miss');if(miss>=LIVES)return fall();say('敲歪了！');return status()}
-  const b=blocks.shift();b.userData={vx:7.5+Math.random()*2,vy:2.2+Math.random(),vz:1.2+Math.random()*1.6,r:-7-Math.random()*4,t:0};fly.push(b);hits++;combo++;money+=10*combo;snd('hit');snd('coin');coins(Math.min(3+combo,9));if(combo>1)say('連敲 '+combo+' 下　+'+10*combo);
-  if(!blocks.length){state='win';tEnd=now;money+=50*(LIVES-miss);jp={k:'sit',at:1e15};snd('win');say('穩穩落地！');coins(26);setTimeout(()=>done(true),2600)}status()}
-function fall(){state='lose';tEnd=performance.now();jp={k:'sit',at:1e15};say('哎呀，倒了！');snd('fall');blocks.forEach((b,i)=>{b.userData={vx:1+i*.42+Math.random(),vy:1+Math.random()*2,vz:.5+Math.random()*2,r:-2-Math.random()*4,t:-1.2};fly.push(b)});blocks=[];status();setTimeout(()=>done(false),2300)}
+const status=()=>{$('coin').textContent=money+' 金幣';$('bal').textContent='木塊 '+blocks.length+' / '+MAXB};
+/* 下一次跳：隔一小段不固定的時間，敲越多塊跳得越勤 */
+const plan=t=>{jp={k:'sit',at:t+450+Math.random()*(1300-Math.min(hits,10)*55)}};
+/* 從右邊滾進一塊木塊，塞到年獸腳下 */
+function addBlock(){const b=block(made++);b.position.y=yOf(blocks.length);b.userData.sx=6.5;tower.add(b);blocks.push(b);snd('roll');if(blocks.length>=MAXB)fall();status()}
+function knock(){const b=blocks.shift();sc.attach(b);b.userData={vx:7.5+Math.random()*2,vy:2.2+Math.random(),vz:1.2+Math.random()*1.6,r:-7-Math.random()*4,t:0};fly.push(b)}
+function hit(){if(state!=='play')return;const now=performance.now();if(now<lock)return;lock=now+380;if(now-lastHit>COMBO)combo=0;lastHit=now;hitT=now/1000;const u=man.userData;u.anim='throw';u.a0=now;if(navigator.vibrate)navigator.vibrate(28);
+  const e=now-jp.at;
+  if(jp.k==='air'&&jp.fake){combo=0;lock=now+800;snd('miss');say('騙你的！多一塊');addBlock();return}
+  if(jp.k!=='air'||e<AIR*60||e>AIR*940){combo=0;lock=now+800;gig=now;jolt=1;snd('hehe');say('嘿嘿，敲不動');return status()}
+  const two=Math.abs(e/(AIR*1000)-.5)<.15&&blocks.length>1;jp.got=1;knock();if(two)knock();hits+=two?2:1;combo++;const gain=10*combo*(two?2:1);money+=gain;snd('hit');snd('coin');coins(Math.min((two?6:3)+combo,12));
+  say(two?'最高點！一次兩塊 +'+gain:combo>1?'連敲 '+combo+' 下　+'+gain:'');
+  if(!blocks.length){state='win';tEnd=now;money+=100;jp={k:'sit',at:1e15};snd('win');setTimeout(()=>{say('年獸投降了！');act('dog_dog_over',1)},450);coins(26);setTimeout(()=>done(true),3200)}status()}
+function fall(){state='lose';tEnd=performance.now();jp={k:'sit',at:1e15};tower.position.y=0;say('疊太高，倒了！');snd('fall');blocks.forEach((b,i)=>{sc.attach(b);b.userData={vx:1+i*.42+Math.random(),vy:1+Math.random()*2,vz:.5+Math.random()*2,r:-2-Math.random()*4,t:-1.2};fly.push(b)});blocks=[];act('dog_dog_over',1);setTimeout(()=>done(false),2600)}
 function fit(){const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);view=0}addEventListener('resize',fit);
-function frame(){/* 舞獅越矮鏡頭越近，但左右永遠看得到敲的人和木槌 */const w=host.clientWidth,h=host.clientHeight,pan=$('panel').hidden?58:$('panel').offsetHeight,top=72,need=Math.max(4.6,face.position.y+3.3),H=h-pan-top,u=Math.max(need/H,6.9/w);view=view?view+(u-view)*.06:u;cam.left=-w/2*view;cam.right=w/2*view;const lo=-.75-pan*view;cam.bottom=lo;cam.top=lo+h*view;cam.position.set(0,5.2,22);cam.rotation.set(-.12,0,0);cam.position.y=22*Math.tan(.12);cam.updateProjectionMatrix()}
+function frame(){/* 疊越高鏡頭越遠，但左右永遠看得到敲的人和木槌 */const w=host.clientWidth,h=host.clientHeight,pan=$('panel').hidden?58:$('panel').offsetHeight,top=72,need=Math.max(4.6,face.position.y+2.8),H=h-pan-top,u=Math.max(need/H,6.9/w);view=view?view+(u-view)*.06:u;cam.left=-w/2*view;cam.right=w/2*view;const lo=-.75-pan*view;cam.bottom=lo;cam.top=lo+h*view;cam.rotation.set(-.12,0,0);cam.position.set(0,22*Math.tan(.12),22);cam.updateProjectionMatrix()}
 let last=0;const look={position:new T.Vector3(6,0,9)};
-function tick(t){requestAnimationFrame(tick);const dt=Math.min(.04,(t-last)/1000);last=t;const s=t/1000;sw+=dt*(1.1+miss*.5);jolt*=Math.exp(-dt*2.2);
-  /* 敲歪越多次，晃得越厲害，看得出快倒了 */
-  const n=blocks.length,amp=(calm?.05:.14+.2*miss),l=Math.sin(sw*1.9)+jolt*Math.sin(s*22)*.7,at=k=>l*amp*Math.pow(k/N,1.5)*1.9;
-  const drop=(o,to)=>{const u=o.userData;if(o.position.y>to+.001||u.v>0){u.v=(u.v||0)-26*dt;o.position.y+=u.v*dt;if(o.position.y<=to){o.position.y=to;if(u.v<-3){u.v*=-.18;u.q=1}else u.v=0}}else{o.position.y=to;u.v=0}u.q=(u.q||0)*Math.exp(-dt*9)};
-  blocks.forEach((b,i)=>{drop(b,yOf(i));b.position.x=at(i);b.rotation.z=-l*amp*.05*i;const q=(b.userData.q||0)*.12;b.scale.set(1+q,1-q,1+q)});
-  if(state==='play'){const e=t-jp.at;if(jp.k==='sit'&&e>0)jp={k:'duck',at:t};else if(jp.k==='duck'&&e>DUCK*1000){if(Math.random()<.22)plan(t);else{jp={k:'air',at:t};snd('jump')}}else if(jp.k==='air'&&e>AIR*1000){face.userData.q=1;plan(t)}if(combo&&t-lastHit>COMBO)combo=0}
-  const u0=face.userData;if(state!=='lose'){drop(face,base+n*BH);const e=(t-jp.at)/1000,air=jp.k==='air'?Math.min(1,e/AIR):state==='win'&&!calm?((t-tEnd)/620)%1:0,up=Math.sin(air*PI)*(state==='win'?.9:1.35),duck=jp.k==='duck'?Math.min(1,e/.14):0,q=(u0.q||0)*.14+duck*.2-(up>.1?.07:0);
-    face.position.x=at(n);face.children[0].position.y=up;face.rotation.z=-l*amp*.05*n+(air?Math.sin(air*PI*2)*.12:0);face.rotation.y=state==='win'?Math.sin(s*5)*.45:0;face.scale.set(1+q,1-q*1.25,1+q)}
-  else{const k=Math.min(1,(t-tEnd)/900),y0=u0.y0==null?(u0.y0=face.position.y,u0.x0=face.position.x,u0.y0):u0.y0;face.children[0].position.y=0;face.scale.setScalar(1);face.position.set(u0.x0+(.9-u0.x0)*k,base+(y0-base)*(1-k*k)+.1,1.2*k);face.rotation.z=-k*1.1-(k<1?0:Math.exp(-(t-tEnd-900)/260)*Math.sin((t-tEnd)/70)*.16)}
+function tick(t){requestAnimationFrame(tick);const dt=Math.min(.04,(t-last)/1000);last=t;const s=t/1000;sw+=dt*1.3;jolt*=Math.exp(-dt*2.2);if(mix)mix.update(dt);
+  /* 疊越高晃越大，看得出快倒了 */
+  const n=blocks.length,amp=calm?.05:.06+.22*(n/MAXB)**2,l=Math.sin(sw*1.9)+jolt*Math.sin(s*22)*.5,at=k=>l*amp*Math.pow(k/MAXB,1.5)*2.4;
+  const drop=(o,to)=>{const u=o.userData;if(o.position.y>to+.001||u.v>0){u.v=(u.v||0)-26*dt;o.position.y+=u.v*dt;if(o.position.y<=to){o.position.y=to;if(u.v<-3){u.v*=-.18;u.q=1}else u.v=0}}else o.position.y=Math.min(to,o.position.y+dt*7);u.q=(u.q||0)*Math.exp(-dt*9)};
+  blocks.forEach((b,i)=>{const u=b.userData;drop(b,yOf(i));u.sx=(u.sx||0)*Math.exp(-dt*7);b.position.x=at(i)+u.sx;b.rotation.z=-l*amp*.05*i+u.sx*.25;const q=(u.q||0)*.12;b.scale.set(1+q,1-q,1+q)});
+  let e=(t-jp.at)/1000;
+  if(state==='play'){if(jp.k==='sit'&&e>0)jp={k:'duck',at:t,fake:hits>1&&Math.random()<.22};else if(jp.k==='duck'&&e>DUCK){jp.k='air';jp.at=t;snd('jump');if(!jp.fake)act('leopard_jump_end',1)}
+    else if(jp.k==='air'&&e>AIR*.62&&!jp.got&&!jp.fake){jp.got=1;addBlock()}
+    else if(jp.k==='air'&&e>AIR){face.userData.q=1;act('dog_idle');plan(t)}if(combo&&t-lastHit>COMBO)combo=0}
+  e=(t-jp.at)/1000;const u0=face.userData;
+  if(state!=='lose'){drop(face,base+n*BH);const air=jp.k==='air'?Math.min(1,e/AIR):0,up=Math.sin(air*PI)*1.45,duck=jp.k==='duck'?Math.min(1,e/.14):0,g=(t-gig)/1000,q=(u0.q||0)*.14+duck*.2;
+    /* 整疊一起跳（騙人的）就讓整座塔跳，年獸自己跳只動年獸 */
+    if(jp.fake){fq.position.y=0;tower.position.y=up*.75;tower.scale.y=1-duck*.06;face.scale.set(1,1,1)}else{fq.position.y=up;tower.position.y=0;tower.scale.y=1;face.scale.set(1+q,1-q*1.25,1+q)}
+    face.position.x=at(n);face.rotation.z=-l*amp*.05*n+(air&&!jp.fake?Math.sin(air*PI*2)*.12:0);face.rotation.y=g<.7?Math.sin(g*30)*.25*(1-g/.7):0}
+  else{const k=Math.min(1,(t-tEnd)/900),y0=u0.y0==null?(u0.y0=face.position.y,u0.x0=face.position.x,u0.y0):u0.y0;fq.position.y=0;face.scale.setScalar(1);face.position.set(u0.x0+(1.2-u0.x0)*k,base+(y0-base)*(1-k*k)-.24,1.2*k)}
   fly=fly.filter(b=>{const u=b.userData;u.t+=dt;u.vy-=15*dt;b.position.x+=u.vx*dt;b.position.y+=u.vy*dt;b.position.z+=u.vz*dt;b.rotation.z+=u.r*dt;const lo=u.coin?.18:BH/2;if(b.position.y<lo&&u.vy<0){b.position.y=lo;u.vy*=-.45;u.vx*=.8}if(u.t>(u.coin?1.1:1.6)){free(b);return false}return true});
   /* 木槌：平常舉在後面，敲的時候橫掃過去 */
-  const h=s-hitT,k=h<.09?h/.09:h<.16?1:h<.5?1-(h-.16)/.34:0,e=k*k*(3-2*k);mal.rotation.set(-.5*(1-e),-.75+e*2.02,0);mal.position.y=.55+.35*(1-e);
+  const h=s-hitT,k=h<.09?h/.09:h<.16?1:h<.5?1-(h-.16)/.34:0,ee=k*k*(3-2*k);mal.rotation.set(-.5*(1-ee),-.75+ee*2.02,0);mal.position.y=.55+.35*(1-ee);
   const u=man.userData;if(u.f3){if(!u.ny)L.dressUp(man,WHO);if(u.anim&&t-u.a0>900)u.anim=null;if(state==='win'&&!u.anim){u.anim='hop';u.a0=t}Folk3D.tick(man,t,false,{y:u.anim==='hop'?Math.max(0,Math.sin(Math.min(1,(t-u.a0)/750)*PI))*.5:0,sx:1,sy:1},look)}
   frame();R.render(sc,cam)}
 /* ── 開始／結束：都在畫面下方，不跳視窗 ── */
 const best=()=>+localStorage.getItem('otto2-lion-best')||0;
 function panel(html,btn){const p=$('panel');p.hidden=false;p.innerHTML=html+'<div class="row">'+btn.map(([t,c],i)=>`<button type="button"${c?` class="${c}"`:''} data-i="${i}">${t}</button>`).join('')+'</div>';btn.forEach((b,i)=>p.querySelector(`[data-i="${i}"]`).onclick=b[2]);$('hint').textContent=''}
 function wake(){if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(ac&&ac.state==='suspended')ac.resume()}
-function menu(){state='idle';$('bal').hidden=true;$('coin').textContent=best()?'最多 '+best()+' 金幣':'';panel('<p>把下面的木塊敲掉，<b>別讓舞獅倒下來</b>。<br>牠蹲一下就會<b>跳起來</b>，跳在空中不要敲。</p>',[['開始敲','go',start]])}
-function start(){wake();build();$('panel').hidden=true;hits=money=combo=0;state='ready';$('bal').hidden=false;status();$('hint').textContent='點畫面就是敲，牠跳起來先別敲';
+function menu(){state='idle';$('bal').hidden=true;$('coin').textContent=best()?'最多 '+best()+' 金幣':'';panel('<p>年獸坐著<b>壓住木塊，敲不動</b>。<br>牠<b>跳起來</b>趕快敲！跳到最高點，一次飛兩塊。<br>沒敲到會多一塊，<b>整疊一起跳是騙人的</b>。<br>敲光就贏，疊到 '+MAXB+' 塊就輸。</p>',[['開始敲','go',start]])}
+function start(){wake();build();$('panel').hidden=true;hits=money=combo=0;state='ready';$('bal').hidden=false;status();$('hint').textContent='點畫面就是敲，等年獸跳起來';
   let c=3;const go=()=>{if(c){say(String(c--));if(ac)tone(520,0,.12,.2);setTimeout(go,700)}else{say('敲！');if(ac)tone(880,0,.25,.22);state='play';lastHit=performance.now()-400;plan(performance.now())}};go()}
-function done(won){if(state==='idle')return;const b=best(),rec=money>b;if(rec)localStorage.setItem('otto2-lion-best',money);panel(`<p>${won?'舞獅<b>穩穩站到最後</b>，':'敲掉 '+hits+' 塊，舞獅跌倒了，'}賺了 <b>${money} 金幣</b>。<br>${rec?'這是您最多的一次！':'最多 '+b+' 金幣'}</p>`,[['再敲一次','go',start]])}
+function done(won){if(state==='idle')return;const b=best(),rec=money>b;if(rec)localStorage.setItem('otto2-lion-best',money);panel(`<p>${won?'木塊<b>全部敲光</b>，年獸投降了！':'敲掉 '+hits+' 塊，疊太高倒了，'}賺了 <b>${money} 金幣</b>。<br>${rec?'這是您最多的一次！':'最多 '+b+' 金幣'}</p>`,[['再敲一次','go',start]])}
 host.addEventListener('pointerdown',hit);addEventListener('keydown',e=>{if(e.code==='Space'&&state==='play'){e.preventDefault();hit()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){build();menu()}});
 build();fit();menu();requestAnimationFrame(tick);document.fonts.load(`700 40px "LXGW WenKai TC"`,'越敲打旺賺').then(()=>{const o=sc.children.find(c=>c.type==='Group');sc.remove(o);sc.add(yard())}).catch(()=>{});
