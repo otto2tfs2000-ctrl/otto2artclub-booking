@@ -221,8 +221,10 @@ for(let i=0;i<14;i++){const a=i/14*PI*2+.2,R2=40+(i%3)*5,x=Math.cos(a)*R2,z=Math
 const moon=new T.Mesh(new T.SphereGeometry(3.2,24,16),new T.MeshBasicMaterial({color:0xfff1c8,fog:false}));moon.position.set(-30,26,-50);moon.visible=false;sc.add(moon);
 const moonH=new T.Sprite(new T.SpriteMaterial({map:haloTex,color:0xfff3d6,depthWrite:false,transparent:true,opacity:.5,fog:false}));moonH.scale.setScalar(16);moonH.position.copy(moon.position);moonH.visible=false;sc.add(moonH);
 function nightExtra(n){strM.emissiveIntensity=n?.85:0;strHalo.forEach(h=>h.material.opacity=n?.4:0);shim.material.uniforms.op.value=n?1:0;mtM.color.setHex(n?0x31407e:0x8fb0b4);mtM2.color.setHex(n?0x26346c:0x7a9ea6);moon.visible=moonH.visible=n}
-$('nt').onclick=()=>{night=!night;applyNight();nightExtra(night)};
+$('nt').onclick=()=>{manual=true;night=!night;applyNight();nightExtra(night)};
 land=landMesh(LEVELS[0].r);sc.add(land);look();lvTxt();resize();dist=goalD;
+/* 照手機的時間：晚上 6 點到早上 6 點是晚上；之後每分鐘看一次，手動切過就不再自動換 */
+let manual=false;const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6;if(n!==night){night=n;applyNight();nightExtra(n)}};autoNight();setInterval(autoNight,60000);
 let last=performance.now();
 (function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;shim.material.uniforms.t.value=t/1000;if(auto)yaw+=dt*.08;dist+=(goalD-dist)*(1-Math.exp(-dt*4));
   const ys=SC[stage];yard.scale.x+=(ys-yard.scale.x)*dt*3;yard.scale.y=yard.scale.z=yard.scale.x;
