@@ -133,7 +133,7 @@ const WH=workHouse();WH.position.set(-2.3,.2,-2.6);WH.rotation.y=.25;sc.add(WH);
 const grid=new T.Group();sc.add(grid);const gMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}),gGeo=new T.PlaneGeometry(.9,.9);
 function drawGrid(){grid.clear();const n=Math.ceil(LEVELS[LV].r);for(let i=-n;i<n;i++)for(let j=-n;j<n;j++){if(!inIsle(i,j)||fixed.has(key(i,j))||placed.has(key(i,j)))continue;const m=new T.Mesh(gGeo,gMat);m.rotation.x=-PI/2;const[x,z]=cen(i,j);m.position.set(x,.23,z);grid.add(m)}grid.visible=mode==='edit'}
 /* 院子裡那棵會長大的桂花樹：0 樹苗 → 3 大樹 */
-let stage=0;const STG=['小樹苗','小樹','開花了','大樹'],SC=[.35,.6,.85,1.15];const yard=ITEMS.gui.make();yard.position.set(1.5,.2,.6);yard.scale.setScalar(.35);fixed.add(key(1,0));sc.add(yard);
+let stage=0;const STG=['小樹苗','小樹','開花了','大樹'],SC=[.35,.6,.85,1.15];const yard=ITEMS.gui.make();yard.position.set(4.2,.2,1.6);yard.scale.setScalar(.35);fixed.add(key(4,1));   /* 12-15 大熊：門前不要擺大樹 → 移到島的右前角 */sc.add(yard);
 function place(id,i,j,ry=0){const o=ITEMS[id].make(),[x,z]=cen(i,j);o.position.set(x,.2,z);o.rotation.y=ry;o.userData={id,i,j};sc.add(o);placed.set(key(i,j),o);return o}
 [['lamp',-2,1],['daff',2,-1],['stone',-3,0],['maple',-4,-2]].forEach(a=>place(...a));
 /* 年獸：在島上走來走去 */
