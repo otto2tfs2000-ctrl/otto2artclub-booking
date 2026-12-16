@@ -50,10 +50,10 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
-<script src="island-items.js?v=20261216a"></script>
+<script src="island-items.js?v=20261216e"></script>
 <script>
 /* 草稿頁：給大熊看「一家一座小島」長什麼樣子。不登入、不存伺服器，重新整理就回到原樣。 */
-const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,C,cyl,sph,tor,rbox,cvs,KAI,oneLamp}=L,{ITEMS,thumbOf,paperTex,pic}=IslandItems(L),$=id=>document.getElementById(id);
+const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,C,cyl,sph,tor,rbox,cvs,KAI,oneLamp}=L,{ITEMS,CATS,thumbOf,paperTex,pic}=IslandItems(L),$=id=>document.getElementById(id);
 const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.3,300);sc.background=null;sc.fog=new T.Fog(0xa9d3e4,30,70);
 const hemi=new T.HemisphereLight(0xffffff,0x9db27f,.62);sc.add(hemi);const sun=new T.DirectionalLight(0xfff0d4,.62);sun.position.set(-12,20,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:60});sun.shadow.bias=-.0015;sun.shadow.normalBias=.03;sc.add(sun);
@@ -142,7 +142,7 @@ function look(){mode='look';select(null);$('tLook').classList.add('on');$('tEdit
   say('點<b>過年小屋</b>走進去、點<b>桂花樹</b>澆水、點<b>年獸</b>玩遊戲。',LOOK_BTNS());resize()}
 function edit(){mode='edit';$('tEdit').classList.add('on');$('tLook').classList.remove('on');$('lookP').hidden=true;$('editP').hidden=false;drawGrid();palette();hint('點一樣東西，它會出現在島上。<b>用手指拖著它</b>就能換位置。');resize()}
 /* 分類＋小圖卡（小圖是把 3D 東西拍成照片） */
-const CATS=[['小攤子',['candy','lstall','cstall']],['植物',['gui','plum','maple','daff','orange','bed']],['過年',['gold','fire','lionh','drum']],['燈飾',['lamp','stone']],['休閒',['bench','swing','pond']]];let cat=0;
+let cat=0;
 function palette(){const cs=$('cats');cs.innerHTML='';CATS.forEach(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;if(i===cat)b.className='on';b.onclick=()=>{cat=i;palette()};cs.appendChild(b)});
   const p=$('pal');p.innerHTML='';CATS[cat][1].forEach(id=>{const b=document.createElement('button');b.type='button';b.className='card';b.innerHTML=`<img alt="" src="${thumbOf(id)}"><span>${ITEMS[id].n}</span>`;b.onclick=()=>addItem(id);p.appendChild(b)})}
 $('tLook').onclick=look;$('tEdit').onclick=edit;
@@ -199,11 +199,11 @@ function applyNight(){const n=night,wp=new T.Vector3(),spots=[];
   sun.color.setHex(n?0xb4c6ff:0xfff0d4);sun.intensity=n?.32:.62;sun.position.set(n?10:-12,n?18:20,n?-6:14);
   water.material.color.setHex(n?0x33497e:0x8fd0dc);sc.fog.color.setHex(n?0x2c3c80:0xa9d3e4);post.uniforms.sat.value=n?1.02:.92;document.body.classList.toggle('night',n);$('nt').textContent=n?'☀️ 白天':'🌙 晚上';
   sc.traverse(o=>{const m=o.material;if(!m||!m.userData)return;
-    if(m.userData.glow){if(m.userData.base==null)m.userData.base=m.emissiveIntensity;m.emissiveIntensity=n?1.5:m.userData.base;if(o.isMesh&&!o.isSprite){o.getWorldPosition(wp);if(!spots.some(p=>p.distanceTo(wp)<.8))spots.push(wp.clone())}}
+    if(m.userData.glow){if(m.userData.base==null)m.userData.base=m.emissiveIntensity;m.emissiveIntensity=n?(m.userData.gi||1.5):m.userData.base;if(o.isMesh&&!o.isSprite){o.getWorldPosition(wp);if(!spots.some(p=>p.distanceTo(wp)<(m.userData.gi?2.6:.8)))spots.push(wp.clone())}}
     if(m.userData.lotus){m.emissive.setHex(0xff7a2a);m.color.setHex(n?0xb84a3a:0xf6d8e2);m.emissiveIntensity=n?.75:0}if(m.userData.wglow)m.emissiveIntensity=n?1:0;
     if(m.isMeshBasicMaterial&&m.map&&o.parent!==sc)m.color.setHex(n&&!m.userData.win?0x8890b8:0xffffff);
   });
-  lamps.forEach(([l,h],i)=>{const p=spots[i];l.intensity=n&&p?1.6:0;h.material.opacity=n&&p?.45:0;if(p){l.position.copy(p).add(new T.Vector3(0,.1,.3));h.position.copy(p)}})}
+  lamps.forEach(([l,h],i)=>{const p=spots[i];const near=p?spots.slice(0,6).filter(o=>o.distanceTo(p)<3.2).length:1;l.intensity=n&&p?1.6/near:0;h.material.opacity=n&&p?.45:0;if(p){l.position.copy(p).add(new T.Vector3(0,.1,.3));h.position.copy(p)}})}
 /* 燈籠串：過年小屋屋簷、兩棟房子之間、小路入口的拱門 */
 const strM=new T.MeshToonMaterial({color:0xc8362a,emissive:0xe8502a,emissiveIntensity:0}),capM=new T.MeshToonMaterial({color:0xe0b04a}),wireM=new T.MeshBasicMaterial({color:0x3a2a20}),strHalo=[];
 function lanternString(a,b,n,sag){const A=new T.Vector3(...a),B=new T.Vector3(...b),at=t=>A.clone().lerp(B,t).add(new T.Vector3(0,-sag*4*t*(1-t),0)),pts=[];for(let i=0;i<=16;i++)pts.push(at(i/16));
