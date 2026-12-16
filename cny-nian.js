@@ -42,20 +42,18 @@ const PX='nian-pixiu.webp?v=20261216a';
 const BAG=`<svg viewBox="0 0 200 110" preserveAspectRatio="none" aria-hidden="true"><path d="M4 8H196V92Q196 106 182 106H18Q4 106 4 92Z" fill="#cf4034" stroke="${K}" stroke-width="5"/><path d="M4 8H196L112 58Q100 64 88 58Z" fill="#e0574a" stroke="#f3c95a" stroke-width="5" stroke-linejoin="round"/></svg><i></i>`;
 const BOOM=`<svg viewBox="0 0 200 200">${[...Array(12)].map((_,k)=>{const a=k*Math.PI/6,q=(r,o)=>`${(100+Math.cos(a+o)*r).toFixed(1)} ${(100+Math.sin(a+o)*r).toFixed(1)}`;return`<path d="M${q(44,-.17)}L${q(k%2?76:94,0)}L${q(44,.17)}Z" fill="${['#ffd85e','#ff8a3c','#fff3d6'][k%3]}"/>`}).join('')}</svg>`;
 const uri=v=>'data:image/svg+xml,'+encodeURIComponent(v);
-/* 背景：一個點亮的大燈籠（大熊 12-16：老街屋頂太亂、暗紅色那版太醜）。燈籠紙用淺的暖光色，紅包袋和年獸有黑框才清楚 */
-const LAN=k=>`M${200-84*k} 128C${200-200*k} 152 ${200-226*k} 280 ${200-226*k} 420S${200-200*k} 688 ${200-84*k} 712H${200+84*k}C${200+200*k} 688 ${200+226*k} 560 ${200+226*k} 420S${200+200*k} 152 ${200+84*k} 128Z`,
-  FLW=(x,y,r,o)=>`<g transform="translate(${x} ${y}) scale(${r})" opacity="${o}">${[0,72,144,216,288].map(a=>`<circle cx="0" cy="-12" r="9.5" transform="rotate(${a})" fill="#fff"/>`).join('')}<circle r="5" fill="#f2a65e"/></g>`,
-  CAP=(y,f)=>`<g transform="translate(200 ${y}) scale(1 ${f})"><path d="M-104 0Q-104 -20 -86 -22H86Q104 -20 104 0V8H-104Z" fill="url(#nnK)"/><path d="M-70 -22Q-64 -42 -40 -42H40Q64 -42 70 -22Z" fill="#d9912f"/><path d="M-104 4${[...Array(8)].map(()=>'q13 26 26 0').join('')}Z" fill="#c8402f"/><path d="M-104 4H104" stroke="#ffe9a8" stroke-width="5" stroke-linecap="round"/>${[-65,-39,-13,13,39,65].map(x=>`<circle cx="${x}" cy="-9" r="4.5" fill="#fff0bf"/>`).join('')}</g>`;
-const BG=`<svg class="nnbg" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
-  <radialGradient id="nnL" gradientUnits="userSpaceOnUse" cx="200" cy="410" r="330"><stop offset="0" stop-color="#fff3cf"/><stop offset=".5" stop-color="#ffdda0"/><stop offset=".82" stop-color="#f9b070"/><stop offset="1" stop-color="#ee8757"/></radialGradient>
-  <radialGradient id="nnG"><stop offset=".5" stop-color="#e0708f" stop-opacity=".7"/><stop offset="1" stop-color="#e0708f" stop-opacity="0"/></radialGradient>
-  <linearGradient id="nnK" x1="0" x2="1"><stop offset="0" stop-color="#e0982f"/><stop offset=".45" stop-color="#ffdc7a"/><stop offset="1" stop-color="#d98c2c"/></linearGradient></defs>
-  <ellipse cx="200" cy="420" rx="360" ry="450" fill="url(#nnG)"/><path d="M200 0V88" stroke="#ffd77a" stroke-width="6"/>
-  <g stroke="#d8503c" stroke-width="9" stroke-linecap="round">${[-54,-36,-18,0,18,36,54].map(x=>`<path d="M${200+x} 748V${870-Math.abs(x)*.5}"/>`).join('')}</g>
-  <path d="${LAN(1)}" fill="url(#nnL)"/>${[.8,.56,.28].map((k,i)=>`<path d="${LAN(k)}" fill="#fff" fill-opacity="${i%2?.0:.16}" stroke="#e58a4e" stroke-opacity=".38" stroke-width="2.5"/>`).join('')}
-  ${FLW(60,345,1.5,.55)}${FLW(104,372,.9,.45)}${FLW(345,620,1.5,.5)}${FLW(302,646,.9,.4)}${CAP(124,1)}${CAP(716,-1)}</svg>`;
+/* 背景：暗紅錢幣＋盤長結連續花紋（大熊 12-16 選的樣式；他給的圖有別人的浮水印，所以自己重畫，錢幣中間用貔貅胸前的四角星） */
+const BG=(()=>{const A='#a14a3b',pt=(x,y)=>`M150 150A50 50 0 0 1 ${x} ${y}A50 50 0 0 1 150 150`;
+  return`<svg class="nnbg" aria-hidden="true"><defs><pattern id="nnP" width="200" height="200" patternUnits="userSpaceOnUse" patternTransform="scale(.62)">
+  <rect width="200" height="200" fill="#7c1719"/>
+  <circle cx="50" cy="50" r="46" fill="${A}"/><path d="M50 10Q58 42 90 50Q58 58 50 90Q42 58 10 50Q42 42 50 10Z" fill="#8f1618" transform="rotate(45 50 50)"/>
+  <g fill="none" stroke="${A}" stroke-width="2.6">${['0 0','-200 0','0 -200','-200 -200'].map(v=>`<path transform="translate(${v})" d="${pt(100,100)}${pt(200,100)}${pt(100,200)}${pt(200,200)}"/>`).join('')}</g>
+  <g fill="none" stroke="${A}" stroke-width="4.2"><g transform="translate(150 50) rotate(45)"><rect x="-21" y="-12" width="42" height="10" rx="5"/><rect x="-21" y="2" width="42" height="10" rx="5"/><rect x="-12" y="-21" width="10" height="42" rx="5"/><rect x="2" y="-21" width="10" height="42" rx="5"/></g><circle cx="119" cy="50" r="5.5"/><circle cx="181" cy="50" r="5.5"/></g>
+  <g fill="${A}">${[12,20,27,73,80,88].map((y,i)=>`<circle cx="150" cy="${y}" r="${[1.6,2.2,3][i<3?i:5-i]}"/>`).join('')}</g>
+  <g fill="#8a4526" stroke="${A}" stroke-width="2">${[45,135,225,315].map(a=>`<path d="M50 150Q40 138 50 124Q60 138 50 150Z" transform="rotate(${a} 50 150)"/>`).join('')}</g>
+  </pattern><radialGradient id="nnV" cx=".5" cy=".5" r=".75"><stop offset=".35" stop-color="#3a0608" stop-opacity="0"/><stop offset="1" stop-color="#3a0608" stop-opacity=".6"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#nnP)"/><rect width="100%" height="100%" fill="url(#nnV)"/></svg>`})();
 if(!document.getElementById('nnCss'))document.head.insertAdjacentHTML('beforeend',`<style id="nnCss">
-.nn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 62px) 14px calc(env(safe-area-inset-bottom,0px) + 18px);background:linear-gradient(#2c2f74,#5a3880);color:#fff3d6;font-family:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.nn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 62px) 14px calc(env(safe-area-inset-bottom,0px) + 18px);background:#7c1719;color:#fff3d6;font-family:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .nnbg{position:absolute;inset:0;width:100%;height:100%}
 .nn>*:not(.nnbg){position:relative}
 .nn>.nnst{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 9px);display:flex;gap:8px;font-size:17px}.nnst span{background:#fffaf2;color:${K};border:2.5px solid ${K};border-radius:99px;padding:4px 13px;box-shadow:0 3px 0 ${K}}.nnst b{font-weight:400;font-size:23px;color:#c23e32;font-variant-numeric:tabular-nums}
