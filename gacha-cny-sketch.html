@@ -37,10 +37,10 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="top"><h1>過年扭蛋台</h1><p>草稿・放在走格子島正中間</p></div>
+<div id="top"><h1>過年扭蛋台</h1><p>草稿・格子島中間的大燈籠</p></div>
 <button type="button" id="nt">🌙 晚上</button>
 <div id="card">
-  <div id="msg"><b>點大鼓</b>就能扭。橘貔貅肚子裡的扭蛋會轉起來，藍貔貅跳起來<b>吐一顆</b>到紅包籃。</div>
+  <div id="msg"><b>點橘貔貅</b>就能扭。扭蛋會順著<b>雲帶</b>繞到後面，猜猜看是左邊還是右邊的藍貔貅吐出來？</div>
   <div class="row"><button type="button" class="main" id="spin">🧧 扭一次</button></div>
 </div>
 <div id="env"><div class="bag" id="bag"><div class="t">新 春 好 運</div><button type="button" class="seal" id="seal" aria-label="打開紅包">福</button>
@@ -74,22 +74,61 @@ const SP={'3,0':['福',RED],'-3,1':['春',RED],'0,-3':['🧧','#e2a23a'],'1,3':[
 const tiles=[];for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){if(Math.max(Math.abs(i),Math.abs(j))<3)continue;const x=i*1.12,z=j*1.12,sp=SP[i+','+j];
   isl.a(rbox(1,.14,1,.04),(i+j)&1?CREAM:[RED,GOLD][Math.abs((i-j)/2)%2],x,.2,z,{line:.012});tiles.push([x,z]);
   if(sp){const m=new T.Mesh(new T.PlaneGeometry(.7,.7),new T.MeshToonMaterial({map:sp[0].length>1?cvs(128,128,(q,W,H)=>{q.fillStyle=sp[1];q.beginPath();q.arc(64,64,60,0,7);q.fill();q.font='70px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(sp[0],64,70)}):icon(sp[0],typeof sp[1]==='number'?'#'+sp[1].toString(16):sp[1]),transparent:true}));m.rotation.x=-PI/2;m.position.set(x,.28,z);sc.add(m)}}
-/* ── 中間：一對貔貅燈籠扭蛋台（大熊的 Meshy 模型，正面都朝 +z） ── */
-let night=false,manual=false;
-const TOP=.5,lit=[];                       /* 舞台台面高度；lit＝晚上要像燈籠一樣亮的材質 */
-const gl=new T.GLTFLoader();gl.setDRACOLoader(new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'));
+/* ── 中間：睡魔風大燈籠（大熊的貔貅模型；橘的坐中間，左右各一隻藍的衝出來，雲帶＝扭蛋滑道） ── */
+let night=true,manual=true;                /* 草稿一打開先看晚上，燈籠才看得出來 */
+const lit=[],gl=new T.GLTFLoader();gl.setDRACOLoader(new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'));
 const fixTex=m=>m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}});
-const GLOW={orange:.42,blue:.42,stage:.22,drum:.25,basket:.3};
-/* half＝模型底部到中心的距離，外層 group 的原點就在腳底，跳和壓扁才會從腳底算 */
-function actor(id,x,z,sz,ry,half){const g=new T.Group(),body=new T.Group();g.position.set(x,TOP,z);g.rotation.y=ry;g.scale.setScalar(sz);g.add(body);sc.add(g);
-  gl.load(`nian3d/gacha-${id}.glb`,o=>{fixTex(o.scene);o.scene.position.y=half;o.scene.traverse(n=>{if(n.isMesh){const m=n.material;m.emissive=new T.Color(0xffd9a8);m.emissiveMap=m.map;m.emissiveIntensity=night?GLOW[id]:.16;m.userData.e=GLOW[id];lit.push(m)}});body.add(o.scene)},undefined,()=>{$('msg').textContent='模型沒有載到，請重新整理一次。'});return{g,body,x,z}}
-const stage=actor('stage',0,0,2.85,0,.117);stage.g.position.y=TOP-.205*2.85;
-const orange=actor('orange',-.4,-.7,1.5,0,.95),drum=actor('drum',-1.65,1.3,.56,.35,.65),blue=actor('blue',1.5,-.35,1,-.12,.95),basket=actor('basket',1.3,1.7,.56,-.15,.95);
-const shadow=new T.Mesh(new T.CircleGeometry(.55,28),new T.MeshBasicMaterial({color:0x5a1010,transparent:true,opacity:.26,depthWrite:false}));shadow.rotation.x=-PI/2;shadow.position.set(blue.x,TOP+.015,blue.z);sc.add(shadow);
-const CAPC=[0xc4553b,0xf2c14e,0x3f74c8,0xe88aa0,0x7d9444,0xf08a3c];
-const capsule=(r,c)=>{const g=new T.Group();g.add(new T.Mesh(new T.SphereGeometry(r,16,10,0,PI*2,0,PI/2),new T.MeshToonMaterial({color:c})),new T.Mesh(new T.SphereGeometry(r,16,10,0,PI*2,PI/2,PI/2),new T.MeshToonMaterial({color:0xfbf6ec})));return g};
+const E_=.42,lantern=m=>{m.emissive=new T.Color(0xffd9a8);m.emissiveMap=m.map;m.emissiveIntensity=night?E_:.16;m.userData.e=E_;lit.push(m)};
+const load=(id,half,add)=>gl.load(`nian3d/gacha-${id}.glb`,o=>{fixTex(o.scene);o.scene.position.y=half;o.scene.traverse(n=>{if(n.isMesh)lantern(n.material)});add(o.scene)},undefined,()=>{$('msg').textContent='模型沒有載到，請重新整理一次。'});
+function actor(x,y,z,sz,ry,side=1){const g=new T.Group(),body=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;g.scale.set(sz*side,sz,sz);g.add(body);sc.add(g);return{g,body,y,side}}
+const OY=.92,OS=2.05,orange=actor(0,OY,0,OS,0);load('orange',.738,m=>orange.body.add(m));
+const blues=[1,-1].map(d=>actor(d*1.92,1.62,.95,1.2,d*.24,d));load('blue',0,m=>{blues[0].body.add(m);blues[1].body.add(m.clone())});
+/* 燈籠紙材質：跟零件同色發光，晚上像裡面點了燈；外框用粗墨線 */
+const uG={value:0},paper=new T.MeshToonMaterial({vertexColors:true});
+paper.onBeforeCompile=h=>{h.uniforms.uG=uG;h.fragmentShader='uniform float uG;\n'+h.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor*vec3(1.,.86,.66)*uG;')};
+const inkM=new T.MeshBasicMaterial({color:0x2b1510,side:T.BackSide}),asLantern=g=>{g.children[0].material=paper;if(g.children[1])g.children[1].material=inkM;return g};
+const n1=kit(.035),V=0xdc4a30,SKY=0x3a7fd0,NAVY=0x1f4a9c,MINT=0x2f9a84,PINK=0xe8637c,PAPER=0xf6e3bd,AU=0xf2a922,INKC=0x2b1510;
+/* 薄底座 */
+n1.a(cyl(2.55,2.6,.2,8),V,0,.2,0,{r:[0,PI/8,0]}).a(cyl(2.63,2.63,.06,8),AU,0,.32,0,{r:[0,PI/8,0],line:.015});
+/* 漩渦雲：一團圓胖的紙雲＋墨線漩渦 */
+const spiral=(r,t,m,z)=>{const p=[];for(let i=0;i<=26;i++){const u=i/26,a=u*PI*3.4,q=r*(.12+.8*u);p.push([m*Math.cos(a)*q,Math.sin(a)*q,z*(1-u*u*.55)])}return tube(p,t,44)};
+function cloud(x,y,z,ry,sz,c,flip){n1.at(x,y,z,ry,sz,k=>{k.a(sph(.5,18,12),c,0,0,0,{s:[1,1,.62]}).a(spiral(.43,.022,flip?-1:1,.345),c===PAPER?V:AU,0,0,0,{line:.012});
+  k.a(sph(.3,12,9),c,flip?-.5:.5,-.2,-.04,{s:[1,.9,.65]}).a(sph(.22,12,8),c,flip?-.78:.78,-.32,-.06,{s:[1,.85,.65]})})}
+const CC=[PAPER,MINT,PINK,SKY,PAPER,V];
+for(let i=0;i<15;i++){const a=i/15*PI*2+PI/15*1,fr=Math.cos(a)>.86;if(fr)continue;cloud(Math.sin(a)*2.35,.62+(i%2)*.14,Math.cos(a)*2.1,a,1.02+(i%3)*.12,CC[i%6],i%2)}
+[-1,1].forEach(d=>{cloud(d*1.25,.66,1.75,d*.45,.95,PAPER,d<0);cloud(d*1.62,1.02,.35,d*.7,1.5,d>0?MINT:PINK,d>0);cloud(d*2.0,1.5,-.35,d*.6,1.35,PAPER,d<0);cloud(d*1.75,2.35,-1.15,d*.35,1.2,d>0?PINK:MINT,d>0);cloud(d*1.0,3.35,-1.5,d*.2,1.05,SKY,d<0);
+  cloud(d*.95,.7,.7,d*.2,1.3,SKY,d>0)});
+/* 背後補滿，整座連成一塊 */
+[[0,4.05,-1.7,1.5,V],[-.95,3.75,-1.6,1.5,NAVY],[.95,3.75,-1.6,1.5,MINT],[-1.75,3.0,-1.45,1.6,PINK],[1.75,3.0,-1.45,1.6,NAVY],[-2.1,2.1,-1.1,1.6,SKY],[2.1,2.1,-1.1,1.6,V],[-1.2,2.5,-1.35,1.8,MINT],[1.2,2.5,-1.35,1.8,PINK],[-1.3,1.4,-.7,1.8,V],[1.3,1.4,-.7,1.8,SKY]].forEach(([x,y,z,q,c],i)=>cloud(x,y,z,x*.12,q,c,i%2));
+n1.a(sph(1.35,24,14),PAPER,0,.45,0,{s:[1.15,.42,1]});            /* 橘貔貅坐的雲墩 */
+/* 前面的浪：藍色浪捲＋白色浪花 */
+for(let i=0;i<9;i++){const u=i/4-1,x=u*2.4,z=2.5-u*u*1.15;n1.at(x,.42,z,u*.75,.62+(i%2)*.12,k=>{k.a(sph(.5,16,10),i%2?NAVY:SKY,0,0,0,{s:[1,.85,.5]}).a(spiral(.4,.034,u<0?-1:1,.29),PAPER,0,.02,0,{line:.01});
+  for(let j=0;j<5;j++){const a=.35+j*.5;k.a(sph(.11,9,7),PAPER,Math.cos(a)*.5,Math.sin(a)*.44,.02,{line:.02})}})}
+/* 背後一圈火焰 */
+const flame=(h,w)=>{const p=new T.Shape();p.moveTo(-w*.5,0);p.bezierCurveTo(-w*1.0,h*.35,-w*.1,h*.5,-w*.25,h);p.bezierCurveTo(w*.5,h*.72,w*1.05,h*.35,w*.5,0);p.lineTo(-w*.5,0);return new T.ExtrudeGeometry(p,{depth:.12,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:1,curveSegments:10})};
+for(let i=0;i<13;i++){const u=i/6-1,a=u*1.9,l=1.45+(i%2)*.5-Math.abs(u)*.3,x=Math.sin(a)*2.0,y=2.75+Math.cos(a)*1.45,m=u<0?-1:1;
+  n1.a(flame(l,.5*m),V,x,y,-1.95,{r:[0,0,-a],b:0xb02a22}).a(flame(l*.62,.28*m),AU,x,y,-1.8,{r:[0,0,-a],line:.012,b:0xf58a2c})}
+/* 牡丹 */
+const peony=(x,y,z,ry,r,c)=>n1.at(x,y,z,ry,r,k=>{[[7,.62,0,.42],[6,.4,.16,.36],[4,.2,.28,.26]].forEach(([n,q,dz,pr],j)=>{for(let i=0;i<n;i++){const a=i/n*PI*2+j*.4;k.a(sph(pr,9,7),j===1?PAPER:c,Math.cos(a)*q,Math.sin(a)*q,dz,{s:[1,1,.4],line:.03,b:c})}});k.a(sph(.16,8,6),AU,0,0,.42,{line:0})});
+[[-.98,.78,2.15,-.3,.34,PINK],[.98,.78,2.15,.3,.34,V],[-2.55,1.15,.7,-.9,.36,V],[2.55,1.15,.7,.9,.36,PINK],[-2.4,2.35,-.5,-.6,.34,PINK],[2.4,2.35,-.5,.6,.34,V],[-1.75,3.3,-1.3,-.3,.32,V],[1.75,3.3,-1.3,.3,.32,PINK]].forEach(p=>peony(...p));
+/* 雲帶：從橘的肚子下面出發，繞到背後高處再交叉到另一邊，接到藍貔貅 */
+const ribbon=[1,-1].map(d=>new T.CatmullRomCurve3([[0,.93,1.15],[-d*.35,.8,1.72],[-d*1.25,.98,2.12],[-d*2.35,1.2,1.75],[-d*2.95,1.75,.6],[-d*2.75,2.75,-.75],[-d*2.05,3.45,-1.15],[-d*1.1,4.0,-1.2-d*.12],[0,4.5+d*.22,-1.15-d*.2],[d*1.15,4.35,-1.1],[d*2.35,3.55,-.8],[d*2.75,2.75,-.5],[d*2.2,2.15,-.1],[d*1.95,1.75,.7]].map(p=>new T.Vector3(...p)),false,'centripetal'));
+const bandTex=cvs(512,128,(q,W,H)=>{const c=['#f2b632','#dc4a30','#f58a2c','#fbf0d8','#5fb8a6','#2f5ca8','#f2b632'],h=[10,24,18,24,18,24,10];let y=0;c.forEach((a,i)=>{q.fillStyle=a;q.fillRect(0,y,W,h[i]);y+=h[i];q.fillStyle='#2b1510';if(i<6)q.fillRect(0,y-1.5,W,3)});
+  q.strokeStyle='#2b1510';q.lineWidth=4;q.lineCap='round';for(let n=0;n<4;n++){q.beginPath();for(let i=0;i<40;i++){const a=i*.32,r=2+i*.62,x=64+n*128+Math.cos(a)*r,yy=64+Math.sin(a)*r;i?q.lineTo(x,yy):q.moveTo(x,yy)}q.stroke()}});bandTex.wrapS=T.RepeatWrapping;
+const bandM=new T.MeshToonMaterial({map:bandTex,side:T.DoubleSide});lantern(bandM);bandM.userData.e=.6;
+const UP=new T.Vector3(0,1,0),railK=[];
+ribbon.forEach(c=>{const N=110,pos=[],uv=[],id=[],L=c.getLength(),e=[[],[]];for(let i=0;i<=N;i++){const t=i/N,p=c.getPointAt(t),sd=new T.Vector3().crossVectors(c.getTangentAt(t),UP).normalize(),w=(.33+.05*Math.sin(t*22))*Math.min(1,.5+t*5);
+    for(let j=0;j<=4;j++){const v=j/2-1,q=p.clone().addScaledVector(sd,v*w);q.y+=v*v*.13;pos.push(q.x,q.y,q.z);uv.push(t*L/1.6,j/4);if(j===0||j===4)e[j/4].push([q.x,q.y,q.z])}
+    if(i)for(let j=0;j<4;j++){const a=(i-1)*5+j,b=i*5+j;id.push(a,b,a+1,b,b+1,a+1)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(id);g.computeVertexNormals();sc.add(new T.Mesh(g,bandM));
+  e.forEach(p=>n1.a(tube(p,.045,110),AU,0,0,0,{line:.018}))});
+sc.add(asLantern(n1.done()),isl.done());
+/* 扭蛋 */
+const CAPC=[0xe0483a,0xf2c14e,0x3f74c8,0xe88aa0,0x58a878,0xf08a3c];
+const capsule=(r,c)=>{const g=new T.Group(),h=(col,a)=>new T.Mesh(new T.SphereGeometry(r,16,10,0,PI*2,a,PI/2),new T.MeshToonMaterial({color:col,emissive:col,emissiveIntensity:.25}));g.add(h(c,0),h(0xfbf6ec,PI/2));return g};
+const riders=[];ribbon.forEach((c,k)=>{for(let i=0;i<4;i++){const g=capsule(.13,CAPC[(i*2+k)%6]);sc.add(g);riders.push({g,c,t:i/4+k*.12})}});
 /* 橘貔貅的肚子：圓窗後襯＋會翻滾的扭蛋＋透明罩 */
-const WR=.265,CR=.056,belly=new T.Group();belly.position.set(0,.95-.5,.535);belly.rotation.x=-.03;orange.body.add(belly);
+const WR=.268,CR=.056,belly=new T.Group();belly.position.set(0,.738-.472,.537);belly.rotation.x=-.03;orange.body.add(belly);
 const back=new T.Mesh(new T.CircleGeometry(WR,40),new T.MeshBasicMaterial({color:0x8e2f22}));belly.add(back);
 const glass=new T.Mesh(new T.SphereGeometry(WR,32,16,0,PI*2,0,PI/2),new T.MeshPhongMaterial({color:0xffffff,transparent:true,opacity:.16,shininess:120,specular:0xffffff,depthWrite:false}));glass.rotation.x=PI/2;glass.scale.y=.62;glass.renderOrder=2;belly.add(glass);
 const shine=new T.Mesh(new T.RingGeometry(WR*.74,WR*.84,24,1,PI*.62,PI*.3),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false}));shine.position.z=.12;shine.renderOrder=3;belly.add(shine);
@@ -101,13 +140,10 @@ function tumble(dt,spd){const lim=WR-CR-.004;for(const b of balls){b.vy-=1.5*dt;
   for(let n=0;n<3;n++){for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){const a=balls[i],b=balls[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1e-6,o=CR*1.9-d;if(o>0){const x=dx/d*o/2,y=dy/d*o/2;a.x-=x;a.y-=y;b.x+=x;b.y+=y;const p=((b.vx-a.vx)*dx+(b.vy-a.vy)*dy)/d*.5;if(p<0){a.vx+=p*dx/d;a.vy+=p*dy/d;b.vx-=p*dx/d;b.vy-=p*dy/d}}}
     for(const b of balls){const d=Math.hypot(b.x,b.y);if(d>lim){const nx=b.x/d,ny=b.y/d,v=b.vx*nx+b.vy*ny;b.x=nx*lim;b.y=ny*lim;if(v>0){b.vx-=v*nx;b.vy-=v*ny}}}}
   balls.forEach(b=>{b.g.position.set(b.x,b.y,CR+.004);b.g.rotation.set(.5,0,b.r)})}
-/* 後面一排燈籠、兩邊梅花樹 */
-const lamps=[],fk=kit(.02);[-3.05,3.05].forEach(x=>fk.a(cyl(.07,.09,4.3,8),PILL,x,2.1,-2.4).a(sph(.14,12,8),GOLD,x,4.32,-2.4));
-const sag=u=>4.15-.55*(1-u*u);fk.a(tube(Array.from({length:9},(_,i)=>{const u=i/4-1;return[u*3.05,sag(u),-2.4]}),.025,24),0x8e2a20,0,0,0,{line:0});
-[-.75,-.4,0,.4,.75].forEach((u,i)=>{const g=L.oneLamp(i%2?'orange':'red',1);g.scale.setScalar(.5);g.position.set(u*3.05,sag(u)-.05,-2.4);sc.add(g);lamps.push(g)});
-const plumAt=(x,z,s2,ry)=>{const g=new T.Group();g.add(L.plum());g.scale.setScalar(s2);g.position.set(x,.1,z);g.rotation.y=ry;sc.add(g)};
-plumAt(-4.5,-2.3,.42,.6);plumAt(4.5,-2.1,.38,2.4);
-sc.add(isl.done(),fk.done());
+/* 天上飄的小燈籠、燈籠背後的光暈 */
+const lamps=Array.from({length:12},(_,i)=>{const g=L.oneLamp(i%3?'red':'orange',1);g.scale.setScalar(.42+.2*(i%3)/2);sc.add(g);return{g,x:(i%2?1:-1)*(1.2+(i*1.7)%4.2),z:-3-(i*2.3)%5,y:(i*1.13)%7}});
+const dot=cvs(128,128,(q)=>{const g=q.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,190,100,.75)');g.addColorStop(.45,'rgba(255,140,60,.28)');g.addColorStop(1,'rgba(255,120,40,0)');q.fillStyle=g;q.fillRect(0,0,128,128)});
+const halo=new T.Sprite(new T.SpriteMaterial({map:dot,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));halo.scale.set(13,13,1);halo.position.set(0,2.8,-3);sc.add(halo);
 /* 吉祥物戴小紅帽，在旁邊草地看熱鬧 */
 const hatK=()=>{const h=kit(.012);h.a(new T.ConeGeometry(.2,.34,14),0xc8362a,0,.17,0).a(cyl(.21,.21,.06,16),0xfbf6ec,0,0,0,{line:0}).a(sph(.06,8,6),GOLD,0,.36,0,{line:0});return h.done()};
 const pets=[];
@@ -115,52 +151,50 @@ const pets=[];
   const b=new T.Box3().setFromObject(m),hat=hatK();hat.scale.setScalar(s2*1.6);hat.position.set(x,b.max.y-.04*s2,z);hat.rotation.z=.25;sc.add(m,hat);pets.push({m,hat,y,ph:j*2})}));
 /* 晚上 */
 const glows=[];sc.traverse(o=>{if(o.material&&o.material.userData&&o.material.userData.glow)glows.push(o.material)});
-const pl=new T.PointLight(0xffa04a,0,10,2);pl.position.set(0,2.4,2.6);sc.add(pl);
+const pl=new T.PointLight(0xffa04a,0,10,2);pl.position.set(0,2.2,4.2);sc.add(pl);
 
 function applyNight(){const n=night;hemi.color.setHex(n?0x8aa4ff:0xffffff);hemi.groundColor.setHex(n?0x3a4a8e:0x9db27f);hemi.intensity=n?.72:.62;sun.color.setHex(n?0xb4c6ff:0xfff0d4);sun.intensity=n?.32:.62;
-  water.material.color.setHex(n?0x33497e:0x8fd0dc);sc.fog.color.setHex(n?0x2c3c80:0xa9d3e4);
-  [...new Set(glows)].forEach(m=>m.emissiveIntensity=n?1.3:.12);lit.forEach(m=>m.emissiveIntensity=n?m.userData.e:.16);back.material.color.setHex(n?0xffc874:0x8e2f22);pl.intensity=n?.9:0;document.body.classList.toggle('night',n);$('nt').textContent=n?'☀️ 白天':'🌙 晚上'}
+  water.material.color.setHex(n?0x22335f:0x8fd0dc);sc.fog.color.setHex(n?0x192250:0x6fadd4);
+  [...new Set(glows)].forEach(m=>m.emissiveIntensity=n?1.3:.12);lit.forEach(m=>m.emissiveIntensity=n?m.userData.e:.16);back.material.color.setHex(n?0xffc874:0x8e2f22);pl.intensity=n?.8:0;uG.value=n?.46:.1;halo.visible=n;document.body.classList.toggle('night',n);$('nt').textContent=n?'☀️ 白天':'🌙 晚上'}
 $('nt').onclick=()=>{manual=true;night=!night;applyNight()};
-const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6;if(n!==night){night=n;applyNight()}};
-/* 扭一次（點大鼓或按鈕）：鼓咚一下→肚子裡的扭蛋狂轉→藍貔貅跳起來吐一顆→落進紅包籃→紅包 */
+const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6;if(n!==night){night=n;applyNight()}};applyNight();
+/* 扭一次（點橘貔貅或按鈕）：肚子狂轉→一顆掉進雲帶→繞到背後→左邊或右邊那隻藍貔貅吐出來→紅包 */
 const PRIZES=[['lstall','燈籠攤'],['orange','年桔盆栽'],['drum','大鼓'],['lionh','舞獅頭'],['plum','梅花樹'],['gold','金元寶'],['cstall','春聯攤'],['fire','鞭炮']];
 let spin=null;
-const big=capsule(.17,RED),A=new T.Vector3(),B=new T.Vector3();big.visible=false;sc.add(big);
-const go=()=>{if(spin)return;$('spin').disabled=true;spin={t:0}};$('spin').onclick=go;
-const SPIT=2.15,LAND=2.75;                 /* 秒：吐出來、掉進籃子 */
-function play(dt){const p=spin?(spin.t+=dt):-1,bump=(t0,d)=>p>t0&&p<t0+d?Math.sin((p-t0)/d*PI):0;
-  const hit=bump(0,.28)+.6*bump(.34,.24);drum.body.scale.set(1+hit*.1,1-hit*.16,1+hit*.1);
-  tumble(dt,p>0&&p<2?1.15:.34);orange.body.rotation.z=p>.2&&p<2?Math.sin(p*26)*.018:0;
-  /* 平常小小跳；扭的時候先蹲再大跳，最高點張嘴吐蛋 */
-  const idle=p<0?Math.abs(Math.sin(performance.now()/520)):0,sq=bump(1.35,.35),up=bump(1.65,1),h=idle*.16+up*1.05;
-  blue.g.position.y=TOP+h;blue.body.scale.set(1+sq*.08,1-sq*.2,1+sq*.08);blue.body.rotation.x=-up*.16+bump(SPIT-.05,.25)*.3;
-  shadow.scale.setScalar(1-Math.min(.5,h*.45));shadow.material.opacity=.26-h*.12;
-  if(p>=SPIT&&!spin.from){spin.from=blue.body.localToWorld(A.set(0,.95+.12,.78)).clone();spin.to=basket.body.localToWorld(B.set(0,1.75,0)).clone();big.children[0].material.color.setHex(CAPC[Math.random()*6|0]);big.visible=true}
-  if(p>=SPIT&&p<LAND){const u=(p-SPIT)/(LAND-SPIT);big.position.lerpVectors(spin.from,spin.to,u);big.position.y+=Math.sin(u*PI)*.08;big.rotation.z-=dt*9;big.scale.setScalar(Math.min(1,.4+u*2))}
-  if(p>=LAND)big.visible=false;const c=bump(LAND,.35);basket.body.scale.set(1+c*.14,1-c*.18,1+c*.14);
-  if(p>=LAND+.5&&!spin.done){spin.done=true;landed()}}
+const big=capsule(.2,0xe0483a),A=new T.Vector3(),B=new T.Vector3(),C0=new T.Vector3();big.visible=false;sc.add(big);
+const go=()=>{if(spin)return;$('spin').disabled=true;const c=CAPC[Math.random()*6|0];big.children[0].material.color.setHex(c);big.children[0].material.emissive.setHex(c);spin={t:0,k:Math.random()<.5?0:1}};$('spin').onclick=go;
+const DROP=1.2,RIDE=3.3,GULP=DROP+RIDE,SPIT=GULP+.55,LAND=SPIT+.6;   /* 秒 */
+function play(dt,now){const p=spin?(spin.t+=dt):-1,bump=(t0,d)=>p>t0&&p<t0+d?Math.sin((p-t0)/d*PI):0;
+  tumble(dt,p>0&&p<DROP+.3?1.15:.34);const hop=bump(0,.3)+bump(DROP-.15,.4);
+  orange.body.scale.set(1+hop*.03,1-hop*.06,1+hop*.03);orange.body.rotation.z=p>.15&&p<DROP?Math.sin(p*28)*.02:Math.sin(now/1400)*.008;
+  riders.forEach(r=>{r.t=(r.t+dt*.075)%1;r.c.getPointAt(r.t,r.g.position);r.g.position.y+=.17;r.g.rotation.x+=dt*3;r.g.visible=r.t>.04&&r.t<.93});
+  blues.forEach((b,i)=>{const me=spin&&spin.k===i,sw=me?bump(GULP-.1,.55):0,out=me?bump(SPIT-.12,.75):0,w=Math.sin(now/620+i*PI);
+    b.g.position.y=b.y+w*.07+out*.35;b.g.position.z=.95+out*.45-sw*.12;b.body.rotation.x=-.12-w*.035-out*.18;b.body.scale.set(1+sw*.14-out*.04,1+sw*.1,1-sw*.08+out*.08)});
+  if(p>=DROP&&p<GULP){const u=(p-DROP)/RIDE,e=u*u*(1.6-.6*u);ribbon[spin.k].getPointAt(Math.min(1,e),big.position);big.position.y+=.2;big.rotation.x+=dt*9;big.scale.setScalar(Math.min(1,.4+u*8));big.visible=u<.97}
+  else if(p>=GULP&&p<SPIT)big.visible=false;
+  else if(p>=SPIT&&p<LAND){if(!spin.from)spin.from=blues[spin.k].body.localToWorld(A.set(0,.12,.78)).clone();const u=(p-SPIT)/(LAND-SPIT);B.copy(cam.position).lerp(C0.set(0,2.3,0),.45);big.visible=true;big.position.lerpVectors(spin.from,B,u*u);big.position.y+=Math.sin(u*PI)*.9;big.rotation.z-=dt*9;big.scale.setScalar(1)}
+  else if(p>=LAND&&!spin.done){big.visible=false;spin.done=true;landed()}}
 function landed(){const p=PRIZES[Math.floor(Math.random()*PRIZES.length)];$('pname').textContent=p[1];$('pimg').src=thumb(p[0]);$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')}
 $('seal').onclick=()=>{$('bag').classList.add('open');$('ok').hidden=false};
 $('ok').onclick=()=>{$('env').classList.remove('on');spin=null;$('spin').disabled=false};
 /* 獎品小圖：用簡單的 2D 畫（正式版改用小島擺設的 3D 縮圖） */
 function thumb(id){return cvs(220,220,(q,W,H)=>{q.fillStyle='#efe6d6';q.beginPath();q.arc(110,110,100,0,7);q.fill();q.font='110px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText({lstall:'🏮',orange:'🍊',drum:'🥁',lionh:'🦁',plum:'🌸',gold:'💰',cstall:'🧧',fire:'🧨'}[id],110,118)}).image.toDataURL()}
 /* ── 鏡頭：拖曳轉、兩指縮放 ── */
-let yaw=0,pitch=.34,dist=15,gd=15,auto=true,drag=null,down=null;const pts=new Map();let pinch=0;
+let yaw=0,pitch=.27,dist=15,gd=15,auto=true,drag=null,down=null;const pts=new Map();let pinch=0;
 cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};down=[e.clientX,e.clientY];auto=false;if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)gd=Math.max(6,Math.min(30,gd*pinch/d));pinch=d;return}
-  if(!drag)return;yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(.15,Math.min(1.2,pitch+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});
-/* 沒有拖曳的輕點：點到大鼓就扭 */
-const ray=new T.Raycaster();cv.addEventListener('pointerup',e=>{if(pts.size!==1||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>10)return;ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);if(ray.intersectObject(drum.g,true).length)go()});
+  if(!drag)return;yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(.02,Math.min(1.2,pitch+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});
+/* 沒有拖曳的輕點：點到橘貔貅就扭 */
+const ray=new T.Raycaster();cv.addEventListener('pointerup',e=>{if(pts.size!==1||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>10)return;ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);if(ray.intersectObject(orange.g,true).length)go()});
 addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0}});
 cv.addEventListener('wheel',e=>{gd=Math.max(6,Math.min(30,gd*(1+e.deltaY*.001)))},{passive:true});
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.setViewOffset(w,h,0,$('card').offsetHeight/2-10,w,h);cam.updateProjectionMatrix();gd=dist=Math.max(11,12.5/Math.min(1,w/h*1.6))}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.setViewOffset(w,h,0,$('card').offsetHeight/2-10,w,h);cam.updateProjectionMatrix();gd=dist=Math.max(12,15/Math.min(1,w/h*1.6))}
 addEventListener('resize',resize);resize();autoNight();setInterval(autoNight,60000);
 let last=performance.now();const up=new T.Vector3(0,.32,0);
-(function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(auto)yaw=Math.sin(t/4200)*.3;
-  play(dt);
-  lamps.forEach((g,i)=>g.rotation.z=Math.sin(t/900+i)*.06);
-  
-  dist+=(gd-dist)*Math.min(1,dt*4);cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist+1.6,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,1.7,0);
+(function loop(t){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;if(auto)yaw=Math.sin(t/4200)*.3;
+  play(dt,t);
+  lamps.forEach((l,i)=>{l.y=(l.y+dt*.16)%7;l.g.position.set(l.x+Math.sin(t/2600+i)*.25,l.y+3.2,l.z);l.g.rotation.z=Math.sin(t/900+i)*.06});halo.material.opacity=.85+Math.sin(t/900)*.08;
+  dist+=(gd-dist)*Math.min(1,dt*4);cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist+2.2,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,2.75,0);
   R.render(sc,cam)})(last);
 </script>
 </body>
