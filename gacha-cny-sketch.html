@@ -63,14 +63,20 @@ let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
 const water=new T.Mesh(new T.CircleGeometry(150,48),new T.MeshToonMaterial({color:0x8fd0dc}));water.rotation.x=-PI/2;water.position.y=-.9;sc.add(water);
 const RED=0xc4553b,GOLD=0xf2c14e,CREAM=0xf3eee4,ROOF=0xcf7448,ROOFD=0xb8613b,TEAL=0x9fd3cc,PILL=0xb8362c;
 /* 島＋走格子一圈 */
-const SX=8,SZ=6.2,edge=(a,k=1)=>{const c=Math.cos(a),n=Math.sin(a),q=k*(1+.02*Math.sin(3*a+2)+.015*Math.sin(5*a+4.6))/Math.pow(Math.abs(c)**5+Math.abs(n)**5,.2);return[c*q*SX,n*q*SZ]};
+const SX=11.7,SZ=8.5,CZ=-.9,edge=(a,k=1)=>{const c=Math.cos(a),n=Math.sin(a),q=k*(1+.02*Math.sin(3*a+2)+.015*Math.sin(5*a+4.6))/Math.pow(Math.abs(c)**5+Math.abs(n)**5,.2);return[c*q*SX,n*q*SZ]};
 function blob(k){const sh=new T.Shape();for(let i=0;i<=72;i++){const[x,y]=edge(i/72*PI*2,k);i?sh.lineTo(x,y):sh.moveTo(x,y)}return sh}
 const isl=kit(.02);
-isl.a(new T.ExtrudeGeometry(blob(1),{depth:1.3,bevelEnabled:false,curveSegments:2}),0xc9b48e,0,-1.36,0,{r:[-PI/2,0,0],b:0x9b8a6c})
-   .a(new T.ExtrudeGeometry(blob(.975),{depth:.2,bevelEnabled:true,bevelSize:.12,bevelThickness:.08,bevelSegments:2,curveSegments:2}),0x7d9444,0,-.14,0,{r:[-PI/2,0,0]});
-for(let i=0;i<56;i++){const[ex,ez]=edge(i/56*PI*2,.99);isl.a(sph(.24+rnd()*.16,9,6),[0xd9cbab,0xc9b994,0xd2c3a3][i%3],ex,-.05,-ez,{s:[1.3,.55,1.1],line:.012})}
-for(let i=0;i<40;i++){const[gx,gz]=edge(rnd()*PI*2,.9+rnd()*.05);isl.a(new T.ConeGeometry(.06,.22,4),0x557238,gx,.16,-gz,{line:0})}
-/* 走格子：跟 park.html 第一層一模一樣的 34 格（11×8、同順序、同名字、同圖案；這段從 park.html 原樣搬來） */
+isl.a(new T.ExtrudeGeometry(blob(1),{depth:1.3,bevelEnabled:false,curveSegments:2}),0xc9b48e,0,-1.36,CZ,{r:[-PI/2,0,0],b:0x9b8a6c})
+   .a(new T.ExtrudeGeometry(blob(.975),{depth:.2,bevelEnabled:true,bevelSize:.12,bevelThickness:.08,bevelSegments:2,curveSegments:2}),0xb98a62,0,-.14,CZ,{r:[-PI/2,0,0]});
+for(let i=0;i<76;i++){const[ex,ez]=edge(i/76*PI*2,.99);isl.a(sph(.24+rnd()*.16,9,6),[0xd9cbab,0xc9b994,0xd2c3a3][i%3],ex,-.05,CZ-ez,{s:[1.3,.55,1.1],line:.012})}
+/* 地板：外面是暖色石板的市集廣場，格子裡面鋪一塊紅地毯、金邊、祥雲角 */
+let floorM;{const S=80,tx=cvs(24*S,18*S,(q,W,H)=>{const g=(x,z)=>[(x+12)*S,(z-CZ+9)*S];q.fillStyle='#a87a55';q.fillRect(0,0,W,H);
+  for(let y=0,n=0;y<H;y+=S*.75,n++)for(let x=-(n%2)*S*.6;x<W;x+=S*1.2){q.fillStyle=['#dcb58c','#d4a97e','#e2bf98','#cf9f76','#d9b08a'][rnd()*5|0];q.beginPath();q.roundRect(x+3,y+3,S*1.2-6,S*.75-6,9);q.fill()}
+  const R_=(x,z,c,w,k)=>{const[a,b]=g(-x,-z);q.beginPath();q.roundRect(a,b,2*x*S,2*z*S,S*.5);if(w){q.lineWidth=w;q.strokeStyle=c;q.stroke()}else{q.fillStyle=c;q.fill()}};
+  R_(5.55,3.68,'#b23a2e');R_(5.3,3.43,'#e8b64c',7);R_(5.1,3.23,'#e8b64c',3);
+  const[cx,cy]=g(0,0);q.strokeStyle='rgba(232,182,76,.5)';q.lineWidth=4;for(let x=-4.8;x<=4.8;x+=.8)for(let z=-2.8;z<=2.8;z+=.8){const[a,b]=g(x,z);q.beginPath();q.arc(a,b,S*.17,0,7);q.stroke();q.beginPath();for(let k=0;k<8;k++){const t=k*PI/4,e=S*(k%2?.045:.13);q.lineTo(a+Math.cos(t)*e,b+Math.sin(t)*e)}q.closePath();q.stroke()}});
+ tx.repeat.set(1/24,1/18);tx.offset.set(.5,.5);tx.anisotropy=8;const f=new T.Mesh(new T.ShapeGeometry(blob(.972)),floorM=new T.MeshToonMaterial({map:tx,emissive:0xffb070,emissiveMap:tx,emissiveIntensity:0}));f.rotation.x=-PI/2;f.position.set(0,.155,CZ);sc.add(f)}
+/* 走格子：跟 park.html 第一層一樣的 34 格（11×8、同順序；這段從 park.html 原樣搬來） */
 (()=>{const K={
   start:{c:'#d63a2f',lbl:'起點',ic:'start'},
   lot:{c:'#e9f2e4',lbl:'空地',ic:'lot'},
@@ -89,9 +95,30 @@ const path=['start','lot','mix','bell','hue','lot','simon','stack','big','memo',
 function rr(x,y,w,h,r,c){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function star5(c,r1,r2){c.beginPath();for(let k=0;k<10;k++){const r=k%2?r2:r1,a=-Math.PI/2+k*Math.PI/5;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath()}
 function giftBox(c,col,dark){c.fillStyle=col;c.fillRect(-34,-12,68,48);c.strokeRect(-34,-12,68,48);c.fillStyle=dark;c.fillRect(-38,-26,76,16);c.strokeRect(-38,-26,76,16);c.fillStyle='#f2c14e';c.fillRect(-7,-26,14,62);c.beginPath();c.ellipse(-14,-34,14,8,-.5,0,7);c.fill();c.stroke();c.beginPath();c.ellipse(14,-34,14,8,.5,0,7);c.fill();c.stroke()}
+/* 過年版：只換名字、圖案、底色，位置和作用跟原本的格子一一對應（12/28 搬進 park.html 用） */
+Object.entries({start:['起點','nyStart','#d63a2f'],big:['大紅包','nyBig','#f2c14e'],bell:['金元寶','nyGold','#f7d774'],star:['錢幣','nyCoin','#ffd9b0'],ginger:['年糕','nyCake','#f0c9a0'],sock:['紅包','nyRed','#ffd3c8'],fwd:['沖天炮','nyRocket','#ff9d7a'],santa:['財神','nyGod','#d63a2f'],
+ stack:['疊紅包','nyStack','#b7e4a8'],catch:['接紅包','nyCatch','#9fd8f5'],simon:['記燈籠','nyLamps','#c7d2ff'],plant:['種梅花','nyPlum','#ffd0dc'],elf:['抓年獸','nyNian','#a8dfe6'],jump:['小熊跳跳','nyBear','#bfe3ff']}).forEach(([k,[lbl,ic,c]])=>Object.assign(K[k],{lbl,ic,c}));
+const NY=(c,circ,ink)=>{const R='#d63a2f',RD='#a92a20',G='#f2c14e',P=(f,d)=>{const q=new Path2D(d);if(f){c.fillStyle=f;c.fill(q)}c.stroke(q)},box=(f,x,y,w,h,r)=>{c.fillStyle=f;rr(x,y,w,h,r,c);c.fill();c.stroke()};
+  const env=(x,y,k,a=0)=>{c.save();c.translate(x,y);c.rotate(a);c.scale(k,k);box(R,-26,-38,52,76,8);P(RD,'M-26-30Q-26-38-18-38L18-38Q26-38 26-30Q0-2-26-30Z');circ(0,-10,11,G);c.restore()};
+  const lamp=(x,y,k,f)=>{c.save();c.translate(x,y);c.scale(k,k);P(0,'M0-40V-26M0 26V46');c.fillStyle=f;c.beginPath();c.ellipse(0,0,30,25,0,0,7);c.fill();c.stroke();c.lineWidth=3.5;c.beginPath();c.ellipse(0,0,12,25,0,0,7);c.stroke();c.lineWidth=6;box(G,-14,-31,28,9,3);box(G,-14,22,28,9,3);c.restore()};
+  return{nyStart(){box('#fff4e2',-30,-10,60,48,3);box(R,-13,6,26,32,2);c.fillStyle=G;c.fillRect(-3,20,6,6);P(R,'M-46-10Q-30-16-24-38H24Q30-16 46-10Z');lamp(-36,12,.42,G);lamp(36,12,.42,G)},
+   nyRed(){env(0,0,1.1)},
+   nyBig(){env(-22,6,.85,-.28);env(22,6,.85,.28);env(0,0,1.08)},
+   nyGold(){P('#e0a52e','M-48-14Q-40 36 0 36Q40 36 48-14Q28 6 0 6Q-28 6-48-14Z');c.fillStyle=G;c.beginPath();c.ellipse(0,-6,25,21,0,0,7);c.fill();c.stroke();P(G,'M-48-14Q-28 10 0 10Q28 10 48-14Q44 18 0 20Q-44 18-48-14Z');c.strokeStyle='#fff6d0';P(0,'M-10-16Q-4-20 4-19')},
+   nyCoin(){circ(0,0,42,G);circ(0,0,32,R);c.fillStyle=G;c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,r=i%2?10:29;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();c.lineWidth=4;c.stroke()},
+   nyCake(){P('#b5702f','M-42-8V18Q-42 38 0 38Q42 38 42 18V-8Z');c.fillStyle='#d9944a';c.beginPath();c.ellipse(0,-8,42,20,0,0,7);c.fill();c.stroke();c.save();c.translate(0,-9);c.scale(1,.55);c.rotate(Math.PI/4);c.fillStyle=R;c.fillRect(-14,-14,28,28);c.strokeRect(-14,-14,28,28);c.restore()},
+   nyRocket(){c.save();c.rotate(.6);P(0,'M0 20V50');box(R,-15,-22,30,46,4);c.fillStyle=G;c.fillRect(-12,-8,24,9);c.fillRect(-12,8,24,9);P(G,'M-22-22L0-54L22-22Z');c.restore();c.strokeStyle='#fff';c.lineWidth=7;P(0,'M-44-14L-30-20M-44 8L-32 2')},
+   nyGod(){circ(0,10,31,'#f7dcc4');P(ink,'M-14 24Q0 18 14 24L9 44Q0 54-9 44Z');P(R,'M-30-8V-30Q-30-46 0-46Q30-46 30-30V-8Z');box(R,-54,-18,108,12,6);circ(0,-28,9,G);circ(-50,-12,5,G);circ(50,-12,5,G);c.fillStyle=ink;[-11,11].forEach(x=>{c.beginPath();c.arc(x,8,4,0,7);c.fill()});c.strokeStyle=R;c.lineWidth=4;c.beginPath();c.arc(0,17,6,.3,2.84);c.stroke()},
+   nyStack(){[[0,26,0],[-5,2,-.06],[5,-22,.06]].forEach(([x,y,a])=>{c.save();c.translate(x,y);c.rotate(a);box(R,-38,-11,76,22,6);circ(0,0,7,G);c.restore()})},
+   nyCatch(){env(0,-24,.62,.18);P('#c98a4b','M-40 8H40L30 42H-30Z');c.lineWidth=4;P(0,'M-36 22H36M-14 10L-11 41M14 10L11 41')},
+   nyLamps(){P(0,'M-50-38Q0-22 50-38');lamp(-31,4,.6,R);lamp(0,12,.6,G);lamp(31,4,.6,'#ff8a5c')},
+   nyPlum(){c.lineWidth=11;P(0,'M-10 46Q-14 14 4-6Q18-22 16-40M-4 8Q-24 0-34-14');c.lineWidth=5;[[-34,-16,14],[14,-38,15],[24,2,14],[-4,-12,13]].forEach(([x,y,r])=>{c.fillStyle='#f06c8e';for(let i=0;i<5;i++){const a=i*1.2566-1.57;c.beginPath();c.arc(x+Math.cos(a)*r*.62,y+Math.sin(a)*r*.62,r*.5,0,7);c.stroke();c.fill()}c.fillStyle=G;c.beginPath();c.arc(x,y,r*.34,0,7);c.fill()})},
+   nyNian(){P('#e8843a','M-22-20Q-54-30-40-50Q-26-58-10-34ZM22-20Q54-30 40-50Q26-58 10-34Z');circ(0,8,36,'#4aa3b8');P(R,'M-18 20Q0 14 18 20Q16 42 0 42Q-16 42-18 20Z');P('#fff','M-13 20L-9 30L-4 19ZM13 20L9 30L4 19Z');circ(-14,0,9,'#fff');circ(14,0,9,'#fff');c.fillStyle=ink;[-12,12].forEach(x=>{c.beginPath();c.arc(x,1,4,0,7);c.fill()});circ(0,-20,7,G)},
+   nyBear(){circ(-25,-20,12,ink);circ(25,-20,12,ink);circ(0,8,35,'#3b3430');c.fillStyle='#d9b48a';c.beginPath();c.ellipse(0,20,17,13,0,0,7);c.fill();c.fillStyle='#fff';[-13,13].forEach(x=>{c.beginPath();c.arc(x,2,5,0,7);c.fill()});c.fillStyle=ink;c.beginPath();c.ellipse(0,15,6,4.5,0,0,7);c.fill();P(R,'M-22-20Q-20-46 0-46Q20-46 22-20Q0-28-22-20Z');circ(0,-48,6,G)}}};
 function icon(c,k,cx,cy,s){
   c.save();c.translate(cx,cy);c.scale(s/100,s/100);c.lineWidth=6;c.strokeStyle='#2b2320';c.lineJoin='round';c.lineCap='round';
   const ink='#2b2320',circ=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke()};
+  if(k.startsWith('ny')){NY(c,circ,ink)[k]();c.restore();return}
   if(k==='gift')giftBox(c,'#2f8f58','#257a4a');
   else if(k==='giftbig'){giftBox(c,'#d63a2f','#b72c22');c.fillStyle='#fff';c.translate(26,-46);star5(c,11,5);c.fill();c.stroke()}
   else if(k==='coal'){c.fillStyle='#3b3b42';c.beginPath();c.moveTo(-30,-10);c.lineTo(-8,-32);c.lineTo(24,-24);c.lineTo(34,6);c.lineTo(12,30);c.lineTo(-24,26);c.closePath();c.fill();c.stroke()}
@@ -138,6 +165,7 @@ function tileTexture(t){
 function cell(i,w=11,h=8){if(i<w)return[i,h-1];if(i<w+h-2)return[w-1,h-1-(i-w+1)];if(i<2*w+h-3)return[w-1-(i-(w+h-2)),0];return[0,i-(2*w+h-3)]}
 const GAP=1.25,TILE=1.08,TH=.3;
 function slab(w,d,h,r,bv){const q=new THREE.Shape(),x=-w/2,y=-d/2;q.moveTo(x+r,y);q.lineTo(x+w-r,y);q.quadraticCurveTo(x+w,y,x+w,y+r);q.lineTo(x+w,y+d-r);q.quadraticCurveTo(x+w,y+d,x+w-r,y+d);q.lineTo(x+r,y+d);q.quadraticCurveTo(x,y+d,x,y+d-r);q.lineTo(x,y+r);q.quadraticCurveTo(x,y,x+r,y);const g=new THREE.ExtrudeGeometry(q,{depth:h,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:3,curveSegments:8});g.rotateX(-PI/2);return g}
+window.__tiles=()=>path.map(k=>tileTexture(K[k]).image);
 const geo=slab(TILE,TILE,TH,.2,.05),tx={};
 path.forEach((k,i)=>{const t=K[k],[c,r]=cell(i);if(!tx[k]){const m=tx[k]=tileTexture(t);m.repeat.set(1/TILE,1/TILE);m.offset.set(.5,.5)}
   const m=new THREE.Mesh(geo,[new THREE.MeshToonMaterial({map:tx[k],color:0xcfcac0,emissive:0xffffff,emissiveMap:tx[k],emissiveIntensity:.15}),new THREE.MeshToonMaterial({color:new THREE.Color(t.c).multiplyScalar(.75)})]);m.position.set((c-5)*GAP,.1,(r-3.5)*GAP);sc.add(m)})})();
@@ -213,9 +241,23 @@ const pets=[];
 const glows=[];sc.traverse(o=>{if(o.material&&o.material.userData&&o.material.userData.glow)glows.push(o.material)});
 const pl=new T.PointLight(0xffa04a,0,10,2);pl.position.set(0,2.2,4.2);sc.add(pl);
 
+/* 市集：小島的 75 樣擺設全部搬來。前排只放矮的，不擋格子；後面和兩側是攤子街。[擺設們, 起點, 每格移動, 面向] */
+const deco=[];{const put=(ids,x,z,dx,dz,ry)=>ids.split(' ').forEach((id,i)=>deco.push({id,x:x+dx*i,z:z+dz*i,ry}));
+ put('tulip bench gold pond cake picnic bed gotab campf lotus boat seesaw daff',-7.8,6.4,1.3,0,0);
+ put('tent fount rock peony desk mush slide cact',-8.35,-5,0,1.4,.9);put('hammock hongbao easel bonsai tbox lionh orange sunf',8.35,-5,0,1.4,-.9);
+ put('flow persim fruit tang swing tea cotton',-10.35,-5.6,0,1.65,1.1);put('paint maple wind toy parasol bun willow',10.35,-5.6,0,1.65,-1.1);
+ put('gui candy lstall plum yam nian cstall fish bamboo well',-8.3,-8.2,1.66,0,0);
+ put('drum lstring fu ltree gong arch mtree fire moon fwk pine',-7.9,-6.3,1.58,0,0);
+ [['sheep',-4.8,-2.9,.5],['coin',4.8,-2.7,-.5],['stone',-4.9,2.95,0],['bunny',4.9,2.95,0],['jar',4.9,-1,0],['cloudl',-4.9,-1.7,.4],['street',-8.6,6.2,0],['lamp',8.6,6.2,0],['persiml',-9.7,6.1,.4],['starl',9.7,6.1,-.4],['fishl',9.5,-7.4,-.6]].forEach(([id,x,z,ry])=>deco.push({id,x,z,ry}))}
+function decoNight(g){g.traverse(o=>{const m=o.material;if(!m)return;const u=m.userData,n=night;if(u.glow){if(u.base==null)u.base=m.emissiveIntensity;m.emissiveIntensity=n?(u.gi||1.1):u.base}if(u.lotus){m.emissive.setHex(0xff7a2a);m.color.setHex(n?0xb84a3a:0xf6d8e2);m.emissiveIntensity=n?.75:0}if(u.wglow)m.emissiveIntensity=n?1:0;if(m.isMeshBasicMaterial&&m.map)m.color.setHex(n&&!u.win?0x8890b8:0xffffff)})}
+/* 手機太慢（平均低於每秒 28 格）：先降畫質，還是慢就收掉一半擺設 */
+let sn=0,st=0,lv=0;function slow(raw){if(lv>1||document.hidden||dq<deco.length||raw>.3)return;sn++;st+=raw;if(st<3)return;if(sn/st<28){if(!lv++)R.setPixelRatio(1.25),resize();else deco.forEach((d,i)=>d.g.visible=i%2>0)}sn=st=0}
+let dq=0;function decoStep(){for(let k=0;k<2&&dq<deco.length;k++){const d=deco[dq++],g=d.g=ITEMS[d.id].make(),ink=[];g.traverse(o=>{if(o.isMesh&&(o.material===L.G.ink||o.material.side===T.BackSide))ink.push(o)});ink.forEach(o=>o.parent.remove(o));   /* 背景不描邊，少四成的面，手機才跑得動 */
+  g.position.set(d.x,.16,d.z);g.rotation.y=d.ry;decoNight(g);sc.add(g)}}
+const street=[[-5.5,3,-8.4],[5.5,3,-8.4],[-11,3,-.6],[11,3,-.6]].map(p=>{const l=new T.PointLight(0xffb066,0,7.2,1.1);l.position.set(...p);sc.add(l);return l});   /* 攤子街的暖光：放外圍、照不到中間的貔貅（會過白） */
 function applyNight(){const n=night;hemi.color.setHex(n?0x8aa4ff:0xffffff);hemi.groundColor.setHex(n?0x3a4a8e:0x9db27f);hemi.intensity=n?.72:.62;sun.color.setHex(n?0xb4c6ff:0xfff0d4);sun.intensity=n?.32:.62;
   water.material.color.setHex(n?0x22335f:0x8fd0dc);sc.fog.color.setHex(n?0x192250:0x6fadd4);
-  [...new Set(glows)].forEach(m=>m.emissiveIntensity=n?1.3:.12);lit.forEach(m=>m.emissiveIntensity=n?m.userData.e:.16);back.material.color.setHex(n?0xffc874:0x8e2f22);pl.intensity=n?.45:0;uG.value=n?.36:.06;halo.visible=n;document.body.classList.toggle('night',n);$('nt').textContent=n?'☀️ 白天':'🌙 晚上'}
+  [...new Set(glows)].forEach(m=>m.emissiveIntensity=n?1.3:.12);lit.forEach(m=>m.emissiveIntensity=n?m.userData.e:.16);back.material.color.setHex(n?0xffc874:0x8e2f22);pl.intensity=n?.45:0;uG.value=n?.36:.06;street.forEach(l=>l.intensity=n?.85:0);floorM.emissiveIntensity=n?.2:0;deco.forEach(d=>d.g&&decoNight(d.g));halo.visible=n;document.body.classList.toggle('night',n);$('nt').textContent=n?'☀️ 白天':'🌙 晚上'}
 $('nt').onclick=()=>{manual=true;night=!night;applyNight()};
 const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6;if(n!==night){night=n;applyNight()}};applyNight();
 /* 扭一次（點橘貔貅或按鈕）：肚子狂轉→一顆掉進雲帶→繞到背後→高的或低的那隻藍貔貅吐出來→紅包 */
@@ -223,7 +265,7 @@ const {ITEMS,CATS,thumbOf}=IslandItems(L,300),PRIZES=CATS.flatMap(c=>c[1]);   /*
 setTimeout(()=>thumbOf(PRIZES[0]),2500);   /* 先暖機，第一次扭才不會頓 */
 let spin=null;
 const big=capsule(.2,0xe0483a),A=new T.Vector3(),B=new T.Vector3(),C0=new T.Vector3();big.visible=false;sc.add(big);
-const go=()=>{if(spin)return;$('spin').disabled=true;const c=CAPC[Math.random()*6|0];big.children[0].material.color.setHex(c);big.children[0].material.emissive.setHex(c);spin={t:0,k:Math.random()<.5?0:1,p:PRIZES[Math.random()*PRIZES.length|0]};setTimeout(()=>thumbOf(spin.p),400)};$('spin').onclick=go;
+const go=()=>{if(spin)return;$('spin').disabled=true;const c=CAPC[Math.random()*6|0];big.children[0].material.color.setHex(c);big.children[0].material.emissive.setHex(c);spin={t:0,k:Math.random()<.5?0:1,p:PRIZES[Math.random()*PRIZES.length|0]};setTimeout(()=>spin&&thumbOf(spin.p),400)};$('spin').onclick=go;
 const DROP=1.2,RIDE=3.3,GULP=DROP+RIDE,SPIT=GULP+.55,LAND=SPIT+.6;   /* 秒 */
 function play(dt,now,raw){const p=spin?(spin.t+=raw):-1,bump=(t0,d)=>p>t0&&p<t0+d?Math.sin((p-t0)/d*PI):0;
   tumble(dt,p>0&&p<DROP+.3?1.15:.34);const hop=bump(0,.3)+bump(DROP-.15,.4);
@@ -251,7 +293,7 @@ function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspe
 addEventListener('resize',resize);resize();autoNight();setInterval(autoNight,60000);
 let last=performance.now();const up=new T.Vector3(0,.32,0);
 (function loop(t){requestAnimationFrame(loop);const raw=Math.max(0,Math.min(.5,(t-last)/1000)),dt=Math.min(.05,raw);last=t;if(auto)yaw=Math.sin(t/4200)*.3;
-  play(dt,t,raw);
+  decoStep();slow(raw);play(dt,t,raw);
   lamps.forEach((l,i)=>{l.y=(l.y+dt*.16)%7;l.g.position.set(l.x+Math.sin(t/2600+i)*.25,l.y+3.2,l.z);l.g.rotation.z=Math.sin(t/900+i)*.06});hang.forEach((g,i)=>g.rotation.z=Math.sin(t/800+i*2)*.08);halo.material.opacity=.55+Math.sin(t/900)*.08;
   dist+=(gd-dist)*Math.min(1,dt*4);cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist+2.2,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,2.75,0);
   R.render(sc,cam)})(last);
