@@ -82,7 +82,7 @@ const E_=.42,lantern=m=>{m.emissive=new T.Color(0xffd9a8);m.emissiveMap=m.map;m.
 const load=(id,half,add)=>gl.load(`nian3d/gacha-${id}.glb`,o=>{fixTex(o.scene);o.scene.position.y=half;o.scene.traverse(n=>{if(n.isMesh)lantern(n.material)});add(o.scene)},undefined,()=>{$('msg').textContent='模型沒有載到，請重新整理一次。'});
 function actor(x,y,z,sz,ry,side=1){const g=new T.Group(),body=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;g.scale.set(sz*side,sz,sz);g.add(body);sc.add(g);return{g,body,y,z,side}}
 const OY=.92,OS=2.05,orange=actor(0,OY,0,OS,0);load('orange',.738,m=>orange.body.add(m));
-const blues=[actor(1.85,1.55,1.15,1.15,.12,1),actor(-1.75,3.35,.35,1.05,.02,-1)];   /* 右邊低、左邊高 */
+const blues=[actor(2.6,1.55,.95,1.15,.2,1),actor(-2.55,3.2,.2,1.05,-.15,-1)];   /* 右邊低、左邊高 */
 load('blue',0,m=>{blues[0].body.add(m);blues[1].body.add(m.clone())});
 /* 燈籠紙材質：跟零件同色發光，晚上像裡面點了燈；外框用粗墨線 */
 const uG={value:0},paper=new T.MeshToonMaterial({vertexColors:true});
@@ -96,18 +96,18 @@ const bank=(x,y,z,r,c)=>{puff(x,y,z,r,c);puff(x-r*.85,y-r*.22,z+.05,r*.68,c+1);p
 for(let i=0;i<18;i++){const a=i/18*PI*2,r=2.05+.25*Math.sin(i*2.4);puff(Math.sin(a)*r,.42+.1*Math.sin(i*1.7),Math.cos(a)*r*.92,.52+.12*Math.sin(i*3.1),i)}
 n1.a(sph(1.5,28,16),TOPC,0,.42,0,{s:[1.15,.4,1],b:LOW[0],line:0});
 /* 右前的雲托著低的那隻；左後一道雲往上捲，托著高的那隻 */
-bank(1.9,.95,.55,.62,1);bank(2.25,.75,-.4,.6,2);
-[[-2.1,.85,-.3,.68],[-2.35,1.35,-.65,.62],[-2.2,1.9,-.85,.6],[-1.85,2.4,-.75,.62],[-1.8,2.65,-.15,.56]].forEach(([x,y,z,r],i)=>bank(x,y,z,r,i));
+bank(2.6,.9,.4,.64,1);bank(2.5,.7,-.5,.6,2);
+[[-2.35,.85,-.35,.7],[-2.7,1.35,-.65,.64],[-2.75,1.85,-.75,.6],[-2.6,2.3,-.65,.62],[-2.55,2.5,-.25,.56]].forEach(([x,y,z,r],i)=>bank(x,y,z,r,i));
 /* 雲帶：一條從橘的肚子下出發，繞到背後分兩邊，一邊接低的、一邊往上接高的 */
 const V3=p=>new T.Vector3(...p),shared=[[0,.92,1.2],[-.75,.82,1.85],[-1.85,.95,1.6],[-2.75,1.2,.45],[-2.5,1.5,-1.1],[-1.0,1.75,-2.0],[.6,1.95,-2.05]];
-const ribbon=[[...shared,[1.95,1.95,-1.35],[2.35,1.8,-.35],[1.95,1.6,.75]],[...shared,[1.75,2.5,-1.6],[1.7,3.5,-1.45],[.5,4.35,-1.5],[-.9,4.3,-1.4],[-1.7,3.75,-.7],[-1.75,3.4,.1]]].map(p=>new T.CatmullRomCurve3(p.map(V3),false,'centripetal'));
+const ribbon=[[...shared,[2.1,1.95,-1.5],[2.8,1.8,-.5],[2.65,1.6,.55]],[...shared,[1.75,2.5,-1.6],[1.7,3.5,-1.45],[.5,4.35,-1.5],[-1.1,4.3,-1.4],[-2.2,3.75,-.85],[-2.5,3.25,-.05]]].map(p=>new T.CatmullRomCurve3(p.map(V3),false,'centripetal'));
 ribbon.forEach((c,k)=>{const L=c.getLength(),n=Math.round(L/.3);for(let i=k?Math.round(n*.42):0;i<=n;i++){const t=i/n,p=c.getPointAt(t),sd=new T.Vector3().crossVectors(c.getTangentAt(t),new T.Vector3(0,1,0)).normalize(),w=Math.min(1,.5+t*4),h=(i*7%5)/5;
   puff(p.x,p.y-.14,p.z,.34*w,i>>2,.5,0xffe3b8);const q=i%2?1:-1,r=(.22+.13*h)*w;puff(p.x+sd.x*q*.32*w,p.y-.08+h*.04,p.z+sd.z*q*.32*w,r,i%3,.85,0xffe3b8)}});
 /* 點綴：幾顆小金元寶 */
 [[-1.15,.95,2.0,.5],[1.0,.85,2.15,-.4],[2.75,1.05,.35,.9]].forEach(([x,y,z,r])=>n1.at(x,y,z,r,.55,k=>k.a(sph(.3,16,10),AU,0,0,0,{s:[1.35,.5,.8],line:0}).a(sph(.16,14,9),0xffd97a,0,.12,0,{line:0}).a(tor(.3,.07,8,22),AU,0,.07,0,{r:[PI/2,0,0],s:[1.3,.8,1],line:0})));
 sc.add(asLantern(n1.done()),isl.done());
 /* 雲邊掛的圓紅燈籠 */
-const hang=[[2.85,.95,1.0,.5],[-2.95,1.95,-.1,.5],[2.3,3.05,-1.2,.46],[-.6,3.95,-1.1,.42]].map(([x,y,z,r])=>{const g=L.oneLamp('red',1);g.scale.setScalar(r);g.position.set(x,y,z);sc.add(g);return g});
+const hang=[[3.35,.95,.7,.5],[-3.45,1.75,-.1,.5],[2.3,3.05,-1.2,.46],[-.6,3.95,-1.1,.42]].map(([x,y,z,r])=>{const g=L.oneLamp('red',1);g.scale.setScalar(r);g.position.set(x,y,z);sc.add(g);return g});
 /* 扭蛋 */
 const CAPC=[0xe0483a,0xf2c14e,0x3f74c8,0xe88aa0,0x58a878,0xf08a3c];
 const capsule=(r,c)=>{const g=new T.Group(),h=(col,a)=>new T.Mesh(new T.SphereGeometry(r,16,10,0,PI*2,a,PI/2),new T.MeshToonMaterial({color:col,emissive:col,emissiveIntensity:.25}));g.add(h(c,0),h(0xfbf6ec,PI/2));return g};
@@ -173,7 +173,7 @@ addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.poi
 const ray=new T.Raycaster();cv.addEventListener('pointerup',e=>{if(pts.size!==1||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>10)return;ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);if(ray.intersectObject(orange.g,true).length)go()});
 addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0}});
 cv.addEventListener('wheel',e=>{gd=Math.max(6,Math.min(30,gd*(1+e.deltaY*.001)))},{passive:true});
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.setViewOffset(w,h,0,$('card').offsetHeight/2-10,w,h);cam.updateProjectionMatrix();gd=dist=Math.max(12,15/Math.min(1,w/h*1.6))}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.setViewOffset(w,h,0,$('card').offsetHeight/2-10,w,h);cam.updateProjectionMatrix();gd=dist=Math.max(12,17/Math.min(1,w/h*1.6))}
 addEventListener('resize',resize);resize();autoNight();setInterval(autoNight,60000);
 let last=performance.now();const up=new T.Vector3(0,.32,0);
 (function loop(t){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;if(auto)yaw=Math.sin(t/4200)*.3;
