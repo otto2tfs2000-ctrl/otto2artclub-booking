@@ -17,7 +17,7 @@
 .box .red{background:#cf4034;color:#fff}.box button:active{transform:translateY(2px);box-shadow:0 2px 0 #2b2320}
 #x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:6;font:15px "Huninn","PingFang TC",sans-serif;color:#2b2320;background:#fffaf2;border:2px solid #2b2320;border-radius:99px;padding:9px 16px;box-shadow:0 3px 0 #2b2320}
 </style></head><body><div id="g"></div><button id="x" type="button" hidden>不玩了</button>
-<script src="cny-nian.js?v=20261216k"></script><script src="cny-jump.js?v=20261216b"></script><script src="cny-mini.js?v=20261217a"></script>
+<script src="cny-nian.js?v=20261217a"></script><script src="cny-jump.js?v=20261216b"></script><script src="cny-mini.js?v=20261217a"></script>
 <script>
 const $=i=>document.getElementById(i),g=$('g'),read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},BK='otto2-cny-best';let best=read(BK)||{},run=0,ac;
 const tone=(f,d,ty='sine',v=.2,sl=0,dl=0)=>{if(!ac)return;const t=ac.currentTime+dl,o=ac.createOscillator(),n=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(Math.max(40,f+sl),t+d);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(n).connect(ac.destination);o.start(t);o.stop(t+d)};
@@ -33,7 +33,7 @@ const nian=async o=>{const s=await CnyNian.play(g,o);return s===null?null:{s,lbl
  jump=async o=>{const r=await CnyJump.play(g,{...o,bcap:3});return r&&{s:r.sc,lbl:`${r.sc} 個`,g:CnyJump.gift(r.sc),msg:`跑了 ${Math.floor(r.sec)} 秒，沿路拿到 ${r.sc} 個紅包${r.b?`、紅利 ${r.b} 點`:''}。${r.sc>=60?'太厲害了！':r.sc<10?'拿到 10 個以上就有獎勵。':''}`}};
 const L=a=>`<ul class="lg">${a.map(([p,t])=>`<li>${p}${t}</li>`).join('')}</ul>`,bad=`<img alt="" src="${CnyNian.bad}">`;
 const GM={
- nian:['抓貔貅',im('lan'),'貔貅躲在紅包袋裡，一冒出來就快點牠，<b>點到 ＋1</b>。看到<b>鞭炮不要點，會扣 2 分</b>。只有 15 秒！',nian],
+ nian:['抓貔貅',im('blue'),'貔貅躲在紅包袋裡，一冒出來就快點牠，<b>點到 ＋1</b>。看到<b>鞭炮不要點，會扣 2 分</b>。只有 15 秒！',nian],
  jump:['小熊跳跳',cv('bear'),'小熊在老街一直往前跑，<b>點一下跳起來</b>，空中還能再點，最多連跳 3 下。撞到紅板凳就結束！',jump,L([[cv('g1'),'紅包 +1'],[cv('g2'),'橘子 +2'],[im('gold'),'元寶 +5'],[cv('bell'),'燈籠雙倍'],[cv('c1'),'錢幣紅利'],[im('tiles'),'發財紅利'],[cv('xs'),'沖天炮加速'],[cv('xb'),'鞭炮扣一半']])],
  stack:['貔貅疊疊樂',im('stack'),'貔貅左右滑動，看準時機<b>點一下放下去</b>。沒對齊，下一隻就會變小隻。疊越高越好！'],
  memo:['貔貅對對碰',im('man'),'翻開兩張一樣的就配對成功。<b>40 秒內配完 6 組</b>。'],

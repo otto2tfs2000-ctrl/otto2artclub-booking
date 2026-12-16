@@ -2,8 +2,8 @@
    CnyNian.play(root,{sfx:(名字)=>{},gone:()=>false}) → Promise<分數|null>（null＝中途關掉） */
 window.CnyNian=(()=>{
 const K='#2b2320';
-/* 冒出來的都是大熊自己畫的貔貅（12-16 從截圖去背，在 cny-art/；有原檔再換同名檔）。不要點的是鞭炮 */
-const ART=n=>`cny-art/${n}.webp?v=20261216a`,UP=['fu','deng','ji','lan','yun','fa'].map(ART),PX=ART('lan'),
+/* 冒出來的是扭蛋台那兩隻藍、橘燈籠貔貅（up1～up4，從桌面高清原圖去背）。不要點的是鞭炮 */
+const ART=n=>`cny-art/${n}.webp?v=20261217a`,UP=['up1','up2','up3','up4'].map(ART),PX=ART('lan'),
   BAD='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150"><path d="M60 22V146" stroke="#8a5a2a" stroke-width="5"/><g stroke="${K}" stroke-width="4" stroke-linejoin="round">${[0,1,2,3].map(i=>[-1,1].map(d=>`<path transform="translate(60 ${44+i*28}) rotate(${d*28})" d="M${d>0?3:-41} -11h38v22h-38Z" fill="${i%2?'#b8261a':'#e8452f'}"/><path transform="translate(60 ${44+i*28}) rotate(${d*28})" d="M${d>0?32:-41} -11h9v22h-9Z" fill="#ffd85e"/>`).join('')).join('')}</g><path d="M60 0l5 13 14-5-6 13 13 6-13 5 5 13-13-6-5 12-5-12-13 6 5-13-13-5 13-6-6-13 14 5Z" fill="#ffd85e" stroke="${K}" stroke-width="3.4" stroke-linejoin="round"/></svg>`);
 /* 紅包袋口：貔貅從裡面冒出來 */
 const BAG=`<svg viewBox="0 0 200 110" preserveAspectRatio="none" aria-hidden="true"><path d="M4 8H196V92Q196 106 182 106H18Q4 106 4 92Z" fill="#cf4034" stroke="${K}" stroke-width="5"/><path d="M4 8H196L112 58Q100 64 88 58Z" fill="#e0574a" stroke="#f3c95a" stroke-width="5" stroke-linejoin="round"/></svg><i></i>`;
@@ -33,12 +33,12 @@ if(!document.getElementById('nnCss'))document.head.insertAdjacentHTML('beforeend
 @media (prefers-reduced-motion:reduce){.nnb{animation-name:nnf}@keyframes nnf{100%{opacity:0}}}
 </style>`);
 function play(root,{sfx=()=>{},gone=()=>false}={}){return new Promise(res=>{
-    root.innerHTML=`<div class="nn">${BG}<div class="nnst"><span>抓到 <b id="nnS">0</b></span><span>剩 <b id="nnT">15</b> 秒</span></div><div class="nng">${Array.from({length:9},(_,i)=>`<button type="button" class="nnh" aria-label="紅包袋 ${i+1}"><img alt="" src="${UP[i%6]}">${BAG}</button>`).join('')}</div></div>`;
+    root.innerHTML=`<div class="nn">${BG}<div class="nnst"><span>抓到 <b id="nnS">0</b></span><span>剩 <b id="nnT">15</b> 秒</span></div><div class="nng">${Array.from({length:9},(_,i)=>`<button type="button" class="nnh" aria-label="紅包袋 ${i+1}"><img alt="" src="${UP[i%4]}">${BAG}</button>`).join('')}</div></div>`;
   const w=root.firstElementChild,hs=[...w.querySelectorAll('.nnh')],st=Array(9).fill(null),$=q=>w.querySelector(q);let score=0,left=15,done=false;
   const fx=(b,bad)=>{const r=b.getBoundingClientRect(),o=w.getBoundingClientRect(),x=r.left-o.left+r.width/2,y=r.top-o.top+r.height*.4;
     for(const[cl,h]of[bad?null:['nnb',BOOM],['nnp'+(bad?' bad':''),bad?'−2':'+1']].filter(Boolean)){const e=document.createElement('div');e.className=cl;e.innerHTML=h;e.style.left=x+'px';e.style.top=y+'px';w.append(e);setTimeout(()=>e.remove(),700)}};
   const show=()=>{if(done||gone())return;const free=st.map((v,i)=>v||hs[i].classList.contains('hit')?-1:i).filter(i=>i>=0);
-    if(free.length){const i=free[Math.floor(Math.random()*free.length)],me={c:Math.random()<.2,k:Math.floor(Math.random()*6)};st[i]=me;hs[i].querySelector('img').src=me.c?BAD:UP[me.k];hs[i].classList.add('up');
+    if(free.length){const i=free[Math.floor(Math.random()*free.length)],me={c:Math.random()<.2,k:Math.floor(Math.random()*4)};st[i]=me;hs[i].querySelector('img').src=me.c?BAD:UP[me.k];hs[i].classList.add('up');
       setTimeout(()=>{if(st[i]===me){st[i]=null;hs[i].classList.remove('up')}},Math.max(520,1000-(15-left)*30))}
     setTimeout(show,Math.max(330,700-(15-left)*25))};
   hs.forEach((b,i)=>b.onpointerdown=e=>{e.preventDefault();const me=st[i];if(done||!me)return;score=Math.max(0,score+(me.c?-2:1));$('#nnS').textContent=score;st[i]=null;fx(b,me.c);sfx(me.c?'thunk':'pop');
