@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex">
+<title>種梅花・試看</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:linear-gradient(#ffd9a0,#f9ab8c);font-family:"Huninn","PingFang TC",sans-serif;color:#2b2320}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.b{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:460px;margin:auto;background:#fffaf2;border:3px solid #2b2320;border-radius:24px;box-shadow:0 6px 0 #2b2320;padding:14px 16px 18px;text-align:center}
+.b h1{margin:0;font-size:23px;font-weight:400}.b p{margin:4px 0 8px;font-size:16px;line-height:1.5;text-wrap:balance}.b b{font-weight:400;color:#c23e32}
+.m{position:relative;height:18px;border:2.5px solid #2b2320;border-radius:99px;background:#f3e3cc;overflow:hidden}.m i{display:block;height:100%;background:#e8647c;transition:width .5s}.m span{position:absolute;top:0;bottom:0;width:2.5px;background:#2b2320}
+.r{display:flex;gap:10px;margin-top:14px}.r button{flex:1;min-height:50px;font:inherit;font-size:18px;border:2.5px solid #2b2320;border-radius:99px;background:#fffaf2;color:#2b2320;box-shadow:0 4px 0 #2b2320;cursor:pointer}.r .red{background:#cf4034;color:#fff;flex:1.7}.r button:active{transform:translateY(2px);box-shadow:0 2px 0 #2b2320}
+</style></head><body><canvas id="c" aria-label="梅花樹，可以用手指轉著看"></canvas>
+<a href="cny-games.html" style="position:fixed;z-index:2;top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;color:#2b2320;background:#fffaf2;border:2px solid #2b2320;border-radius:99px;padding:9px 16px;box-shadow:0 3px 0 #2b2320;text-decoration:none;font-size:15px">回小遊戲</a>
+<div class="b"><h1 id="h"></h1><p id="t" role="status"></p><div class="m"><i id="f"></i></div><div class="r"><button id="z" type="button">從頭看</button><button id="a" type="button" class="red">再送 125 個紅包</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* 種梅花（過年版的大聖誕樹）：五層門檻跟 park.html 的 LAYERS 一樣，開的花＝原本亮的燈 */
+const LAYERS=[150,400,700,1050,1500],NAME=['剛種下的小梅樹','第一層開花了','開到樹腰了','越開越旺','只差樹頂了','花開富貴，旺到最高點！'],T=THREE,$=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,100);sc.add(new T.HemisphereLight(0xffffff,0xf0c49a,.6));const sun=new T.DirectionalLight(0xfff0d4,.46);sun.position.set(5,9,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-5,right:5,top:6,bottom:-4});sun.shadow.normalBias=.04;sc.add(sun);
+let s=23;const rnd=()=>(s=s*16807%2147483647)/2147483647,M=c=>new T.MeshToonMaterial({color:c}),ink=new T.MeshBasicMaterial({color:0x3a2420,side:T.BackSide}),G=new T.Group();sc.add(G);
+/* 描邊：同形狀往外推一點點、只畫背面 */
+const add=(g,c,x,y,z,o={})=>{const m=new T.Mesh(g,M(c));m.position.set(x,y,z);if(o.r)m.rotation.set(...o.r);m.castShadow=m.receiveShadow=true;G.add(m);if(o.line!==0){const q=g.clone(),p=q.attributes.position,n=q.attributes.normal,w=o.line||.025;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*w,p.getY(i)+n.getY(i)*w,p.getZ(i)+n.getZ(i)*w);const e=new T.Mesh(q,ink);e.position.copy(m.position);e.rotation.copy(m.rotation);G.add(e)}return m};
+add(new T.CylinderGeometry(2.5,2.6,.3,56),0xe2a871,0,-.15,0);add(new T.CylinderGeometry(1.05,1.15,.34,40),0xd8392b,0,.17,0);add(new T.CylinderGeometry(.92,.92,.1,36),0x6b4a36,0,.34,0,{line:0});
+for(let i=0;i<14;i++){const a=i/14*Math.PI*2;add(new T.SphereGeometry(.07,12,8),0xffd85e,Math.cos(a)*1.12,.18,Math.sin(a)*1.12,{line:.012})}
+/* 樹幹：彎彎的老梅，分三代枝條；花長在枝上 */
+const spots=[];function limb(p,d,len,w,gen){const pts=[p.clone()];let q=p.clone(),v=d.clone().normalize();for(let i=0;i<4;i++){v.add(new T.Vector3((rnd()-.5)*.55,.12+(rnd()-.5)*.25,(rnd()-.5)*.55)).normalize();q=q.clone().addScaledVector(v,len/4);pts.push(q)}
+  const cv=new T.CatmullRomCurve3(pts),g=new T.TubeGeometry(cv,14,w,8),at=g.attributes.position,ce=new T.Vector3();for(let i=0;i<at.count;i++){const u=Math.floor(i/9)/14;cv.getPointAt(u,ce);const k=1-u*.55;at.setXYZ(i,ce.x+(at.getX(i)-ce.x)*k,ce.y+(at.getY(i)-ce.y)*k,ce.z+(at.getZ(i)-ce.z)*k)}g.computeVertexNormals();add(g,gen?0x6a4030:0x5a3528,0,0,0,{line:gen>1?.012:.022});add(new T.SphereGeometry(w*.46,8,6),0x6a4030,q.x,q.y,q.z,{line:0});
+  if(gen)for(let i=0;i<(gen>1?17:9);i++){const u=.25+rnd()*.75,o=cv.getPointAt(u);spots.push(o.add(new T.Vector3((rnd()-.5)*.34,(rnd()-.5)*.34,(rnd()-.5)*.34)))}
+  if(gen<2){const n=gen?3:6;for(let i=0;i<n;i++){const u=gen?.45+i*.25:.38+i*.12,a=i*2.4+rnd()*.7;limb(cv.getPointAt(Math.min(1,u)),new T.Vector3(Math.cos(a),gen?.5:.55,Math.sin(a)),gen?.72:1.25-i*.06,gen?.045:.1,gen+1)}}}
+limb(new T.Vector3(0,.34,0),new T.Vector3(.12,1,.05),2.5,.26,0);
+spots.sort((a,b)=>a.y-b.y);const N=spots.length;
+/* 一朵花＝五片圓花瓣＋黃花心，還沒開是小花苞 */
+const petal=(()=>{const a=[];for(let i=0;i<5;i++){const g=new T.SphereGeometry(.062,9,6);g.scale(1,1,.42);const t=i/5*Math.PI*2;g.translate(Math.cos(t)*.066,Math.sin(t)*.066,0);a.push(g.toNonIndexed())}const n=a.reduce((x,g)=>x+g.attributes.position.count,0),o=new T.BufferGeometry();for(const k of['position','normal']){const f=new Float32Array(n*3);let j=0;for(const g of a){f.set(g.attributes[k].array,j);j+=g.attributes[k].array.length}o.setAttribute(k,new T.BufferAttribute(f,3))}return o})();
+const fl=new T.InstancedMesh(petal,M(0xffffff),N),ct=new T.InstancedMesh(new T.SphereGeometry(.034,8,6),M(0xffd85e),N),bud=new T.InstancedMesh(new T.SphereGeometry(.045,8,6),M(0xb8324a),N),PK=[0xf58aa0,0xffb3c1,0xe8647c,0xffd9df,0xf58aa0].map(c=>new T.Color(c)),qs=[],sz=[];fl.castShadow=true;
+spots.forEach((p,i)=>{const d=new T.Vector3(p.x,(p.y-2)*.5+.25,p.z).normalize().add(new T.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(.7)).normalize();qs.push(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),d));sz.push(.95+rnd()*.6);fl.setColorAt(i,PK[i%5])});for(const m of[fl,ct,bud]){m.frustumCulled=false;G.add(m)}
+/* 掛的燈籠：每滿一層多兩盞 */
+const tex=c=>{const v=document.createElement('canvas');v.width=256;v.height=128;const x=v.getContext('2d');x.fillStyle='#e23c2a';x.fillRect(0,0,256,128);x.fillStyle='#ffe27a';x.font='78px Huninn,"PingFang TC",sans-serif';x.textAlign='center';x.textBaseline='middle';[64,192].forEach(a=>x.fillText(c,a,66));return new T.CanvasTexture(v)};
+const lamps=[];document.fonts.load('62px Huninn','發財旺').catch(()=>{}).then(()=>{const ts=['發','財','旺'].map(tex);[[1.25,1.75,.5],[-1.2,1.7,.55],[.35,1.95,1.35],[-.65,2.35,1.05],[1.05,2.5,.7],[-1.35,2.6,-.1],[.15,2.75,1.0],[1.3,2.0,-.8],[-.9,3.05,.35],[.65,3.15,.35]].forEach(([x,y,z],i)=>{const g=new T.Group(),b=new T.Mesh(new T.SphereGeometry(.2,20,14),new T.MeshToonMaterial({map:ts[i%3],emissive:0x7a1408,emissiveIntensity:.45}));b.scale.y=.86;g.add(b);const e=new T.Mesh(new T.SphereGeometry(.222,20,14),ink);e.scale.y=.86;g.add(e);
+  for(const v of[.17,-.17]){const c=new T.Mesh(new T.CylinderGeometry(.09,.09,.05,14),M(0xffd85e));c.position.y=v;g.add(c)}const s1=new T.Mesh(new T.CylinderGeometry(.008,.008,.4),M(0x8e2a20));s1.position.y=.38;g.add(s1);const t=new T.Mesh(new T.CylinderGeometry(.03,.045,.16,8),M(0xffd85e));t.position.y=-.27;g.add(t);const h=spots.reduce((a,p)=>p.distanceTo(q0.set(x,y+.5,z))<a.distanceTo(q0)?p:a);g.position.set(h.x,h.y-.52,h.z+.06);g.scale.setScalar(0);G.add(g);lamps.push(g)})});
+/* 樹下：大熊畫的貔貅立牌 */
+[['lan',-1.02,1.75,.95],['fu',1.02,1.75,.95]].forEach(([n,x,z,h])=>new T.TextureLoader().load(`cny-art/${n}.webp?v=20261216a`,t=>{t.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(h*t.image.width/t.image.height,h),new T.MeshBasicMaterial({map:t,alphaTest:.5,side:T.DoubleSide}));m.position.set(x,h/2,z);m.rotation.y=x<0?.25:-.25;m.castShadow=true;G.add(m)}));
+/* 飄落的花瓣 */
+const fallN=26,fa=new T.InstancedMesh(new T.SphereGeometry(.05,7,5),M(0xffb3c1),fallN),fp=[...Array(fallN)].map(()=>({x:rnd()*5-2.5,y:rnd()*4.5,z:rnd()*4-2,s:rnd()*6}));fa.frustumCulled=false;G.add(fa);
+let goal=0,v=0,yaw=.0,drag=null,spin=0;const O=new T.Object3D(),q0=new T.Vector3();
+const layersOf=n=>LAYERS.filter(t=>n>=t).length,fill=n=>LAYERS.reduce((a,t,k)=>{const b=k?LAYERS[k-1]:0;return a+Math.max(0,Math.min(1,(n-b)/(t-b)))*.2},0);
+$('f').insertAdjacentHTML('afterend',[1,2,3,4].map(i=>`<span style="left:${i*20}%"></span>`).join(''));
+function ui(){const n=layersOf(goal);$('h').textContent=NAME[n];$('t').innerHTML=n<5?`大家一起給了 <b>${goal}</b> 個紅包，到 <b>${LAYERS[n]}</b> 個就再開一層`:`大家一起給了 <b>${goal}</b> 個紅包，整棵都開了`;$('f').style.width=fill(goal)*100+'%';$('a').disabled=n>=5}
+$('a').onclick=()=>{goal=Math.min(1500,goal+125);ui()};$('z').onclick=()=>{goal=0;ui()};
+$('c').onpointerdown=e=>{drag=e.clientX;$('c').setPointerCapture(e.pointerId)};$('c').onpointermove=e=>{if(drag!==null){spin=(e.clientX-drag)*.008;yaw+=spin;drag=e.clientX}};$('c').onpointerup=$('c').onpointercancel=()=>drag=null;
+function size(){const w=innerWidth,h=innerHeight,b=document.querySelector('.b').offsetHeight+20;R.setSize(w,h,false);cam.aspect=w/h;const d=Math.max(9.5,9.4/Math.min(1.1,w/(h-b))*.86);cam.position.set(0,3.1,d);cam.lookAt(0,1.85,0);cam.setViewOffset(w,h,0,b/2,w,h);cam.updateProjectionMatrix()}
+const q=new URLSearchParams(location.search).get('v');if(q){goal=v=Math.max(0,Math.min(1500,+q||0))}ui();size();addEventListener('resize',size);let t0=performance.now();
+function frame(now){const dt=Math.min(.05,(now-t0)/1000),t=now/1000;t0=now;v+=(goal-v)*Math.min(1,dt*2.2);if(drag===null){spin*=.94;yaw+=spin}G.rotation.y=yaw+(RM?0:Math.sin(t*.35)*.22);const on=fill(v)*N;
+  for(let i=0;i<N;i++){const k=Math.max(0,Math.min(1,on-i+.001)),p=spots[i];O.position.copy(p);O.quaternion.copy(qs[i]);O.scale.setScalar(Math.max(.0001,k*sz[i]));O.updateMatrix();fl.setMatrixAt(i,O.matrix);O.position.addScaledVector(q0.set(0,0,1).applyQuaternion(qs[i]),.022*sz[i]);O.updateMatrix();ct.setMatrixAt(i,O.matrix);O.scale.setScalar(Math.max(.0001,(1-k)*(i%2?1:.0001)));O.updateMatrix();bud.setMatrixAt(i,O.matrix)}fl.instanceMatrix.needsUpdate=ct.instanceMatrix.needsUpdate=bud.instanceMatrix.needsUpdate=true;
+  const ln=layersOf(v+.5)*2;lamps.forEach((g,i)=>{const w=i<ln?1:0;g.scale.setScalar(g.scale.x+(w-g.scale.x)*Math.min(1,dt*6));g.rotation.z=RM?0:Math.sin(t*1.3+i)*.07;g.rotation.y=-G.rotation.y});
+  const show=RM?0:Math.round(fill(v)*fallN);fp.forEach((p,i)=>{p.y-=dt*.45;if(p.y<0)p.y=4.4;O.position.set(p.x+Math.sin(t+p.s)*.3,p.y,p.z);O.rotation.set(t+p.s,t*.7,0);O.scale.set(1,.3,.7).multiplyScalar(i<show?1:.0001);O.updateMatrix();fa.setMatrixAt(i,O.matrix)});fa.instanceMatrix.needsUpdate=true;R.render(sc,cam);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>

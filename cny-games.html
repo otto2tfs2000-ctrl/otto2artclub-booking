@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex">
+<title>過年小遊戲・試玩</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#7c1719}
+#g{position:fixed;inset:0}
+.hub{padding-top:calc(env(safe-area-inset-top,0px) + 16px)!important;gap:10px!important}.hub h1{margin:0;font-size:29px;font-weight:400;color:#ffe9c4}
+.gr{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:10px;flex:1;min-height:0;width:100%;max-width:560px;max-height:660px}
+.gr button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:0;padding:8px 4px;background:#fffaf2;color:#2b2320;border:3px solid #2b2320;border-radius:20px;box-shadow:0 5px 0 #2b2320;font:17px/1.3 "Huninn","PingFang TC",sans-serif;cursor:pointer}.gr button:active{transform:translateY(3px);box-shadow:0 2px 0 #2b2320}
+.gr .p{flex:1;min-height:0;width:100%;display:grid;place-items:center}.gr .p>*{max-width:94%;max-height:100%;min-height:0;height:100%;object-fit:contain}.gr small{font-size:13px;color:#a3402f;min-height:17px}
+.pl{width:100%;max-width:560px;margin-top:6px;padding:12px;border:3px solid #2b2320;border-radius:99px;box-shadow:0 5px 0 #2b2320;background:#ffb3c1;color:#2b2320;text-align:center;text-decoration:none;font-size:18px}
+.box{width:min(350px,100%);max-height:100%;overflow:auto;background:#fffaf2;color:#2b2320;border:3px solid #2b2320;border-radius:24px;box-shadow:0 8px 0 #2b2320;padding:18px;text-align:center}
+.box h1{margin:0 0 6px;font-size:27px;font-weight:400}.box p{margin:0 0 12px;font-size:16px;line-height:1.55;text-wrap:pretty}.box b{font-weight:400;color:#c23e32}
+.big{height:150px;margin-bottom:8px;display:grid;place-items:center}.big>*{height:150px;max-width:100%;object-fit:contain}
+.lg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 2px;margin:0 0 12px;padding:0;list-style:none;font-size:14px;line-height:1.35}.lg>li>*{display:block;width:46px;height:46px;object-fit:contain;margin:0 auto 2px}
+.box button{display:block;width:100%;min-height:50px;margin-top:10px;border:2.5px solid #2b2320;border-radius:99px;font:inherit;font-size:18px;background:#fffaf2;color:#2b2320;box-shadow:0 4px 0 #2b2320;cursor:pointer}
+.box .red{background:#cf4034;color:#fff}.box button:active{transform:translateY(2px);box-shadow:0 2px 0 #2b2320}
+#x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:6;font:15px "Huninn","PingFang TC",sans-serif;color:#2b2320;background:#fffaf2;border:2px solid #2b2320;border-radius:99px;padding:9px 16px;box-shadow:0 3px 0 #2b2320}
+</style></head><body><div id="g"></div><button id="x" type="button" hidden>不玩了</button>
+<script src="cny-nian.js?v=20261216k"></script><script src="cny-jump.js?v=20261216b"></script><script src="cny-mini.js?v=20261216c"></script>
+<script>
+const $=i=>document.getElementById(i),g=$('g'),read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},BK='otto2-cny-best';let best=read(BK)||{},run=0,ac;
+const tone=(f,d,ty='sine',v=.2,sl=0,dl=0)=>{if(!ac)return;const t=ac.currentTime+dl,o=ac.createOscillator(),n=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(Math.max(40,f+sl),t+d);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(n).connect(ac.destination);o.start(t);o.stop(t+d)};
+const sfx=k=>({tick:()=>tone(520,.12,'triangle',.14,300),pop:()=>{tone(900,.09,'sine',.28,-520);tone(1400,.06,'triangle',.12,0,.03)},sparkle:()=>[1200,1600,2000].forEach((f,i)=>tone(f,.15,'sine',.08,0,i*.05)),chime:()=>[660,830,990,1320].forEach((f,i)=>tone(f,.4,'triangle',.15,0,i*.08)),toot:()=>{tone(392,.22,'sawtooth',.07);tone(523,.32,'sawtooth',.06,0,.2)},thunk:()=>{tone(170,.2,'sine',.4,-80);tone(90,.25,'sine',.25,0,.02)},drum:()=>tone(150,.25,'sine',.45,-70),n0:()=>tone(392,.35,'triangle',.22),n1:()=>tone(494,.35,'triangle',.22),n2:()=>tone(587,.35,'triangle',.22),n3:()=>tone(784,.35,'triangle',.22)}[k]||(()=>{}))();
+/* iPhone 只認 touchend／click 才解得開聲音 */
+['touchend','click'].forEach(v=>addEventListener(v,()=>{try{ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}},{passive:true,capture:true}));
+const im=n=>`<img alt="" src="${CnyNian.art(n)}">`,cv=k=>`<canvas data-k="${k}" aria-hidden="true"></canvas>`,
+ lamp='<svg viewBox="0 0 160 190" aria-hidden="true"><g stroke="#2b2320" stroke-width="5"><path d="M80 0V22M80 156V186M64 156V178M96 156V178" stroke="#e0982f" stroke-width="7"/><ellipse cx="80" cy="88" rx="72" ry="62" fill="#e23c2a"/><rect x="48" y="18" width="64" height="15" rx="5" fill="#ffd85e"/><rect x="48" y="143" width="64" height="15" rx="5" fill="#ffd85e"/></g><text x="80" y="110" text-anchor="middle" font-size="62" fill="#ffe27a">旺</text></svg>',
+ pal='<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M60 8C94 8 114 30 112 56S92 78 82 78 76 102 56 102C26 102 8 80 8 54S30 8 60 8Z" fill="#f3d2a0" stroke="#2b2320" stroke-width="4.5"/><g stroke="#2b2320" stroke-width="3"><circle cx="34" cy="44" r="11" fill="#d63a2f"/><circle cx="61" cy="30" r="11" fill="#f2c14e"/><circle cx="88" cy="46" r="11" fill="#2f6fd6"/><circle cx="36" cy="74" r="11" fill="#fff"/></g></svg>',
+ grid='<svg viewBox="0 0 110 110" aria-hidden="true"><g stroke="#2b2320" stroke-width="3.5">'+[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${6+i%3*34}" y="${6+Math.floor(i/3)*34}" width="30" height="30" rx="7" fill="${i===4?'#f2836f':'#d8483a'}"/>`).join('')+'</g></svg>',
+ stair='<svg viewBox="0 0 120 110" aria-hidden="true"><g stroke="#2b2320" stroke-width="4"><rect x="4" y="30" width="50" height="14" rx="5" fill="#ffd85e"/><rect x="62" y="60" width="52" height="20" rx="8" fill="#e23c2a"/><rect x="60" y="56" width="56" height="10" rx="5" fill="#fff3d6"/><rect x="14" y="90" width="50" height="14" rx="5" fill="#f7a94a"/></g><path d="M88 22V44M78 35l10 11 10-11" fill="none" stroke="#c23e32" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const nian=async o=>{const s=await CnyNian.play(g,o);return s===null?null:{s,lbl:`${s} 次`,g:CnyNian.gift(s),msg:`抓到 ${s} 次貔貅。${s>=14?'財神爺都來跟你請教了！':'鞭炮要小心別點到喔。'}`}},
+ jump=async o=>{const r=await CnyJump.play(g,{...o,bcap:3});return r&&{s:r.sc,lbl:`${r.sc} 個`,g:CnyJump.gift(r.sc),msg:`跑了 ${Math.floor(r.sec)} 秒，沿路拿到 ${r.sc} 個紅包${r.b?`、紅利 ${r.b} 點`:''}。${r.sc>=60?'太厲害了！':r.sc<10?'拿到 10 個以上就有獎勵。':''}`}};
+const L=a=>`<ul class="lg">${a.map(([p,t])=>`<li>${p}${t}</li>`).join('')}</ul>`,bad=`<img alt="" src="${CnyNian.bad}">`;
+const GM={
+ nian:['抓貔貅',im('lan'),'貔貅躲在紅包袋裡，一冒出來就快點牠，<b>點到 ＋1</b>。看到<b>鞭炮不要點，會扣 2 分</b>。只有 15 秒！',nian],
+ jump:['小熊跳跳',cv('bear'),'小熊在老街一直往前跑，<b>點一下跳起來</b>，空中還能再點，最多連跳 3 下。撞到紅板凳就結束！',jump,L([[cv('g1'),'紅包 +1'],[cv('g2'),'橘子 +2'],[im('gold'),'元寶 +5'],[cv('bell'),'燈籠雙倍'],[cv('c1'),'錢幣紅利'],[im('tiles'),'發財紅利'],[cv('xs'),'沖天炮加速'],[cv('xb'),'鞭炮扣一半']])],
+ stack:['貔貅疊疊樂',im('die2'),'貔貅左右滑動，看準時機<b>點一下放下去</b>。沒對齊，下一隻就會變小隻。疊越高越好！'],
+ memo:['貔貅對對碰',im('man'),'翻開兩張一樣的就配對成功。<b>40 秒內配完 6 組</b>。'],
+ catch:['接發財旺',im('tiles'),'左右拖動小熊，接住掉下來的<b>發、財、旺</b>，躲開鞭炮。只有 15 秒！',0,L([[im('tiles'),'發 +1'],[im('can'),'財 +1'],[cv('wang'),'旺 +1'],[cv('xb'),'鞭炮 −2']])],
+ simon:['記燈籠',lamp,'看燈籠亮的順序，<b>照同樣的順序點一遍</b>。每過一關多一盞，點錯就結束。'],
+ stairs:['小熊下樓梯',stair,'按住左邊或右邊走路，<b>一層一層往下跳</b>。不要碰到上面的尖刺，也不要掉到最下面。白色尖刺會扣血，鼓會把你彈起來。30 秒！'],
+ mix:['調色挑戰',pal,'把紅、黃、藍、白顏料滴進調色盤，調出跟左邊一樣的顏色。<b>越接近拿越多紅包</b>。'],
+ hue:['眼力辨色',grid,'一堆色塊裡<b>有一格顏色不一樣</b>，把它找出來。越後面越難，20 秒內找越多越好，點錯扣 2 秒。']};
+const paint=()=>g.querySelectorAll('canvas[data-k]').forEach(c=>{const k=c.dataset.k,x=c.getContext('2d');if(k==='bear'){c.width=240;c.height=280;x.translate(114,270);x.scale(3,3);CnyJump.bear(x,1.1,0)}else{c.width=c.height=150;x.scale(2.5,2.5);k==='wang'?CnyJump.packet(x,'旺'):CnyJump.ART[k](x)}});
+const page=(h,hub)=>{$('x').hidden=true;g.innerHTML=`<div class="nn ${hub?'hub':''}">${CnyNian.BG}${hub?h:`<div class="box">${h}</div>`}</div>`;paint()};
+function hub(){history.replaceState(0,'',location.pathname);page(`<h1>過年小遊戲</h1><div class="gr">${Object.entries(GM).map(([k,m])=>`<button type="button" data-g="${k}"><span class="p">${m[1]}</span>${m[0]}<small>${best[k]?'最高 '+best[k].lbl:''}</small></button>`).join('')}</div><a class="pl" href="plum-sketch.html">看大家一起種的梅花樹</a>`,1);g.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>intro(b.dataset.g))}
+function intro(k){const m=GM[k];history.replaceState(0,'','?g='+k);page(`<h1>${m[0]}</h1><div class="big">${m[1]}</div><p>${m[2]}</p>${m[4]||''}<button class="red" id="go">開始</button><button id="bk">回小遊戲</button>`);$('go').onclick=()=>start(k);$('bk').onclick=hub}
+async function start(k){const n=++run,m=GM[k];$('x').hidden=false;$('x').onclick=()=>{run++;intro(k)};const o={sfx,gone:()=>n!==run},r=await(m[3]?m[3](o):CnyMini[k](g,o));if(!r||n!==run)return;
+  const old=best[k],nw=r.s>(old?old.s:0);if(nw){best[k]={s:r.s,lbl:r.lbl};try{localStorage.setItem(BK,JSON.stringify(best))}catch(e){}}if(r.g)sfx('chime');
+  page(`<h1>${r.g?`拿到 ${r.g} 個紅包！`:'差一點點'}</h1><div class="big">${im(r.g?'yun':'fu')}</div><p>${r.msg}<br>${nw?`新紀錄：${r.lbl}！<br>`:old?`最高紀錄：${old.lbl}。<br>`:''}試玩頁不會真的發紅包。</p><button class="red" id="go">再玩一次</button><button id="bk">回小遊戲</button>`);$('go').onclick=()=>start(k);$('bk').onclick=hub}
+const q=new URLSearchParams(location.search).get('g');GM[q]?intro(q):hub();document.fonts.ready.then(paint);
+</script></body></html>
