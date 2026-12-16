@@ -58,14 +58,14 @@ if(!document.getElementById('nnCss'))document.head.insertAdjacentHTML('beforeend
 .nn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 62px) 14px calc(env(safe-area-inset-bottom,0px) + 18px);background:linear-gradient(#1b2352,#37376f 52%,#0000 52%),repeating-linear-gradient(90deg,#0000 0 69px,#00000026 69px 72px),repeating-linear-gradient(#00000000 0 45px,#00000026 45px 48px),linear-gradient(#8a5560 52%,#a86a60);color:#fff3d6;font-family:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .nnbg{position:absolute;left:0;right:0;top:0;width:100%;height:52%}
 .nn>*:not(.nnbg){position:relative}
-.nnst{display:flex;justify-content:space-between;width:min(520px,100%,calc(78dvh - 170px));font-size:18px}.nnst span{background:#fffaf2;color:${K};border:2.5px solid ${K};border-radius:99px;padding:6px 16px;box-shadow:0 3px 0 ${K}}.nnst b{font-weight:400;font-size:23px;color:#c23e32;font-variant-numeric:tabular-nums}
-.nng{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(520px,100%,calc(78dvh - 170px))}
-.nnh{position:relative;aspect-ratio:.78;border:0;padding:0;background:none;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.nnh>img{position:absolute;left:4%;width:92%;bottom:16%;transform:translateY(120%);transition:transform .12s;pointer-events:none}
+.nn>.nnst{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 9px);display:flex;gap:8px;font-size:17px}.nnst span{background:#fffaf2;color:${K};border:2.5px solid ${K};border-radius:99px;padding:4px 13px;box-shadow:0 3px 0 ${K}}.nnst b{font-weight:400;font-size:23px;color:#c23e32;font-variant-numeric:tabular-nums}
+.nng{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:6px;flex:1;min-height:0;width:calc(100% + 16px);max-width:700px;margin:-4px -8px -8px}
+.nnh{position:relative;container-type:size;border:0;padding:0;background:none;clip-path:inset(0 -10%);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nnh>img{position:absolute;left:50%;translate:-50% 0;width:min(116cqw,62cqh);bottom:18%;transform:translateY(130%);transition:transform .12s;pointer-events:none}
 .nnh.up>img{transform:none}.nnh.hit>img{transform:translateY(6%) rotate(-7deg);transition:none}
-.nnh>svg{position:absolute;left:0;bottom:0;width:100%;height:30%}.nnh>i{position:absolute;left:50%;bottom:6%;width:20%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#ffd85e;border:2.5px solid ${K};box-shadow:inset 0 0 0 3px #f0b23e}
-.nnb{position:absolute!important;width:34%;z-index:3;pointer-events:none;transform:translate(-50%,-50%);animation:nnb .38s ease-out forwards}@keyframes nnb{0%{scale:.3}60%{opacity:1}100%{scale:1.15;opacity:0}}
-.nnp{position:absolute!important;z-index:4;pointer-events:none;font-size:30px;transform:translate(-50%,-50%);color:#ffe27a;-webkit-text-stroke:5px ${K};paint-order:stroke fill;animation:nnp .7s ease-out forwards}.nnp.bad{color:#ff9d8c}@keyframes nnp{100%{translate:0 -46px;opacity:0}}
+.nnh>svg{position:absolute;left:0;bottom:0;width:100%;height:34%}.nnh>i{position:absolute;left:50%;bottom:7%;width:min(24%,20cqh);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#ffd85e;border:2.5px solid ${K};box-shadow:inset 0 0 0 3px #f0b23e}
+.nnb{position:absolute!important;width:44%;z-index:3;pointer-events:none;transform:translate(-50%,-50%);animation:nnb .38s ease-out forwards}@keyframes nnb{0%{scale:.3}60%{opacity:1}100%{scale:1.15;opacity:0}}
+.nnp{position:absolute!important;z-index:4;pointer-events:none;font-size:40px;transform:translate(-50%,-50%);color:#ffe27a;-webkit-text-stroke:5px ${K};paint-order:stroke fill;animation:nnp .7s ease-out forwards}.nnp.bad{color:#ff9d8c}@keyframes nnp{100%{translate:0 -46px;opacity:0}}
 @media (prefers-reduced-motion:reduce){.nnb{animation-name:nnf}@keyframes nnf{100%{opacity:0}}}
 </style>`);
 function play(root,{photos=[],sfx=()=>{},gone=()=>false}={}){return new Promise(res=>{
