@@ -30,8 +30,8 @@ const rr=(x,a,b,w,h,r,f,lw=2.5)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,
 const pops=()=>{const l=[];return{add:(t,x,y,c='#ffe27a')=>l.push({t,x,y,c,a:1}),draw(x,dt){for(const f of l){f.y-=46*dt;f.a-=dt*1.4;x.globalAlpha=Math.max(0,f.a);text(x,f.t,f.x,f.y,24,f.c,1)}x.globalAlpha=1;while(l.length&&l[0].a<=0)l.shift()}}};
 
 /* 疊貔貅：沒對齊的部分切掉＝下一隻變小隻 */
-async function stack(root,{sfx,gone}){const S=await stage(root,chip('疊了','h',0,' 隻'),'點一下放下去',['h1','h2']);if(gone())return null;return new Promise(res=>{
-  const{x,W,H,cv,im,$}=S,FACE=.48,EAR=[.39,.42],floor=H-96,blocks=[{x:W/2-70,w:140}],fx=pops();let cur={x:0,w:140,dir:1,sp:120},over=false,t0=performance.now(),fall=null,cam=0,squash=0;
+async function stack(root,{sfx,gone}){const S=await stage(root,chip('疊了','h',0,' 隻'),'點一下放下去',['t1','t2']);if(gone())return null;return new Promise(res=>{
+  const{x,W,H,cv,im,$}=S,FACE=.5,floor=H-96,blocks=[{x:W/2-70,w:140}],fx=pops();let cur={x:0,w:140,dir:1,sp:120},over=false,t0=performance.now(),fall=null,cam=0,squash=0;
   const ys=()=>{let y=floor;return blocks.slice(1).map(b=>(y-=b.w*FACE))};
   function finish(){if(gone())return res(null);const f=blocks.length-1;res({s:f,lbl:`${f} 隻`,g:f>=8?3:f>=5?2:f>=3?1:0,msg:`疊了 ${f} 隻貔貅。${f>=10?'頂到天花板了！':f>=5?'手很穩喔！':'再多練習幾次。'}`})}
   function drop(){if(over)return;const last=blocks.at(-1),l=Math.max(cur.x,last.x),r=Math.min(cur.x+cur.w,last.x+last.w);
@@ -40,15 +40,15 @@ async function stack(root,{sfx,gone}){const S=await stage(root,chip('疊了','h'
     if(blocks.length-1>=10){over=true;return setTimeout(finish,500)}
     cur={x:cur.dir>0?0:W-(r-l),w:r-l,dir:cur.dir>0?-1:1,sp:cur.sp+22}}
   cv.addEventListener('pointerdown',e=>{e.preventDefault();drop()});
-  /* 一隻的頭：y＝臉的上緣。被壓住的不畫角，最上面那隻才露出角 */
-  const head=(i,bx,y,w,ears,sq=1)=>{const m=im[i%2];if(!m)return rr(x,bx,y,w,w*FACE,8,'#fffaf2');const z=w/m.width,e=ears?0:EAR[i%2]*m.height,h=(m.height-e)*z;x.drawImage(m,0,e,m.width,m.height-e,bx,y+w*FACE-h*sq+w*.1,w,h*sq)};
+  /* 一隻的頭：y＝臉的上緣，角往上露出來，上面那隻的下巴壓住下面的額頭 */
+  const head=(i,bx,y,w,sq=1)=>{const m=im[i%2];if(!m)return rr(x,bx,y,w,w*FACE,8,'#fffaf2');const h=m.height*w/m.width;x.drawImage(m,bx,y+w*(FACE+.06)-h*sq,w,h*sq)};
   function frame(now){if(gone())return res(null);const dt=Math.min(.05,(now-t0)/1000);t0=now;
     if(!over){cur.x+=cur.dir*cur.sp*dt;if(cur.x<0){cur.x=0;cur.dir=1}if(cur.x+cur.w>W){cur.x=W-cur.w;cur.dir=-1}}
     const Y=ys(),top=Y.length?Y.at(-1):floor,want=Math.max(0,H*.42-top);cam+=(want-cam)*Math.min(1,dt*6);squash=Math.max(0,squash-dt*5);S.clear();x.save();x.translate(0,cam);
     /* 底座：紅桌子 */
     rr(x,W/2-84,floor+8,168,20,8,'#d8392b',3);rr(x,W/2-70,floor+28,14,70+H,3,'#b52a20',3);rr(x,W/2+56,floor+28,14,70+H,3,'#b52a20',3);rr(x,W/2-44,floor+28,88,44,8,'#e8452f',3);text(x,'旺旺旺',W/2,floor+51,24,'#ffe27a');
-    blocks.slice(1).forEach((b,i,a)=>{const t=i===a.length-1;head(i,b.x,Y[i],b.w,t,t?1-.16*Math.sin(squash*Math.PI):1)});
-    const n=blocks.length-1,cy=top-cur.w*FACE-14;if(!over)head(n,cur.x,cy,cur.w,1);if(fall){fall.y+=320*dt;head(n,fall.x,cy+fall.y,fall.w,1)}
+    blocks.slice(1).forEach((b,i,a)=>head(i,b.x,Y[i],b.w,i===a.length-1?1-.16*Math.sin(squash*Math.PI):1));
+    const n=blocks.length-1,cy=top-cur.w*FACE-14;if(!over)head(n,cur.x,cy,cur.w);if(fall){fall.y+=320*dt;head(n,fall.x,cy+fall.y,fall.w)}
     x.restore();fx.draw(x,dt);if(cv.isConnected)requestAnimationFrame(frame)}
   requestAnimationFrame(frame)})}
 
