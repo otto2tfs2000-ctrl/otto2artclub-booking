@@ -84,6 +84,8 @@ function actor(x,y,z,sz,ry,side=1){const g=new T.Group(),body=new T.Group();g.po
 const OY=.92,OS=2.05,orange=actor(0,OY,0,OS,0);load('orange',.738,m=>orange.body.add(m));
 const blues=[actor(2.6,1.55,.95,1.15,.2,1),actor(-2.55,3.2,.2,1.05,-.15,-1)];   /* 右邊低、左邊高 */
 load('blue',0,m=>{blues[0].body.add(m);blues[1].body.add(m.clone())});
+/* 大熊的鼓和紅包袋：也是燈籠，填橘的左右兩邊的空洞。[檔名,x,底部y,z,高,轉向] */
+[['drum',1.72,.72,-.15,1.15,-.3],['basket',-1.72,.75,-.2,1.3,.3]].forEach(([id,x,y,z,h,ry])=>load(id,0,m=>{const b=new T.Box3().setFromObject(m),k=h/(b.max.y-b.min.y),g=new T.Group();m.position.y-=b.min.y;g.add(m);g.scale.setScalar(k);g.position.set(x,y,z);g.rotation.y=ry;sc.add(g)}));
 /* 燈籠紙材質：跟零件同色發光，晚上像裡面點了燈；外框用粗墨線 */
 const uG={value:0},paper=new T.MeshToonMaterial({vertexColors:true});
 paper.onBeforeCompile=h=>{h.uniforms.uG=uG;h.fragmentShader='uniform float uG;\n'+h.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor*vec3(1.,.86,.66)*uG;')};
@@ -105,6 +107,10 @@ ribbon.forEach((c,k)=>{const L=c.getLength(),n=Math.round(L/.3);for(let i=k?Math
   puff(p.x,p.y-.14,p.z,.34*w,i>>2,.5,0xffe3b8);const q=i%2?1:-1,r=(.22+.13*h)*w;puff(p.x+sd.x*q*.32*w,p.y-.08+h*.04,p.z+sd.z*q*.32*w,r,i%3,.85,0xffe3b8)}});
 /* 點綴：幾顆小金元寶 */
 [[-1.15,.95,2.0,.5],[1.0,.85,2.15,-.4],[2.75,1.05,.35,.9]].forEach(([x,y,z,r])=>n1.at(x,y,z,r,.55,k=>k.a(sph(.3,16,10),AU,0,0,0,{s:[1.35,.5,.8],line:0}).a(sph(.16,14,9),0xffd97a,0,.12,0,{line:0}).a(tor(.3,.07,8,22),AU,0,.07,0,{r:[PI/2,0,0],s:[1.3,.8,1],line:0})));
+/* 貔貅胸口那枚錢幣（紅底、金邊、四角星）做成立著的燈籠，兩面都有星；補在橘的和藍的中間 */
+const star=new T.Shape();for(let i=0;i<=8;i++){const a=i*PI/4,r=i%2?.26:.7;i?star.lineTo(Math.sin(a)*r,Math.cos(a)*r):star.moveTo(0,r)}
+const starG=new T.ExtrudeGeometry(star,{depth:.2,bevelEnabled:true,bevelSize:.05,bevelThickness:.06,bevelSegments:2});
+[[1.3,2.25,-1.0,.5,.1],[2.05,2.05,-.75,.34,-.15],[-1.35,2.3,-1.0,.48,-.1],[-1.95,2.0,-.6,.32,.2],[1.62,.86,1.3,.3,-.2]].forEach(([x,y,z,r,ry])=>n1.at(x,y,z,ry,r,k=>k.a(cyl(.9,.9,.22,36),HONG,0,0,0,{r:[PI/2,0,0],line:0}).a(tor(.9,.13,10,36),AU,0,0,0,{line:0}).a(starG,0xffd97a,0,0,-.1,{line:0})));
 sc.add(asLantern(n1.done()),isl.done());
 /* 雲邊掛的圓紅燈籠 */
 const hang=[[3.35,.95,.7,.5],[-3.45,1.75,-.1,.5],[2.3,3.05,-1.2,.46],[-.6,3.95,-1.1,.42]].map(([x,y,z,r])=>{const g=L.oneLamp('red',1);g.scale.setScalar(r);g.position.set(x,y,z);sc.add(g);return g});
