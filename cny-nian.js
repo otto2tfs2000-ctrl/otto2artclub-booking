@@ -3,7 +3,7 @@
 window.CnyNian=(()=>{
 const K='#2b2320';
 /* 冒出來的是扭蛋台那兩隻藍、橘燈籠貔貅（up1～up4，從桌面高清原圖去背）。不要點的是鞭炮 */
-const ART=n=>`cny-art/${n}.webp?v=20261217a`,UP=['up1','up2','up3','up4'].map(ART),PX=ART('lan'),
+const ART=n=>`cny-art/${n}.webp?v=20261217a`,UP=['up1','up2','up3','up4'].map(ART),
   BAD='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150"><path d="M60 22V146" stroke="#8a5a2a" stroke-width="5"/><g stroke="${K}" stroke-width="4" stroke-linejoin="round">${[0,1,2,3].map(i=>[-1,1].map(d=>`<path transform="translate(60 ${44+i*28}) rotate(${d*28})" d="M${d>0?3:-41} -11h38v22h-38Z" fill="${i%2?'#b8261a':'#e8452f'}"/><path transform="translate(60 ${44+i*28}) rotate(${d*28})" d="M${d>0?32:-41} -11h9v22h-9Z" fill="#ffd85e"/>`).join('')).join('')}</g><path d="M60 0l5 13 14-5-6 13 13 6-13 5 5 13-13-6-5 12-5-12-13 6 5-13-13-5 13-6-6-13 14 5Z" fill="#ffd85e" stroke="${K}" stroke-width="3.4" stroke-linejoin="round"/></svg>`);
 /* 紅包袋口：貔貅從裡面冒出來 */
 const BAG=`<svg viewBox="0 0 200 110" preserveAspectRatio="none" aria-hidden="true"><path d="M4 8H196V92Q196 106 182 106H18Q4 106 4 92Z" fill="#cf4034" stroke="${K}" stroke-width="5"/><path d="M4 8H196L112 58Q100 64 88 58Z" fill="#e0574a" stroke="#f3c95a" stroke-width="5" stroke-linejoin="round"/></svg><i></i>`;
@@ -46,5 +46,5 @@ function play(root,{sfx=()=>{},gone=()=>false}={}){return new Promise(res=>{
   Promise.all([...UP,BAD].map(u=>{const m=new Image();m.src=u;return m.decode().catch(()=>{})})).then(show); /* 圖先備好，第一隻才不會空白 */
   const tm=setInterval(()=>{if(gone()){done=true;clearInterval(tm);return res(null)}$('#nnT').textContent=--left;if(left<=0){done=true;clearInterval(tm);res(score)}},1000);
 })}
-return{play,art:ART,bad:BAD,pixiu:PX,BG,tile:uri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200">${TILE}</svg>`),
+return{play,art:ART,bad:BAD,BG,tile:uri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200">${TILE}</svg>`),
   gift:n=>n>=14?3:n>=9?2:n>=5?1:0}})();

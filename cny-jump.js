@@ -53,7 +53,7 @@ const img=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=
 async function play(root,{bcap=3,sfx=()=>{},gone=()=>false}={}){
   root.innerHTML=`<div class="cj"><canvas></canvas><div class="cjh"><span><b data-t>0</b> 秒</span><span>紅包 <b data-s>0</b></span><span>紅利 <b data-b>0</b></span><span class="d" data-d hidden>雙倍 <b>5</b></span><span class="o" data-o hidden>加速×2 <b>5</b></span></div><p class="cjt">點一下跳，在空中還能再點，最多連跳 3 下</p></div>`;
   const ov=root.firstElementChild,$=s=>ov.querySelector(s),cv=$('canvas'),x=cv.getContext('2d'),DP=Math.min(2,devicePixelRatio||1),W=ov.clientWidth,H=ov.clientHeight;cv.width=W*DP;cv.height=H*DP;
-  const[tile,px,gold,tiles]=await Promise.all([img(CnyNian.tile),img(CnyNian.pixiu),img(CnyNian.art('gold')),img(CnyNian.art('tiles')),Promise.race([document.fonts.load('20px Huninn','年貨行茶樓餅舖布莊燈籠店發財旺').catch(()=>{}),new Promise(r=>setTimeout(r,1500))])]);
+  const[tile,px,gold,tiles]=await Promise.all([img(CnyNian.tile),img(CnyNian.art('blue3d')),img(CnyNian.art('gold')),img(CnyNian.art('tiles')),Promise.race([document.fonts.load('20px Huninn','年貨行茶樓餅舖布莊燈籠店發財旺').catch(()=>{}),new Promise(r=>setTimeout(r,1500))])]);
   if(gone())return null;
   return new Promise(res=>{
   const U=Math.min(W,560)/400,S=U*DP,GROUND=Math.round(H*.64),GRAV=H*2.9,JUMP=H*1.02,
@@ -89,7 +89,7 @@ async function play(root,{bcap=3,sfx=()=>{},gone=()=>false}={}){
     const R=34*U;x.fillStyle='#8f5a4a';x.fillRect(0,GROUND-14*U,W,14*U);x.fillStyle='#f0c08e';x.fillRect(0,GROUND-2,W,R);x.strokeStyle='#b97a58';x.lineWidth=2;x.beginPath();for(let g=-(scroll%(64*U));g<W+40;g+=64*U){x.moveTo(g,GROUND);x.lineTo(g-10*U,GROUND+R)}x.moveTo(0,GROUND+R*.5);x.lineTo(W,GROUND+R*.5);x.stroke();
     x.fillStyle='#7c1719';x.fillRect(0,GROUND+R,W,H);if(wall)for(let a=-(scroll%TW);a<W;a+=TW)for(let b=GROUND+R+8*U;b<H;b+=TW)x.drawImage(wall,a,b,TW+.5,TW+.5);
     x.fillStyle='#ffd85e';x.fillRect(0,GROUND+R,W,7*U);x.fillStyle=K;x.fillRect(0,GROUND+R-1.5,W,3);x.fillRect(0,GROUND+R+7*U-1.5,W,3);x.fillRect(0,GROUND-1.5,W,3);
-    if(fly.on&&px){const w=118*U,h=w*px.height/px.width;x.save();x.translate(fly.x,fly.y);x.rotate(Math.sin(fly.t*3)*.07);x.drawImage(px,-w/2,-h*.62,w,h);for(const[a,b,r]of[[-46,40,17],[-22,48,23],[10,50,25],[40,44,19]])O(x,a*U,(b+10)*U,r*U,'#fff6e6',2.4);x.fillStyle='#fff6e6';x.beginPath();x.ellipse(-4*U,52*U,46*U,13*U,0,0,TAU);x.fill();x.restore()}
+    if(fly.on&&px){const s=165*U,q=px.width/4,n=Math.round(7.5+7.5*Math.sin(fly.t*2.2)); /* blue3d＝立體貔貅轉身 16 格（4×4），側面→看鏡頭 */x.save();x.translate(fly.x,fly.y);x.rotate(Math.sin(fly.t*3)*.07);x.drawImage(px,n%4*q,(n>>2)*q,q,q,-s/2,-s*.6,s,s);for(const[a,b,r]of[[-46,40,17],[-22,48,23],[10,50,25],[40,44,19]])O(x,a*U,(b+10)*U,r*U,'#fff6e6',2.4);x.fillStyle='#fff6e6';x.beginPath();x.ellipse(-4*U,52*U,46*U,13*U,0,0,TAU);x.fill();x.restore()}
     for(const o of things){if(o.done&&!o.obs)continue;if(o.obs){const h=o.h/(o.big?1.55:1),w=o.w;x.drawImage(A.stool,o.x-w/2,GROUND-h*1.04,w,h*1.06);if(o.big)x.drawImage(A.stool,o.x-w/2,GROUND-h*1.6,w,h*1.06);continue}
       const I=ITEMS[o.k],s=(I.huge?62:I.big?52:44)*U,y=o.y+Math.sin(el*5+o.x*.02)*4;
       if(I.glow){const pu=I.dbl?.5+.5*Math.sin(el*8):.4,r=s*(.8+.25*pu),g=x.createRadialGradient(o.x,y,s*.15,o.x,y,r);g.addColorStop(0,I.glow);g.addColorStop(.55,I.glow+'99');g.addColorStop(1,I.glow+'00');x.fillStyle=g;x.beginPath();x.arc(o.x,y,r,0,TAU);x.fill()}
