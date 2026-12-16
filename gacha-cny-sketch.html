@@ -52,6 +52,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
 <script src="island-items.js?v=20261216e"></script>
+<script src="cny-town.js?v=20261216d"></script>
 <script>
 /* 草稿頁：只給大熊看「走格子島中間的扭蛋台」長什麼樣子，不登入、不扣紅利、不碰現在的走格子。 */
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,cyl,sph,rbox,tube,tor,cvs,KAI,glowMat}=L,$=id=>document.getElementById(id);
@@ -63,19 +64,19 @@ let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
 const water=new T.Mesh(new T.CircleGeometry(150,48),new T.MeshToonMaterial({color:0x8fd0dc}));water.rotation.x=-PI/2;water.position.y=-.9;sc.add(water);
 const RED=0xc4553b,GOLD=0xf2c14e,CREAM=0xf3eee4,ROOF=0xcf7448,ROOFD=0xb8613b,TEAL=0x9fd3cc,PILL=0xb8362c;
 /* 島＋走格子一圈 */
-const SX=11.7,SZ=8.5,CZ=-.9,edge=(a,k=1)=>{const c=Math.cos(a),n=Math.sin(a),q=k*(1+.02*Math.sin(3*a+2)+.015*Math.sin(5*a+4.6))/Math.pow(Math.abs(c)**5+Math.abs(n)**5,.2);return[c*q*SX,n*q*SZ]};
+const SX=13.8,SZ=11,CZ=-1.9,edge=(a,k=1)=>{const c=Math.cos(a),n=Math.sin(a),q=k*(1+.02*Math.sin(3*a+2)+.015*Math.sin(5*a+4.6))/Math.pow(Math.abs(c)**5+Math.abs(n)**5,.2);return[c*q*SX,n*q*SZ]};
 function blob(k){const sh=new T.Shape();for(let i=0;i<=72;i++){const[x,y]=edge(i/72*PI*2,k);i?sh.lineTo(x,y):sh.moveTo(x,y)}return sh}
 const isl=kit(.02);
 isl.a(new T.ExtrudeGeometry(blob(1),{depth:1.3,bevelEnabled:false,curveSegments:2}),0xc9b48e,0,-1.36,CZ,{r:[-PI/2,0,0],b:0x9b8a6c})
    .a(new T.ExtrudeGeometry(blob(.975),{depth:.2,bevelEnabled:true,bevelSize:.12,bevelThickness:.08,bevelSegments:2,curveSegments:2}),0xb98a62,0,-.14,CZ,{r:[-PI/2,0,0]});
 for(let i=0;i<76;i++){const[ex,ez]=edge(i/76*PI*2,.99);isl.a(sph(.24+rnd()*.16,9,6),[0xd9cbab,0xc9b994,0xd2c3a3][i%3],ex,-.05,CZ-ez,{s:[1.3,.55,1.1],line:.012})}
 /* 地板：外面是暖色石板的市集廣場，格子裡面鋪一塊紅地毯、金邊、祥雲角 */
-let floorM;{const S=80,tx=cvs(24*S,18*S,(q,W,H)=>{const g=(x,z)=>[(x+12)*S,(z-CZ+9)*S];q.fillStyle='#a87a55';q.fillRect(0,0,W,H);
+let floorM;{const FW=29,FH=23,S=70,tx=cvs(FW*S,FH*S,(q,W,H)=>{const g=(x,z)=>[(x+FW/2)*S,(z-CZ+FH/2)*S];q.fillStyle='#a87a55';q.fillRect(0,0,W,H);
   for(let y=0,n=0;y<H;y+=S*.75,n++)for(let x=-(n%2)*S*.6;x<W;x+=S*1.2){q.fillStyle=['#dcb58c','#d4a97e','#e2bf98','#cf9f76','#d9b08a'][rnd()*5|0];q.beginPath();q.roundRect(x+3,y+3,S*1.2-6,S*.75-6,9);q.fill()}
   const R_=(x,z,c,w,k)=>{const[a,b]=g(-x,-z);q.beginPath();q.roundRect(a,b,2*x*S,2*z*S,S*.5);if(w){q.lineWidth=w;q.strokeStyle=c;q.stroke()}else{q.fillStyle=c;q.fill()}};
   R_(5.55,3.68,'#b23a2e');R_(5.3,3.43,'#e8b64c',7);R_(5.1,3.23,'#e8b64c',3);
   const[cx,cy]=g(0,0);q.strokeStyle='rgba(232,182,76,.5)';q.lineWidth=4;for(let x=-4.8;x<=4.8;x+=.8)for(let z=-2.8;z<=2.8;z+=.8){const[a,b]=g(x,z);q.beginPath();q.arc(a,b,S*.17,0,7);q.stroke();q.beginPath();for(let k=0;k<8;k++){const t=k*PI/4,e=S*(k%2?.045:.13);q.lineTo(a+Math.cos(t)*e,b+Math.sin(t)*e)}q.closePath();q.stroke()}});
- tx.repeat.set(1/24,1/18);tx.offset.set(.5,.5);tx.anisotropy=8;const f=new T.Mesh(new T.ShapeGeometry(blob(.972)),floorM=new T.MeshToonMaterial({map:tx,emissive:0xffb070,emissiveMap:tx,emissiveIntensity:0}));f.rotation.x=-PI/2;f.position.set(0,.155,CZ);sc.add(f)}
+ tx.repeat.set(1/FW,1/FH);tx.offset.set(.5,.5);tx.anisotropy=8;const f=new T.Mesh(new T.ShapeGeometry(blob(.972)),floorM=new T.MeshToonMaterial({map:tx,emissive:0xffb070,emissiveMap:tx,emissiveIntensity:0}));f.rotation.x=-PI/2;f.position.set(0,.155,CZ);sc.add(f)}
 /* 走格子：跟 park.html 第一層一樣的 34 格（11×8、同順序；這段從 park.html 原樣搬來） */
 (()=>{const K={
   start:{c:'#d63a2f',lbl:'起點',ic:'start'},
@@ -232,36 +233,27 @@ function tumble(dt,spd){const lim=WR-CR-.004;for(const b of balls){b.vy-=1.5*dt;
 const lamps=Array.from({length:12},(_,i)=>{const g=L.oneLamp(i%3?'red':'orange',1);g.scale.setScalar(.42+.2*(i%3)/2);sc.add(g);return{g,x:(i%2?1:-1)*(1.2+(i*1.7)%4.2),z:-3-(i*2.3)%5,y:(i*1.13)%7}});
 const dot=cvs(128,128,(q)=>{const g=q.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,190,100,.75)');g.addColorStop(.45,'rgba(255,140,60,.28)');g.addColorStop(1,'rgba(255,120,40,0)');q.fillStyle=g;q.fillRect(0,0,128,128)});
 const halo=new T.Sprite(new T.SpriteMaterial({map:dot,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));halo.scale.set(11,11,1);halo.position.set(0,2.8,-3);sc.add(halo);
-/* 吉祥物戴小紅帽，在旁邊草地看熱鬧 */
+/* 吉祥物戴小紅帽，跟著大家沿著格子外圈散步 */
 const hatK=()=>{const h=kit(.012);h.a(new T.ConeGeometry(.2,.34,14),0xc8362a,0,.17,0).a(cyl(.21,.21,.06,16),0xfbf6ec,0,0,0,{line:0}).a(sph(.06,8,6),GOLD,0,.36,0,{line:0});return h.done()};
 const pets=[];
 [['gabi',-4.6,.14,1.2,.62,1.1],['kabu',4.6,.14,.9,.58,-1.1],['xiong',-4.55,.14,-.5,.62,1.3]].forEach(([id,x,y,z,s2,ry],j)=>gl.load(`pets3d/${id}-lite.glb`,g=>{const m=g.scene;m.scale.setScalar(s2);m.position.set(x,y,z);m.rotation.y=ry;fixTex(m);
-  const b=new T.Box3().setFromObject(m),hat=hatK();hat.scale.setScalar(s2*1.6);hat.position.set(x,b.max.y-.04*s2,z);hat.rotation.z=.25;sc.add(m,hat);pets.push({m,hat,y,ph:j*2})}));
+  const b=new T.Box3().setFromObject(m),hat=hatK();hat.scale.setScalar(s2*1.6);hat.position.set(x,b.max.y-.04*s2,z);hat.rotation.z=.25;const pg=new T.Group();m.position.x=m.position.z=hat.position.x=hat.position.z=0;m.position.y=0;hat.position.y-=y;m.rotation.y=0;pg.add(m,hat);town.walk(pg,9+j*14,.42)}));
 /* 晚上 */
 const glows=[];sc.traverse(o=>{if(o.material&&o.material.userData&&o.material.userData.glow)glows.push(o.material)});
 const pl=new T.PointLight(0xffa04a,0,10,2);pl.position.set(0,2.2,4.2);sc.add(pl);
 
-/* 市集：小島的 75 樣擺設全部搬來。前排只放矮的，不擋格子；後面和兩側是攤子街。[擺設們, 起點, 每格移動, 面向] */
-const deco=[];{const put=(ids,x,z,dx,dz,ry)=>ids.split(' ').forEach((id,i)=>deco.push({id,x:x+dx*i,z:z+dz*i,ry}));
- put('tulip bench gold pond cake picnic bed gotab campf lotus boat seesaw daff',-7.8,6.4,1.3,0,0);
- put('tent fount rock peony desk mush slide cact',-8.35,-5,0,1.4,.9);put('hammock hongbao easel bonsai tbox lionh orange sunf',8.35,-5,0,1.4,-.9);
- put('flow persim fruit tang swing tea cotton',-10.35,-5.6,0,1.65,1.1);put('paint maple wind toy parasol bun willow',10.35,-5.6,0,1.65,-1.1);
- put('gui candy lstall plum yam nian cstall fish bamboo well',-8.3,-8.2,1.66,0,0);
- put('drum lstring fu ltree gong arch mtree fire moon fwk pine',-7.9,-6.3,1.58,0,0);
- [['sheep',-4.8,-2.9,.5],['coin',4.8,-2.7,-.5],['stone',-4.9,2.95,0],['bunny',4.9,2.95,0],['jar',4.9,-1,0],['cloudl',-4.9,-1.7,.4],['street',-8.6,6.2,0],['lamp',8.6,6.2,0],['persiml',-9.7,6.1,.4],['starl',9.7,6.1,-.4],['fishl',9.5,-7.4,-.6]].forEach(([id,x,z,ry])=>deco.push({id,x,z,ry}))}
-function decoNight(g){g.traverse(o=>{const m=o.material;if(!m)return;const u=m.userData,n=night;if(u.glow){if(u.base==null)u.base=m.emissiveIntensity;m.emissiveIntensity=n?(u.gi||1.1):u.base}if(u.lotus){m.emissive.setHex(0xff7a2a);m.color.setHex(n?0xb84a3a:0xf6d8e2);m.emissiveIntensity=n?.75:0}if(u.wglow)m.emissiveIntensity=n?1:0;if(m.isMeshBasicMaterial&&m.map)m.color.setHex(n&&!u.win?0x8890b8:0xffffff)})}
-/* 手機太慢（平均低於每秒 28 格）：先降畫質，還是慢就收掉一半擺設 */
-let sn=0,st=0,lv=0;function slow(raw){if(lv>1||document.hidden||dq<deco.length||raw>.3)return;sn++;st+=raw;if(st<3)return;if(sn/st<28){if(!lv++)R.setPixelRatio(1.25),resize();else deco.forEach((d,i)=>d.g.visible=i%2>0)}sn=st=0}
-let dq=0;function decoStep(){for(let k=0;k<2&&dq<deco.length;k++){const d=deco[dq++],g=d.g=ITEMS[d.id].make(),ink=[];g.traverse(o=>{if(o.isMesh&&(o.material===L.G.ink||o.material.side===T.BackSide))ink.push(o)});ink.forEach(o=>o.parent.remove(o));   /* 背景不描邊，少四成的面，手機才跑得動 */
-  g.position.set(d.x,.16,d.z);g.rotation.y=d.ry;decoNight(g);sc.add(g)}}
-const street=[[-5.5,3,-8.4],[5.5,3,-8.4],[-11,3,-.6],[11,3,-.6]].map(p=>{const l=new T.PointLight(0xffb066,0,7.2,1.1);l.position.set(...p);sc.add(l);return l});   /* 攤子街的暖光：放外圍、照不到中間的貔貅（會過白） */
+/* 過年小鎮：整座佈景在 cny-town.js（12/28 走格子也用同一支） */
+const IT=IslandItems(L,300),{ITEMS,CATS,thumbOf}=IT,town=CnyTown(L,IT,sc);
+/* 手機太慢（平均低於每秒 28 格）：先降畫質，還是慢就收掉一半路人 */
+let sn=0,st=0,lv=0;function slow(raw){if(lv>1||document.hidden||!town.ready||raw>.3)return;sn++;st+=raw;if(st<3)return;if(sn/st<28){if(!lv++)R.setPixelRatio(1.25),resize();else town.thin()}sn=st=0}
+const street=[[-5.5,3,-8.6],[5.5,3,-8.6],[-11,3,-.6],[11,3,-.6]].map(p=>{const l=new T.PointLight(0xffb066,0,7.2,1.1);l.position.set(...p);sc.add(l);return l});   /* 攤子街的暖光：放外圍、照不到中間的貔貅（會過白） */
 function applyNight(){const n=night;hemi.color.setHex(n?0x8aa4ff:0xffffff);hemi.groundColor.setHex(n?0x3a4a8e:0x9db27f);hemi.intensity=n?.72:.62;sun.color.setHex(n?0xb4c6ff:0xfff0d4);sun.intensity=n?.32:.62;
   water.material.color.setHex(n?0x22335f:0x8fd0dc);sc.fog.color.setHex(n?0x192250:0x6fadd4);
-  [...new Set(glows)].forEach(m=>m.emissiveIntensity=n?1.3:.12);lit.forEach(m=>m.emissiveIntensity=n?m.userData.e:.16);back.material.color.setHex(n?0xffc874:0x8e2f22);pl.intensity=n?.45:0;uG.value=n?.36:.06;street.forEach(l=>l.intensity=n?.85:0);floorM.emissiveIntensity=n?.2:0;deco.forEach(d=>d.g&&decoNight(d.g));halo.visible=n;document.body.classList.toggle('night',n);$('nt').textContent=n?'☀️ 白天':'🌙 晚上'}
+  [...new Set(glows)].forEach(m=>m.emissiveIntensity=n?1.3:.12);lit.forEach(m=>m.emissiveIntensity=n?m.userData.e:.16);back.material.color.setHex(n?0xffc874:0x8e2f22);pl.intensity=n?.45:0;uG.value=n?.36:.06;street.forEach(l=>l.intensity=n?.85:0);floorM.emissiveIntensity=n?.2:0;town.night(n);halo.visible=n;document.body.classList.toggle('night',n);$('nt').textContent=n?'☀️ 白天':'🌙 晚上'}
 $('nt').onclick=()=>{manual=true;night=!night;applyNight()};
 const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6;if(n!==night){night=n;applyNight()}};applyNight();
 /* 扭一次（點橘貔貅或按鈕）：肚子狂轉→一顆掉進雲帶→繞到背後→高的或低的那隻藍貔貅吐出來→紅包 */
-const {ITEMS,CATS,thumbOf}=IslandItems(L,300),PRIZES=CATS.flatMap(c=>c[1]);   /* 小島全部擺設，機率一樣 */
+const PRIZES=CATS.flatMap(c=>c[1]);   /* 小島全部擺設，機率一樣 */
 setTimeout(()=>thumbOf(PRIZES[0]),2500);   /* 先暖機，第一次扭才不會頓 */
 let spin=null;
 const big=capsule(.2,0xe0483a),A=new T.Vector3(),B=new T.Vector3(),C0=new T.Vector3();big.visible=false;sc.add(big);
@@ -293,7 +285,7 @@ function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspe
 addEventListener('resize',resize);resize();autoNight();setInterval(autoNight,60000);
 let last=performance.now();const up=new T.Vector3(0,.32,0);
 (function loop(t){requestAnimationFrame(loop);const raw=Math.max(0,Math.min(.5,(t-last)/1000)),dt=Math.min(.05,raw);last=t;if(auto)yaw=Math.sin(t/4200)*.3;
-  decoStep();slow(raw);play(dt,t,raw);
+  town.step();town.tick(dt,t);slow(raw);play(dt,t,raw);
   lamps.forEach((l,i)=>{l.y=(l.y+dt*.16)%7;l.g.position.set(l.x+Math.sin(t/2600+i)*.25,l.y+3.2,l.z);l.g.rotation.z=Math.sin(t/900+i)*.06});hang.forEach((g,i)=>g.rotation.z=Math.sin(t/800+i*2)*.08);halo.material.opacity=.55+Math.sin(t/900)*.08;
   dist+=(gd-dist)*Math.min(1,dt*4);cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist+2.2,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,2.75,0);
   R.render(sc,cam)})(last);
