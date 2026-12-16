@@ -25,6 +25,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor
 .card{flex:0 0 66px;scroll-snap-align:start;border:0;border-radius:16px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 3px 10px rgba(60,40,10,.08);padding:5px 3px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:700;color:#3b2a20}
 .card img{width:52px;height:52px;border-radius:12px;background:radial-gradient(circle at 50% 60%,#f6efe0,#efe4cf)}
 .card:active{transform:scale(.95)}
+.card{position:relative}.card em{position:absolute;right:3px;top:3px;min-width:24px;padding:0 5px;border-radius:10px;background:#c4553b;color:#fff;font:700 12px/19px inherit;font-family:inherit;font-style:normal;text-align:center}
+.card.out em{background:#8a7864}.card.out img{opacity:.5}.card.none{background:#f1ebe0;color:#766854;box-shadow:none}.card.none img{filter:grayscale(1);opacity:.45}.card.none em{background:#6d6252}.card.out em,.card.none em{left:5px;right:5px;top:41px;padding:0;font-size:11px;line-height:17px}
 #hint{font-size:12px;color:#8a7864;margin:2px 4px 0;line-height:1.5}
 #tool{position:fixed;z-index:5;transform:translate(-50%,-100%);display:flex;gap:6px;background:#fff;border-radius:18px;padding:6px;box-shadow:0 6px 18px rgba(29,42,68,.25)}
 #tool:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
@@ -143,18 +145,24 @@ function look(){mode='look';select(null);$('tLook').classList.add('on');$('tEdit
 function edit(){mode='edit';$('tEdit').classList.add('on');$('tLook').classList.remove('on');$('lookP').hidden=true;$('editP').hidden=false;drawGrid();palette();hint('點一樣東西，它會出現在島上。<b>用手指拖著它</b>就能換位置。');resize()}
 /* 分類＋小圖卡（小圖是把 3D 東西拍成照片） */
 let cat=0;
-function palette(){const cs=$('cats');cs.innerHTML='';CATS.forEach(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;if(i===cat)b.className='on';b.onclick=()=>{cat=i;palette()};cs.appendChild(b)});
-  const p=$('pal');p.innerHTML='';CATS[cat][1].forEach(id=>{const b=document.createElement('button');b.type='button';b.className='card';b.innerHTML=`<img alt="" src="${thumbOf(id)}"><span>${ITEMS[id].n}</span>`;b.onclick=()=>addItem(id);p.appendChild(b)})}
+/* 擁有幾個：重複扭到就多一個。草稿用假的數量，正式版從伺服器讀 */
+const own={};CATS.flatMap(c=>c[1]).forEach((id,i)=>own[id]=[2,1,3,0,1,0,2,0][i%8]);
+const onIsle=id=>[...placed.values()].filter(o=>o.userData.id===id).length,left=id=>own[id]-onIsle(id);
+placed.forEach(o=>{const id=o.userData.id;own[id]=Math.max(own[id],onIsle(id))});
+function palette(){const keep=$('pal').dataset.cat===''+cat?$('pal').scrollLeft:0;const cs=$('cats');cs.innerHTML='';CATS.forEach(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;if(i===cat)b.className='on';b.onclick=()=>{cat=i;palette()};cs.appendChild(b)});
+  const p=$('pal');p.innerHTML='';[...CATS[cat][1]].sort((a,b)=>!own[a]-!own[b]).forEach(id=>{const b=document.createElement('button'),n=left(id);b.type='button';b.className='card'+(!own[id]?' none':n<1?' out':'');b.innerHTML=`<img alt="" src="${thumbOf(id)}"><em>${!own[id]?'扭蛋可得':n<1?'擺完了':'×'+n}</em><span>${ITEMS[id].n}</span>`;b.onclick=()=>addItem(id);p.appendChild(b)});p.dataset.cat=cat;p.scrollLeft=keep}
 $('tLook').onclick=look;$('tEdit').onclick=edit;
 /* 放東西：點小圖卡 → 直接出現在島上（選好的狀態）→ 拖著移動 → 按「好了」 */
 const freeCell=(i,j,self)=>inIsle(i,j)&&!fixed.has(key(i,j))&&(!placed.has(key(i,j))||placed.get(key(i,j))===self);
-function addItem(id){if(count()>=LEVELS[LV].max)return hint(`小島最多擺 <b>${LEVELS[LV].max}</b> 樣。到「逛逛」讓島長大一圈，就能擺更多。`);
+function addItem(id){const nm=ITEMS[id].n;if(!own[id])return hint(`還沒有<b>${nm}</b>，去<b>過年扭蛋台</b>扭扭看，扭到就能擺。`);
+  if(left(id)<1)return hint(`<b>${nm}</b>你有 ${own[id]} 個，都擺在島上了。再扭到一個就能多擺一個。`);
+  if(count()>=LEVELS[LV].max)return hint(`小島最多擺 <b>${LEVELS[LV].max}</b> 樣。到「逛逛」讓島長大一圈，就能擺更多。`);
   const n=Math.ceil(LEVELS[LV].r);let best=null,bd=1e9;for(let i=-n;i<n;i++)for(let j=-n;j<n;j++){if(!freeCell(i,j))continue;const[x,z]=cen(i,j),d=Math.hypot(x-.5,z-1.5);if(d<bd){bd=d;best=[i,j]}}
-  if(!best)return hint('島上沒有空位了，先收起一些東西吧。');const o=place(id,best[0],best[1],0);if(night)applyNight();lvTxt();drawGrid();select(o);hint(`<b>${ITEMS[id].n}</b>放上去了！用手指拖著它換位置，或按上面的按鈕。`)}
+  if(!best)return hint('島上沒有空位了，先收起一些東西吧。');const o=place(id,best[0],best[1],0);if(night)applyNight();lvTxt();drawGrid();select(o);palette();hint(`<b>${nm}</b>放上去了！${left(id)?`還有 ${left(id)} 個可以擺。`:'這是最後一個。'}用手指拖著它換位置。`)}
 function moveTo(o,i,j){if(!freeCell(i,j,o)||(i===o.userData.i&&j===o.userData.j))return;placed.delete(key(o.userData.i,o.userData.j));o.userData.i=i;o.userData.j=j;placed.set(key(i,j),o);const[x,z]=cen(i,j);o.position.x=x;o.position.z=z;if(night)applyNight();drawGrid()}
 function select(o){if(sel&&sel!==o)sel.position.y=.2;sel=o;$('tool').hidden=!o}
 $('bRot').onclick=()=>{if(sel)sel.rotation.y+=PI/2};
-$('bDel').onclick=()=>{if(!sel)return;const n=ITEMS[sel.userData.id].n;sc.remove(sel);placed.delete(key(sel.userData.i,sel.userData.j));select(null);if(night)applyNight();drawGrid();lvTxt();hint(`<b>${n}</b>收起來了。`)};
+$('bDel').onclick=()=>{if(!sel)return;const n=ITEMS[sel.userData.id].n;sc.remove(sel);placed.delete(key(sel.userData.i,sel.userData.j));select(null);if(night)applyNight();drawGrid();lvTxt();palette();hint(`<b>${n}</b>收起來了，隨時可以再擺。`)};
 $('bOk').onclick=()=>{select(null);hint('擺好了！再點下面的東西可以繼續放。')};
 function water1(){if(stage>=3){say('桂花樹已經是<b>大樹</b>了！正式版每天來澆水、或來上一堂課，樹就會長大一點。',LOOK_BTNS());return}stage++;say(`澆水了！桂花樹變成<b>${STG[stage]}</b>。${stage<3?'再澆一次會再長大。':''}<br>（正式版：每天澆一次，來上課會長得特別快。）`,LOOK_BTNS())}
 function resizeIsle(){sc.remove(land);land=landMesh(LEVELS[LV].r);sc.add(land);if(night)applyNight();drawGrid();lvTxt();goalD=fitD()}
