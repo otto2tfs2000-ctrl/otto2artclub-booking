@@ -12,7 +12,7 @@
 .t6{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.t6 label{cursor:pointer;font-size:14px}.t6 img{width:100%;display:block}.t6 input{position:absolute;opacity:0;width:1px;height:1px}.t6 label:focus-within{outline:3px solid #3f73b8;border-radius:12px}
 #x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:6;font:15px "Huninn","PingFang TC",sans-serif;color:#2b2320;background:#fffaf2;border:2px solid #2b2320;border-radius:99px;padding:9px 16px;box-shadow:0 3px 0 #2b2320}
 </style></head><body><div id="g"></div><button id="x" type="button" hidden>不玩了</button>
-<script src="cny-nian.js?v=20261216f"></script>
+<script src="cny-nian.js?v=20261216g"></script>
 <script>
 const $=i=>document.getElementById(i),g=$('g'),KEY='otto2-nian-faces',read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let photos=read(KEY)||[],best=+read('otto2-nian-best')||0,run=0,ac;
@@ -21,11 +21,11 @@ const sfx=k=>k==='pop'?(tone(900,.09,'sine',.28,-520),tone(1400,.06,'triangle',.
 /* iPhone 只認 touchend／click 才解得開聲音 */
 ['touchend','click'].forEach(v=>addEventListener(v,()=>{try{ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}},{passive:true,capture:true}));
 const page=h=>{$('x').hidden=true;g.innerHTML=`<div class="nn">${CnyNian.BG}<div class="box">${h}</div></div>`};
-function home(){page(`<h1>抓年獸</h1><div class="two"><figure><img alt="" src="${CnyNian.pic(0,photos[0])}"><figcaption>快點牠！<b>＋1</b></figcaption></figure><figure><img alt="" src="${CnyNian.cai}"><figcaption>財神不要點 <b>−2</b></figcaption></figure></div>
+function home(){page(`<h1>抓年獸</h1><div class="two"><figure><img alt="" src="${CnyNian.pic(0,photos[0])}"><figcaption>快點牠！<b>＋1</b></figcaption></figure><figure><img alt="" src="${CnyNian.pixiu}"><figcaption>貔貅不要點 <b>−2</b></figcaption></figure></div>
   <p>老師們穿上年獸裝，躲在紅包袋裡冒出來搗蛋，快丟鞭炮嚇跑他們！只有 15 秒。</p><button class="red" id="go">開始</button><button id="ph">放老師照片</button>`);$('go').onclick=start;$('ph').onclick=faces}
 async function start(){const n=++run;$('x').hidden=false;const s=await CnyNian.play(g,{photos,sfx,gone:()=>n!==run});if(s===null||n!==run)return;
   const gift=CnyNian.gift(s),nw=s>best;if(nw){best=s;try{localStorage.setItem('otto2-nian-best',s)}catch(e){}}if(gift)sfx('chime');
-  page(`<h1>${gift?`拿到 ${gift} 個紅包！`:'差一點點'}</h1><div class="two"><figure><img alt="" src="${CnyNian.pic(s%6,photos[s%6],gift)}"></figure></div><p>抓到 <b>${s}</b> 次年獸。${s>=14?'年獸都不敢出來了！':'小心別點到財神喔。'}<br>${nw?'這是新紀錄！':`最高紀錄 ${best} 次。`}</p><button class="red" id="go">再玩一次</button><button id="bk">回說明</button>`);$('go').onclick=start;$('bk').onclick=home}
+  page(`<h1>${gift?`拿到 ${gift} 個紅包！`:'差一點點'}</h1><div class="two"><figure><img alt="" src="${CnyNian.pic(s%6,photos[s%6],gift)}"></figure></div><p>抓到 <b>${s}</b> 次年獸。${s>=14?'年獸都不敢出來了！':'小心別點到貔貅喔。'}<br>${nw?'這是新紀錄！':`最高紀錄 ${best} 次。`}</p><button class="red" id="go">再玩一次</button><button id="bk">回說明</button>`);$('go').onclick=start;$('bk').onclick=home}
 $('x').onclick=()=>{run++;home()};
 function faces(){page(`<h1>放老師照片</h1><p>點一位，選一張臉拍得大一點的照片。照片只存在這支手機，不會上傳。</p><div class="t6">${[0,1,2,3,4,5].map(i=>`<label><img alt="" src="${CnyNian.pic(i,photos[i])}">老師 ${i+1}<input type="file" accept="image/*" data-i="${i}" aria-label="老師 ${i+1} 的照片"></label>`).join('')}</div><p id="er" role="alert"></p><button class="red" id="bk">好了</button>${photos.some(Boolean)?'<button id="cl">換回插畫</button>':''}`);
   $('bk').onclick=home;if($('cl'))$('cl').onclick=()=>{photos=[];localStorage.removeItem(KEY);faces()};

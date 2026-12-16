@@ -36,16 +36,8 @@ function nian(i,photo,hit){const[b,m]=T[i],id=`nf${i}${hit?'h':''}`,
     <path d="M60 88l9 17 10-14ZM121 91l10 14 9-17ZM78 180l8-14 9 14ZM105 180l9-14 8 14Z" fill="#fff" stroke="${K}" stroke-width="3" stroke-linejoin="round"/></g>
   <ellipse cx="100" cy="134" rx="47" ry="44" fill="none" stroke="${K}" stroke-width="5"/><ellipse cx="100" cy="134" rx="51.5" ry="48.5" fill="none" stroke="#fff3d6" stroke-width="4"/>
   ${s('M86 80Q100 70 114 80Q112 92 100 92T86 80Z','#f58f7a',3.4)}${c(95,82,2,K)}${c(105,82,2,K)}</svg>`}
-/* 財神：不要點 */
-const CAI=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 230"><path d="M34 236Q36 180 100 176T166 236Z" fill="#d8483a" stroke="${K}" stroke-width="4"/>
-  ${s('M54 70Q20 58 8 72Q8 88 26 86Q42 84 56 88Z','#f7d774')}${s('M146 70Q180 58 192 72Q192 88 174 86Q158 84 144 88Z','#f7d774')}
-  <ellipse cx="100" cy="122" rx="56" ry="54" fill="#ffe3c8" stroke="${K}" stroke-width="4"/>
-  ${s('M44 96V58Q46 16 100 14T156 58V96Q100 78 44 96Z','#c23e32')}${s('M44 96Q100 76 156 96V82Q100 62 44 82Z','#f7d774')}
-  ${c(100,46,15,'#f7d774',4)}<path d="M100 36q2 8 10 10q-8 2-10 10q-2-8-10-10q8-2 10-10Z" fill="#c23e32"/>
-  <path d="M70 122q8-10 16 0M114 122q8-10 16 0" fill="none" stroke="${K}" stroke-width="4.4" stroke-linecap="round"/>${c(64,138,9,'#f5a08c')}${c(136,138,9,'#f5a08c')}
-  <path d="M86 152Q100 168 114 152Z" fill="#b8362c" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>
-  ${s('M100 144Q84 136 70 148Q58 158 50 150Q56 170 76 162Q92 156 100 146Q108 156 124 162Q144 170 150 150Q142 158 130 148Q116 136 100 144Z',K,0)}
-  ${s('M60 196Q52 196 48 188Q56 224 100 224T152 188Q148 196 140 196Q128 198 124 192Q122 178 100 178T76 192Q72 198 60 196Z','#ffd85e')}<path d="M82 206Q100 212 118 206" fill="none" stroke="#fff6cf" stroke-width="5" stroke-linecap="round"/></svg>`;
+/* 不要點的：大熊自己畫的藍貔貅（12-16 換掉財神）。目前從截圖去背，有原檔再換同名檔 */
+const PX='nian-pixiu.webp?v=20261216a';
 /* 紅包袋口：年獸從裡面冒出來 */
 const BAG=`<svg viewBox="0 0 200 110" preserveAspectRatio="none" aria-hidden="true"><path d="M4 8H196V92Q196 106 182 106H18Q4 106 4 92Z" fill="#cf4034" stroke="${K}" stroke-width="5"/><path d="M4 8H196L112 58Q100 64 88 58Z" fill="#e0574a" stroke="#f3c95a" stroke-width="5" stroke-linejoin="round"/></svg><i></i>`;
 const BOOM=`<svg viewBox="0 0 200 200">${[...Array(12)].map((_,k)=>{const a=k*Math.PI/6,q=(r,o)=>`${(100+Math.cos(a+o)*r).toFixed(1)} ${(100+Math.sin(a+o)*r).toFixed(1)}`;return`<path d="M${q(44,-.17)}L${q(k%2?76:94,0)}L${q(44,.17)}Z" fill="${['#ffd85e','#ff8a3c','#fff3d6'][k%3]}"/>`}).join('')}</svg>`;
@@ -77,7 +69,7 @@ if(!document.getElementById('nnCss'))document.head.insertAdjacentHTML('beforeend
 @media (prefers-reduced-motion:reduce){.nnb{animation-name:nnf}@keyframes nnf{100%{opacity:0}}}
 </style>`);
 function play(root,{photos=[],sfx=()=>{},gone=()=>false}={}){return new Promise(res=>{
-  const up=T.map((_,i)=>uri(nian(i,photos[i]))),hit=T.map((_,i)=>uri(nian(i,photos[i],1))),cai=uri(CAI);
+  const up=T.map((_,i)=>uri(nian(i,photos[i]))),hit=T.map((_,i)=>uri(nian(i,photos[i],1))),cai=PX;
   root.innerHTML=`<div class="nn">${BG}<div class="nnst"><span>抓到 <b id="nnS">0</b></span><span>剩 <b id="nnT">15</b> 秒</span></div><div class="nng">${Array.from({length:9},(_,i)=>`<button type="button" class="nnh" aria-label="紅包袋 ${i+1}"><img alt="" src="${up[i%6]}">${BAG}</button>`).join('')}</div></div>`;
   const w=root.firstElementChild,hs=[...w.querySelectorAll('.nnh')],st=Array(9).fill(null),$=q=>w.querySelector(q);let score=0,left=15,done=false;
   const fx=(b,bad)=>{const r=b.getBoundingClientRect(),o=w.getBoundingClientRect(),x=r.left-o.left+r.width/2,y=r.top-o.top+r.height*.4;
@@ -91,5 +83,5 @@ function play(root,{photos=[],sfx=()=>{},gone=()=>false}={}){return new Promise(
   Promise.all([...up,...hit,cai].map(u=>{const m=new Image();m.src=u;return m.decode().catch(()=>{})})).then(show); /* 圖先備好，第一隻才不會空白 */
   const tm=setInterval(()=>{if(gone()){done=true;clearInterval(tm);return res(null)}$('#nnT').textContent=--left;if(left<=0){done=true;clearInterval(tm);res(score)}},1000);
 })}
-return{play,pic:(i,p,h)=>uri(nian(i,p,h)),cai:uri(CAI),BG,
+return{play,pic:(i,p,h)=>uri(nian(i,p,h)),pixiu:PX,BG,
   gift:n=>n>=14?3:n>=9?2:n>=5?1:0}})();
