@@ -1,0 +1,87 @@
+/* 抓年獸（過年版的「抓搗蛋老師」）。玩法、秒數、出現速度、扣分都照 park.html 的 gElf；12/28 走格子直接用這支。
+   CnyNian.play(root,{photos:[六張老師照片或空],sfx:(名字)=>{},gone:()=>false}) → Promise<分數|null>（null＝中途關掉） */
+window.CnyNian=(()=>{
+const K='#2b2320',esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`);
+/* 六位老師：年獸裝毛色、鬃毛色、髮型、髮色、配件 */
+const T=[['#d8483a','#f0a63c','bob','#3a2a24',''],['#2f8f95','#f3c95a','bun','#5b3a28','glass'],['#7a5bb0','#f2a0b4','short','#2b2320','beard'],
+  ['#e58a2f','#4f9a6a','long','#7a4a2c','beret'],['#3f73b8','#f0b23e','curl','#3a2a24',''],['#d96a8c','#7cc0b4','short','#6a4a38','glass']];
+const s=(d,f,w=4,x='')=>`<path d="${d}" fill="${f}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
+const c=(x,y,r,f,w=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${w?` stroke="${K}" stroke-width="${w}"`:''}/>`;
+/* 臉洞裡的老師（沒放照片時）：中心 100,134 */
+function face(i,hit){const[,,h,hc,ac]=T[i],ink=`fill="none" stroke="${K}" stroke-width="3.6" stroke-linecap="round"`;
+  const hair={bob:`<path d="M52 150V118Q54 84 100 84T148 118V150H134V124Q110 120 98 106Q88 120 66 124V150Z"/>`,
+    bun:`<path d="M54 130Q50 84 100 84T146 130Q136 112 118 104Q84 112 54 130Z"/>`,
+    short:`<path d="M54 126Q52 84 100 84T146 126L136 114L124 118L114 106L100 116L88 106L78 118L66 114Z"/>`,
+    long:`<path d="M50 180V120Q52 84 100 84T150 120V180H134V126Q116 116 108 102Q92 120 66 126V180Z"/>`,
+    curl:`<g>${[[60,120,13],[68,104,14],[84,96,14],[101,94,14],[118,97,14],[133,106,14],[141,121,12]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`}[h];
+  return`<rect x="46" y="82" width="108" height="104" fill="#ffe3c8"/><g fill="${hc}">${hair}</g>${c(72,150,8,'#f5a08c')}${c(128,150,8,'#f5a08c')}`+
+    (hit?`<path d="M76 130l14 12M90 130l-14 12M110 130l14 12M124 130l-14 12" ${ink}/><ellipse cx="100" cy="159" rx="8" ry="9" fill="#8e2a20" stroke="${K}" stroke-width="3"/>`
+        :`${c(83,137,5,K)}${c(117,137,5,K)}${c(84.6,135,1.7,'#fff')}${c(118.6,135,1.7,'#fff')}<path d="M86 153Q100 168 114 153Z" fill="#b8362c" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`)+
+    (ac==='glass'?`<g fill="none" stroke="${K}" stroke-width="3.4"><circle cx="83" cy="137" r="13"/><circle cx="117" cy="137" r="13"/><path d="M96 136h8"/></g>`:'')+
+    (ac==='beard'?`<path d="M78 152Q100 144 122 152Q124 176 100 178T78 152ZM88 156Q100 168 112 156Q100 150 88 156Z" fill="${hc}" fill-rule="evenodd"/>`:'')+
+    (ac==='beret'?`<path d="M58 112Q60 84 106 84T146 106Q110 98 58 112Z" fill="#b8362c" stroke="${K}" stroke-width="3"/>`:'')}
+/* 年獸裝：老師的臉從年獸嘴巴裡露出來，上下都有牙齒 */
+function nian(i,photo,hit){const[b,m]=T[i],id=`nf${i}${hit?'h':''}`,
+  mane=[...Array(13)].map((_,k)=>{const a=Math.PI*(.86+k*1.28/12);return c(100+Math.cos(a)*78,122+Math.sin(a)*74,20,m,4)}).join('');
+  const horn='M58 46Q34 40 30 12Q46 8 54 20Q62 32 76 36Z',eye=x=>`<ellipse cx="${x}" cy="62" rx="15" ry="16" fill="#fff" stroke="${K}" stroke-width="4"/>`+(hit?`<path d="M${x-8} 62a8 8 0 1 1 8 8a4 4 0 1 1 0-8" fill="none" stroke="${K}" stroke-width="3.4" stroke-linecap="round"/>`:c(x+(x<100?3:-3),64,7.5,K)+c(x+(x<100?5.5:-.5),61,2.6,'#fff'));
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 230"><defs><clipPath id="${id}"><ellipse cx="100" cy="134" rx="47" ry="44"/></clipPath></defs>
+  <path d="M44 236V190Q100 168 156 190V236Z" fill="${b}" stroke="${K}" stroke-width="4"/>${mane}
+  <g id="h">${s(horn,'#f7d774')}<path d="M36 22l14-2M44 33l12-7" stroke="#c98f2c" stroke-width="3.4" stroke-linecap="round"/></g><g transform="matrix(-1 0 0 1 200 0)">${s(horn,'#f7d774')}<path d="M36 22l14-2M44 33l12-7" stroke="#c98f2c" stroke-width="3.4" stroke-linecap="round"/></g>
+  ${s('M100 28Q162 30 164 104Q166 190 100 192T36 104Q38 30 100 28Z',b)}
+  <path d="M50 78Q56 46 84 36" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="7" stroke-linecap="round"/>
+  ${s('M100 24l8 14 14 2-9 11 2 14-15-6-15 6 2-14-9-11 14-2Z','#f7d774',3.4)}
+  ${eye(70)}${eye(130)}
+  ${s('M48 50Q56 32 70 42Q80 34 88 50Q68 46 48 50Z',m,3.4)}${s('M152 50Q144 32 130 42Q120 34 112 50Q132 46 152 50Z',m,3.4)}
+  <g clip-path="url(#${id})">${photo?`<image href="${esc(photo)}" x="51" y="88" width="98" height="98" preserveAspectRatio="xMidYMid slice"/>`:face(i,hit)}
+    <path d="M60 88l9 17 10-14ZM121 91l10 14 9-17ZM78 180l8-14 9 14ZM105 180l9-14 8 14Z" fill="#fff" stroke="${K}" stroke-width="3" stroke-linejoin="round"/></g>
+  <ellipse cx="100" cy="134" rx="47" ry="44" fill="none" stroke="${K}" stroke-width="5"/><ellipse cx="100" cy="134" rx="51.5" ry="48.5" fill="none" stroke="#fff3d6" stroke-width="4"/>
+  ${s('M86 80Q100 70 114 80Q112 92 100 92T86 80Z','#f58f7a',3.4)}${c(95,82,2,K)}${c(105,82,2,K)}</svg>`}
+/* 財神：不要點 */
+const CAI=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 230"><path d="M34 236Q36 180 100 176T166 236Z" fill="#d8483a" stroke="${K}" stroke-width="4"/>
+  ${s('M54 70Q20 58 8 72Q8 88 26 86Q42 84 56 88Z','#f7d774')}${s('M146 70Q180 58 192 72Q192 88 174 86Q158 84 144 88Z','#f7d774')}
+  <ellipse cx="100" cy="122" rx="56" ry="54" fill="#ffe3c8" stroke="${K}" stroke-width="4"/>
+  ${s('M44 96V58Q46 16 100 14T156 58V96Q100 78 44 96Z','#c23e32')}${s('M44 96Q100 76 156 96V82Q100 62 44 82Z','#f7d774')}
+  ${c(100,46,15,'#f7d774',4)}<path d="M100 36q2 8 10 10q-8 2-10 10q-2-8-10-10q8-2 10-10Z" fill="#c23e32"/>
+  <path d="M70 122q8-10 16 0M114 122q8-10 16 0" fill="none" stroke="${K}" stroke-width="4.4" stroke-linecap="round"/>${c(64,138,9,'#f5a08c')}${c(136,138,9,'#f5a08c')}
+  <path d="M86 152Q100 168 114 152Z" fill="#b8362c" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>
+  ${s('M100 144Q84 136 70 148Q58 158 50 150Q56 170 76 162Q92 156 100 146Q108 156 124 162Q144 170 150 150Q142 158 130 148Q116 136 100 144Z',K,0)}
+  ${s('M60 196Q52 196 48 188Q56 224 100 224T152 188Q148 196 140 196Q128 198 124 192Q122 178 100 178T76 192Q72 198 60 196Z','#ffd85e')}<path d="M82 206Q100 212 118 206" fill="none" stroke="#fff6cf" stroke-width="5" stroke-linecap="round"/></svg>`;
+/* 紅包袋口：年獸從裡面冒出來 */
+const BAG=`<svg viewBox="0 0 200 110" preserveAspectRatio="none" aria-hidden="true"><path d="M4 8H196V92Q196 106 182 106H18Q4 106 4 92Z" fill="#cf4034" stroke="${K}" stroke-width="5"/><path d="M4 8H196L112 58Q100 64 88 58Z" fill="#e0574a" stroke="#f3c95a" stroke-width="5" stroke-linejoin="round"/></svg><i></i>`;
+const BOOM=`<svg viewBox="0 0 200 200">${[...Array(12)].map((_,k)=>{const a=k*Math.PI/6,q=(r,o)=>`${(100+Math.cos(a+o)*r).toFixed(1)} ${(100+Math.sin(a+o)*r).toFixed(1)}`;return`<path d="M${q(44,-.17)}L${q(k%2?76:94,0)}L${q(44,.17)}Z" fill="${['#ffd85e','#ff8a3c','#fff3d6'][k%3]}"/>`}).join('')}</svg>`;
+const uri=v=>'data:image/svg+xml,'+encodeURIComponent(v);
+/* 背景：晚上的老街屋頂和燈籠串 */
+const BG=`<svg class="nnbg" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  ${[[-20,150,120,96],[90,170,96,76],[176,138,104,108],[270,166,90,80],[346,146,110,100]].map(([x,y,w,h],i)=>`<rect x="${x+8}" y="${y+18}" width="${w-16}" height="${h}" fill="${['#3c3a72','#453f78'][i%2]}"/><path d="M${x-6} ${y+22}Q${x+8} ${y+16} ${x+16} ${y}H${x+w-16}Q${x+w-8} ${y+16} ${x+w+6} ${y+22}Z" fill="${['#7c3140','#5a3a66','#8a3b3a'][i%3]}"/>${[0,1].map(k=>`<rect x="${x+20+k*(w-60)}" y="${y+36}" width="20" height="22" rx="3" fill="#ffcf7a"/>`).join('')}`).join('')}
+  <path d="M-10 58Q100 108 205 62T410 66" fill="none" stroke="#8a5f6a" stroke-width="2.5"/>${[.14,.36,.58,.8,1.12,1.36,1.6,1.84].map((v,i)=>{const b=v<1?[-10,100,205,58,108,62]:[205,310,410,62,16,66],t=v%1,q=k=>(1-t)*(1-t)*b[k]+2*t*(1-t)*b[k+1]+t*t*b[k+2];return[q(0).toFixed(1),q(3).toFixed(1)]}).map(([x,y],i)=>`<g transform="translate(${x} ${y})"><path d="M0 0v6M0 34v10" stroke="#f3c95a" stroke-width="2.5"/><ellipse cy="20" rx="17" ry="14" fill="${i%3==1?'#f3a03c':'#e2503f'}"/><ellipse cy="20" rx="8" ry="14" fill="#fff" opacity=".16"/><path d="M-7 7h14M-7 33h14" stroke="#f3c95a" stroke-width="4" stroke-linecap="round"/></g>`).join('')}</svg>`;
+if(!document.getElementById('nnCss'))document.head.insertAdjacentHTML('beforeend',`<style id="nnCss">
+.nn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 62px) 14px calc(env(safe-area-inset-bottom,0px) + 18px);background:linear-gradient(#1b2352,#37376f 52%,#0000 52%),repeating-linear-gradient(90deg,#0000 0 69px,#00000026 69px 72px),repeating-linear-gradient(#00000000 0 45px,#00000026 45px 48px),linear-gradient(#8a5560 52%,#a86a60);color:#fff3d6;font-family:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.nnbg{position:absolute;left:0;right:0;top:0;width:100%;height:52%}
+.nn>*:not(.nnbg){position:relative}
+.nnst{display:flex;justify-content:space-between;width:min(520px,100%,calc(78dvh - 170px));font-size:18px}.nnst span{background:#fffaf2;color:${K};border:2.5px solid ${K};border-radius:99px;padding:6px 16px;box-shadow:0 3px 0 ${K}}.nnst b{font-weight:400;font-size:23px;color:#c23e32;font-variant-numeric:tabular-nums}
+.nng{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(520px,100%,calc(78dvh - 170px))}
+.nnh{position:relative;aspect-ratio:.78;border:0;padding:0;background:none;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nnh>img{position:absolute;left:4%;width:92%;bottom:16%;transform:translateY(120%);transition:transform .12s;pointer-events:none}
+.nnh.up>img{transform:none}.nnh.hit>img{transform:translateY(6%) rotate(-7deg);transition:none}
+.nnh>svg{position:absolute;left:0;bottom:0;width:100%;height:30%}.nnh>i{position:absolute;left:50%;bottom:6%;width:20%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#ffd85e;border:2.5px solid ${K};box-shadow:inset 0 0 0 3px #f0b23e}
+.nnb{position:absolute!important;width:34%;z-index:3;pointer-events:none;transform:translate(-50%,-50%);animation:nnb .38s ease-out forwards}@keyframes nnb{0%{scale:.3}60%{opacity:1}100%{scale:1.15;opacity:0}}
+.nnp{position:absolute!important;z-index:4;pointer-events:none;font-size:30px;transform:translate(-50%,-50%);color:#ffe27a;-webkit-text-stroke:5px ${K};paint-order:stroke fill;animation:nnp .7s ease-out forwards}.nnp.bad{color:#ff9d8c}@keyframes nnp{100%{translate:0 -46px;opacity:0}}
+@media (prefers-reduced-motion:reduce){.nnb{animation-name:nnf}@keyframes nnf{100%{opacity:0}}}
+</style>`);
+function play(root,{photos=[],sfx=()=>{},gone=()=>false}={}){return new Promise(res=>{
+  const up=T.map((_,i)=>uri(nian(i,photos[i]))),hit=T.map((_,i)=>uri(nian(i,photos[i],1))),cai=uri(CAI);
+  root.innerHTML=`<div class="nn">${BG}<div class="nnst"><span>抓到 <b id="nnS">0</b></span><span>剩 <b id="nnT">15</b> 秒</span></div><div class="nng">${Array.from({length:9},(_,i)=>`<button type="button" class="nnh" aria-label="紅包袋 ${i+1}"><img alt="" src="${up[i%6]}">${BAG}</button>`).join('')}</div></div>`;
+  const w=root.firstElementChild,hs=[...w.querySelectorAll('.nnh')],st=Array(9).fill(null),$=q=>w.querySelector(q);let score=0,left=15,done=false;
+  const fx=(b,bad)=>{const r=b.getBoundingClientRect(),o=w.getBoundingClientRect(),x=r.left-o.left+r.width/2,y=r.top-o.top+r.height*.4;
+    for(const[cl,h]of[bad?null:['nnb',BOOM],['nnp'+(bad?' bad':''),bad?'−2':'+1']].filter(Boolean)){const e=document.createElement('div');e.className=cl;e.innerHTML=h;e.style.left=x+'px';e.style.top=y+'px';w.append(e);setTimeout(()=>e.remove(),700)}};
+  const show=()=>{if(done||gone())return;const free=st.map((v,i)=>v||hs[i].classList.contains('hit')?-1:i).filter(i=>i>=0);
+    if(free.length){const i=free[Math.floor(Math.random()*free.length)],me={c:Math.random()<.2,k:Math.floor(Math.random()*6)};st[i]=me;hs[i].querySelector('img').src=me.c?cai:up[me.k];hs[i].classList.add('up');
+      setTimeout(()=>{if(st[i]===me){st[i]=null;hs[i].classList.remove('up')}},Math.max(520,1000-(15-left)*30))}
+    setTimeout(show,Math.max(330,700-(15-left)*25))};
+  hs.forEach((b,i)=>b.onpointerdown=e=>{e.preventDefault();const me=st[i];if(done||!me)return;score=Math.max(0,score+(me.c?-2:1));$('#nnS').textContent=score;st[i]=null;fx(b,me.c);sfx(me.c?'thunk':'pop');
+    if(!me.c){b.querySelector('img').src=hit[me.k];b.classList.add('hit')}setTimeout(()=>b.classList.remove('hit','up'),me.c?60:230)});
+  Promise.all([...up,...hit,cai].map(u=>{const m=new Image();m.src=u;return m.decode().catch(()=>{})})).then(show); /* 圖先備好，第一隻才不會空白 */
+  const tm=setInterval(()=>{if(gone()){done=true;clearInterval(tm);return res(null)}$('#nnT').textContent=--left;if(left<=0){done=true;clearInterval(tm);res(score)}},1000);
+})}
+return{play,pic:(i,p,h)=>uri(nian(i,p,h)),cai:uri(CAI),BG,
+  gift:n=>n>=14?3:n>=9?2:n>=5?1:0}})();
