@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>老街老闆的道具・樣品</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#f3ece4;font-family:"PingFang TC",sans-serif}canvas{position:fixed;inset:0;touch-action:none}
+main{position:fixed;inset:0;display:grid;grid-template:repeat(3,1fr)/1fr 1fr;pointer-events:none}main div{display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;color:#4a3d36;font-weight:700;font-size:16px;text-align:center;line-height:1.35}small{display:block;font-weight:400;font-size:13px;color:#85746a}</style></head><body>
+<main></main><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="cny-props.js?v=20261217a"></script>
+<script>
+const T=THREE,L=[['ingot','大元寶','財神爺',0],['cloth','花布','布莊老闆',0],['tea','蓋碗茶','茶樓掌櫃',0],['candy','糖果盒','年貨行老闆',0],['lantern','畫到一半的燈籠','燈籠師傅',-.12],['brush','畫筆','燈籠師傅',0]];
+document.querySelector('main').innerHTML=L.map(l=>`<div><span>${l[1]}<small>${l[2]}</small></span></div>`).join('');
+const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=T.sRGBEncoding;R.setScissorTest(true);document.body.prepend(R.domElement);
+const P=CnyProps.make(T),V=L.map(l=>{const s=new T.Scene(),g=P[l[0]];s.add(new T.HemisphereLight(0xffffff,0xe0c0a6,.8));const k=new T.DirectionalLight(0xfff3e2,.75);k.position.set(3,6,6);s.add(k);const b=new T.DirectionalLight(0xdfe8ff,.25);b.position.set(-5,2,-3);s.add(b);if(l[0]=='brush')g.rotation.z=-.5;const o=new T.Group();o.add(g);s.add(o);return{s,o}});
+const C=new T.PerspectiveCamera(26,1,.1,50);let ry=0,dx=null;const cv=R.domElement;cv.onpointerdown=e=>{dx=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(dx!=null){ry+=(e.clientX-dx)*.012;dx=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>dx=null;
+function draw(t){const w=innerWidth/2,h=innerHeight/3;if(cv.clientWidth!=innerWidth||cv.clientHeight!=innerHeight)R.setSize(innerWidth,innerHeight);C.aspect=w/h;const d=Math.max(7.6,7/C.aspect);C.position.set(0,d*.4,d*.92);C.lookAt(0,-.32,0);C.updateProjectionMatrix();V.forEach((v,i)=>{const x=i%2*w,y=(2-(i/2|0))*h;R.setViewport(x,y,w,h);R.setScissor(x,y,w,h);v.o.rotation.y=ry+Math.sin(t*.7+i)*.45;v.o.position.y=L[i][3];R.render(v.s,C)})}
+(function loop(n){draw(n/1000);requestAnimationFrame(loop)})(0);
+</script></body></html>
