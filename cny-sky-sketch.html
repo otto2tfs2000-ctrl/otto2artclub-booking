@@ -38,7 +38,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #1f5fa8;outline-offset:2p
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
 <script src="cny-bag.js?v=20261217c"></script>
-<script src="island-items.js?v=20261217c"></script>
+<script src="island-items.js?v=20261217d"></script>
 <script src="cny-props.js?v=20261217c"></script>
 <script src="cny-folk.js?v=20261217b"></script>
 <script>
@@ -54,11 +54,9 @@ const PY=1.5,PZ=-7.7,pal=ITEMS.sky4.make();pal.scale.setScalar(3.3);pal.position
  /* 從廣場走上去的階梯 */for(let i=0;i<7;i++)k.a(rbox(1.5,.2,.42,.03),i%2?0xfff6e6:0xf6e2c6,0,.2+i*.19,-4.3-i*.2);
  k.a(rbox(2.5,.3,4.3,.12),0xfff1dc,0,-.02,0,{b:0xe7c3a8}).a(rbox(2.1,.02,3.9,.008),0xb8392f,0,.14,0,{line:0}).a(rbox(1.94,.022,3.74,.008),0xe6b04a,0,.142,0,{line:0}).a(rbox(1.86,.024,3.66,.008),0xb8392f,0,.144,0,{line:0});sc.add(k.done());
  [['gold',-.68,.15,1.45,.5,.3],['hongbao',.7,.15,1.4,.55,-.3],['coin',-.62,.15,-1.35,.6,.2],['lamp',.68,.15,-1.4,.62,0]].forEach(([id,x,y,z,s,ry])=>{const g=ITEMS[id].make();g.position.set(x,y,z);g.scale.setScalar(s);g.rotation.y=ry;sc.add(g)})}
-const cloud=(ls,o,x,y,z,s,ry=0)=>{const c=CnyCloud(L,ls,o);c.position.set(x,y,z);c.scale.setScalar(s);c.rotation.y=ry;sc.add(c);return c};
-const big=cloud([[[-2,.1,.5],[-1.2,.28,.62],[-.3,.36,.7],[.6,.32,.66],[1.4,.2,.56],[2.1,.05,.42]],[[-1.6,-.08,.48],[-.75,.02,.6],[.2,.06,.62],[1.05,-.02,.54],[1.75,-.14,.4]],[[-1.05,-.28,.44],[-.2,-.22,.52],[.65,-.28,.46]]],{tail:[.8,.6,.4],gap:.3},0,PY-.85,PZ+2.1,1.5);
-/* 遠處飄的祥雲：一份複製 */
-const far=[[-5.2,4.6,-9,1.1],[5.4,6.2,-11,1.3],[-5.4,5.6,-13,1],[4.4,2.6,-7.5,.8],[-6,1.4,-7,.9],[1.4,10.4,-15,1.2],[-4,-3.4,3,.8],[4.6,-3.8,2,.9]].map(([x,y,z,s],i)=>{const c=i?null:cloud([[[-1.2,0,.34],[-.5,.2,.56],[.45,.14,.5],[1.1,-.04,.3]],[[-.85,-.14,.4],[0,-.06,.52],[.8,-.16,.36]]],{tail:[.75,.6],seg:120},0,0,0,1);return{i,x,y,z,s,c}});
-far.forEach(f=>{if(!f.c){f.c=far[0].c.clone();sc.add(f.c)}f.c.scale.setScalar(f.s)});
+const big=CnyCloud({s:3.3});big.position.set(0,PY-1,PZ+2.2);sc.add(big);
+/* 遠處飄的祥雲 */
+const far=[[-5.2,4.6,-9,1.5],[5.4,6.2,-11,1.8],[-5.4,5.6,-13,1.4],[4.4,2.6,-7.5,1.1],[-6,1.4,-7,1.3],[1.4,10.4,-15,1.7],[-4,-3.4,3,1.1],[4.6,-3.8,2,1.3]].map(([x,y,z,s],i)=>{const c=CnyCloud({s,lite:true});if(i%2)c.scale.x=-1;sc.add(c);return{i,x,y,z,c}});
 /* 大月亮，天宮站在月亮前面 */
 {const d=cvs(512,512,q=>{const g=q.createRadialGradient(256,256,150,256,256,256);g.addColorStop(0,'rgba(255,240,196,1)');g.addColorStop(.18,'rgba(255,226,160,.55)');g.addColorStop(1,'rgba(255,200,140,0)');q.fillStyle=g;q.fillRect(0,0,512,512);q.fillStyle='#fff2cc';q.beginPath();q.arc(256,256,158,0,7);q.fill();q.fillStyle='rgba(240,200,130,.28)';[[200,210,30],[300,180,18],[320,290,38],[220,320,22]].forEach(([x,y,r])=>{q.beginPath();q.arc(x,y,r,0,7);q.fill()})});
  const m=new T.Sprite(new T.SpriteMaterial({map:d,transparent:true,depthWrite:false}));m.scale.set(17,17,1);m.position.set(1.6,3.2,-16);sc.add(m)}
@@ -75,9 +73,8 @@ const face=([lbl,c,ic])=>cvs(256,256,q=>{q.fillStyle=c;q.fillRect(0,0,256,256);q
 /* 直式手機：同一圈 16 格，改排成 4×6 */
 const GX=1.5,GZ=1.36,cell=i=>i<4?[i,5]:i<8?[3,8-i]:i<12?[11-i,0]:[0,i-11],pos=i=>{const[c,r]=cell((i%16+16)%16);return new T.Vector3((c-1.5)*GX,.1,(r-2.5)*GZ)};
 const tg=(()=>{const g=rbox(1.16,1.16,.2,.09);g.rotateX(-PI/2);return g})(),topG=new T.PlaneGeometry(1.06,1.06);topG.rotateX(-PI/2);const mats={},tiles=[];
-const small=CnyCloud(L,[[[-.62,0,.24],[-.1,.06,.32],[.5,.02,.26]],[[-.32,-.12,.24],[.26,-.14,.22]]],{tail:[.3,.22],gap:.2,seg:80});
 path.forEach((k,i)=>{const g=new T.Group(),[lbl,c]=KIND[k];mats[k]=mats[k]||[new T.MeshToonMaterial({color:new T.Color(c).multiplyScalar(.86)}),(m=>new T.MeshToonMaterial({map:m,emissive:0xffffff,emissiveMap:m,emissiveIntensity:.16}))(face(KIND[k]))];
-  const s=new T.Mesh(tg,mats[k][0]),t=new T.Mesh(topG,mats[k][1]);t.position.y=.102;const cl=small.clone();cl.position.set(0,-.46,.5);g.add(s,t,cl);const p=pos(i);g.position.copy(p);sc.add(g);tiles.push({g,y:p.y,ph:i*.8})});
+  const s=new T.Mesh(tg,mats[k][0]),t=new T.Mesh(topG,mats[k][1]);t.position.y=.102;const cl=CnyCloud({s:.8,lite:true});cl.position.set(0,-.4,.5);if(i%2)cl.scale.x=-1;g.add(s,t,cl);const p=pos(i);g.position.copy(p);sc.add(g);tiles.push({g,y:p.y,ph:i*.8})});
 /* ── 藍貔貅（大熊的模型）和財神爺 ── */
 const gl=new T.GLTFLoader();gl.setDRACOLoader(new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'));
 const me=new T.Group(),body=new T.Group();me.add(body);sc.add(me);let at=0,ready=false;me.position.copy(pos(0));me.rotation.y=.5;
@@ -110,7 +107,7 @@ function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspe
 let lt=performance.now();
 function frame(dt,t){if(job){const j=job;j.t+=dt;const u=Math.min(1,j.t/j.d);j.f(u);if(u>=1){job=null;j.r()}}
   tiles.forEach(o=>{o.hit=Math.max(0,(o.hit||0)-dt*3);o.g.position.y=o.y+Math.sin(t/900+o.ph)*.035-Math.sin(o.hit*PI)*.1});if(!job||!busy)me.position.y=tiles[at].g.position.y+.1+Math.abs(Math.sin(t/420))*.05;
-  far.forEach(f=>f.c.position.set(f.x+Math.sin(t/7000+f.i)*.8,f.y+Math.sin(t/2600+f.i*2)*.12,f.z));big.position.y=PY-.85+Math.sin(t/1700)*.03;
+  far.forEach(f=>f.c.position.set(f.x+Math.sin(t/7000+f.i)*.8,f.y+Math.sin(t/2600+f.i*2)*.12,f.z));big.position.y=PY-1+Math.sin(t/1700)*.03;
   lamps.forEach((l,i)=>{l.y=(l.y+dt*.18)%9;l.g.position.set(l.x+Math.sin(t/2600+i)*.25,l.y+.5,l.z);l.g.rotation.z=Math.sin(t/900+i)*.06});
   if(god){gs+=dt;show-=dt;god.userData.tick(gs,show>0?'show':Math.floor(gs/4)%3===1?'wave':'idle')}
   yaw+=(gyaw-yaw)*Math.min(1,dt*6);const p=.56,d=dist*zoom;cam.position.set(Math.sin(yaw)*Math.cos(p)*d,Math.sin(p)*d+1,Math.cos(yaw)*Math.cos(p)*d);cam.lookAt(0,1.2,-2.4);R.render(sc,cam)}

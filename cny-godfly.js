@@ -4,8 +4,7 @@
    用法：const gf=CnyGodFly(NYRoom.lab(),scene,cam,{R})；每一幀 gf.tick(dt,t)；gf.hit(x,y) 點到了嗎；gf.give(落地後做什麼)；gf.night(n) */
 window.CnyGodFly=(L,sc,cam,{R}={})=>{const T=THREE,PI=Math.PI,{kit,sph,tor,cvs}=L,root=new T.Group(),body=new T.Group(),PASS=11;root.visible=false;root.add(body);sc.add(root);
 let god=null,fly=false,t0=0,next=4,dir=-1,K=1,hold=0,clock=0,drop=null,dark=false,talked=false,cm=null;
-{const g=CnyCloud(L,[[[-1.2,.0,.34],[-.5,.2,.56],[.45,.14,.5],[1.1,-.04,.3]],[[-.85,-.14,.4],[.0,-.06,.52],[.8,-.16,.36]],[[-.42,-.3,.32],[.34,-.32,.28]]],{tail:[.75,.6,.35]});
-  cm=g.children[0].material=g.children[0].material.clone();cm.fog=false;cm.emissive=new T.Color(0xffc9a0);g.position.y=-.42;body.add(g)}
+{const g=CnyCloud({s:1.75,two:true,gap:.5,own:true});cm=g.mat;cm.fog=false;g.position.y=-.42;body.add(g)}
 const pkT=['發','財','旺'].map(w=>cvs(96,140,(q,W,H)=>{q.fillStyle='#d8372b';q.fillRect(0,0,W,H);q.fillStyle='#ec6a50';q.beginPath();q.moveTo(0,0);q.lineTo(W,0);q.lineTo(W,26);q.quadraticCurveTo(W/2,66,0,26);q.fill();q.strokeStyle='#f2c14e';q.lineWidth=5;q.stroke();q.strokeRect(2,2,W-4,H-4);q.fillStyle='#ffe08a';q.font=`700 54px ${L.KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText(w,W/2,94)})),
  pkM=pkT.map(m=>new T.MeshBasicMaterial({map:m,fog:false})),pkG=new T.BoxGeometry(.3,.44,.03),coinG=new T.CylinderGeometry(.1,.1,.025,14),coinM=new T.MeshBasicMaterial({color:0xf7c948,fog:false});
 /* 尾巴掉金幣、點到時撒紅包：同一批零件重複用 */
@@ -13,7 +12,7 @@ const bits=[...Array(26)].map((_,i)=>{const m=i<10?new T.Mesh(coinG,coinM):new T
 const gift=new T.Mesh(pkG,pkM[0]);gift.visible=false;gift.renderOrder=2;sc.add(gift);
 const F=new T.Vector3(),RT=new T.Vector3(),A=new T.Vector3(),UP=new T.Vector3(0,1,0),D=7;let coinT=0;
 const shoot=(b,x,y,vx,vy)=>{b.t=1.7;b.m.visible=true;b.m.scale.setScalar(K);b.m.position.copy(root.localToWorld(A.set(x,y,.5)));b.v.copy(RT).multiplyScalar(vx*K).addScaledVector(UP,vy*K)};
-const lit=()=>{cm.emissiveIntensity=dark?.42:.08;god&&god.traverse(o=>{if(o.isMesh&&o.material.emissiveMap)o.material.emissiveIntensity=dark?.4:.24})};
+const lit=()=>{cm.emissiveIntensity=dark?.5:.3;god&&god.traverse(o=>{if(o.isMesh&&o.material.emissiveMap)o.material.emissiveIntensity=dark?.4:.24})};
 window.CnyFolk&&CnyFolk.load(T,'god').then(g=>{CnyFolk.flat(T,g,{R,fog:false});g.userData.quiet=true;g.scale.setScalar(1.15);g.position.y=.08;body.add(g);god=g;lit()}).catch(e=>console.warn('財神爺沒載到',e));
 function tick(dt,now){if(!god)return;cam.getWorldDirection(F);RT.crossVectors(F,UP).normalize();
   for(const b of bits)if(b.m.visible){b.t-=dt;if(b.t<=0){b.m.visible=false;continue}b.v.y-=dt*4.2*K;b.m.position.addScaledVector(b.v,dt);b.m.rotation.x+=dt*b.w;b.m.rotation.y+=dt*b.w*1.3;if(b.t<.4)b.m.scale.setScalar(K*b.t/.4)}

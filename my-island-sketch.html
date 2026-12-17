@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
 <script src="cny-bag.js?v=20261217c"></script>
-<script src="island-items.js?v=20261217c"></script>
+<script src="island-items.js?v=20261217d"></script>
 <script>
 /* 草稿頁：給大熊看「一家一座小島」長什麼樣子。不登入、不存伺服器，擺設和佈置都記在這支手機。網址加 ?all=1 ＝全部擺設都有，試擺用。 */
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,C,cyl,sph,tor,rbox,cvs,KAI,oneLamp}=L,{ITEMS,CATS,GIFTS,SKY,flowT,thumbOf,paperTex,pic}=IslandItems(L),$=id=>document.getElementById(id);
@@ -168,6 +168,7 @@ const SK='otto2_cny_isle'+(ALL?'_all':'');let ready=false;
 function save(){if(!ready)return;try{localStorage.setItem(SK,JSON.stringify({lv:LV,unl:UNL,list:[...scenes,...placed.values()].map(o=>[o.userData.id,o.userData.i,o.userData.j,Math.round(o.rotation.y/(PI/2))%4])}))}catch(e){}}
 function restore(){let d;try{d=JSON.parse(localStorage.getItem(SK))}catch(e){}if(d&&Array.isArray(d.list)){UNL=Math.min(2,d.unl|0);LV=Math.min(UNL,d.lv|0);
   d.list.forEach(([id,i,j,r])=>{const t=ITEMS[id];if(t&&left(id)>0&&(t.w?freeScene(t.w,i,j):freeCell(i,j)))place(id,i,j,(r|0)*PI/2)})}ready=true}
+addEventListener('cnycloud',()=>$('pal').firstChild&&palette());   /* 祥雲載到了，重拍小圖 */
 function palette(){const keep=$('pal').dataset.cat===''+cat?$('pal').scrollLeft:0;const cs=$('cats');cs.innerHTML='';CATS.forEach(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;if(i===cat)b.className='on';b.onclick=()=>{cat=i;palette()};cs.appendChild(b)});
   const p=$('pal');p.innerHTML='';[...CATS[cat][1]].sort((a,b)=>!own[a]-!own[b]||(left(a)<1)-(left(b)<1)).forEach(id=>{const b=document.createElement('button'),n=left(id);b.type='button';b.className='card'+(!own[id]?' none':n<1?' out':'');b.innerHTML=`<img alt="" src="${thumbOf(id)}"><em>${!own[id]?HOWT[CnyBag.how(id).t]:n<1?'擺完了':'×'+n}</em><span>${ITEMS[id].n}</span>`;b.onclick=()=>addItem(id);p.appendChild(b)});p.dataset.cat=cat;p.scrollLeft=keep}
 $('tLook').onclick=look;$('tEdit').onclick=edit;

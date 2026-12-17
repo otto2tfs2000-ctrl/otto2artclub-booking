@@ -1,18 +1,11 @@
 /* 小島擺設：小島頁（my-island-sketch）和過年扭蛋台（gacha-cny-sketch）共用，扭到什麼、擺到島上就長什麼樣。
    用法：const {ITEMS,thumbOf}=IslandItems(NYRoom.lab(),圖的邊長) */
-/* 祥雲：一層一層的剪影（後面玫瑰、中間蜜桃、前面米白），每層滾金邊、圓瓣裡捲一圈。layers＝由後到前，每層是幾個 [x,y,半徑] 的圓瓣，底是平的 */
-window.CnyCloud=(L,layers,{gap=.24,tail=[],col=[0xf3b29a,0xffdcb4,0xfff6e6],gold=0xe0a03a,seg=200}={})=>{const T=THREE,k=L.kit(0),PI=Math.PI;
-  layers.forEach((cs,n)=>{const z=(n-(layers.length-1)/2)*gap,x0=Math.min(...cs.map(c=>c[0]-c[2])),x1=Math.max(...cs.map(c=>c[0]+c[2])),mid=(x0+x1)/2,half=(x1-x0)/2,lo=Math.min(...cs.map(c=>c[1]-c[2]*.62)),tl=tail[n]||0,pts=[],N=80;
-    /* 上緣＝圓瓣的外輪廓；兩端各拉一條往上翹的尖尾巴；下緣是一道弧 */
-    const top=x=>{let y=-9;cs.forEach(([a,b,r])=>{const q=r*r-(x-a)*(x-a);if(q>=0)y=Math.max(y,b+Math.sqrt(q))});return y},A=-half,yA=cs[0][1],yB=cs[cs.length-1][1];
-    if(tl)pts.push([x0-tl,yA+.16*tl],[x0-tl*.45,yA+.02]);for(let i=1;i<N;i++){const x=mid+A*Math.cos(i/N*PI);pts.push([x,Math.max(top(x),lo)])}if(tl)pts.push([x1+tl*.45,yB+.02],[x1+tl,yB+.16*tl]);
-    const H=half+tl*.55;for(let i=1;i<24;i++){const u=Math.cos(i/24*PI);pts.push([mid+u*H,lo+(Math.min(yA,yB)-.04-lo)*Math.pow(Math.abs(u),2.6)])}
-    const v=pts.map(p=>new T.Vector2(...p));
-    k.a(new T.ExtrudeGeometry(new T.Shape(v),{depth:.14,bevelEnabled:true,bevelSize:.03,bevelThickness:.05,bevelSegments:3}),col[n%col.length],0,0,z,{line:0});
-    k.a(new T.TubeGeometry(new T.CatmullRomCurve3(v.map(p=>new T.Vector3(p.x,p.y,z+.18)),true,'centripetal'),seg,.018,seg<200?4:6,true),gold,0,0,0,{line:0});
-    /* 每瓣一個大捲花，左右對稱往中間捲 */
-    cs.forEach(([a,b,r])=>{if(r<.3)return;const s=a<mid?1:-1,c=[];for(let j=0;j<=34;j++){const u=j/34,q=r*(.62-.46*u),w=PI*(1.02-2.5*u);c.push(new T.Vector3(a+s*Math.cos(w)*q,b+Math.sin(w)*q-.03,z+.2))}k.a(new T.TubeGeometry(new T.CatmullRomCurve3(c),44,.019,6),gold,0,0,0,{line:0})})});
-  return k.done()};
+/* 祥雲：大熊用 Meshy 做的模型（cny-folk/cloud.glb，寬約 1.9、正面朝 +Z、背面是平的）。先回傳空的，載到才長出來。
+   s 大小、two 前後各一朵（四面都好看）、gap 兩朵的距離、lite 輕量版（很多朵時用）、own 自己一份材質（要單獨調亮度時用） */
+window.CnyCloud=({s=1,two=false,gap=0,lite=false,own=false}={})=>{const T=THREE,S=CnyCloud,mk=()=>{const m=new T.MeshPhongMaterial({color:0xffffff,shininess:18,specular:0x2a1c10,emissive:0xffe2cc,emissiveIntensity:.34});S.mats.push(m);return m};
+  if(!S.geo){S.geo=[new T.BufferGeometry(),new T.BufferGeometry()];S.mats=[];S.mat=mk();const get=u=>new Promise((ok,no)=>new T.GLTFLoader().load(`cny-folk/${u}.glb?v=20261217a`,g=>g.scene.traverse(o=>o.isMesh&&ok(o)),undefined,no));
+    Promise.all([get('cloud'),get('cloud-lite')]).then(ms=>{ms.forEach((m,i)=>S.geo[i].copy(m.geometry));const{map,normalMap,normalScale}=ms[0].material;map.encoding=T.LinearEncoding;S.mats.forEach(m=>{m.map=m.emissiveMap=map;m.normalMap=normalMap;m.normalScale.copy(normalScale);m.needsUpdate=true});S.ok=true;dispatchEvent(new Event('cnycloud'))}).catch(e=>console.warn('祥雲沒載到',e))}
+  const g=new T.Group(),mat=own?mk():S.mat;(two?[1,-1]:[1]).forEach(d=>{const m=new T.Mesh(S.geo[lite?1:0],mat);m.scale.set(s,s,s*1.9);m.position.z=d*gap/2;if(d<0)m.rotation.y=Math.PI;g.add(m)});g.mat=mat;return g};
 window.IslandItems=(L,px=124)=>{const T=THREE,PI=Math.PI,{kit,C,cyl,sph,tor,rbox,cvs,KAI,oneLamp}=L;
 const paperTex=(txt,v)=>cvs(v?96:320,v?320:96,(q,W,H)=>{q.fillStyle='#d9382c';q.fillRect(0,0,W,H);q.strokeStyle='#f0c25c';q.lineWidth=5;q.strokeRect(6,6,W-12,H-12);q.fillStyle='#2a1512';q.font=`700 66px ${KAI}`;q.textAlign='center';q.textBaseline='middle';[...txt].forEach((c,i)=>v?q.fillText(c,W/2,46+i*76):q.fillText(c,48+i*75,H/2+4))});
 const pic=(tex,w,h,x,y,z)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);return m};
@@ -241,14 +234,14 @@ ITEMS.sky4={n:'小天宮',make(){const g=new T.Group(),k=kit(.008);
 ITEMS.sky1={n:'南天門',make(){const g=new T.Group(),k=kit(.01);[-.62,-.26,.26,.62].forEach((x,i)=>{const h=i%3?1.06:.84;k.a(rbox(.17,.14,.3,.03),WHT,x,.2,0).a(cyl(.05,.055,h,12),RD,x,.24+h/2,0).a(tor(.056,.014,6,16),GD,x,.34,0,{r:[PI/2,0,0],line:0}).a(tor(.056,.014,6,16),GD,x,.2+h,0,{r:[PI/2,0,0],line:0})});
   k.a(rbox(.62,.16,.1,.02),JADE,0,1.22,0).a(rbox(.64,.025,.12,.006),GD,0,1.13,0,N0).a(rbox(.64,.025,.12,.006),GD,0,1.31,0,N0);[-.44,.44].forEach(x=>k.a(rbox(.42,.11,.09,.02),JADE,x,1,0).a(rbox(.43,.02,.11,.006),GD,x,.935,0,N0));
   roofK(k,1.34,.86,.42,.52,.05,.2,.08,1);[-1,1].forEach(v=>k.at(v*.47,0,0,0,1,q=>roofK(q,1.06,.5,.34,.28,.05,.15,.06,1)));g.add(k.done());g.add(pic(paperTex('天門',0),.36,.11,0,1.22,.062));glowBits(g,sph(.06,12,9),[[-.44,.8,.02],[.44,.8,.02],[0,1.02,.02]],0xe0432f,0xff6a2c,.6);
-  const c=CnyCloud(L,[[[-.6,.02,.2],[-.1,.1,.26],[.45,.04,.22]],[[-.4,-.04,.18],[.15,-.02,.22],[.6,-.06,.15]]],{tail:[.2,.16],gap:.2,seg:120});c.position.set(0,.1,.16);const c2=c.clone();c2.position.z=-.16;c2.rotation.y=PI;g.add(c,c2);return g}};
-ITEMS.sky2={n:'祥雲',make(){const g=new T.Group(),c=CnyCloud(L,[[[-1.2,0,.34],[-.5,.2,.56],[.45,.14,.5],[1.1,-.04,.3]],[[-.85,-.14,.4],[0,-.06,.52],[.8,-.16,.36]],[[-.42,-.3,.32],[.34,-.32,.28]]],{tail:[.5,.4,.25],gap:.18,seg:140});c.scale.setScalar(.5);c.position.set(0,.62,.06);const c2=c.clone();c2.position.z=-.06;c2.rotation.y=PI;const k=kit(.01);k.a(cyl(.02,.03,.4,8),GD,0,.2,0,N0).a(cyl(.2,.24,.06,20),W1,0,.03,0);g.add(k.done(),c,c2);return g}};
-ITEMS.sky3={n:'雲上龍珠',make(){const g=new T.Group(),c=CnyCloud(L,[[[-.5,.02,.22],[0,.12,.3],[.5,.02,.22]],[[-.28,-.08,.22],[.28,-.08,.22]]],{tail:[.25,.2],gap:.2,seg:120});c.position.set(0,.24,.1);const c2=c.clone();c2.position.z=-.1;c2.rotation.y=PI;g.add(c,c2);glowBits(g,sph(.3,24,18),[[0,.78,0]],0xffe2a0,0xffb040,.55);const k=kit(0);
+  const c=CnyCloud({s:.92,two:true,gap:.3});c.position.y=.06;g.add(c);return g}};
+ITEMS.sky2={n:'祥雲',make(){const g=new T.Group(),c=CnyCloud({s:.8,two:true,gap:.1});c.position.y=.66;const k=kit(.01);k.a(cyl(.02,.03,.4,8),GD,0,.2,0,N0).a(cyl(.2,.24,.06,20),W1,0,.03,0);g.add(k.done(),c);return g}};
+ITEMS.sky3={n:'雲上龍珠',make(){const g=new T.Group(),c=CnyCloud({s:.8,two:true,gap:.24});c.position.y=.24;g.add(c);glowBits(g,sph(.3,24,18),[[0,.78,0]],0xffe2a0,0xffb040,.55);const k=kit(0);
   k.a(tor(.4,.018,6,48),GD,0,.78,0,{r:[1.25,.2,0]}).a(tor(.4,.018,6,48),GD,0,.78,0,{r:[1.5,-.5,0]});for(let i=0;i<3;i++){const a=i*2.1+.4;k.a(ext(starPts(4,.09,.028),.02,.006),0xffd97a,Math.cos(a)*.5,.8+Math.sin(a)*.36,.12)}g.add(k.done());return g}};
 /* 把 3D 東西拍成小圖 */
 const thumbs={};let tR=null;
 function thumbOf(id){if(thumbs[id])return thumbs[id];if(!tR){tR=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tR.setSize(px,px)}
   const s2=new T.Scene(),o=ITEMS[id].make();o.rotation.y=-.5;s2.add(o,new T.HemisphereLight(0xffffff,0xb9a98a,.64));const d=new T.DirectionalLight(0xfff0d4,.5);d.position.set(3,6,5);s2.add(d);o.updateMatrixWorld(true);
   const bb=new T.Box3().setFromObject(o),c=bb.getCenter(new T.Vector3()),r=bb.getSize(new T.Vector3()).length()*.48,q=new T.OrthographicCamera(-r,r,r,-r,.1,60);q.position.copy(c).add(new T.Vector3(5,6,12));q.lookAt(c);
-  tR.render(s2,q);return thumbs[id]=tR.domElement.toDataURL()}
+  tR.render(s2,q);const u=tR.domElement.toDataURL();if(!SKY.includes(id)||CnyCloud.ok)thumbs[id]=u;return u}   /* 祥雲還沒載到的先不要存 */
 return{ITEMS,CATS,GIFTS,SKY,flowT,thumbOf,paperTex,pic}};
