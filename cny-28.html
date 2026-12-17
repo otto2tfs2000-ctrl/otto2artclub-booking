@@ -111,6 +111,11 @@ function bridge(k,ax,az,bx,bz,ya=0,yb=0){const dx=bx-ax,dz=bz-az,l=Math.hypot(dx
   const n=Math.max(1,Math.floor(l/3));for(let i=0;i<=n;i++){const t=i/n;lampW([ax+dx*t,ya+dy*t+.62,az+dz*t])}}
 const edge=(a,b,ra,rb)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),g=l-ra-rb;if(g<1.2){ra-=(1.2-g)/2;rb-=(1.2-g)/2}return[a[0]+dx/l*ra,a[1]+dz/l*ra,b[0]-dx/l*rb,b[1]-dz/l*rb]};
 /* 招牌：奶油底＋陶土紅字，跟作品小屋同一套 */
+/* 島名牌子：直式隸書（隸變-繁），字先畫成圖 cny-art/signs.webp，每支手機看到的都一樣。大小固定，不會拉近就變大 */
+const SIGN_H={"廣場・大樹": 324, "選品館": 232, "過年老街": 298, "吉祥物島": 298, "萬神殿": 232, "遊戲島": 232, "天宮": 166},signs=[],signPx=.27;
+const signImg=new Promise(ok=>{const i=new Image;i.onload=()=>ok(i);i.src='cny-art/signs.webp?v=20261217a'});
+function sign(t,x,y,z){const m=new T.Sprite(new T.SpriteMaterial({depthTest:false,sizeAttenuation:false,transparent:true,fog:false,opacity:0})),h=SIGN_H[t],n=Object.keys(SIGN_H).indexOf(t);m.center.set(.5,0);m.position.set(x,y,z);m.renderOrder=9;m.userData.h=h;sc.add(m);labs.push(m);signs.push(m);
+  signImg.then(i=>{const c=document.createElement('canvas');c.width=96;c.height=h;c.getContext('2d').drawImage(i,-96*n,0);const q=new T.CanvasTexture(c);q.generateMipmaps=false;q.minFilter=T.LinearFilter;m.material.map=q;m.material.opacity=1;m.material.needsUpdate=true});return m}
 function label(t,x,y,z,w=7){const m=new T.Sprite(new T.SpriteMaterial({map:cvs(512,128,(q,W,H)=>{q.fillStyle='rgba(251,246,236,.95)';q.beginPath();q.roundRect?q.roundRect(8,8,W-16,H-16,40):q.rect(8,8,W-16,H-16);q.fill();q.strokeStyle='#c4553b';q.lineWidth=6;q.stroke();q.fillStyle='#c4553b';q.font=`700 60px ${KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText(t,W/2,H/2+4)}),depthTest:false}));m.scale.set(w,w/4,1);m.position.set(x,y,z);m.renderOrder=9;sc.add(m);labs.push(m);return m}
 const hitCyl=(r,h,x,y,z,ud)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,h,12),new T.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);m.userData=ud;sc.add(m);hits.push(m)};
 /* ── 中間：廣場島＋大樹（大樹相簿）＋一圈小攤子 ── */
@@ -119,7 +124,7 @@ hub.at(0,0,0,0,4.6,k=>tree(k,0,0,'gui'));
 for(let i=0;i<34;i++){const a=i*2.4,y=3.9+(i%6)*.95,q=[2.9,3.3,3.2,2.8,2.2,1.4][i%6];lampW([Math.sin(a)*q,y,Math.cos(a)*q])}   /* 大樹掛滿燈籠 */
 for(let i=0;i<6;i++){const a=i*PI/3+.5,x=Math.sin(a)*5.5,z=Math.cos(a)*5.5;hub.at(x,0,z,a,1,k=>stall(k,0,0,[0xc4553b,0xf2c14e,0x587538][i%3]));for(let j=0;j<5;j++){const b=a+PI/3*j/5;lampW([Math.sin(b)*4.6,2.3+Math.sin(j/4*PI)*.3,Math.cos(b)*4.6])}}
 [[3.6,-4.4],[-4.8,-2.6],[5.8,1.4]].forEach(([x,z])=>tree(hub,x,z,'maple'));
-sc.add(hub.done());label('廣場・大樹',0,12.5,0,10);hitCyl(HUB,4,0,1,0,{spot:'hub'});
+sc.add(hub.done());sign('廣場・大樹',0,10.2,0);hitCyl(HUB,4,0,1,0,{spot:'hub'});
 /* ── 廣場旁邊五座島（比住家高一點），點了直接過去 ── */
 const R1=12.5,H=1.4,SR=2.9;
 const SPOTS=[
@@ -139,7 +144,7 @@ SPOTS.forEach((o,i)=>{const a=i/5*PI*2+PI/5,x=Math.sin(a)*R1,z=Math.cos(a)*R1,fa
    if(i===3){k.a(cyl(1.9,1.9,.3,24),0xefe4cc,0,.3,0);for(let j=0;j<10;j++){const b=j*PI/5;k.a(cyl(.12,.12,1.5,8),0xfbf6ec,Math.sin(b)*1.55,1.2,Math.cos(b)*1.55)}k.a(cyl(1.9,1.9,.25,24),0xefe4cc,0,2,0).a(new T.SphereGeometry(1.45,20,10,0,PI*2,0,PI/2),0x8fb2c8,0,2.1,0)}
    if(i===4)for(let j=0;j<6;j++)k.a(rbox(1.1,.45,1.1,.06),[0xc4553b,0xf2c14e,0x7d9444,0xf3eee4,0x8fb2c8,0xd8afb5][j],0,.4+j*.47,0,{r:[0,j*.3,0]});
    tree(k,i===1?-2:1.9,i===1?.6:-1.3,['plum','maple','gui','plum','maple'][i])});
-  const cg=k.done();cg.position.y=H;sc.add(cg);const e=edge([0,0],[x,z],HUB,SR),b=kit(.02);bridge(b,...e,0,H);sc.add(b.done());label(o.n,x,(i===4?7.6:i===1?4.6:5.8)+H,z,8.5);
+  const cg=k.done();cg.position.y=H;sc.add(cg);const e=edge([0,0],[x,z],HUB,SR),b=kit(.02);bridge(b,...e,0,H);sc.add(b.done());sign(o.n,x,(i===4?6:i===1?3.5:i===3?3.7:3)+H,z);
   hitCyl(SR+.2,5,x,1.5,z,{spot:i})});
 /* 扭蛋機的透明圓頂 */
 domes.forEach(([p,s2])=>{const g=new T.Mesh(new T.SphereGeometry(.55,20,14),new T.MeshToonMaterial({color:0xdff3f6,transparent:true,opacity:.35}));g.scale.setScalar(s2);g.position.set(p[0],p[1]+H,p[2]);sc.add(g)});
@@ -178,7 +183,7 @@ const mtM=new T.MeshToonMaterial({color:0x8fb0b4}),mtM2=new T.MeshToonMaterial({
 for(let i=0;i<16;i++){const a=i/16*PI*2+.2,R3=115+(i%3)*12,x=Math.cos(a)*R3,z=Math.sin(a)*R3;for(let j=0;j<3;j++){const h=16+((i*7+j*5)%14),m=new T.Mesh(new T.ConeGeometry(9+j*2.5,h,7),j%2?mtM2:mtM);m.position.set(x+(j-1)*8,h/2-2,z+(j-1)*4);m.rotation.y=i+j;sc.add(m)}}
 /* 財神爺騎雲、煙火、飄在老街上面的天宮 */
 const gf=CnyGodFly(L,sc,cam,{R}),fwT=CnyFireworks($('fw'),()=>night);$('fw').style.cssText='position:fixed;inset:0;pointer-events:none';
-{const IT=IslandItems(L,120),g=new T.Group(),[x,z,f]=spotPos[1];const c=CnyCloud({s:2.4,two:true,gap:.4});g.add(c);const p=IT.ITEMS.sky4.make();p.scale.setScalar(2.2);p.position.y=.7;g.add(p);g.position.set(x*1.02,9.5,z*1.02);g.rotation.y=f+PI;sc.add(g);label('天宮',x*1.02,14,z*1.02,5);hitCyl(2.6,5,x*1.02,11,z*1.02,{sky:1})}
+{const IT=IslandItems(L,120),g=new T.Group(),[x,z,f]=spotPos[1];const c=CnyCloud({s:2.4,two:true,gap:.4});g.add(c);const p=IT.ITEMS.sky4.make();p.scale.setScalar(2.2);p.position.y=.7;g.add(p);g.position.set(x*1.02,9.5,z*1.02);g.rotation.y=f+PI;sc.add(g);sign('天宮',x*1.02,13.6,z*1.02);hitCyl(2.6,5,x*1.02,11,z*1.02,{sky:1})}
 /* 晚上：深藍天＋月光，燈籠、窗戶、蓮花燈發光，天燈飛起來；照手機時間自動換，手動按過就照手動 */
 const hubL=[0,1,2,3].map(i=>{const l=new T.PointLight(0xffa04a,0,9,2);l.position.set(Math.sin(i*PI/2+.5)*3.5,2.5,Math.cos(i*PI/2+.5)*3.5);sc.add(l);return l});
 let night=false,manual=false;
@@ -216,13 +221,13 @@ function tap(e){if(!goal.x&&!goal.z&&gf.hit(e.clientX,e.clientY)){gf.pause(2.5);
   if(u.spot==='hub'){go(0,.01,30);card('<h2>廣場・大樹</h2>上課的照片都在<b>大樹相簿</b>裡。',[['看大樹相簿',to('cny-art-sketch.html?album=1'),1],['回全景',home]]);return resize()}
   if(u.spot!=null){const o=SPOTS[u.spot];go(p.x,p.z,22);card(`<h2>${o.n}</h2>${o.d}`,o.go.map(([t,u])=>[t,to(u),1]).concat([['回全景',home]]));return resize()}
   visit(u.i)}
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;const ch=$('card').offsetHeight;cam.setViewOffset(w,h,0,ch/2-20,w,h);cam.updateProjectionMatrix();if(!goal.d||goal.x===0&&goal.z===0)goal.d=fitD()}
+function resize(){const w=innerWidth,h=innerHeight,u=2*Math.tan(20*PI/180)/h*signPx;signs.forEach(m=>m.scale.set(96*u,m.userData.h*u,1));R.setSize(w,h,false);cam.aspect=w/h;const ch=$('card').offsetHeight;cam.setViewOffset(w,h,0,ch/2-20,w,h);cam.updateProjectionMatrix();if(!goal.d||goal.x===0&&goal.z===0)goal.d=fitD()}
 addEventListener('resize',resize);home();resize();dist=goal.d;{const n=/^#(\d+)$/.exec(location.hash);if(n&&homes[n[1]])visit(+n[1])}autoNight();setInterval(autoNight,60000);
 let last=performance.now();
 (function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(auto)yaw+=dt*.05;pixiu.forEach(o=>{o.g.position.y=o.y+Math.max(0,Math.sin(t/1100+o.ph)-.75)*1.4});sc.fog.near=dist*1.15;sc.fog.far=dist*3.2;gf.tick(dt,t);if(drag||goal.x||goal.z)gf.root.visible=false;fwT(dt,t);tags.forEach((l,i)=>l.visible=i===sel&&dist<45);
   pets.forEach(o=>{const q=t/1000+o.ph;o.m.position.set(o.ox+Math.sin(q*.5)*.3,H+.2+(o.frog?Math.max(0,Math.sin(q*3))*.25:Math.abs(Math.sin(q*4))*.04),o.oz+Math.cos(q*.4)*.3)});
   const k=1-Math.exp(-dt*3);tx+=(goal.x-tx)*k;tz+=(goal.z-tz)*k;ty+=((goal.y||1)-ty)*k;dist+=(goal.d-dist)*k;pitch+=(goal.p-pitch)*k;
-  cam.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*dist,ty-1+Math.sin(pitch)*dist,tz+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(tx,ty,tz);labs.forEach(l=>l.visible=dist>40);
+  cam.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*dist,ty-1+Math.sin(pitch)*dist,tz+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(tx,ty,tz);labs.forEach(l=>{l.visible=dist>40;if(l.visible&&gf.on){const v=l.position.clone().project(cam);if(gf.hit((v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight-l.userData.h*signPx/2))l.visible=false}});   /* 財神爺飛過時牌子讓開 */
   if(sky.visible){sk.forEach((o,i)=>{o.y+=o.v*dt;if(o.y>30){o.y=0;o.x=(Math.random()-.5)*8;o.z=(Math.random()-.5)*8}const sp=1+o.y*.1;mt.makeTranslation(o.x*sp+Math.sin(t/1500+o.w)*.6,3+o.y,o.z*sp);sky.setMatrixAt(i,mt)});sky.instanceMatrix.needsUpdate=true}
   R.render(sc,cam)})(last);
 window.TOWN={gf,visit,home,find,hits,cam,R,setNight(n){manual=true;night=n;applyNight()}};
