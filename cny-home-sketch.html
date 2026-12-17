@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>首頁・過年版預覽</title></head>
+<body style="margin:0;background:#fbf6ec;color:#1d2a44;font:700 17px 'PingFang TC','Noto Sans TC',sans-serif"><p id="m" style="text-align:center;padding-top:40vh">首頁準備中…</p>
+<script>
+/* 首頁過年版預覽：把正式的 index.html 讀進來，只在這一頁改再打開；正式頁一個字都沒動。
+   下面 sub() 這三處就是 12/28 要放進 index.html 的：兩格聖誕（遊樂島、庫斯馬斯小鎮）換成一格寬的「過年小鎮」 */
+(async()=>{try{
+let t=await fetch('index.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()});
+const sub=(a,b)=>{if(t.split(a).length!==2)throw Error('找不到要改的地方：'+a.slice(0,30));t=t.replace(a,()=>b)};
+/* ① 格子 */
+const a=t.indexOf('  T.push(`<button type="button" class="ht ht-gm"'),b=t.indexOf('  T.push(`<button type="button" class="ht ht-hl"');if(a<0||b<a)throw Error('格子');
+t=t.slice(0,a)+`  const nh=new Date(Date.now()+8*3600e3).getUTCHours();   /* 晚上 6 點到早上 6 點換夜景，跟小鎮裡一樣 */
+  T.push(\`<button type="button" class="ht ht-ny\${nh>=18||nh<6?" nt":""}" id="hmGacha"><b class="ht-t">過年小鎮</b><span class="ht-p">\${bonus?"紅利累積 "+bonus+" 點":"過年限定"}</span><small>\${bonus?esc(hmBonusTip()):"每一家都有自己的小島"}</small><span class="ht-go">🏮 去逛逛</span><img src="cny-art/blue.webp" alt=""></button>\`);
+`+t.slice(b);
+/* ② 點了去小鎮（庫斯馬斯小鎮那格沒有了，原本的綁定拿掉） */
+sub('document.getElementById("hmGacha").onclick=()=>hmGame.jp?goJump():openGacha();','document.getElementById("hmGacha").onclick=()=>{ parkToken(); location.href="cny-28.html" };');
+sub('  hx.onclick=xlOpen()||isStaff\n','  if(hx)hx.onclick=xlOpen()||isStaff\n');
+/* ③ 樣子 */
+sub('.ht-hl{background:#2f4a44;color:#fff}',`.ht-ny{background:#b5301f url(cny-art/town-day.webp) right -84px top 40%/auto 118% no-repeat;color:#fff;border-color:#f1c96b}
+.ht-ny.nt{background-image:url(cny-art/town-night.webp)}
+.ht-ny::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#b5301f 30%,#b5301fd9 42%,#b5301f00 66%);z-index:0}
+.ht.ht-ny{height:180px;padding:16px 14px}.ht-ny .ht-t{font-size:21px}.ht-ny .ht-p{background:#fff3c4;color:#8a1c1c}.ht-ny small{font-size:13px;max-width:44%}.ht-ny .ht-go{background:#fff;color:#b5301f;font-size:14px;padding:6px 14px;border-radius:16px}
+.ht-ny img{height:88px;right:2px;bottom:-2px}
+.ht-hl{background:#2f4a44;color:#fff}`);
+document.open();document.write(t);document.close();
+}catch(e){document.getElementById('m').textContent='沒有載到，請重新整理一次（'+e.message+'）'}})();
+</script></body></html>
