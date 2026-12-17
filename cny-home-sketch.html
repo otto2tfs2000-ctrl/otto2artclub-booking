@@ -9,7 +9,7 @@ let t=await fetch('index.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error
 const sub=(a,b)=>{if(t.split(a).length!==2)throw Error('找不到要改的地方：'+a.slice(0,30));t=t.replace(a,()=>b)};
 /* ① 格子 */
 const a=t.indexOf('  T.push(`<button type="button" class="ht ht-gm"'),b=t.indexOf('  T.push(`<button type="button" class="ht ht-hl"');if(a<0||b<a)throw Error('格子');
-t=t.slice(0,a)+`  T.push(\`<button type="button" class="ht ht-ny" id="hmGacha"><b class="ht-t">過年小鎮</b><span class="ht-p">\${bonus?"紅利累積 "+bonus+" 點":"過年限定"}</span><small>\${bonus?esc(hmBonusTip()):"每一家都有自己的小島"}</small><span class="ht-go">🏮 去逛逛</span><img class="bl" src="cny-art/sticker-blue.webp" alt=""><img class="or" src="cny-art/sticker-orange.webp" alt=""></button>\`);
+t=t.slice(0,a)+`  T.push(\`<button type="button" class="ht ht-ny${/[?&]p=2/.test(location.search)?" p2":""}" id="hmGacha"><b class="ht-t">過年小鎮</b><span class="ht-p">\${bonus?"紅利累積 "+bonus+" 點":"過年限定"}</span><small>\${bonus?esc(hmBonusTip()):"每一家都有自己的小島"}</small><span class="ht-go">🏮 去逛逛</span><img class="bl" src="cny-art/sticker-blue.webp" alt=""><img class="or" src="cny-art/sticker-orange.webp?v=2" alt=""></button>\`);
 `+t.slice(b);
 /* ② 點了去小鎮（庫斯馬斯小鎮那格沒有了，原本的綁定拿掉） */
 sub('document.getElementById("hmGacha").onclick=()=>hmGame.jp?goJump():openGacha();','document.getElementById("hmGacha").onclick=()=>{ parkToken(); location.href="cny-28.html" };');
@@ -17,12 +17,14 @@ sub('  hx.onclick=xlOpen()||isStaff\n','  if(hx)hx.onclick=xlOpen()||isStaff\n')
 /* ③ 樣子 */
 sub('.ht-hl{background:#2f4a44;color:#fff}',`/* 固定用夜景；小鎮的圖用遮罩淡進紅色，任何寬度都不會露出圖的邊。右下角壓暗，貔貅貼紙才跳得出來；貼紙故意超出卡片一點點 */
 .ht.ht-ny{height:236px;padding:16px 14px;background:#b5301f;color:#fff;border-color:#f1c96b;overflow:visible;z-index:1}
-.ht-ny::before{content:"";position:absolute;z-index:0;top:0;right:0;bottom:0;width:72%;border-radius:0 16px 16px 0;background:radial-gradient(42% 46% at 92% 96%,#140826d9 0,#14082699 50%,#14082600 100%),radial-gradient(30% 34% at 29% 84%,#14082699 0,#14082666 50%,#14082600 100%),url(cny-art/town-night.webp?v=4) 41% 50%/cover;-webkit-mask-image:linear-gradient(90deg,transparent 3%,#000 38%);mask-image:linear-gradient(90deg,transparent 3%,#000 38%)}
+.ht-ny::before{content:"";position:absolute;z-index:0;top:0;right:0;bottom:0;width:72%;border-radius:0 16px 16px 0;background:radial-gradient(42% 46% at 92% 96%,#140826d9 0,#14082699 50%,#14082600 100%),radial-gradient(30% 34% at 29% 84%,#14082699 0,#14082666 50%,#14082600 100%),url(cny-art/town-night.webp?v=5) 41% 50%/cover;-webkit-mask-image:linear-gradient(90deg,transparent 3%,#000 38%);mask-image:linear-gradient(90deg,transparent 3%,#000 38%)}
 .ht-ny .ht-t{font-size:21px}.ht-ny .ht-p{background:#fff3c4;color:#8a1c1c}.ht-ny small{font-size:13px;max-width:43%}.ht-ny .ht-go{background:#fff;color:#b5301f;font-size:14px;padding:6px 14px;border-radius:16px}
 .ht-ny img{height:74px;right:-5px;bottom:-8px;filter:drop-shadow(0 4px 6px #0009)}
-.ht-ny img.bl{height:64px;right:auto;left:max(126px,38.5%);bottom:9px}
+.ht-ny img.bl{height:64px;right:auto;left:max(126px,38.5%);bottom:18px}
 @media(min-width:560px){.ht-ny img.bl{left:45%}}
-@media(min-width:700px){.ht.ht-ny{height:clamp(220px,27vw,320px)}.ht-ny::before{width:68%;background-position:50% 45%}.ht-ny small{max-width:none}.ht-ny img{height:clamp(96px,12vw,140px)}.ht-ny img.bl{height:clamp(84px,10.5vw,122px)}}
+@media(min-width:700px){.ht.ht-ny{height:clamp(220px,27vw,320px)}.ht-ny::before{width:68%;background-position:50% 30%}.ht-ny small{max-width:none}.ht-ny img{height:clamp(96px,12vw,140px)}.ht-ny img.bl{height:clamp(84px,10.5vw,122px)}}
+/* ?p=2 第二種擺法：藍的在「去逛逛」上面、頭往右 */
+.ht.ht-ny.p2 img.bl{height:60px;left:20px;bottom:54px;transform:scaleX(-1)}.ht-ny.p2::before{background-image:radial-gradient(42% 46% at 92% 96%,#140826d9 0,#14082699 50%,#14082600 100%),url(cny-art/town-night.webp?v=5);background-position:0 0,41% 50%;background-size:auto,cover}
 .ht-hl{background:#2f4a44;color:#fff}`);
 document.open();document.write(t);document.close();
 }catch(e){document.getElementById('m').textContent='沒有載到，請重新整理一次（'+e.message+'）'}})();
