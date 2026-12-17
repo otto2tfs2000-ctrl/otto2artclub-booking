@@ -1,5 +1,6 @@
 /* 過年小鎮：圍在走格子外圈的佈景。後面老街、左邊夜市、右邊池塘公園、前面舞獅和圍爐，街上有人走。
    用法：const town=CnyTown(NYRoom.lab(),IslandItems(...),scene)；每一幀叫 step()（還沒蓋完時）和 tick(dt,t,鏡頭轉角)；換日夜叫 night(n)。
+   點燈：light(p)，p＝0（整條街暗）～5（全亮），分五段 ZONES；沒叫就是全亮。lampAt(p)＝輪到哪一盞的位置。
    格子佔 x±6.8、z±4.95，外面留一圈 x±7.5、z±5.6 給人走，佈景都放在這圈外面。 */
 window.CnyTown=(L,{ITEMS,paperTex,pic},sc)=>{const T=THREE,PI=Math.PI,{kit,cyl,sph,rbox,glowMat}=L,Y=.16;let dark=false;
 const RED=0xc8362a,DEEP=0x8e2a22,GOLD=0xf2c14e,WOOD=0x7a4a2c,CREAM=0xfbf6ec;
@@ -83,9 +84,19 @@ const pole=kit(.012),post=(x,z,h=3)=>pole.a(cyl(.05,.07,h,8),RED,x,h/2,z).a(sph(
 [[-8.7,-5.2],[-3.5,-6.8],[4.5,-6.8],[8.7,-5.2],[-8.1,2.2],[-12.7,-3.2],[-12.6,3.6],[-8.1,-3.4]].forEach(p=>post(...p));
 [[[-8.7,3,-5.2],[-8,3.3,-9]],[[-8,3.3,-9],[-3.5,3,-6.8]],[[-3.5,3,-6.8],[-1.8,3.6,-9.6]],[[1.6,3.3,-9.8],[4.5,3,-6.8]],[[4.5,3,-6.8],[7.4,3.3,-9]],[[7.4,3.3,-9],[8.7,3,-5.2]],[[-8.1,3,-3.4],[-12.7,3,-3.2]],[[-12.7,3,-3.2],[-8.1,3,2.2]],[[-8.1,3,2.2],[-12.6,3,3.6]]].forEach(([a,b])=>string(a,b,7));
 {const g=pole.done();g.position.y=Y;root.add(g)}
+/* 點燈分五段：牌樓前→左半條街→右半條街→夜市→池塘公園。亮的和暗的各畫一組，亮幾盞就從暗的那組少畫幾盞 */
+const ZONES=['牌樓前','布莊街','茶樓街','熱鬧夜市','池塘公園'],zone=(x,z)=>Math.abs(z)>5&&Math.abs(x)<3.1?0:z<-5?x<0?1:2:x<0?3:4;let lv=5;const duo=[];
+const sortZ=(a,f)=>a.sort((p,q)=>{p=f(p);q=f(q);return zone(p[0],p[2])-zone(q[0],q[2])||Math.abs(p[0])-Math.abs(q[0])}),
+ upto=(a,f,p)=>{const z=Math.min(4,Math.floor(p)),n=a.filter(o=>zone(f(o)[0],f(o)[2])<z).length,k=a.filter(o=>zone(f(o)[0],f(o)[2])===z).length;return Math.round(n+k*Math.min(1,p-z))};
+const pair=(geo,on,off,a,f,mat)=>{sortZ(a,f);const m=new T.Matrix4(),N=a.length,A=new T.InstancedMesh(geo,on,N),B=new T.InstancedMesh(geo,off,N);a.forEach((o,i)=>{mat(m,o);A.setMatrixAt(i,m);B.setMatrixAt(N-1-i,m)});[A,B].forEach(o=>o.frustumCulled=false);root.add(A,B);duo.push(p=>{A.count=upto(a,f,p);B.count=N-A.count})};
+function light(p){lv=Math.max(0,Math.min(5,p));duo.forEach(f=>f(lv));night(dark)}
 /* 蓋好以後：窗戶和燈籠一次畫完 */
-jobs.push(()=>{const m=new T.Matrix4(),w=new T.InstancedMesh(new T.PlaneGeometry(.42,.5),winM,wins.length);wins.forEach(([p,ry],i)=>{m.makeRotationY(ry).setPosition(...p);w.setMatrixAt(i,m)});
-  const l=new T.InstancedMesh(new T.SphereGeometry(.15,10,8),lampM,lamps.length),c=new T.InstancedMesh(new T.CylinderGeometry(.06,.06,.36,8),new T.MeshToonMaterial({color:GOLD}),lamps.length);lamps.forEach((p,i)=>{m.makeScale(1.1,1,1.1).setPosition(...p);l.setMatrixAt(i,m);m.identity().setPosition(...p);c.setMatrixAt(i,m)});[w,l,c].forEach(o=>o.frustumCulled=false);root.add(w,l,c)});
+jobs.push(()=>{const m=new T.Matrix4(),own=new Map();
+  /* 會發光的擺設按位置分段，同一段共用一份材質 */
+  root.children.forEach(c=>{const z=zone(c.position.x,c.position.z);c.traverse(o=>{const u=o.material&&o.material.userData;if(!u||!(u.glow||u.lotus))return;const k=o.material.uuid+z;if(!own.has(k)){const n=o.material.clone();n.userData.z=z;own.set(k,n)}o.material=own.get(k)})});
+  pair(new T.PlaneGeometry(.42,.5),winM,new T.MeshToonMaterial({map:winT,color:0x6a5f6e}),wins,o=>o[0],(m,[p,ry])=>m.makeRotationY(ry).setPosition(...p));
+  pair(new T.SphereGeometry(.15,10,8),lampM,new T.MeshToonMaterial({color:0x5b4650}),lamps,o=>o,(m,p)=>m.makeScale(1.1,1,1.1).setPosition(...p));
+  const c=new T.InstancedMesh(new T.CylinderGeometry(.06,.06,.36,8),new T.MeshToonMaterial({color:GOLD}),lamps.length);lamps.forEach((p,i)=>{m.identity().setPosition(...p);c.setMatrixAt(i,m)});c.frustumCulled=false;root.add(c);duo.forEach(f=>f(lv))});
 /* 街上的人：沿著格子外圈散步，有人順著走、有人反著走 */
 const PX=7.45,PZ=5.95,LEN=4*(PX+PZ),way=d=>{d=((d%LEN)+LEN)%LEN;const a=2*PX,b=2*PZ;return d<a?[-PX+d,PZ+.35,PI/2]:d<a+b?[PX,PZ-(d-a),PI]:d<2*a+b?[PX-(d-a-b),-PZ,-PI/2]:[-PX,-PZ+(d-2*a-b),0]};
 const walk=(g,d,v,off=0)=>{walkers.push({g,d,v,off,ph:d});root.add(g)};
@@ -107,10 +118,11 @@ const fire=new T.Points(fg,new T.PointsMaterial({size:.75,map:dot,vertexColors:t
 const bur=[...Array(FW)].map((_,i)=>({t:-i*1.1})),fcol=[0xffc24a,0xff5a4a,0xff8fc0,0x7ad0ff,0xa8e07a].map(c=>new T.Color(c));
 function fireworks(dt){bur.forEach((b,i)=>{b.t+=dt;if(b.t<0)return;if(!b.c||b.t>2.4){b.t=b.c?-Math.random()*1.5:0;b.x=(Math.random()-.5)*15;b.y=4.5+Math.random()*2.5;b.z=-17-Math.random()*4;b.c=fcol[Math.random()*5|0];b.r=3+Math.random()*1.8}
   const u=Math.max(0,b.t),r=b.r*(1-Math.exp(-u*2.6)),f=Math.max(0,1-u/2.2);for(let j=0;j<FN;j++){const a=j*2.39996,y=1-2*(j+.5)/FN,q=Math.sqrt(1-y*y),o=(i*FN+j)*3,s=j%3?1:.6;fp[o]=b.x+Math.cos(a)*q*r*s;fp[o+1]=b.y+y*r*s-u*u*.5;fp[o+2]=b.z+Math.sin(a)*q*r*s;fc[o]=b.c.r*f;fc[o+1]=b.c.g*f;fc[o+2]=b.c.b*f}});fg.attributes.position.needsUpdate=fg.attributes.color.needsUpdate=true}
-function night(n){dark=n;lit();fire.visible=n;const seen=new Set();root.traverse(o=>{const m=o.material;if(!m||seen.has(m)||!m.userData)return;seen.add(m);const u=m.userData;if(u.glow){if(u.base==null)u.base=m.emissiveIntensity;m.emissiveIntensity=n?(u.gi||1.1):u.base}if(u.lotus){m.emissive.setHex(0xff7a2a);m.color.setHex(n?0xb84a3a:0xf6d8e2);m.emissiveIntensity=n?.75:0}if(u.wglow)m.emissiveIntensity=n?.5:0;if(m.isMeshBasicMaterial&&m.map)m.color.setHex(n&&!u.win?0xa098b0:0xffffff)})}
+let cheer=0;   /* 剛亮完一段：放幾秒煙火慶祝；五段全亮就整晚放 */
+function night(n){dark=n;lit();fire.visible=n&&(lv>=5||cheer>0);const seen=new Set();root.traverse(o=>{const m=o.material;if(!m||seen.has(m)||!m.userData)return;seen.add(m);const u=m.userData,on=u.z==null||lv>=u.z+.5;if(u.glow){if(u.base==null)u.base=m.emissiveIntensity;m.emissiveIntensity=n&&on?(u.gi||1.1):u.base}if(u.lotus){m.emissive.setHex(0xff7a2a);m.color.setHex(n?0xb84a3a:0xf6d8e2);m.emissiveIntensity=n&&on?.75:0}if(u.wglow)m.emissiveIntensity=n?.5:0;if(m.isMeshBasicMaterial&&m.map)m.color.setHex(n&&!u.win?0xa098b0:0xffffff)})}
 let q=0;
-return{root,night,walk,keepers,greet,get ready(){return q>=jobs.length},
+return{root,night,light,ZONES,lampAt:p=>lamps[Math.max(0,Math.min(lamps.length-1,upto(lamps,o=>o,p)-1))],cheer(s){cheer=s;night(dark)},walk,keepers,greet,get ready(){return q>=jobs.length},
   step(){if(q>=jobs.length)return;for(let k=0;k<3&&q<jobs.length;k++)jobs[q++]();if(q>=jobs.length){night(dark);openShops()}},
   tick(dt,t,yaw){walkers.forEach(w=>{w.d+=w.v*dt;const[x,z,ry]=way(w.d),c=Math.cos(ry),s=Math.sin(ry),r=w.v<0?ry+PI:ry;const near=keepers.some(k=>Math.hypot(k.g.position.x-x,k.g.position.z-z)<1.15);w.o=w.o==null?w.off:w.o+((near?.5:w.off)-w.o)*Math.min(1,dt*4);w.g.position.set(x+c*w.o,Y+Math.abs(Math.sin(t/170+w.ph))*.06,z-s*w.o);let e=(r-w.g.rotation.y)%(2*PI);if(e>PI)e-=2*PI;if(e<-PI)e+=2*PI;w.g.rotation.y+=e*Math.min(1,dt*6);w.g.rotation.z=Math.sin(t/170+w.ph)*.05});
-    camYaw=yaw||0;hold-=dt;keepers.forEach(k=>stroll(k,dt));extra.forEach(o=>o.g.position.y=o.y+Math.max(0,Math.sin(t/260+o.ph))*.05);if(dark)fireworks(dt)},
+    camYaw=yaw||0;hold-=dt;keepers.forEach(k=>stroll(k,dt));extra.forEach(o=>o.g.position.y=o.y+Math.max(0,Math.sin(t/260+o.ph))*.05);if(cheer>0&&(cheer-=dt)<=0)night(dark);if(fire.visible)fireworks(dt)},
   thin(){extra.forEach((o,i)=>{if(i%2)o.g.visible=false})}}};
