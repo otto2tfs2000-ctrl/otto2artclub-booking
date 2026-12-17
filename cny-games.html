@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex">
-<title>過年小遊戲・試玩</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<title>過年小遊戲・OTTO2</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#7c1719}
 #g{position:fixed;inset:0}
@@ -16,7 +16,7 @@
 .box .red{background:#cf4034;color:#fff}.box button:active{transform:translateY(2px);box-shadow:0 2px 0 #2b2320}
 #x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:6;font:15px "Huninn","PingFang TC",sans-serif;color:#2b2320;background:#fffaf2;border:2px solid #2b2320;border-radius:99px;padding:9px 16px;box-shadow:0 3px 0 #2b2320}
 </style></head><body><div id="g"></div><button id="x" type="button" hidden>不玩了</button>
-<script src="cny-bag.js?v=20261217d"></script><script src="cny-nian.js?v=20261217b"></script><script src="cny-jump.js?v=20261217a"></script><script src="cny-mini.js?v=20261217a"></script>
+<script src="cny-bag.js?v=20261218a"></script><script src="cny-nian.js?v=20261217b"></script><script src="cny-jump.js?v=20261217a"></script><script src="cny-mini.js?v=20261217a"></script>
 <script>
 const $=i=>document.getElementById(i),g=$('g'),read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},BK='otto2-cny-best';let best=read(BK)||{},run=0,ac;
 const tone=(f,d,ty='sine',v=.2,sl=0,dl=0)=>{if(!ac)return;const t=ac.currentTime+dl,o=ac.createOscillator(),n=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(Math.max(40,f+sl),t+d);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(n).connect(ac.destination);o.start(t);o.stop(t+d)};
@@ -29,6 +29,7 @@ const im=n=>`<img alt="" src="${CnyNian.art(n)}">`,cv=k=>`<canvas data-k="${k}" 
  grid='<svg viewBox="0 0 110 110" aria-hidden="true"><g stroke="#2b2320" stroke-width="3.5">'+[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${6+i%3*34}" y="${6+Math.floor(i/3)*34}" width="30" height="30" rx="7" fill="${i===4?'#f2836f':'#d8483a'}"/>`).join('')+'</g></svg>',
  stair='<svg viewBox="0 0 120 110" aria-hidden="true"><g stroke="#2b2320" stroke-width="4"><rect x="4" y="30" width="50" height="14" rx="5" fill="#ffd85e"/><rect x="62" y="60" width="52" height="20" rx="8" fill="#e23c2a"/><rect x="60" y="56" width="56" height="10" rx="5" fill="#fff3d6"/><rect x="14" y="90" width="50" height="14" rx="5" fill="#f7a94a"/></g><path d="M88 22V44M78 35l10 11 10-11" fill="none" stroke="#c23e32" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const Q=location.search; /* 進遊戲後網址會被改寫，先記下來 */
+let cloud=null;const cloudOn=CnyBag.sync().then(j=>{cloud=j});
 const nian=async o=>{const s=await CnyNian.play(g,o);return s===null?null:{s,lbl:`${s} 次`,g:CnyNian.gift(s),msg:`抓到 ${s} 次貔貅。${s>=14?'財神爺都來跟你請教了！':'鞭炮要小心別點到喔。'}`}},
  /* 立體版（cny-jump3d.js）按開始才載；載不到或手機開不了 3D 就改玩平面版。?flat=1 直接看平面版，?fly=1 財神爺 6 秒就來 */
  js=u=>new Promise((a,b)=>{const s=document.createElement('script');s.src=u;s.onload=a;s.onerror=b;document.head.append(s)}),
@@ -37,7 +38,7 @@ const nian=async o=>{const s=await CnyNian.play(g,o);return s===null?null:{s,lbl
   await Promise.race([document.fonts.load('20px Huninn','年貨行茶樓餅舖布莊燈籠店發財旺福酒跳過閃開紅利雙倍加速扣一半').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);if(o.gone())return null;
   g.innerHTML='<div class="cj3"></div>';const seen=read('otto2-cny-j3');try{localStorage.setItem('otto2-cny-j3','1')}catch(e){}
   return new Promise((a,b)=>{const tm=setInterval(()=>{if(o.gone()){clearInterval(tm);a(null)}},200);CnyJump3D({...o,ov:g.firstElementChild,bcap:3,jumps:3,santaEvery:/[?&]fly=1/.test(Q)?6:30,tutorial:!seen}).then(r=>{clearInterval(tm);a(r)},e=>{clearInterval(tm);b(e)})})},
- jump=async o=>{const r=await(/[?&]flat=1/.test(Q)?CnyJump.play(g,{...o,bcap:3}):jump3(o).catch(e=>{console.warn('3D 開不了，改平面版',e);return o.gone()?null:CnyJump.play(g,{...o,bcap:3})}));return r&&{s:r.sc,lbl:`${r.sc} 個`,g:CnyJump.gift(r.sc),msg:`跑了 ${Math.floor(r.sec)} 秒，沿路拿到 ${r.sc} 個紅包${r.b?`、紅利 ${r.b} 點`:''}。${r.sc>=60?'太厲害了！':r.sc<10?'拿到 10 個以上就有獎勵。':''}`}};
+ jump=async o=>{const r=await(/[?&]flat=1/.test(Q)?CnyJump.play(g,{...o,bcap:3}):jump3(o).catch(e=>{console.warn('3D 開不了，改平面版',e);return o.gone()?null:CnyJump.play(g,{...o,bcap:3})}));return r&&{s:r.sc,b:r.b,lbl:`${r.sc} 個`,g:CnyJump.gift(r.sc),msg:`跑了 ${Math.floor(r.sec)} 秒，沿路拿到 ${r.sc} 個紅包${r.b?`、紅利 ${r.b} 點`:''}。${r.sc>=60?'太厲害了！':r.sc<10?'拿到 10 個以上就有獎勵。':''}`}};
 const L=a=>`<ul class="lg">${a.map(([p,t])=>`<li>${p}${t}</li>`).join('')}</ul>`,bad=`<img alt="" src="${CnyNian.bad}">`;
 const GM={
  nian:['抓貔貅',im('blue'),'貔貅躲在紅包袋裡，一冒出來就快點牠，<b>點到 ＋1</b>。看到<b>鞭炮不要點，會扣 2 分</b>。只有 15 秒！',nian],
@@ -53,12 +54,13 @@ const paint=()=>g.querySelectorAll('canvas[data-k]').forEach(c=>{const k=c.datas
 const page=(h,hub)=>{$('x').hidden=true;g.innerHTML=`<div class="nn ${hub?'hub':''}">${CnyNian.BG}${hub?h:`<div class="box">${h}</div>`}</div>`;paint()};
 function hub(){history.replaceState(0,'',location.pathname);page(`<h1>過年小遊戲</h1><div class="gr">${Object.entries(GM).map(([k,m])=>`<button type="button" data-g="${k}"><span class="p">${m[1]}</span>${m[0]}<small>${best[k]?'最高 '+best[k].lbl:''}</small></button>`).join('')}</div>`,1);g.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>intro(b.dataset.g))}
 function intro(k){const m=GM[k];history.replaceState(0,'','?g='+k);page(`<h1>${m[0]}</h1><div class="big">${m[1]}</div><p>${m[2]}</p>${m[4]||''}<button class="red" id="go">開始</button><button id="bk">回小遊戲</button>`);$('go').onclick=()=>start(k);$('bk').onclick=hub}
-/* 每款遊戲一天送一樣自己的擺設（拿到紅包就送）；小圖要用 3D 拍，真的拿到才下載 */
+/* 拿到紅包就送那一款自己的擺設：登入的由伺服器照過年後台送，沒登入一天一樣記在手機；小圖要用 3D 拍，真的拿到才下載 */
 let IT=null;const thumb=async id=>{if(!IT){if(!window.THREE)await js('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NYRoom)await js('newyear-room.js?v=20261214n');if(!window.IslandItems)await js('island-items.js?v=20261217d');IT=IslandItems(NYRoom.lab(),300)}return{n:IT.ITEMS[id].n,src:IT.thumbOf(id)}};
 async function start(k){const n=++run,m=GM[k];$('x').hidden=false;$('x').onclick=()=>{run++;intro(k)};const o={sfx,gone:()=>n!==run},r=await(m[3]?m[3](o):CnyMini[k](g,o));if(!r||n!==run)return;
-  const old=best[k],nw=r.s>(old?old.s:0);if(nw){best[k]={s:r.s,lbl:r.lbl};try{localStorage.setItem(BK,JSON.stringify(best))}catch(e){}}const won=r.g?CnyBag.game(k):null;if(r.g)sfx('chime');
-  page(`<h1>${r.g?`拿到 ${r.g} 個紅包！`:'差一點點'}</h1><div class="big">${im(r.g?'yun':'fu')}</div><p>${r.msg}<br>${nw?`新紀錄：${r.lbl}！<br>`:old?`最高紀錄：${old.lbl}。<br>`:''}試玩頁不會真的發紅包。</p>${won?'<p id="won">再送你一樣小島擺設…</p>':''}<button class="red" id="go">再玩一次</button><button id="bk">回小遊戲</button>`);$('go').onclick=()=>start(k);$('bk').onclick=hub;
+  const old=best[k],nw=r.s>(old?old.s:0);if(nw){best[k]={s:r.s,lbl:r.lbl};try{localStorage.setItem(BK,JSON.stringify(best))}catch(e){}}let won=null,wonMsg='',pts=0;if(r.g){sfx('chime');await cloudOn;if(cloud)try{won=(await CnyBag.call('/cny/gift',{from:'game',k,b:r.b||0}));pts=won.pts||0;won=won.prize.id}catch(e){wonMsg=e.code==='DONE'?'這一款今天的小島擺設送過囉，明天再來拿。':'小島擺設沒有送成功：'+e.message}else won=CnyBag.game(k);if(n!==run)return}
+  page(`<h1>${r.g?`拿到 ${r.g} 個紅包！`:'差一點點'}</h1><div class="big">${im(r.g?'yun':'fu')}</div><p>${r.msg}<br>${nw?`新紀錄：${r.lbl}！<br>`:old?`最高紀錄：${old.lbl}。<br>`:''}${cloud?pts?`<b>紅利 ${pts} 點</b>${cloud.sim?'（測試，不會入帳）':'存進你的帳上了'}`:r.b?'路上的紅利一天只算第一次，今天的算過了。':'紅包是遊戲成績，過關就送小島擺設。':'現在是試玩，不會入帳。'}</p>${won?'<p id="won">再送你一樣小島擺設…</p>':wonMsg?`<p>${wonMsg}</p>`:''}<button class="red" id="go">再玩一次</button><button id="bk">回小遊戲</button>`);$('go').onclick=()=>start(k);$('bk').onclick=hub;
   if(won)thumb(won).then(i=>{const p=$('won');if(p)p.innerHTML=`<img src="${i.src}" alt="" style="width:96px;height:96px;display:block;margin:0 auto">小島擺設 <b>${i.n}</b> 送你！<a href="my-island-sketch.html" style="color:inherit">去擺擺看</a>`}).catch(()=>{const p=$('won');if(p)p.innerHTML='送你一樣小島擺設，<a href="my-island-sketch.html" style="color:inherit">去小島看看</a>'})}
-const q=new URLSearchParams(location.search).get('g');GM[q]?intro(q):hub();document.fonts.ready.then(paint);
+const q=new URLSearchParams(location.search).get('g');const go1=()=>GM[q]?intro(q):hub();/[?&]login=1/.test(Q)?cloudOn.then(go1):go1();   /* 登入前先別改網址，LINE 要用 */
+document.fonts.ready.then(paint);
 </script><script src="cny-nav.js?v=20261217a" data-top="14"></script>
 </body></html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>我家過年・佈置試玩</title>
+<title>我家過年・OTTO2</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap">
 <style>
@@ -69,8 +69,9 @@ button:focus-visible,select:focus-visible{outline:3px solid #1f5fa8;outline-offs
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
+<script src="cny-bag.js?v=20261218a"></script>
 <script>
-/* 過年老屋佈置試玩：獨立測試頁，不登入、不碰伺服器，擺設只存這支手機。點房間裡的東西或下面的分類都能換。 */
+/* 過年老屋佈置試玩：登入的人擺設存雲端（/cny/room），沒登入只存這支手機。點房間裡的東西或下面的分類都能換。 */
 const NOTIFY_URL='https://otto2-notify-production.up.railway.app',$=id=>document.getElementById(id),KEY='otto2-nyroom-demo';
 const CAT=[['theme','整組'],['grow','水仙'],['who','角色'],['room','房子'],
   ['couplet','門聯',{spring:'紅紙春聯',cloth:'花布春聯',gold:'金字春聯',jade:'墨綠灑金',indigo:'藍染春聯',pink:'桃粉春聯'}],['lantern','燈籠',{red:'大紅燈籠',cloth:'花布燈籠',palace:'六角宮燈',orange:'橘子燈籠',fish:'年年有魚',indigo:'青花燈籠'}],
@@ -88,12 +89,13 @@ const LOWMEM=(()=>{try{return Date.now()-(+localStorage.getItem('otto2-gl-lost')
 let st=(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}})()||{},tab='theme',side=0,houses=[],house=null,thumbs={};
 /* 舊存檔少了新格子、或有已經拿掉的擺設，就補預設的 */
 st={who:'giftelf',day:0,art:{},...THEME.red[1],...st};SLOTS.forEach(s=>{if(st[s]?!NYRoom.has(s,st[s]):SURF.includes(s))st[s]=THEME.red[1][s]});if(st.who&&!FOLK[st.who])st.who='giftelf';
-/* 水仙：澆 30 次全開，六張圖。from＝第幾次換圖，h＝剛換圖時的高度。試玩版可以一直澆；正式版一天一次、次數由伺服器記 */
+/* 水仙：澆 30 次全開，六張圖。from＝第幾次換圖，h＝剛換圖時的高度。一天澆一次 */
 const DAYS=30,STAGE=[[0,1,'球根睡得正香'],[3,.6,'冒出小綠芽了'],[7,.4,'葉子一天比一天高'],[14,.62,'花苞藏不住了'],[21,.94,'開了第一朵'],[26,.93,'一朵接一朵地開']];
 const stageOf=d=>STAGE.filter(s=>d>=s[0]).length-1,heightOf=d=>{const i=stageOf(d),[a,h]=STAGE[i],end=(STAGE[i+1]||[DAYS+1])[0]-1;return end>a?h+(1-h)*(d-a)/(end-a):1};
 console.assert(stageOf(0)===0&&stageOf(6)===1&&stageOf(7)===2&&stageOf(30)===5&&heightOf(30)===1&&heightOf(13)===1,'水仙天數算錯');
 st.day=Math.max(0,Math.min(DAYS,st.day|0));const showGrow=()=>NYRoom.grow(stageOf(st.day),heightOf(st.day));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}},esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cloud=null,saveT=0;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+  if(cloud){clearTimeout(saveT);saveT=setTimeout(()=>{const set={};[...SLOTS,'who'].forEach(s=>set[s]=st[s]||'none');CnyBag.call('/cny/room',{room:{day:st.day,wd:st.wd||'',set,art:st.art}}).catch(e=>console.warn('佈置沒有存到雲端',e))},1000)}},esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pic=(s,i)=>{const k=s+i;return thumbs[k]||(thumbs[k]=NYRoom.thumb(s,i))};
 /* 手機瀏覽器和 LINE 的工具列會蓋住底部：高度只用真正看得到的範圍（兩指放大時不算） */
 const vv=window.visualViewport,seen=()=>{if(!vv||Math.abs(vv.scale-1)<.01)document.documentElement.style.setProperty('--vh',Math.min(innerHeight,vv?vv.height:innerHeight)+'px')};seen();addEventListener('resize',seen);if(vv)vv.addEventListener('resize',seen);
@@ -112,8 +114,8 @@ function fill(box){
   if(tab==='art')return arts(box);
   box.append(card('不放',!st[tab],null,()=>put(tab,null),'off'));row(box,tab,CAT.find(x=>x[0]===tab)[2])}
 function live(k){st.who=k;NYRoom.who(k);save();items()}
-function growing(box){const i=stageOf(st.day),done=st.day>=DAYS;box.innerHTML=`<div id="grow"><p>${done?'水仙全開了，新年快樂':STAGE[i][2]}<span>${st.day?`第 ${st.day} 天`:'還沒澆水'}</span></p><div id="bar"><i style="width:${st.day/DAYS*100}%"></i></div><div class="row"><button type="button" class="go"${done?' disabled':''}>${done?'種好了':'澆水'}</button><button type="button"${done?' disabled':''}>快轉 5 天</button><button type="button">從頭種</button></div></div>`;
-  const b=box.querySelectorAll('button'),drink=n=>{st.day=Math.min(DAYS,st.day+n);save();if(!calm)NYRoom.water();setTimeout(showGrow,calm?0:500);items()};b[0].onclick=()=>drink(1);b[1].onclick=()=>drink(5);b[2].onclick=()=>{st.day=0;save();showGrow();items()}}
+function growing(box){const i=stageOf(st.day),done=st.day>=DAYS;box.innerHTML=`<div id="grow"><p>${done?'水仙全開了，新年快樂':STAGE[i][2]}<span>${st.day?`第 ${st.day} 天`:'還沒澆水'}</span></p><div id="bar"><i style="width:${st.day/DAYS*100}%"></i></div><div class="row"><button type="button" class="go"${done||st.wd===CnyBag.today()?' disabled':''}>${done?'種好了':st.wd===CnyBag.today()?'今天澆過了，明天再來':'澆水'}</button></div></div>`;
+  box.querySelector('button').onclick=()=>{st.day=Math.min(DAYS,st.day+1);st.wd=CnyBag.today();save();if(!calm)NYRoom.water();setTimeout(showGrow,calm?0:500);items()}}
 function lucky(){const m={};NAMES.forEach(([s,,n])=>{const k=Object.keys(n).filter(i=>i!==st[s]);m[s]=k[Math.random()*k.length|0]});all(m)}
 /* 電腦滑鼠滾輪也能左右捲 */
 $('items').addEventListener('wheel',e=>{const b=e.target.closest('#strip')||$('items');if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&b.scrollWidth>b.clientWidth){b.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
@@ -144,7 +146,9 @@ $('mood').onclick=()=>{dark=!dark;$('app').classList.toggle('dark',dark);$('mood
     A.style.setProperty('--cw',Math.round(cw(w))+'px');A.style.setProperty('--th',t+Math.max(0,Math.min(12,spare/6))+'px');A.style.setProperty('--ih',Math.round(Math.max(short?112:134,card(w)+Math.min(0,spare)))+'px')};
   room();if(window.ResizeObserver){const o=new ResizeObserver(room);o.observe($('app'));o.observe($('stage'))}
   SLOTS.forEach(s=>NYRoom.set(s,st[s]));[0,1].forEach(i=>NYRoom.setArt(i,st.art[i]));NYRoom.set('grow','stand');showGrow();NYRoom.who(st.who);items();
-  /* 大羊串門子：過一陣子從門口進來，換不同裝扮，待 15 秒就走。正式版會走到每個人的房間 */
+  CnyBag.sync().then(j=>{if(!j||j.err||j.status!=='on'&&j.status!=='test')return;const r=j.room;if(r){const s=r.set||{};SLOTS.forEach(k=>{if(s[k]==='none'){if(!SURF.includes(k))st[k]=null}else if(s[k]&&NYRoom.has(k,s[k]))st[k]=s[k]});if(s.who)st.who=FOLK[s.who]?s.who:null;
+      st.day=r.day|0;st.wd=r.wd||'';[0,1].forEach(i=>{const u=(r.art||{})['a'+i];if(u){st.art[i]=u;NYRoom.setArt(i,u)}});save();SLOTS.forEach(k=>NYRoom.set(k,st[k]));showGrow();NYRoom.who(st.who);items()}cloud=j});
+  /* 大羊串門子：過一陣子從門口進來，換不同裝扮，待 15 秒就走。shortcut: 只在自己的房間，要串到別人家再做 */
   let n=0;const call=()=>{NYRoom.visit(['scarf','hat','hood'][n++%3]);setTimeout(()=>{NYRoom.bye();setTimeout(call,30000)},15000)};setTimeout(call,6000);
   try{houses=(await data()).filter(h=>h.works.length).sort((a,b)=>b.works.length-a.works.length);house=houses[0];
     if(house)[0,1].forEach(i=>{if(!st.art[i]){const w=house.works[[0,5][i]]||house.works[i];if(w){st.art[i]=w.img;NYRoom.setArt(i,w.img)}}});if(tab==='art')items()}catch(e){}

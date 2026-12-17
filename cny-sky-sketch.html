@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>天宮・草稿</title>
+<title>天宮・OTTO2</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -28,7 +28,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #1f5fa8;outline-offset:2p
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="top"><h1>天宮</h1><p>草稿・走格子第二層</p></div>
+<div id="top"><h1>天宮</h1><p>來上課就能上來</p></div>
 <a id="back" href="gacha-cny-sketch.html">回老街</a>
 <div id="card"><div id="msg">擲骰子，讓<b>藍貔貅</b>繞天宮走一圈。走完送一樣<b>天宮限定</b>的小島裝飾。</div><div id="sum"><span id="ball"></span><span id="got"></span></div><button type="button" id="roll" disabled>天宮準備中…</button></div>
 <div id="env"><div class="bag"><div class="t" id="bt"></div><div class="prize"><img id="pimg" alt=""><b id="pname"></b><span id="pnote"></span></div><button type="button" id="ok">收下</button><a id="toisle" href="my-island-sketch.html">去小島擺擺看</a></div></div>
@@ -37,13 +37,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #1f5fa8;outline-offset:2p
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
-<script src="cny-bag.js?v=20261217d"></script>
+<script src="cny-bag.js?v=20261218a"></script>
 <script src="island-items.js?v=20261217d"></script>
 <script src="cny-props.js?v=20261217c"></script>
 <script src="cny-folk.js?v=20261217b"></script>
 <script>
 /* 草稿頁：走格子第二層的過年版。格子順序照 park.html 第二層（16 格、6×4），雪地→雲朵、金色天使→龍珠、雪橇→乘祥雲前進 3 格。
-   試玩不限次數、不入帳；12/28 接伺服器後是上課當天起三天、每筆預約擲 3 次，龍珠集 3 顆換畫布升級券（沿用金色天使的規則）。 */
+   登入的人：點數、龍珠、獎品都由伺服器決定（/cny/sky），次數照過年後台；沒登入是試玩，不限次數、不入帳。 */
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,cyl,sph,rbox,tor,cvs}=L,$=id=>document.getElementById(id),{ITEMS,SKY,thumbOf}=IslandItems(L,340);
 const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.3,200);
@@ -78,25 +78,27 @@ path.forEach((k,i)=>{const g=new T.Group(),[lbl,c]=KIND[k];mats[k]=mats[k]||[new
 /* ── 藍貔貅（大熊的模型）和財神爺 ── */
 const gl=new T.GLTFLoader();gl.setDRACOLoader(new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'));
 const me=new T.Group(),body=new T.Group();me.add(body);sc.add(me);let at=0,ready=false;me.position.copy(pos(0));me.rotation.y=.5;
-gl.load('nian3d/gacha-blue.glb',o=>{const m=o.scene;m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.emissive=new T.Color(0xffd9a8);n.material.emissiveMap=n.material.map;n.material.emissiveIntensity=.16;n.material.needsUpdate=true}});const b=new T.Box3().setFromObject(m),h=b.max.y-b.min.y,c=b.getCenter(new T.Vector3());m.position.set(-c.x,-b.min.y,-c.z);body.add(m);body.scale.setScalar(1.25/h);ready=true;$('roll').disabled=false;$('roll').textContent='🎲 擲骰子'},undefined,()=>{$('msg').textContent='貔貅沒有載到，請重新整理一次。'});
+gl.load('nian3d/gacha-blue.glb',o=>{const m=o.scene;m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.emissive=new T.Color(0xffd9a8);n.material.emissiveMap=n.material.map;n.material.emissiveIntensity=.16;n.material.needsUpdate=true}});const b=new T.Box3().setFromObject(m),h=b.max.y-b.min.y,c=b.getCenter(new T.Vector3());m.position.set(-c.x,-b.min.y,-c.z);body.add(m);body.scale.setScalar(1.25/h);ready=true;cloudOn.then(rollUI)},undefined,()=>{$('msg').textContent='貔貅沒有載到，請重新整理一次。'});
 let god=null,gs=0,show=0;if(window.CnyFolk)CnyFolk.load(T,'god').then(g=>{CnyFolk.flat(T,g,{R});g.scale.setScalar(.82);g.position.set(0,.16,.1);sc.add(g);god=g}).catch(e=>console.warn('財神爺沒載到',e));
 /* ── 骰子 ── */
 const PIP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],dieM=[1,6,2,5,3,4].map(n=>new T.MeshToonMaterial({map:cvs(128,128,q=>{q.fillStyle='#fffaf0';q.fillRect(0,0,128,128);q.strokeStyle='#e0a03a';q.lineWidth=7;q.strokeRect(5,5,118,118);q.fillStyle=n===1||n===4?'#d8372b':'#3b2a20';PIP[n].forEach(p=>{q.beginPath();q.arc(32+p%3*32,32+(p/3|0)*32,n===1?20:11,0,7);q.fill()})}),emissive:0xffffff,emissiveIntensity:.12}));
 const die=new T.Mesh(new T.BoxGeometry(.85,.85,.85),dieM);die.visible=false;sc.add(die);const UPQ={1:[0,-PI/2,0],6:[0,PI/2,0],2:[PI/2,0,0],5:[-PI/2,0,0],3:[0,0,0],4:[0,PI,0]};   /* 點數正對著鏡頭停 */const dq=new T.Quaternion(),de=new T.Euler();
 /* ── 流程：擲 → 一格一格跳 → 看踩到什麼；過天門就是一圈 ── */
-let busy=false,job=null,balls=0,laps=0;const wait=(sec,f)=>new Promise(r=>job={t:0,d:sec,f,r});
-const hud=()=>{$('ball').textContent=`龍珠 ${balls}／3`;const h=CnyBag.get().have;$('got').textContent=`天宮限定 ${SKY.filter(i=>h[i]).length}／${SKY.length}`};hud();
+let busy=false,job=null,balls=0,laps=0,need=3,cloud=null,got=null;   /* got＝伺服器這一擲的結果，走到哪裡發到哪裡 */
+const cloudOn=CnyBag.sync().then(j=>{cloud=j;if(j&&j.sky){at=j.sky.at;me.position.copy(pos(at));balls=j.sky.balls;need=j.sky.need;hud()}});
+const rollUI=()=>{const s=cloud&&cloud.sky;$('roll').disabled=busy||!!s&&!s.left;$('roll').textContent=!s||s.left>50?'🎲 擲骰子':s.left?`🎲 擲骰子（剩 ${s.left} 次）`:'現在不能擲';if(s&&!s.left&&!busy)$('msg').innerHTML=s.until?'這次上課的次數擲完了，<b>下次來上課</b>再上天宮。':`<b>上課當天起 ${s.days} 天</b>可以上天宮，每次上課擲 ${s.rolls} 次。<a href="index.html" style="color:#c4553b;font-weight:700">去約課</a>`};const wait=(sec,f)=>new Promise(r=>job={t:0,d:sec,f,r});
+const hud=()=>{$('ball').textContent=`龍珠 ${balls}／${need}`;const h=CnyBag.get().have;$('got').textContent=`天宮限定 ${SKY.filter(i=>h[i]).length}／${SKY.length}`};hud();
 const pop=(t,id,name,note,isle)=>new Promise(r=>{$('bt').textContent=t;$('pimg').src=thumbOf(id);$('pname').textContent=name;$('pnote').textContent=note;$('toisle').hidden=!isle;$('env').classList.add('on');$('ok').onclick=()=>{$('env').classList.remove('on');r()}});
 async function walk(n){for(let s=0;s<n;s++){const a=pos(at),b=pos(at+1),ry=Math.atan2(b.x-a.x,b.z-a.z),r0=me.rotation.y;let e=(ry-r0)%(2*PI);if(e>PI)e-=2*PI;if(e<-PI)e+=2*PI;
     await wait(.34,u=>{me.position.lerpVectors(a,b,u);me.position.y+=Math.sin(u*PI)*.55;me.rotation.y=r0+e*Math.min(1,u*2);const q=Math.sin(u*PI);body.children.length&&(me.scale.set(1-q*.05,1+q*.1,1-q*.05))});
     at=(at+1)%16;tiles[at].hit=1;if(at===0)await lap()}}
-async function lap(){laps++;show=3.5;const id=CnyBag.sky();hud();await wait(1.1,()=>{});await pop('走 完 天 宮 一 圈',id,ITEMS[id].n,'天宮限定，扭蛋扭不到。已經放進小島背包',true)}
-async function land(){const k=path[at];if(k==='angel'){balls++;hud();if(balls>=3){balls=0;await pop('集 滿 三 顆 龍 珠','easel','畫布升級券','限選圖繪畫，換大一號畫布。試玩不會入帳',false);hud()}else $('msg').innerHTML=`撿到一顆<b>龍珠</b>！集滿 3 顆換<b>畫布升級券</b>，還差 ${3-balls} 顆。`}
+async function lap(){laps++;show=3.5;const id=got?got.laps.shift():CnyBag.sky();hud();await wait(1.1,()=>{});await pop('走 完 天 宮 一 圈',id,ITEMS[id].n,(got&&got.sim?'測試・':'')+'天宮限定，扭蛋扭不到。已經放進小島背包',true)}
+async function land(){const k=path[at];if(k==='angel'){balls++;hud();if(balls>=need){balls=0;const p=got&&got.prize,d=p&&p.type==='decor';await pop('龍 珠 集 滿 了',d?p.id:'easel',d?ITEMS[p.id].n:'畫布升級券',d?'升級券你已經拿過了，這次送你小島裝飾':`限選圖繪畫，換大一號畫布。${!got?'試玩不會入帳':got.sim?'測試，不會真的入帳':'可以用到 '+p.exp.replace(/-/g,'/')}`,!!d);hud()}else $('msg').innerHTML=`撿到一顆<b>龍珠</b>！集滿 ${need} 顆換<b>畫布升級券</b>，還差 ${need-balls} 顆。`}
   else if(k==='fwd'){$('msg').innerHTML='踩到<b>祥雲</b>，咻～載你往前 3 格！';await wait(.6,()=>{});await walk(3);return land()}
   else if(k==='snow')$('msg').innerHTML=`軟綿綿的雲朵。再走 <b>${16-at}</b> 格就回到天門。`;else $('msg').innerHTML='回到<b>天門</b>了，再走一圈還有別款裝飾。'}
-async function roll(n){if(busy||!ready)return;busy=true;$('roll').disabled=true;n=n||1+(Math.random()*6|0);const[rx,ry,rz]=UPQ[n];die.visible=true;
+async function roll(n){if(busy||!ready)return;busy=true;$('roll').disabled=true;await cloudOn;got=null;if(cloud)try{got=await CnyBag.call('/cny/sky');n=got.v;cloud.sky=got.sky}catch(e){busy=false;if(e.code==='NO_LEFT'&&cloud.sky)cloud.sky.left=0;rollUI();if(e.code!=='NO_LEFT')$('msg').textContent=e.message;return}n=n||1+(Math.random()*6|0);const[rx,ry,rz]=UPQ[n];die.visible=true;
   await wait(.95,u=>{const e=1-Math.pow(1-u,3);die.position.set(-.4+.4*e,3.4+Math.abs(Math.cos(u*PI*2.5))*(1-u)*1.7,4.4);die.quaternion.copy(cam.quaternion).multiply(dq.setFromEuler(de.set(.2+(1-e)*11,-.22+(1-e)*9,(1-e)*5))).multiply(dq.setFromEuler(de.set(rx,ry,rz)))});
-  $('msg').innerHTML=`擲出 <b>${n}</b>！`;await wait(.5,()=>{});die.visible=false;await walk(n);await land();busy=false;$('roll').disabled=false}
+  $('msg').innerHTML=`擲出 <b>${n}</b>！`;await wait(.5,()=>{});die.visible=false;await walk(n);await land();busy=false;rollUI()}
 $('roll').onclick=()=>roll();
 /* ── 鏡頭：左右拖一點點看旁邊，兩指縮放 ── */
 let yaw=0,gyaw=0,zoom=1,dist=20;const pts=new Map();let last=null,pin=0;

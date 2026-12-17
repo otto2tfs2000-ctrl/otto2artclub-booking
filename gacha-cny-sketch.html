@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex">
-<title>過年扭蛋台・草稿</title>
+<title>過年老街・OTTO2</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -45,7 +45,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="top"><h1>過年扭蛋台</h1><p>草稿・格子島中間的大燈籠</p></div>
+<div id="top"><h1>過年扭蛋台</h1><p>扭蛋、點燈籠、找老闆</p></div>
 <button type="button" id="nt">🌙 晚上</button>
 <div id="card">
   <div id="msg"><b>點橘貔貅</b>就能扭。扭蛋會順著<b>雲帶</b>繞到後面，猜猜看是高的還是低的藍貔貅吐出來？</div>
@@ -61,7 +61,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
-<script src="cny-bag.js?v=20261217d"></script>
+<script src="cny-bag.js?v=20261218a"></script>
 <script src="island-items.js?v=20261217d"></script>
 <script src="cny-props.js?v=20261217c"></script>
 <script src="cny-folk.js?v=20261217b"></script>
@@ -272,7 +272,7 @@ const lvl=(v=shown)=>{const i=STEP.findIndex(s=>v<s);return i<0?5:i+(v-(STEP[i-1
 function ltUI(){const p=lvl(),z=Math.min(4,p|0);$('ltn').textContent=p>=5?'整條老街都亮了！':`第 ${z+1} 段・${town.ZONES[z]}`;$('lamp').disabled=p>=5;if(p>=5)$('lamp').textContent='🏮 全亮了';$('ltv').textContent=`全店 ${shown}／${STEP[z]} 盞`;if(lampC){if(p>=5)$('ltv').textContent=`全店 ${shown} 盞`;const r=lampC.ready.length;$('lamp').disabled=!r&&!lampC.left;$('lamp').textContent=r?'🎁 領燈籠禮':lampC.left?'🏮 點燈':'今天點過了'}[...$('ltb').children].forEach((b,i)=>{b.style.flex=STEP[i]-(STEP[i-1]||0);b.style.setProperty('--p',Math.max(0,Math.min(1,p-i))*100+'%')})}
 const setLamps=v=>{shown=v;town.light(lvl());ltUI();applyNight()};
 const sparks=Array.from({length:5},()=>{const s=new T.Sprite(new T.SpriteMaterial({map:dot,color:0xffdc9a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));s.visible=false;sc.add(s);return{s,a:new T.Vector3(),b:new T.Vector3(),t:9}});
-$('lamp').onclick=async()=>{if(spin||asking||shown!==tot||!town.ready)return;asking=true;await cloudOn;asking=false;if(lampC)return lampC.ready.length?lampClaim():lampAsk();if(tot>=STEP[4])return;const z=lvl()|0;lampFly(Math.min(tot+75,STEP[z]))};
+$('lamp').onclick=async()=>{if(spin||asking||shown!==tot||!town.ready)return;asking=true;await cloudOn;asking=false;if(lampC||cloud)return lampC&&lampC.ready.length?lampClaim():lampAsk();if(tot>=STEP[4])return;const z=lvl()|0;lampFly(Math.min(tot+75,STEP[z]))};
 function lampFly(to){const from=tot,z=Math.min(4,lvl()|0);tot=to;auto=false;gyaw=LOOK[z];   /* 鏡頭轉去看正在點的那一段 */
   sparks.forEach((k,i)=>{k.v=Math.round(from+(tot-from)*(i+1)/5);k.t=-.35-i*.14;k.from=1})}
 function fly(dt){sparks.forEach(k=>{if(k.t>1.5)return;k.t+=dt/.95;if(k.t<0)return;
@@ -292,7 +292,12 @@ const PRIZES=CATS.flatMap(c=>c[1]).filter(id=>['gacha','start'].includes(CnyBag.
 setTimeout(()=>thumbOf(PRIZES[0]),2500);   /* 先暖機，第一次扭才不會頓 */
 let spin=null;
 const big=capsule(.2,0xe0483a),A=new T.Vector3(),B=new T.Vector3(),C0=new T.Vector3();big.visible=false;sc.add(big);
-const go=()=>{if(spin)return;$('spin').disabled=true;const c=CAPC[Math.random()*6|0];big.children[0].material.color.setHex(c);big.children[0].material.emissive.setHex(c);spin={t:0,k:Math.random()<.5?0:1,p:PRIZES[Math.random()*PRIZES.length|0]};setTimeout(()=>spin&&thumbOf(spin.p),400)};$('spin').onclick=go;
+/* 登入的人：先問伺服器扭到什麼；每天幾次照過年後台 */
+const spinUI=()=>{const v=cloud&&cloud.spin;$('spin').disabled=!!spin||!!v&&v.left<1&&(v.web||!v.book);$('spin').textContent=!v||v.left>9?'🧧 扭一次':v.left?`🧧 扭一次（剩 ${v.left}）`:v.web||!v.book?'今天扭完了':'約課再扭'};
+const go=async()=>{if(spin||asking)return;asking=true;await cloudOn;asking=false;if(!cloud)return drop(PRIZES[Math.random()*PRIZES.length|0]);
+  if(cloud.spin&&!cloud.spin.left){if(cloud.spin.book&&!cloud.spin.web)location.href='index.html';return}
+  asking=true;$('spin').disabled=true;try{const j=await CnyBag.call('/cny/gacha');cloud.spin=j.spin;drop(j.prize.id,j)}catch(e){if(e.code==='DONE'&&cloud.spin)cloud.spin.left=0;spinUI();lampErr(e)}finally{asking=false}};
+const drop=(id,j)=>{if(spin)return;$('spin').disabled=true;const c=CAPC[Math.random()*6|0];big.children[0].material.color.setHex(c);big.children[0].material.emissive.setHex(c);spin={t:0,k:Math.random()<.5?0:1,p:id,j};setTimeout(()=>spin&&thumbOf(spin.p),400)};$('spin').onclick=go;
 const DROP=1.2,RIDE=3.3,GULP=DROP+RIDE,SPIT=GULP+.55,LAND=SPIT+.6;   /* 秒 */
 function play(dt,now,raw){const p=spin?(spin.t+=raw):-1,bump=(t0,d)=>p>t0&&p<t0+d?Math.sin((p-t0)/d*PI):0;
   tumble(dt,p>0&&p<DROP+.3?1.15:.34);const hop=bump(0,.3)+bump(DROP-.15,.4);
@@ -305,10 +310,10 @@ function play(dt,now,raw){const p=spin?(spin.t+=raw):-1,bump=(t0,d)=>p>t0&&p<t0+
   else if(p>=SPIT&&p<LAND){if(!spin.from)spin.from=blues[spin.k].body.localToWorld(A.set(0,.12,.78)).clone();const u=(p-SPIT)/(LAND-SPIT);B.copy(cam.position).lerp(C0.set(0,2.3,0),.45);big.visible=true;big.position.lerpVectors(spin.from,B,u*u);big.position.y+=Math.sin(u*PI)*.9;big.rotation.z-=dt*9;big.scale.setScalar(1)}
   else if(p>=LAND&&!spin.done){big.visible=false;spin.done=true;landed()}}
 function bagText(t,got,note,isle){$('bt').textContent=t;$('pgot').textContent=got;$('pnote').textContent=note;$('toisle').hidden=!isle}
-function landed(){const p=spin.p;CnyBag.gain(p);bagText('新 春 好 運','扭到',p.startsWith('hill')?'一整座山！山上還可以再擺裝飾':'可以拿回家佈置小島',true);$('pname').textContent=ITEMS[p].n;$('pimg').src=thumbOf(p);$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')}
+function landed(){const p=spin.p,j=spin.j;if(!j)CnyBag.gain(p);bagText('新 春 好 運','扭到',(j&&j.sim?'測試・':'')+(p.startsWith('hill')?'一整座山！山上還可以再擺裝飾':'可以拿回家佈置小島'),true);$('pname').textContent=ITEMS[p].n;$('pimg').src=thumbOf(p);$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')}
 $('seal').onclick=()=>{$('bag').classList.add('open');$('ok').hidden=false};
-$('ok').onclick=()=>{$('env').classList.remove('on');spin=null;$('spin').disabled=false};
-/* ── 四位老闆：散步時頭上偶爾冒一句話，點到本人（或對話）就送一樣佈置小物，一人一天一樣 ── */
+$('ok').onclick=()=>{$('env').classList.remove('on');spin=null;spinUI()};
+/* ── 四位老闆：散步時頭上偶爾冒一句話，點到本人（或對話）就送一樣佈置小物。沒登入一天一樣；登入的照過年後台，由伺服器送 ── */
 const WHO={cloth:{n:'布莊老闆',say:['點我，跟我拿花布呀','新花色剛到，來看看'],ty:'這塊布拿回家掛',bye:'明天還有別的花色'},tea:{n:'茶樓掌櫃',say:['走累了？來找我喝茶','點我，送你一碗茶'],ty:'茶泡好了，小心燙',bye:'明天再來喝茶'},
  lantern:{n:'燈籠師傅',say:['點我，送你一盞燈籠','我剛畫好一盞，要嗎？'],ty:'這盞是我親手畫的',bye:'明天再畫一盞給你'},candy:{n:'年貨行老闆',say:['來來來，跟我拿喜糖','點我，有糖吃'],ty:'甜甜蜜蜜過新年',bye:'糖明天再補貨'}};
 const say=$('say'),V=new T.Vector3();const GOD={k:'god'};let talk=null,talkT=0,nextT=4,turn=0;
@@ -319,22 +324,24 @@ const speak=(k,txt,sec)=>{talk=k;talkT=sec;say.textContent=txt;say.classList.add
 function chat(dt){const busy=spin||$('env').classList.contains('on');
   if(talk){talkT-=dt;if(talkT<0||busy||!seen(talk)){talk=null;say.classList.remove('on');nextT=3.5}else{const[x,y]=at(talk,2.15),w=say.offsetWidth/2+8;say.style.transform=`translate(${Math.max(w,Math.min(innerWidth-w,x))-say.offsetWidth/2}px,${y-say.offsetHeight-8}px)`}return}
   if(!busy&&!gf.busy&&gf.mid&&!gf.talked){gf.talked=true;return speak(GOD,night||cloud&&cloud.sim?godLeft>0?'點我，發紅包囉！':'紅包發完囉，明天晚上見':'恭喜發財！晚上再來找我',4)}
-  if(busy||(nextT-=dt)>0)return;nextT=1;const d=gifts().day,c=town.keepers.filter(k=>d[k.k]!==today()&&seen(k));if(c.length){const k=c[turn++%c.length],l=WHO[k.k].say;speak(k,l[turn%l.length],4.5)}}
-function meet(k){if(spin||$('env').classList.contains('on'))return;const w=WHO[k.k],id=takeGift(k.k);town.greet(k);if(!id)return speak(k,w.bye,4);
-  speak(k,w.ty,9);setTimeout(()=>{const h=gifts().have,all=Object.values(GIFTS).flat();bagText(w.n+'送你','收到',`已收集 ${all.filter(i=>h[i]).length}／${all.length}，明天再來拿`,true);$('pname').textContent=ITEMS[id].n;$('pimg').src=thumbOf(id);$('bag').classList.add('open');$('ok').hidden=false;$('env').classList.add('on')},1300)}
+  if(busy||(nextT-=dt)>0)return;nextT=1;const d=gifts().day,c=town.keepers.filter(k=>(cloud&&cloud.gift?(cloud.gift.n[k.k]||0)<cloud.gift.boss:d[k.k]!==today())&&seen(k));if(c.length){const k=c[turn++%c.length],l=WHO[k.k].say;speak(k,l[turn%l.length],4.5)}}
+async function meet(k){if(spin||asking||$('env').classList.contains('on'))return;const w=WHO[k.k];let id,j=null;asking=true;town.greet(k);await cloudOn;
+  if(cloud)try{j=await CnyBag.call('/cny/gift',{from:'boss',k:k.k});id=j.prize.id;cloud.gift=j.gift}catch(e){asking=false;if(e.code==='DONE'&&cloud.gift)cloud.gift.n[k.k]=99;return speak(k,e.code==='DONE'?w.bye:e.message,4)}else id=takeGift(k.k);
+  if(!id){asking=false;return speak(k,w.bye,4)}
+  speak(k,w.ty,9);setTimeout(()=>{asking=false;const h=gifts().have,all=Object.values(GIFTS).flat();bagText(w.n+'送你','收到',`${j&&j.sim?'測試・':''}已收集 ${all.filter(i=>h[i]).length}／${all.length}，${j&&j.left?`今天還能再拿 ${j.left} 樣`:'明天再來拿'}`,true);$('pname').textContent=ITEMS[id].n;$('pimg').src=thumbOf(id);$('bag').classList.add('open');$('ok').hidden=false;$('env').classList.add('on')},1300)}
 say.onclick=()=>talk&&(talk===GOD?godTap():meet(talk));
 /* ── 財神爺：規則照聖誕老公公雪橇（晚上點到才給、一晚 2 次、獎項另訂）。草稿重新整理就重算，不會入帳 ── */
 const art=f=>{const c=document.createElement('canvas');c.width=c.height=300;const q=c.getContext('2d');q.lineJoin='round';q.lineWidth=8;q.strokeStyle='#6b5444';f(q);return c.toDataURL()};
 const tkt=(s='$100')=>art(q=>{q.translate(150,150);q.rotate(-.12);q.fillStyle='#f2c14e';q.beginPath();q.roundRect(-120,-66,240,132,16);q.fill();q.stroke();q.fillStyle='#c4553b';q.beginPath();q.roundRect(-98,-46,196,92,10);q.fill();q.fillStyle='#ffe9b0';q.font='600 54px "Noto Serif TC",serif';q.textAlign='center';q.textBaseline='middle';q.fillText(s,0,4)});
 /* 大熊 12-17：不送課、不送要出老師耗材的；小島裝飾最常中（真的放進背包），其他都是有付錢才用得到。這張表只有沒登入的試玩在用；登入的由伺服器照過年後台抽 */
 const GODP=[[null,68],['紅利 1 點',18,()=>thumbOf('coin')],['紅利 2 點',7,()=>thumbOf('coin')],['紅利 3 點',3,()=>thumbOf('coin')],['帶新朋友來，新朋友折 $100',3,tkt],['畫布升級券（限選圖繪畫）',1,()=>thumbOf('easel')]];
-let godLeft=2,cloud=null,asking=false;const cloudOn=CnyBag.sync().then(j=>{cloud=j;if(j)godLeft=j.god&&j.god.on?j.god.left:0;if(j&&j.lamp){lampC=j.lamp;STEP.splice(0,5,...lampC.steps);tot=lampC.total;setLamps(tot)}});
+let godLeft=2,cloud=null,asking=false;const cloudOn=CnyBag.sync().then(j=>{cloud=j;if(j&&!j.err)godLeft=j.god&&j.god.on?j.god.left:0;spinUI();if(j&&j.lamp){lampC=j.lamp;STEP.splice(0,5,...lampC.steps);tot=lampC.total;setLamps(tot)}});
 /* 伺服器發的獎放進紅包給他拆 */
 function showPrize(title,got,j,tail){const p=j.prize,d=p.type==='decor',amt=(p.nm||'').match(/\$\d+/);bagText(title,got,[j.sim?'測試紅包，不會真的入帳':d?'已經放進小島背包':p.type==='bonus'?'已經存進你的紅利':`可以用到 ${p.exp.replace(/-/g,'/')}`,tail].filter(Boolean).join('・'),d);
   $('pname').textContent=d?ITEMS[p.id].n:p.nm;$('pimg').src=d?thumbOf(p.id):p.type==='bonus'?thumbOf('coin'):p.id==='up'?thumbOf('easel'):amt?tkt(amt[0]):thumbOf('hongbao');$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')}
 /* 點燈、領燈籠禮：失敗就把原因寫在進度條上面，3 秒後換回來 */
 const lampErr=e=>{$('ltn').textContent=e.message;setTimeout(ltUI,3000)};
-async function lampAsk(){asking=true;$('lamp').disabled=true;try{const j=await CnyBag.call('/cny/lamp');lampC=j.lamp;lampFly(lampC.total)}catch(e){if(e.code==='DONE')lampC.left=0;ltUI();lampErr(e)}finally{asking=false}}
+async function lampAsk(){asking=true;$('lamp').disabled=true;try{const j=await CnyBag.call('/cny/lamp');lampC=j.lamp;lampFly(lampC.total)}catch(e){if(e.code==='DONE'&&lampC)lampC.left=0;ltUI();$('lamp').disabled=!!lampC&&!lampC.left;lampErr(e)}finally{asking=false}}
 async function lampClaim(){if(asking||!lampC.ready.length)return;if(spin||gf.busy||$('env').classList.contains('on'))return setTimeout(lampClaim,800);asking=true;try{const j=await CnyBag.call('/cny/lamp/claim');lampC=j.lamp;ltUI();showPrize(j.zone<4?`${town.ZONES[j.zone]}亮了`:'老 街 全 亮','謝謝你點燈',j,lampC.ready.length?`還有 ${lampC.ready.length} 份可以領`:'')}catch(e){lampErr(e)}finally{asking=false}}
 /* 雲端版：先問伺服器抽到什麼，再讓財神爺丟紅包 */
 async function godAsk(){asking=true;gf.pause(6);try{const j=await CnyBag.call('/cny/god');godLeft=j.left;gf.talked=true;speak(GOD,'恭喜發財！接好囉～',2.5);

@@ -61,9 +61,9 @@ dialog div{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog img
 <header><div class="hd"><h1>我的資產</h1><a class="back" href="cny-28.html">回小鎮</a></div>
 <div class="bag"><img src="cny-art/blue.webp" alt=""><div class="pk"><div class="nums"><a href="#bonus"><b id="nB"></b><span>紅利點數</span></a><a href="#draw"><b id="nT"></b><span>元宵抽獎券</span></a><a href="#coupon"><b id="nC"></b><span>優惠券</span></a></div></div></div></header>
 <main>
-<p class="demo">預覽版：紅利和券是示範數字，小島擺設是這支手機真的玩到的。</p>
-<section id="draw"><div class="sh"><h2>元宵抽獎券</h2><small>2 月 20 日開獎</small></div><div class="tks" id="tks"></div>
-<div class="rule"><span>付費上課 <b>＋1 張</b></span><span>買方案 <b>＋3 張</b></span></div><p>抽 1 位，送<b>一堂免費課</b>（指定課程、平日時段）。券越多，機會越大。</p></section>
+<p class="demo" id="demo" hidden></p>
+<section id="draw"><div class="sh"><h2>元宵抽獎券</h2><small id="dD"></small></div><div class="tks" id="tks"></div>
+<div class="rule"><span>付費上課 <b id="dC"></b></span><span>買方案 <b id="dP"></b></span></div><p id="dW"></p></section>
 <section id="coupon"><div class="sh"><h2>優惠券</h2></div><div id="cps"></div></section>
 <section id="bonus"><div class="sh"><h2>紅利點數</h2><small id="nB2"></small></div><p>會員可以去選品館換好禮。</p><div class="two"><a class="go" href="park.html?isl=oct&shop=1&xmas=0">去選品館</a><a class="go" href="park.html?assets=1">以前的券和圖鑑</a></div></section>
 <section id="items"><div class="sh"><h2>小島擺設</h2><small id="nI"></small></div><div id="tabs" role="tablist"></div><div id="grid"></div>
@@ -74,17 +74,21 @@ dialog div{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog img
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
-<script src="cny-bag.js?v=20261217d"></script>
+<script src="cny-bag.js?v=20261218a"></script>
 <script src="island-items.js?v=20261217d"></script>
 <script>
-/* 我的資產（過年版預覽）。shortcut: DEMO 是示範數字；12/26 後改讀伺服器的紅利、抽獎券、優惠券，龍珠也是 */
-const DEMO={bonus:12,tickets:4,ball:1,coupons:[['$100','帶新朋友來，新朋友折 $100','新朋友第一次上課時使用'],['','畫布升級券','選圖繪畫可用，升大一號畫布']]};
+/* 我的資產：登入的人讀伺服器（/cny/assets）；沒登入顯示示範數字，畫面上會寫明 */
+(async()=>{const FREE={date:'2027-02-20',winners:1,perClass:1,perPlan:3,weekday:true},SAMPLE={bonus:12,tickets:4,balls:1,need:3,free:FREE,coupons:[{nm:'帶新朋友來，新朋友折 $100',exp:'2027-03-31',qty:1},{nm:'畫布升級券（限選圖繪畫）',exp:'2027-03-31',qty:1}]};
+const st=await CnyBag.sync(),A=st?await CnyBag.call('/cny/assets').catch(e=>({err:e.message})):SAMPLE,bad=A.err,D=bad?{bonus:'－',tickets:0,balls:0,need:3,coupons:[],free:null}:A,E=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const DEMO={bonus:D.bonus,tickets:D.tickets,ball:D.balls,need:D.need,coupons:D.coupons.map(c=>[(c.nm.match(/\$\d+/)||[''])[0],E(c.nm)+(c.qty>1?` ×${c.qty}`:''),c.exp?'可以用到 '+E(c.exp).replace(/-/g,'/'):'沒有期限',/升級/.test(c.nm)?'easel':'hongbao'])};
 const $=i=>document.getElementById(i),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 $('nB').textContent=DEMO.bonus;$('nB2').textContent=DEMO.bonus+' 點';$('nT').textContent=DEMO.tickets;$('nC').textContent=DEMO.coupons.length;
-for(let i=1;i<=DEMO.tickets;i++)$('tks').append(el('div','tk',`<img src="cny-art/${i%2?'t2':'t1'}.webp" alt=""><b>元宵抽獎</b><i></i><span>第 ${i} 張</span>`));
+if(!st||bad||A.sim){$('demo').hidden=false;$('demo').textContent=bad||(st?'員工測試：擺設和龍珠是測試紀錄，紅利和券是真的。':'這是示範數字，從 LINE 打開就會看到你自己的。')}
+if(D.free){const f=D.free,[,m,d]=f.date.split('-');$('dD').textContent=`${+m} 月 ${+d} 日開獎`;$('dC').textContent=`＋${f.perClass} 張`;$('dP').textContent=`＋${f.perPlan} 張`;$('dW').innerHTML=`抽 ${f.winners} 位，送<b>一堂免費課</b>${f.courses?`（${E(f.courses)}${f.weekday?'，限平日':''}）`:f.weekday?'（指定課程、限平日）':''}。券越多，機會越大。`}else $('draw').hidden=true;
+for(let i=1;i<=Math.min(30,DEMO.tickets);i++)$('tks').append(el('div','tk',`<img src="cny-art/${i%2?'t2':'t1'}.webp" alt=""><b>元宵抽獎</b><i></i><span>第 ${i} 張</span>`));
 const IT=IslandItems(NYRoom.lab(),200),{ITEMS,CATS,GIFTS,SKY,thumbOf}=IT,own=CnyBag.get().have,ids=Object.keys(ITEMS);
-DEMO.coupons.forEach(([v,t,d])=>$('cps').append(el('div','cp',`<div class="v">${v||`<img alt="" src="${thumbOf('easel')}">`}</div><div><b>${t}</b><small>${d}</small></div>`)));
-$('cps').append(el('div','cp',`<div class="v"><div class="balls" role="img" aria-label="龍珠 ${DEMO.ball} 顆，共需 3 顆">${[0,1,2].map(i=>`<i class="${i<DEMO.ball?'on':''}"></i>`).join('')}</div></div><div><b>天宮龍珠 ${DEMO.ball}／3</b><small>集滿 3 顆，換一張畫布升級券</small></div>`));
+DEMO.coupons.forEach(([v,t,d,ic])=>$('cps').append(el('div','cp',`<div class="v">${v||`<img alt="" src="${thumbOf(ic)}">`}</div><div><b>${t}</b><small>${d}</small></div>`)));
+$('cps').append(el('div','cp',`<div class="v"><div class="balls" role="img" aria-label="龍珠 ${DEMO.ball} 顆，共需 ${DEMO.need} 顆">${[...Array(DEMO.need).keys()].map(i=>`<i class="${i<DEMO.ball?'on':''}"></i>`).join('')}</div></div><div><b>天宮龍珠 ${DEMO.ball}／${DEMO.need}</b><small>集滿 ${DEMO.need} 顆，換一張畫布升級券</small></div>`));
 $('nI').textContent=`收集 ${ids.filter(i=>own[i]).length}／${ids.length} 款`;
 CATS.unshift(['我有的',ids.filter(i=>own[i])]);CATS.push(['老闆送的',Object.values(GIFTS).flat()],['天宮限定',SKY]);
 /* 怎麼拿：還沒有的點了告訴他去哪裡 */
@@ -98,6 +102,7 @@ function tab(i){cur=i;const me=++turn,g=$('grid');[...$('tabs').children].forEac
   (function next(){if(me!==turn||!q.length)return;const[b,id]=q.shift(),m=new Image;m.alt='';m.src=thumbOf(id);b.querySelector('.ph').replaceWith(m);requestAnimationFrame(next)})()}
 CATS.forEach(([n,l],i)=>{const b=el('button','',`${n} ${i?l.filter(x=>own[x]).length+'／':''}${l.length}`);b.type='button';b.setAttribute('role','tab');b.onclick=()=>{tab(i);b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})};$('tabs').append(b)});
 tab(0);addEventListener('cnycloud',()=>{if(CATS[cur][1].some(i=>SKY.includes(i)))tab(cur)});
+})();
 </script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex">
-<title>我的小島・草稿</title>
+<title>我的小島・OTTO2</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&family=LXGW+WenKai+TC:wght@700&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -41,7 +41,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <body>
 <canvas id="c"></canvas>
 <button type="button" id="nt">🌙 晚上</button>
-<div id="top"><div><h1>我的小島</h1><p>草稿・整座島都是自己的</p></div><div id="lv"></div></div>
+<div id="top"><div><h1>我的小島</h1><p>整座島都是自己的</p></div><div id="lv"></div></div>
 <div id="tool" hidden><button type="button" id="bRot">↻<small>轉向</small></button><button type="button" id="bDel">🗑<small>收起來</small></button><button type="button" id="bOk" class="ok">✓<small>好了</small></button></div>
 <div id="bar">
   <div id="tabs"><button type="button" id="tLook" class="on"><span aria-hidden="true">🏝️</span>逛逛</button><button type="button" id="tEdit"><span aria-hidden="true">🪴</span>佈置小島</button></div>
@@ -52,7 +52,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
-<script src="cny-bag.js?v=20261217d"></script>
+<script src="cny-bag.js?v=20261218a"></script>
 <script src="island-items.js?v=20261217d"></script>
 <script>
 /* 草稿頁：給大熊看「一家一座小島」長什麼樣子。不登入、不存伺服器，擺設和佈置都記在這支手機。網址加 ?all=1 ＝全部擺設都有，試擺用。 */
@@ -163,10 +163,11 @@ CATS.unshift(['我有的',Object.keys(ITEMS).filter(id=>own[id]).sort((a,b)=>!!I
 const HOWT={game:'玩遊戲拿',boss:'老闆送',sky:'天宮拿',gacha:'扭蛋可得',start:'扭蛋可得'};
 const howTo=id=>{const h=CnyBag.how(id),n=`還沒有<b>${ITEMS[id].n}</b>。`;return h.t==='game'?`${n}玩<b>${h.n}</b>拿到紅包，就會送你。<a href="cny-games.html?g=${h.k}">去玩</a>`:h.t==='boss'?`${n}去<b>過年小鎮</b>點老闆，他會送你。<a href="gacha-cny-sketch.html">去小鎮</a>`:h.t==='sky'?`${n}來上課就能上<b>天宮</b>，走完一圈送你。<a href="cny-sky-sketch.html">上天宮</a>`:`${n}去<b>過年扭蛋台</b>扭扭看。<a href="gacha-cny-sketch.html">去扭蛋</a>`};
 const onIsle=id=>[...placed.values(),...scenes].filter(o=>o.userData.id===id).length,left=id=>own[id]-onIsle(id);
-/* 佈置記在手機：離開再回來還在 */
-const SK='otto2_cny_isle'+(ALL?'_all':'');let ready=false;
-function save(){if(!ready)return;try{localStorage.setItem(SK,JSON.stringify({lv:LV,unl:UNL,list:[...scenes,...placed.values()].map(o=>[o.userData.id,o.userData.i,o.userData.j,Math.round(o.rotation.y/(PI/2))%4])}))}catch(e){}}
-function restore(){let d;try{d=JSON.parse(localStorage.getItem(SK))}catch(e){}if(d&&Array.isArray(d.list)){UNL=Math.min(2,d.unl|0);LV=Math.min(UNL,d.lv|0);
+/* 佈置：登入的人存雲端（停手 1 秒才送），手機也留一份；桂花樹一天澆一次 */
+const SK='otto2_cny_isle'+(ALL?'_all':'');let ready=false,cloud=null,saveT=0,wd='';
+function save(){if(!ready)return;const isle={lv:LV,unl:UNL,st:stage,wd,list:[...scenes,...placed.values()].map(o=>[o.userData.id,o.userData.i,o.userData.j,Math.round(o.rotation.y/(PI/2))%4])};try{localStorage.setItem(SK,JSON.stringify(isle))}catch(e){}
+  if(cloud&&!ALL){clearTimeout(saveT);saveT=setTimeout(()=>CnyBag.call('/cny/isle',{isle}).catch(e=>hint('佈置沒有存到：'+e.message)),1000)}}
+function restore(){let d;try{d=JSON.parse(localStorage.getItem(SK))}catch(e){}if(d&&Array.isArray(d.list)){UNL=Math.min(2,d.unl|0);LV=Math.min(UNL,d.lv|0);stage=Math.max(0,Math.min(3,d.st|0));wd=d.wd||'';
   d.list.forEach(([id,i,j,r])=>{const t=ITEMS[id];if(t&&left(id)>0&&(t.w?freeScene(t.w,i,j):freeCell(i,j)))place(id,i,j,(r|0)*PI/2)})}ready=true}
 addEventListener('cnycloud',()=>$('pal').firstChild&&palette());   /* 祥雲載到了，重拍小圖 */
 function palette(){const keep=$('pal').dataset.cat===''+cat?$('pal').scrollLeft:0;const cs=$('cats');cs.innerHTML='';CATS.forEach(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;if(i===cat)b.className='on';b.onclick=()=>{cat=i;palette()};cs.appendChild(b)});
@@ -191,10 +192,10 @@ $('bRot').onclick=()=>{if(!sel)return;sel.rotation.y+=PI/2;if(isSc(sel)){const u
 const take=o=>{sc.remove(o);if(isSc(o)){scenes.splice(scenes.indexOf(o),1);settle()}else placed.delete(key(o.userData.i,o.userData.j))};
 $('bDel').onclick=()=>{if(!sel)return;const n=ITEMS[sel.userData.id].n;const o=sel;select(null);take(o);if(night)applyNight();drawGrid();lvTxt();palette();hint(`<b>${n}</b>收起來了，隨時可以再擺。`)};
 $('bOk').onclick=()=>{select(null);hint('擺好了！再點下面的東西可以繼續放。')};
-function water1(){if(stage>=3){say('桂花樹已經是<b>大樹</b>了！正式版每天來澆水、或來上一堂課，樹就會長大一點。',LOOK_BTNS());return}stage++;say(`澆水了！桂花樹變成<b>${STG[stage]}</b>。${stage<3?'再澆一次會再長大。':''}<br>（正式版：每天澆一次，來上課會長得特別快。）`,LOOK_BTNS())}
+function water1(){if(stage>=3){say('桂花樹已經是<b>大樹</b>了！',LOOK_BTNS());return}if(wd===CnyBag.today()){say('今天澆過水了，<b>明天再來</b>，樹會再長大一點。',LOOK_BTNS());return}stage++;wd=CnyBag.today();save();say(`澆水了！桂花樹變成<b>${STG[stage]}</b>。${stage<3?'明天再來澆，會再長大。':''}`,LOOK_BTNS())}
 function resizeIsle(){sc.remove(land);land=landMesh(LEVELS[LV].r);sc.add(land);if(night)applyNight();drawGrid();lvTxt();goalD=fitD()}
-function grow(){if(LV>=2)return say('已經是<b>最大的小島</b>了（草稿最多 3 級）。',LOOK_BTNS());const fresh=LV===UNL;LV++;UNL=Math.max(UNL,LV);resizeIsle();
-  say(fresh?`小島長大一圈了！可以擺 <b>${LEVELS[LV].max}</b> 樣東西。<br>（正式版：上課、玩遊戲累積到一定程度才會解鎖。解鎖後想變小隨時可以。）`:`小島變回大一號了，可以擺 <b>${LEVELS[LV].max}</b> 樣。`,LOOK_BTNS())}
+function grow(){if(LV>=2)return say('已經是<b>最大的小島</b>了。',LOOK_BTNS());const fresh=LV===UNL;LV++;UNL=Math.max(UNL,LV);resizeIsle();
+  say(fresh?`小島長大一圈了！可以擺 <b>${LEVELS[LV].max}</b> 樣東西。想變小隨時可以。`:`小島變回大一號了，可以擺 <b>${LEVELS[LV].max}</b> 樣。`,LOOK_BTNS())}
 function shrink(){if(LV<=0)return say('已經是<b>最小的小島</b>了。',LOOK_BTNS());LV--;const out=[...scenes.filter(o=>!cellsOf(o.userData.w,o.userData.i,o.userData.j).every(c=>inIsle(...c))),...[...placed.values()].filter(o=>!inIsle(o.userData.i,o.userData.j))];[...placed.values()].slice(LEVELS[LV].max).forEach(o=>out.includes(o)||out.push(o));
   out.forEach(take);resizeIsle();
   say(`小島縮小一圈了。${out.length?`島邊放不下的 <b>${out.length}</b> 樣東西先幫你收起來了。`:''}<br>解鎖過的大小都還在，想變大再按「島變大」。`,LOOK_BTNS())}
@@ -264,6 +265,10 @@ const moon=new T.Mesh(new T.SphereGeometry(3.2,24,16),new T.MeshBasicMaterial({c
 const moonH=new T.Sprite(new T.SpriteMaterial({map:haloTex,color:0xfff3d6,depthWrite:false,transparent:true,opacity:.5,fog:false}));moonH.scale.setScalar(16);moonH.position.copy(moon.position);moonH.visible=false;sc.add(moonH);
 function nightExtra(n){strM.emissiveIntensity=n?.85:0;strHalo.forEach(h=>h.material.opacity=n?.4:0);shim.material.uniforms.op.value=n?1:0;mtM.color.setHex(n?0x31407e:0x8fb0b4);mtM2.color.setHex(n?0x26346c:0x7a9ea6);moon.visible=moonH.visible=n}
 $('nt').onclick=()=>{manual=true;night=!night;applyNight();nightExtra(night)};
+/* 登入的人：雲端的擺設和佈置到了就換上去；雲端還沒有佈置就沿用手機這份 */
+CnyBag.sync().then(j=>{if(!j||j.err||!j.have||ALL)return;select(null);ready=false;[...scenes,...placed.values()].forEach(take);const h=CnyBag.get().have;Object.keys(ITEMS).forEach(i=>own[i]=h[i]||0);CATS[0][1]=Object.keys(ITEMS).filter(i=>own[i]).sort((a,b)=>!!ITEMS[b].w-!!ITEMS[a].w);
+  if(j.isle)try{localStorage.setItem(SK,JSON.stringify({...j.isle,list:j.isle.list||[]}))}catch(e){}
+  LV=UNL=stage=0;wd='';const on=j.status==='on'||j.status==='test';restore();if(on&&!j.isle)cloud=j;resizeIsle();cloud=on?j:null;if(mode==='edit')palette()});
 restore();land=landMesh(LEVELS[LV].r);sc.add(land);look();lvTxt();resize();dist=goalD;
 /* 照手機的時間：晚上 6 點到早上 6 點是晚上；之後每分鐘看一次，手動切過就不再自動換 */
 let manual=false;const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6;if(n!==night){night=n;applyNight();nightExtra(n)}};autoNight();setInterval(autoNight,60000);

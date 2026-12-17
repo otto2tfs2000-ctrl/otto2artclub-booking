@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex">
-<title>OTTO2 過年小鎮・12/28 預覽</title>
+<title>OTTO2 過年小鎮</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&family=LXGW+WenKai+TC:wght@700&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 </head>
 <body>
 <div id="dim"></div><canvas id="c"></canvas><div id="fw"></div>
-<div id="top"><h1>過年小鎮</h1><p>12/28 預覽版・客人還看不到</p></div>
+<div id="top"><h1>過年小鎮</h1><p>每一家都有一座小島</p></div>
 <div id="toast" role="status"></div>
 <button type="button" id="nt">🌙 晚上</button>
 <div id="card"></div>
@@ -295,7 +295,7 @@ addEventListener('pointermove',e=>{if(!pts2.has(e.pointerId))return;pts2.set(e.p
 addEventListener('pointerup',e=>{pts2.delete(e.pointerId);if(drag&&moved<8&&!pts2.size)tap(e);if(!pts2.size){drag=null;pinch=0}});
 cv.addEventListener('wheel',e=>{zoomBy(1+e.deltaY*.001)},{passive:true});
 const ray=new T.Raycaster();
-function tap(e){if(!goal.x&&!goal.z&&gf.hit(e.clientX,e.clientY)){gf.pause(2.5);if(gf.busy)return;return night?gf.give(()=>say('財神爺送你一包紅包，恭喜發財！')):say('財神爺：晚上再來找我，發紅包喔！')}
+function tap(e){if(!goal.x&&!goal.z&&gf.hit(e.clientX,e.clientY)){gf.pause(2.5);if(gf.busy)return;card('<h2>財神爺</h2>恭喜發財！晚上到<b>過年老街</b>點我，就有紅包。',[['去老街',to('gacha-cny-sketch.html'),1],['回全景',home]]);return resize()}
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);
   /* 用鏡頭實際的投影（有往上移），不能只看螢幕中心 */
   const h=ray.intersectObjects(hits)[0];if(h)open(h.object)}
