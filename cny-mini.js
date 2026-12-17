@@ -138,4 +138,4 @@ function hue(root,{sfx,gone}){return new Promise(res=>{let score=0,left=20;const
     G.innerHTML=Array.from({length:n*n},(_,i)=>`<button type="button" aria-label="第 ${i+1} 格" style="background:hsl(${h} ${s}% ${i===odd?l+d:l}%)"></button>`).join('');
     [...G.children].forEach((b,i)=>b.onpointerdown=e=>{e.preventDefault();if(left<=0)return;if(i===odd){score++;sfx('pop');round()}else{left-=2;b.style.opacity=.3;sfx('thunk')}})};round();
   const tm=setInterval(()=>{if(gone()){clearInterval(tm);return res(null)}left-=.1;$('t').textContent=Math.max(0,Math.ceil(left));if(left<=0){clearInterval(tm);res({s:score,lbl:`${score} 個`,g:score>=12?3:score>=8?2:score>=4?1:0,msg:`找到 ${score} 個不一樣的顏色。${score>=12?'畫家的眼睛！':'越後面差越少，很考驗眼力。'}`})}},100)})}
-return{stack,memo,catch:grab,simon,stairs,mix,hue}})();
+return{stack,memo,catch:grab,simon,stairs,mix,hue,_:{shell,chip,K,A,sleep}}})();

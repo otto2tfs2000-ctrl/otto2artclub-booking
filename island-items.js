@@ -153,8 +153,8 @@ add('boat','小木船',k=>{const s=new T.Shape();s.moveTo(-.72,0);s.quadraticCur
 add('gotab','棋桌石椅',k=>{k.a(cyl(.16,.22,.5,14),ST2,0,.25,0).a(rbox(.78,.09,.78,.03),ST,0,.54,0).a(rbox(.58,.04,.58,.01),0xe2c08a,0,.6,0);for(let i=0;i<6;i++)k.a(rbox(.5,.008,.01,.001),0x6b4a36,0,.625,-.25+i*.1,N0).a(rbox(.01,.008,.5,.001),0x6b4a36,-.25+i*.1,.625,0,N0);[[-.15,-.15,1],[-.05,-.05,0],[.05,-.05,1],[.05,.05,0],[-.15,.05,0],[.15,.15,1],[-.05,.15,1]].forEach(([x,z,b])=>k.a(sph(.036,9,7),b?0x2a2a30:0xfffaf0,x,.645,z,{s:[1,.5,1],line:.004}));[[-.62,0],[.62,0],[0,.64]].forEach(([x,z])=>k.a(cyl(.17,.17,.06,18),ST,x,.36,z).a(L.lathe([[.12,0],[.18,.1],[.18,.24],[.13,.34]],16),ST2,x,0,z))});
 const CATS=[['小攤子',['candy','lstall','cstall','tang','yam','nian','flow','fruit','paint','wind','tea','cotton','toy','bun','fish']],
  ['植物',['gui','plum','maple','daff','orange','bed','bamboo','bonsai','peony','willow','sunf','tulip','mush','cact','persim']],
- ['過年',['gold','fire','lionh','drum','hongbao','fu','mtree','sheep','cake','tbox','pine','gong','fwk','coin','desk']],
- ['燈飾',['lamp','stone','persiml','bunny','fishl','starl','lotus','ltree','lstring','street','cloudl','moon','campf','jar','arch']],
+ ['過年',['gold','fire','lionh','drum','hongbao','fu','mtree','sheep','cake','tbox','pine','gong','fwk','coin','desk','mjt','lotb']],
+ ['燈飾',['lamp','stone','persiml','bunny','fishl','starl','lotus','ltree','lstring','street','cloudl','moon','campf','jar','arch','ridl']],
  ['休閒',['bench','swing','pond','picnic','parasol','easel','hammock','slide','seesaw','rock','tent','fount','well','boat','gotab']]];
 /* 四位老闆送的（小鎮裡點到本人才拿得到，不在扭蛋裡）：每位三款，一款一種花樣 */
 const PAT={plum(q,W,H,c,c2){q.fillStyle=c;q.fillRect(0,0,W,H);for(let i=0,y=0;y<H+40;y+=44,i++)for(let x=i%2*32;x<W+40;x+=64){q.fillStyle=c2;for(let k=0;k<5;k++){const a=k*PI*.4-PI/2;q.beginPath();q.arc(x+Math.cos(a)*9,y+Math.sin(a)*9,7.5,0,7);q.fill()}q.fillStyle='#f2c14e';q.beginPath();q.arc(x,y,4.5,0,7);q.fill()}},
@@ -203,6 +203,16 @@ ITEMS.hill3={n:'瀑布山',w:3,hs:[2.1,null,2.1,1.35,null,1.35,.6,null,.6],make(
   const wm=new T.MeshToonMaterial({map:flowT,emissive:0xffffff,emissiveMap:flowT,emissiveIntensity:.18,side:T.DoubleSide}),fall=(w,pts)=>{const a=[],u=[],x=[];pts.forEach(([y,z],i)=>{a.push(-w/2,y,z,w/2,y,z);const v=1-i/(pts.length-1);u.push(0,v,1,v);if(i)x.push(i*2-2,i*2,i*2-1,i*2-1,i*2,i*2+1)});const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(a,3));q.setAttribute('uv',new T.Float32BufferAttribute(u,2));q.setIndex(x);q.computeVertexNormals();g.add(new T.Mesh(q,wm))};
   fall(.66,[[2.15,-.9],[2.15,-.46],[2.05,-.34],[1.6,-.26],[1,-.2],[.62,-.14]]);fall(.5,[[.66,1.1],[.66,1.52],[.58,1.63],[.3,1.7],[0,1.74]]);return g}};
 CATS.unshift(['場景',['hill1','hill2','hill3']]);
+/* ── 12-18 新遊戲送的三樣：發財麻將、開運籤筒、燈謎燈籠 ── */
+ITEMS.mjt={n:'發財麻將',make(){const g=new T.Group(),k=kit(.014),txt=(t,c)=>cvs(128,160,(q,W,H)=>{q.fillStyle='#fffdf6';q.fillRect(0,0,W,H);q.fillStyle=c;q.font=`700 104px ${KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText(t,W/2,H/2+6)});
+  k.a(rbox(1.5,.1,.8,.04),0x8e3826,0,.05,0);[[-.46,'發','#2c9a41'],[0,'財','#d0342a'],[.46,'旺','#d9790f']].forEach(([x,t,c])=>{k.a(rbox(.42,.58,.15,.04),0xfffaf0,x,.39,.06).a(rbox(.42,.58,.13,.04),0x35a84a,x,.39,-.07);g.add(pic(txt(t,c),.34,.46,x,.39,.139))});
+  k.a(rbox(.42,.15,.56,.04),0xfffaf0,.23,.84,0,{r:[0,.35,0]}).a(rbox(.42,.1,.56,.04),0x35a84a,.23,.76,0,{r:[0,.35,0]});g.add(k.done());return g}};
+ITEMS.lotb={n:'開運籤筒',make(){const g=new T.Group(),k=kit(.014);k.a(cyl(.34,.28,.8,24),0xd8392b,0,.4,0).a(cyl(.37,.37,.08,24),0xf3c95a,0,.8,0).a(cyl(.31,.31,.05,24),0xf3c95a,0,.14,0);
+  [[-.16,.1,.2,0x2f6fd6],[.17,.06,-.2,0x3f9e5a],[-.04,-.14,.08,0xf5b52e],[.06,.16,-.05,0xd63a2f],[.14,-.14,-.12,0x7a55b0]].forEach(([x,z,r,c],i)=>k.at(x,.75+i%2*.08,z,0,1,q=>q.a(cyl(.032,.032,.6,8),0xeec58c,-r*.3,.28,0,{r:[0,0,r]}).a(cyl(.058,.045,.12,10),0xcfd3d6,-r*.64,.63,0,{r:[0,0,r]}).a(new T.ConeGeometry(.075,.27,12),c,-r*.84,.82,0,{r:[0,0,r]})));
+  g.add(k.done(),pic(paperTex('開運籤',1),.2,.5,0,.46,.345));return g}};
+ITEMS.ridl={n:'燈謎燈籠',make(){const g=new T.Group(),k=kit(.014);k.a(cyl(.05,.07,1.9,8),0x7a4a2c,-.5,.95,0).a(rbox(.95,.07,.07,.02),0x7a4a2c,-.1,1.82,0).a(cyl(.2,.24,.08,16),0xc9b79a,-.5,.04,0).a(cyl(.01,.01,.2,5),0x6b4126,.25,1.7,0,{line:0});
+  k.a(cyl(.16,.16,.06,16),0xf3c95a,.25,1.58,0).a(cyl(.16,.16,.06,16),0xf3c95a,.25,1.0,0).a(cyl(.01,.01,.2,5),0xf3c95a,.25,.88,0,{line:0});g.add(k.done());const m=L.glowMat(0xe8452f,0xff6a2c);m.userData.gi=.8;const o=new T.Mesh(sph(.33,20,14),m);o.position.set(.25,1.29,0);o.scale.y=.86;g.add(o);
+  const p=cvs(96,160,(q,W,H)=>{q.fillStyle='#fff8e6';q.fillRect(0,0,W,H);q.strokeStyle='#d8392b';q.lineWidth=6;q.strokeRect(5,5,W-10,H-10);q.fillStyle='#2a1512';q.font=`700 62px ${KAI}`;q.textAlign='center';q.textBaseline='middle';['猜','謎'].forEach((c,i)=>q.fillText(c,W/2,46+i*68))}),a=pic(p,.24,.4,.25,.6,.02),b=pic(p,.24,.4,.25,.6,-.02);b.rotation.y=PI;g.add(a,b);return g}};
 /* ── 天宮限定（走格子第二層走完一圈才拿得到，不在扭蛋裡）── */
 /* 翹角屋頂：四面坡往中間收，坡面內凹、四個角往上翹；sty＝蓋屋脊 */
 const eaves=(w,d,w2,d2,h,up)=>{const P=[],N=56,M=7,at=(i,j)=>{const u=i/N*4,s=Math.floor(u)%4,f=(u-Math.floor(u))*2-1,v=j/M,X=w/2+(w2/2-w/2)*v,Z=d/2+(d2/2-d/2)*v,[x,z]=[[f*X,Z],[X,-f*Z],[-f*X,-Z],[-X,f*Z]][s],y=h*Math.pow(v,1.55)+up*Math.pow(Math.abs(f),5)*Math.pow(1-v,2);return[x*(1+.05*Math.pow(Math.abs(f),8)*(1-v)),y,z*(1+.05*Math.pow(Math.abs(f),8)*(1-v))]};
