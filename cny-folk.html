@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>過年老街五位老闆・樣品</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#e9e1da,#f6f1ec 70%,#efe7e0);font-family:"PingFang TC",sans-serif}canvas{position:fixed;inset:0;touch-action:none}
+footer{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px;padding:0 10px;max-width:560px;margin:auto}nav{display:flex;gap:6px}
+button{flex:1;min-height:46px;padding:0 2px;border:3px solid #2b2523;border-radius:23px;background:#fffaf2;color:#2b2523;font:700 15px/1.1 "PingFang TC",sans-serif;box-shadow:0 3px 0 #2b2523;white-space:nowrap}button[aria-pressed=true]{background:#c9362a;color:#fff}#who button{font-size:14px}
+p{position:fixed;top:calc(14px + env(safe-area-inset-top));left:0;right:0;text-align:center;margin:0;color:#6d5f57;font-size:15px}</style></head><body>
+<p>讀取中…</p><footer><nav id="who"></nav><nav id="act"></nav></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="folk3d/GLTFLoader.js?v=r128"></script><script src="cny-props.js?v=20261217b"></script><script src="cny-folk.js?v=20261217a"></script>
+<script>
+const T=THREE,$=q=>document.querySelector(q),R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const S=new T.Scene(),C=new T.PerspectiveCamera(24,1,.1,100);S.add(new T.HemisphereLight(0xffffff,0xe0c4ae,.8));const K=new T.DirectionalLight(0xfff3e2,.62);K.position.set(2.5,5,5);K.castShadow=true;K.shadow.mapSize.set(2048,2048);Object.assign(K.shadow.camera,{left:-3,right:3,top:4,bottom:-2});K.shadow.radius=4;K.shadow.bias=-.0005;K.shadow.normalBias=.02;S.add(K);
+const fl=new T.Mesh(new T.PlaneGeometry(40,40),new T.ShadowMaterial({opacity:.17}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+const ST=new T.Mesh(new T.BoxGeometry(3,1.15,1),new T.MeshStandardMaterial({color:new T.Color('#b3261d').convertSRGBToLinear(),roughness:.8}));ST.position.set(0,.575,-1);ST.receiveShadow=ST.castShadow=true;S.add(ST);const ED=new T.Mesh(new T.BoxGeometry(3.04,.07,1.04),new T.MeshStandardMaterial({color:new T.Color('#f0b53a').convertSRGBToLinear(),roughness:.5}));ED.position.y=.54;ST.add(ED);
+const N=[['all','全部'],['god','財神爺','撒紅包',0,.55],['cloth','布莊','秀布',-1.05,-.1],['tea','茶樓','奉茶',1.05,-.1],['candy','年貨行','送糖果',-.62,-1],['lantern','燈籠','畫燈籠',.62,-1]],G={};let who='all',act='idle',ry=0,dx=null;
+function btn(box,list,cur,on){box.innerHTML='';list.forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',k==cur);b.onclick=()=>on(k);box.append(b)})}
+function ui(){btn($('#who'),N,who,k=>{who=k;ry=0;ui();fit()});const n=N.find(n=>n[0]==who);btn($('#act'),[['idle','拿著'],['wave','揮手'],['walk','走路'],['show',n[2]||'表演']],act,k=>{act=k;ui()})}ui();
+let need=5;N.slice(1).forEach((n,i)=>CnyFolk.load(T,n[0]).then(g=>{G[n[0]]=g;g.userData.off=i*.37;S.add(g);fit();if(!--need)$('p').textContent='手指左右滑可以轉著看'}).catch(e=>{console.error(e);$('p').textContent=n[1]+'讀取失敗，請重新整理'}));
+const cv=R.domElement;cv.onpointerdown=e=>{dx=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(dx!=null){ry+=(e.clientX-dx)*.011;dx=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>dx=null;
+function fit(){const w=innerWidth,h=innerHeight,all=who=='all';N.slice(1).forEach(n=>{const g=G[n[0]];if(g){g.visible=all||who==n[0];g.position.set(all?n[3]:0,all&&n[4]<-.5?1.18:0,all?n[4]:0)}});ST.visible=all;R.setSize(w,h);C.aspect=w/h;const t=Math.tan(.2094),d=Math.max((all?4.4:2.9)/2/t,(all?3.3:1.75)/2/t/C.aspect);C.position.set(0,all?d*.28+.8:1.15,d*(all?.97:1));C.lookAt(0,all?1.2:.78,0);C.updateProjectionMatrix()}addEventListener('resize',fit);fit();
+function draw(t){for(const k in G){const g=G[k];if(g.visible){g.rotation.y=ry;g.userData.tick(t+g.userData.off,act)}}R.render(S,C)}
+(function loop(n){draw(n/1000);requestAnimationFrame(loop)})(0);
+</script></body></html>

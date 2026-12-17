@@ -111,6 +111,11 @@ var bear=makeBear();bear.rotation.y=Math.PI;bear.scale.setScalar(1.1);scene.add(
 var shadow=mesh(new T.CircleGeometry(.42,20),new T.MeshBasicMaterial({color:'#6a3420',transparent:true,opacity:.2}),0,.03,0,scene);shadow.rotation.x=-Math.PI/2;
 var me=mesh(new T.RingGeometry(.5,.62,32),new T.MeshBasicMaterial({color:'#ffc93a',transparent:true,opacity:.95,depthWrite:false}),0,.04,0,scene);me.rotation.x=-Math.PI/2;
 var santa=makeSanta();santa.scale.setScalar(1.5);santa.visible=false;scene.add(santa);
+/* 真的財神爺（cny-folk.js）在背景下載，好了就換掉小熊扮的；下載失敗就留小熊 */
+var god=null;if(window.CnyFolk)CnyFolk.load(T,'god').then(function(g){if(dead)return;var px=santa.userData.px;
+  g.traverse(function(o){if(!o.isMesh)return;o.castShadow=o.receiveShadow=false;var m=o.material,tx=m.map;if(tx){tx.encoding=T.LinearEncoding;tx.needsUpdate=true;R.initTexture(tx)}
+    o.material=new T.MeshLambertMaterial({map:tx||null,color:m.color.clone().convertLinearToSRGB(),emissive:new T.Color(tx?'#ffffff':'#000000'),emissiveMap:tx||null,emissiveIntensity:.06,skinning:!!o.isSkinnedMesh,side:m.side,fog:false})});
+  while(px.children.length)px.remove(px.children[0]);g.userData.quiet=true;px.scale.setScalar(1.5);px.add(g);god=g;R.compile(scene,cam)}).catch(function(e){console.warn('財神爺沒載到，用小熊代替',e)});
 
 /* 掉落物：真的 3D 物件＋上面一張分數小標籤 */
 var glowTex=(function(){var c=document.createElement('canvas');c.width=c.height=64;var x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
@@ -212,7 +217,7 @@ addEventListener('keydown',KD=function(e){if(e.code==='Space'||e.code==='ArrowUp
 
 function santaTick(dt){
   if(!sOn){if(!sWarn&&el>=sn-2){sWarn=true;toast('財神爺送財來了！')}if(el>=sn){sOn=true;sT=0;sDrop=.4;sStars=0;santa.visible=true}return}
-  sT+=dt;var p=sT/SANTA_PASS;santa.position.set(14-28*p,8.5+Math.sin(sT*3)*.3,-28);santa.rotation.set(0,0,Math.sin(sT*2)*.05);santa.userData.px.rotation.y=.35*Math.sin(sT*1.6);santa.userData.px.position.y=.3+Math.abs(Math.sin(sT*4))*.2;
+  sT+=dt;var p=sT/SANTA_PASS;santa.position.set(14-28*p,7.7+Math.sin(sT*3)*.3,-28);santa.rotation.set(0,0,Math.sin(sT*2)*.05);santa.userData.px.rotation.y=.35*Math.sin(sT*1.6);if(god)god.userData.tick(sT,'show');santa.userData.px.position.y=.3+Math.abs(Math.sin(sT*4))*.2;
   if(p>.12&&p<.82){sDrop-=dt;if(sDrop<=0){sDrop=.45;var r=Math.random(),k=r<.5?'xg':r<.85?'xb':'xs';if(k==='xs'&&sStars++>=1)k='xg';
     add({type:'item',fall:1,tx:LX[Math.floor(Math.random()*3)],ty:Math.random()<.6?.55:2.1},k,santa.position.x,santa.position.y-.8,-30)}}
   if(p>=1){sOn=false;sWarn=false;sn+=SANTA_EVERY;santa.visible=false}}
