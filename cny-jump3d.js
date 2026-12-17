@@ -113,8 +113,7 @@ var me=mesh(new T.RingGeometry(.5,.62,32),new T.MeshBasicMaterial({color:'#ffc93
 var santa=makeSanta();santa.scale.setScalar(1.5);santa.visible=false;scene.add(santa);
 /* 真的財神爺（cny-folk.js）在背景下載，好了就換掉小熊扮的；下載失敗就留小熊 */
 var god=null;if(window.CnyFolk)CnyFolk.load(T,'god').then(function(g){if(dead)return;var px=santa.userData.px;
-  g.traverse(function(o){if(!o.isMesh)return;o.castShadow=o.receiveShadow=false;var m=o.material,tx=m.map;if(tx){tx.encoding=T.LinearEncoding;tx.needsUpdate=true;R.initTexture(tx)}
-    o.material=new T.MeshLambertMaterial({map:tx||null,color:m.color.clone().convertLinearToSRGB(),emissive:new T.Color(tx?'#ffffff':'#000000'),emissiveMap:tx||null,emissiveIntensity:.06,skinning:!!o.isSkinnedMesh,side:m.side,fog:false})});
+  CnyFolk.flat(T,g,{R:R,fog:false});
   while(px.children.length)px.remove(px.children[0]);g.userData.quiet=true;px.scale.setScalar(1.5);px.add(g);god=g;R.compile(scene,cam)}).catch(function(e){console.warn('財神爺沒載到，用小熊代替',e)});
 
 /* 掉落物：真的 3D 物件＋上面一張分數小標籤 */

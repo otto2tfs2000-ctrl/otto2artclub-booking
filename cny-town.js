@@ -42,10 +42,17 @@ const it=(id,x,z,ry=0,s=1,y=0)=>jobs.push(()=>add(item(id),x,z,ry,s,Y+y));
 const turf=(x,z,r,rz=r,c=0xe6cf98)=>{const m=new T.Mesh(new T.CylinderGeometry(1,1.04,.05,28),new T.MeshToonMaterial({color:c}));m.scale.set(r,1,rz);m.position.set(x,Y+.015,z);root.add(m)};
 
 /* 後面：過年老街。房子高高低低、有前有後，攤子在街上面對面 */
-[[-10.3,-8.3,.62,{w:2.5,fl:2,wall:0xd98f7c,sign:'糕餅鋪',awn:0x3f7f8c}],[-7.5,-10.1,.2,{w:2.7,fl:3,wall:0xeed3a0,sign:'新春布莊',awn:RED,tile:0x3f6f78}],[-4.6,-10.7,.06,{w:2.4,fl:2,wall:0x9fbfae,sign:'南北貨',awn:GOLD,tile:0xa84a36}],[-1.75,-10.8,0,{w:2.7,fl:3,wall:0xe9b48c,sign:'百味茶樓',awn:0x5f7f3c,tile:0x4f5d78}],
- [1.35,-10.9,0,{w:2.5,fl:2,wall:0xe6c5c0,sign:'春聯店',awn:RED,tile:0xc4663f}],[4.25,-10.7,-.06,{w:2.6,fl:4,wall:0xf0dcae,sign:'貔貅酒樓',awn:GOLD,tile:0xa84a36}],[7.2,-10.1,-.2,{w:2.5,fl:2,wall:0x9db7cc,sign:'燈籠鋪',awn:RED,tile:0xc98a3c}],[10.1,-8.5,-.6,{w:2.6,fl:3,wall:0xdca07a,sign:'玩具店',awn:0x3f7f8c,tile:0x3f6f78}]].forEach(a=>jobs.push(()=>shop(...a)));
-it('lstall',-8.2,-7,.55);it('lamp',-6.75,-6.5,.3);it('cstall',-5.3,-7.5,.1);it('desk',-4,-6.7,.4,.9);it('tang',-2.6,-7.9,.05);it('arch',0,-7.2,0,1.35);it('moon',0,-8.7,0,1.2);it('nian',2.6,-7.7,-.1);it('coin',3.9,-6.8,-.3,.9);it('candy',5.2,-7.5,-.15);it('persiml',6.7,-6.5,-.3);it('toy',8.1,-7,-.55);it('ltree',-11.6,-6.3,.6);it('fu',-10.7,-6.7,.6,.85);it('wind',10.4,-5.9,-.9);it('starl',9,-5.9,-.5);
-folk(-7.4,-6,3.6);folk(-6.1,-6.5,2.6,'lamp');folk(-4.7,-6.3,-2.4);folk(-3.2,-6.4,3.3,'candy');folk(-1.9,-6.6,2.9);folk(1.5,-6.5,.4,'lamp');folk(2.3,-6.4,3,'candy');folk(4.7,-6.2,3.3);folk(5.5,-6.1,2.8);folk(7.4,-5.9,2.4,'lamp');
+[[-10.3,-8.3,.62,{w:2.5,fl:2,wall:0xd98f7c,sign:'糕餅鋪',awn:0x3f7f8c}],[-7.5,-10.1,.2,{w:2.7,fl:3,wall:0xeed3a0,sign:'新春布莊',awn:RED,tile:0x3f6f78}],[-4.6,-10.7,.06,{w:2.4,fl:2,wall:0x9fbfae,sign:'南北貨',awn:GOLD,tile:0xa84a36}],[-1.75,-10.8,0,{w:2.7,fl:3,wall:0xe9b48c,sign:'貔貅酒樓',awn:0x5f7f3c,tile:0x4f5d78}],
+ [1.35,-10.9,0,{w:2.5,fl:2,wall:0xe6c5c0,sign:'燈籠鋪',awn:RED,tile:0xc4663f}],[4.25,-10.7,-.06,{w:2.6,fl:4,wall:0xf0dcae,sign:'百味茶樓',awn:GOLD,tile:0xa84a36}],[7.2,-10.1,-.2,{w:2.5,fl:2,wall:0x9db7cc,sign:'年貨行',awn:RED,tile:0xc98a3c}],[10.1,-8.5,-.6,{w:2.6,fl:3,wall:0xdca07a,sign:'玩具店',awn:0x3f7f8c,tile:0x3f6f78}]].forEach(a=>jobs.push(()=>shop(...a)));
+it('lstall',-8.2,-7,.55);it('lamp',-6.75,-6.5,.3);it('cstall',-5.3,-7.5,.1);it('desk',-4,-6.7,.4,.9);it('tang',-2.6,-7.9,.05);it('arch',0,-7.2,0,1.35);it('moon',0,-8.7,0,1.2);it('nian',2.6,-7.7,-.1);it('coin',5,-6.6,-.3,.9);it('candy',5.2,-7.5,-.15);it('persiml',6.7,-6.5,-.3);it('toy',8.1,-7,-.55);it('ltree',-11.6,-6.3,.6);it('fu',-10.7,-6.7,.6,.85);it('wind',10.4,-5.9,-.9);it('starl',9,-5.9,-.5);
+folk(-7.4,-6,3.6);folk(-3.2,-6.4,3.3,'candy');folk(-1.9,-6.6,2.9);folk(1.5,-6.5,.4,'lamp');
+/* 四位老闆（cny-folk.js，大熊的老師公仔）：布莊、茶樓在後面老街顧店（站在貔貅兩旁看得到的空隙），燈籠師傅帶小朋友畫畫、年貨行老闆在前面廣場發糖。整座小鎮蓋好才下載，載不到就沒有他們、不影響別的 */
+const KEEP=[['lantern',-.95,7.05,.15,.95],['candy',1.15,7.05,-.1,.95],['cloth',-4.75,-6.35,.2,1.1],['tea',3.7,-6.25,-.15,1.1]],keepers=[];
+function openShops(){if(window.CnyFolk)KEEP.reduce((p,[k,x,z,ry,s],i)=>p.then(()=>CnyFolk.load(T,k)).then(g=>{CnyFolk.flat(T,g);add(g,x,z,ry,s);keepers.push({g,o:i*3.7});lit()}).catch(e=>console.warn('老闆沒載到',k,e)),Promise.resolve())}
+/* 晚上自己亮一點，臉才不會灰 */
+const lit=()=>keepers.forEach(k=>k.g.traverse(o=>{if(o.isMesh&&o.material.emissiveMap)o.material.emissiveIntensity=dark?.34:.24}));
+/* 12 秒一輪：拿著東西站、揮手、站、表演 */
+const ACT=s=>s<4?'idle':s<6.4?'wave':s<8.2?'idle':'show';folk(7.4,-5.9,2.4,'lamp');
 
 /* 左邊：夜市。攤子圍成一個彎，中間有桌椅，大家坐著吃 */
 it('flow',-12,-4,1.25);it('sunf',-11.3,-5.2,.9,.8);it('cact',-12.4,-2.7,1.3,.8);it('tea',-12.1,-1.5,1.5);it('bun',-11.9,.6,1.65);it('cotton',-11.3,2.7,2);it('fruit',-9.4,-4,1.2,.95);it('bonsai',-10.1,-5.1,.8,.75);
@@ -62,8 +69,8 @@ folk(8.5,-1.2,2.2);folk(9.6,2.5,-.9);folk(8.4,3.7,2.4,'candy');folk(10.9,-1.5,-.
 it('campf',11.2,-5.1,0,.8);it('fish',-8.9,-6,.75,.95);it('drum',-10.2,5.8,1,1);it('gong',-10.9,4.9,1.1,.8);it('lionh',-8.4,6.3,-.9,1.1);it('lionh',-7.1,7.2,-1.6,.95);it('fire',-11.2,7,.6,.95);it('fwk',-9.6,7.6,.4,.8);
 folk(-10.9,6.2,1.2,'up');folk(-6.1,6.9,-1.5,'candy');folk(-6.4,7.8,-2);folk(-8.3,7.9,-2.9,'lamp');
 /* 前面中間：小朋友在廣場畫畫、追著羊跑（不要放火堆和桌子，正對著看會像供桌） */
-it('easel',-2.3,7.5,2.6,.8);it('easel',.2,8,-2.7,.8);it('easel',2.2,7.3,2.9,.8);it('sheep',-.9,7.1,1.3,.75);it('bed',-4.9,7.7,.5,.9);it('tulip',-4,8.2,.2,.8);it('daff',-3.7,7.3,0,.7);
-folk(-2.5,8.2,2.9,'up');folk(-1.7,7.7,-1.9);folk(.1,8.7,-2.8);folk(.9,7.4,-.9,'candy');folk(2.5,8,3,'up');folk(3.2,7.5,-1.6);
+it('easel',-2.3,7.5,2.6,.8);it('easel',.2,8,-2.7,.8);it('easel',2.2,7.3,2.9,.8);it('bed',-4.9,7.7,.5,.9);it('tulip',-4,8.2,.2,.8);it('daff',-3.7,7.3,0,.7);
+folk(-2.5,8.2,2.9,'up');folk(-1.7,7.7,-1.9);folk(.1,8.7,-2.8);folk(2.5,8,3,'up');folk(3.2,7.5,-1.6);
 /* 前面右邊：年貨大街。貨堆成一堆，噴水池在轉角 */
 it('tbox',5.3,7.5,-.2,.95);it('cake',4.2,7.3,0,.8);it('gold',6.4,7,-.3,.9);it('hongbao',6.1,7.7,-.3,.85);it('orange',7.4,7.1,0,.85);it('orange',4.5,7.9,0,.7);it('pine',8.2,6.3,-.4,.85);it('peony',9,7.5,-.2,.85);it('mtree',10.9,5.5,-.6,.95);it('fount',9.6,6.1,0,1);it('well',11.8,6.7,-.7,.85);it('persim',12.2,5.3,0,.9);it('plum',-12.1,5.7,0,.95);it('plum',-6.3,-8.8,0,.95);it('plum',6,-8.7,0,.95);it('stone',-7.9,5.6,0,.8);it('stone',7.9,5.5,0,.8);it('lstring',11.6,7.9,-.6,.8);
 folk(5.2,8.2,-2.9);folk(7,8.2,-2.6,'lamp');folk(8.5,5.3,2.4);
@@ -73,8 +80,8 @@ folk(5.2,8.2,-2.9);folk(7,8.2,-2.6,'lamp');folk(8.5,5.3,2.4);
 const wireM=new T.MeshBasicMaterial({color:0x5a3a28});
 const string=(a,b,n,sag=.45)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),at=t=>A.clone().lerp(B,t).setY(A.y+(B.y-A.y)*t-sag*4*t*(1-t)),p=[];for(let i=0;i<=12;i++)p.push(at(i/12));root.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p),16,.014,4),wireM));for(let i=1;i<=n;i++){const q=at(i/(n+1));lamps.push([q.x,q.y-.16,q.z])}};
 const pole=kit(.012),post=(x,z,h=3)=>pole.a(cyl(.05,.07,h,8),RED,x,h/2,z).a(sph(.09,8,6),GOLD,x,h+.04,z);
-[[-8.7,-5.2],[-4.5,-5.9],[4.5,-5.9],[8.7,-5.2],[-8.1,2.2],[-12.7,-3.2],[-12.6,3.6],[-8.1,-3.4]].forEach(p=>post(...p));
-[[[-8.7,3,-5.2],[-8,3.3,-9]],[[-8,3.3,-9],[-4.5,3,-5.9]],[[-4.5,3,-5.9],[-1.8,3.6,-9.6]],[[1.6,3.3,-9.8],[4.5,3,-5.9]],[[4.5,3,-5.9],[7.4,3.3,-9]],[[7.4,3.3,-9],[8.7,3,-5.2]],[[-8.1,3,-3.4],[-12.7,3,-3.2]],[[-12.7,3,-3.2],[-8.1,3,2.2]],[[-8.1,3,2.2],[-12.6,3,3.6]]].forEach(([a,b])=>string(a,b,7));
+[[-8.7,-5.2],[-3.5,-5.9],[4.5,-5.9],[8.7,-5.2],[-8.1,2.2],[-12.7,-3.2],[-12.6,3.6],[-8.1,-3.4]].forEach(p=>post(...p));
+[[[-8.7,3,-5.2],[-8,3.3,-9]],[[-8,3.3,-9],[-3.5,3,-5.9]],[[-3.5,3,-5.9],[-1.8,3.6,-9.6]],[[1.6,3.3,-9.8],[4.5,3,-5.9]],[[4.5,3,-5.9],[7.4,3.3,-9]],[[7.4,3.3,-9],[8.7,3,-5.2]],[[-8.1,3,-3.4],[-12.7,3,-3.2]],[[-12.7,3,-3.2],[-8.1,3,2.2]],[[-8.1,3,2.2],[-12.6,3,3.6]]].forEach(([a,b])=>string(a,b,7));
 {const g=pole.done();g.position.y=Y;root.add(g)}
 /* 蓋好以後：窗戶和燈籠一次畫完 */
 jobs.push(()=>{const m=new T.Matrix4(),w=new T.InstancedMesh(new T.PlaneGeometry(.42,.5),winM,wins.length);wins.forEach(([p,ry],i)=>{m.makeRotationY(ry).setPosition(...p);w.setMatrixAt(i,m)});
@@ -90,10 +97,10 @@ const fire=new T.Points(fg,new T.PointsMaterial({size:.75,map:dot,vertexColors:t
 const bur=[...Array(FW)].map((_,i)=>({t:-i*1.1})),fcol=[0xffc24a,0xff5a4a,0xff8fc0,0x7ad0ff,0xa8e07a].map(c=>new T.Color(c));
 function fireworks(dt){bur.forEach((b,i)=>{b.t+=dt;if(b.t<0)return;if(!b.c||b.t>2.4){b.t=b.c?-Math.random()*1.5:0;b.x=(Math.random()-.5)*15;b.y=4.5+Math.random()*2.5;b.z=-17-Math.random()*4;b.c=fcol[Math.random()*5|0];b.r=3+Math.random()*1.8}
   const u=Math.max(0,b.t),r=b.r*(1-Math.exp(-u*2.6)),f=Math.max(0,1-u/2.2);for(let j=0;j<FN;j++){const a=j*2.39996,y=1-2*(j+.5)/FN,q=Math.sqrt(1-y*y),o=(i*FN+j)*3,s=j%3?1:.6;fp[o]=b.x+Math.cos(a)*q*r*s;fp[o+1]=b.y+y*r*s-u*u*.5;fp[o+2]=b.z+Math.sin(a)*q*r*s;fc[o]=b.c.r*f;fc[o+1]=b.c.g*f;fc[o+2]=b.c.b*f}});fg.attributes.position.needsUpdate=fg.attributes.color.needsUpdate=true}
-function night(n){dark=n;fire.visible=n;const seen=new Set();root.traverse(o=>{const m=o.material;if(!m||seen.has(m)||!m.userData)return;seen.add(m);const u=m.userData;if(u.glow){if(u.base==null)u.base=m.emissiveIntensity;m.emissiveIntensity=n?(u.gi||1.1):u.base}if(u.lotus){m.emissive.setHex(0xff7a2a);m.color.setHex(n?0xb84a3a:0xf6d8e2);m.emissiveIntensity=n?.75:0}if(u.wglow)m.emissiveIntensity=n?.5:0;if(m.isMeshBasicMaterial&&m.map)m.color.setHex(n&&!u.win?0xa098b0:0xffffff)})}
+function night(n){dark=n;lit();fire.visible=n;const seen=new Set();root.traverse(o=>{const m=o.material;if(!m||seen.has(m)||!m.userData)return;seen.add(m);const u=m.userData;if(u.glow){if(u.base==null)u.base=m.emissiveIntensity;m.emissiveIntensity=n?(u.gi||1.1):u.base}if(u.lotus){m.emissive.setHex(0xff7a2a);m.color.setHex(n?0xb84a3a:0xf6d8e2);m.emissiveIntensity=n?.75:0}if(u.wglow)m.emissiveIntensity=n?.5:0;if(m.isMeshBasicMaterial&&m.map)m.color.setHex(n&&!u.win?0xa098b0:0xffffff)})}
 let q=0;
 return{root,night,walk,get ready(){return q>=jobs.length},
-  step(){if(q>=jobs.length)return;for(let k=0;k<3&&q<jobs.length;k++)jobs[q++]();if(q>=jobs.length)night(dark)},
+  step(){if(q>=jobs.length)return;for(let k=0;k<3&&q<jobs.length;k++)jobs[q++]();if(q>=jobs.length){night(dark);openShops()}},
   tick(dt,t){walkers.forEach(w=>{w.d+=w.v*dt;const[x,z,ry]=way(w.d),c=Math.cos(ry),s=Math.sin(ry),r=w.v<0?ry+PI:ry;w.g.position.set(x+c*w.off,Y+Math.abs(Math.sin(t/170+w.ph))*.06,z-s*w.off);let e=(r-w.g.rotation.y)%(2*PI);if(e>PI)e-=2*PI;if(e<-PI)e+=2*PI;w.g.rotation.y+=e*Math.min(1,dt*6);w.g.rotation.z=Math.sin(t/170+w.ph)*.05});
-    extra.forEach(o=>o.g.position.y=o.y+Math.max(0,Math.sin(t/260+o.ph))*.05);if(dark)fireworks(dt)},
+    keepers.forEach(k=>{const s=t/1000+k.o;k.g.userData.tick(s,ACT(s%12))});extra.forEach(o=>o.g.position.y=o.y+Math.max(0,Math.sin(t/260+o.ph))*.05);if(dark)fireworks(dt)},
   thin(){extra.forEach((o,i)=>{if(i%2)o.g.visible=false})}}};

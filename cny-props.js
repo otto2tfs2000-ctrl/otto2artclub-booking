@@ -1,5 +1,12 @@
 /* 過年老街五位老闆手上拿的道具。CnyProps.make(THREE) → {cloth,tea,candy,lantern,brush,ingot}，每個都是 Group，原點在中心，寬或高約 2 */
-(function(){window.CnyProps={make:function(T){
+(function(){window.CnyProps={
+/* 把一個道具的上百個小零件合成幾個，手機才跑得動：沒貼圖的全部併成一個（顏色寫進頂點），有貼圖的照貼圖分 */
+bake:function(T,g){g.updateMatrixWorld(true);var inv=g.matrixWorld.clone().invert(),by={},out=new T.Group();g.traverse(function(o){if(o.isMesh){var k=o.material.map?o.material.uuid:'c';(by[k]=by[k]||[]).push(o)}});
+  for(var k in by){var P=[],N=[],U=[],C=[],I=[],n=0;by[k].forEach(function(o){var e=o.geometry.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld)),p=e.attributes.position,c=o.material.color,i;for(i=0;i<p.count*3;i++){P.push(p.array[i]);N.push(e.attributes.normal.array[i])}for(i=0;i<p.count;i++){U.push(e.attributes.uv.getX(i),e.attributes.uv.getY(i));C.push(c.r,c.g,c.b)}
+      if(e.index)for(i=0;i<e.index.count;i++)I.push(e.index.array[i]+n);else for(i=0;i<p.count;i++)I.push(i+n);n+=p.count});
+    var b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(P,3));b.setAttribute('normal',new T.Float32BufferAttribute(N,3));b.setAttribute('uv',new T.Float32BufferAttribute(U,2));if(k==='c')b.setAttribute('color',new T.Float32BufferAttribute(C,3));b.setIndex(I);
+    out.add(new T.Mesh(b,k==='c'?new T.MeshStandardMaterial({vertexColors:true,roughness:.38,side:T.DoubleSide}):by[k][0].material))}return out},
+make:function(T){
 function M(c,r,o){return new T.MeshStandardMaterial(Object.assign({color:new T.Color(c).convertSRGBToLinear(),roughness:r==null?.6:r},o||{}))}
 var AU=M('#ffbe3a',.3,{metalness:.22}),RED=M('#cf2018',.5),RD=M('#8f130e',.6),WH=M('#fffaf0',.22),WOOD=M('#9c5a2c',.6),CR=M('#fff3dc',.7);
 function ms(g,m,x,y,z,p){var o=new T.Mesh(g,m);o.position.set(x||0,y||0,z||0);o.castShadow=o.receiveShadow=true;p.add(o);return o}

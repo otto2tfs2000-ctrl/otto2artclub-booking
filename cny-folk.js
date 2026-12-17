@@ -17,7 +17,7 @@ function build(T,k,root){var c=CFG[k],B={},bind={},skin,tips=null,v3=function(x,
   root.updateMatrixWorld(true);for(var n in B)bind[n]=B[n].getWorldPosition(v3());var base=bind.Spine2,hipY=B.Hips.position.y;
   var P=window.CnyProps.make(T),hold=new T.Group();B.Spine2.add(hold);
   function dress(g){g.traverse(function(o){if(o.isMesh)o.castShadow=o.receiveShadow=true});return g}
-  var prop=dress(P[c.prop]),brush=k==='lantern'?dress(P.brush):null;prop.scale.setScalar(c.s);hold.add(prop);if(brush){brush.scale.setScalar(.15);hold.add(brush)}
+  var prop=dress(window.CnyProps.bake(T,P[c.prop])),brush=k==='lantern'?dress(window.CnyProps.bake(T,P.brush)):null;prop.scale.setScalar(c.s);hold.add(prop);if(brush){brush.scale.setScalar(.15);hold.add(brush)}
   var arms=[1,-1].map(function(d){var s=d>0?'Left':'Right',S=bind[s+'Arm'].clone().sub(base),E=bind[s+'ForeArm'].clone().sub(base),H=bind[s+'Hand'].clone().sub(base),U=E.clone().sub(S),F=H.clone().sub(E);
     return{d:d,S:S,U:U.clone().normalize(),F:F.clone().normalize(),a:U.length(),b:F.length(),up:B[s+'Arm'],fo:B[s+'ForeArm'],tip0:v3(tips[s][0],tips[s][1],tips[s][2]).sub(bind[s+'Hand']),tip:v3(),cur:null,q:new T.Quaternion()}});
   var _v=v3(),_p=v3(),_e=v3(),_q=new T.Quaternion(),_r=new T.Quaternion();
@@ -52,5 +52,9 @@ function build(T,k,root){var c=CFG[k],B={},bind={},skin,tips=null,v3=function(x,
     else{pp.copy(A.tip).add(Z.tip).multiplyScalar(.5);pp.x+=c.at[0];pp.y+=c.at[1];pp.z+=c.at[2];if(one){pp.copy(Z.tip);pp.y+=c.at[1]*.85;pp.z+=c.at[2]*.5}if(prop.userData.p)prop.position.lerp(pp,Math.min(1,q*2.2));else{prop.position.copy(pp);prop.userData.p=1}prop.scale.setScalar(Math.max(.001,c.s*st.sc));prop.visible=st.sc>.05}
     fly.forEach(function(f){if(f.t>1.8){f.o.visible=false;return}f.t+=dt;f.v.y-=2.1*dt;f.o.position.addScaledVector(f.v,dt);if(f.o.position.y<.03){f.o.position.y=.03;f.v.set(0,0,0);f.o.rotation.x=-Math.PI/2}else f.o.rotation.set(Math.sin(f.t*f.w)*.5,f.t*f.w*.5,Math.sin(f.t*3)*.4);f.o.visible=f.t<1.8})};
   root.userData.tick(0,'idle');last=null;return root}
-window.CnyFolk={load:load};
+/* 放進沒開 sRGB 的場景（走格子小鎮、貔貅跳跳）前先過這個：顏色轉回來、換成便宜的材質 */
+function flat(T,g,o){o=o||{};var done={};g.traverse(function(n){if(!n.isMesh)return;n.castShadow=n.receiveShadow=false;var m=n.material,tx=m.map,a=n.geometry.attributes.color;if(tx){tx.encoding=T.LinearEncoding;tx.needsUpdate=true;if(o.R)o.R.initTexture(tx)}
+  if(m.vertexColors&&a&&!a.srgb){var c=new T.Color();for(var i=0;i<a.count;i++){c.setRGB(a.getX(i),a.getY(i),a.getZ(i)).convertLinearToSRGB();a.setXYZ(i,c.r,c.g,c.b)}a.srgb=true}
+  n.material=done[m.uuid]||(done[m.uuid]=new T.MeshLambertMaterial({map:tx||null,vertexColors:!!m.vertexColors,color:m.color.clone().convertLinearToSRGB(),emissive:new T.Color(tx?'#ffffff':'#000000'),emissiveMap:tx||null,emissiveIntensity:.06,skinning:!!n.isSkinnedMesh,side:m.side,fog:o.fog!==false}))});return g}
+window.CnyFolk={load:load,flat:flat};
 })();
