@@ -10,20 +10,19 @@ const sub=(a,b)=>{if(t.split(a).length!==2)throw Error('找不到要改的地方
 /* ① 格子 */
 const a=t.indexOf('  T.push(`<button type="button" class="ht ht-gm"'),b=t.indexOf('  T.push(`<button type="button" class="ht ht-hl"');if(a<0||b<a)throw Error('格子');
 t=t.slice(0,a)+`  const nh=new Date(Date.now()+8*3600e3).getUTCHours();   /* 晚上 6 點到早上 6 點換夜景，跟小鎮裡一樣 */
-  T.push(\`<button type="button" class="ht ht-ny\${nh>=18||nh<6?" nt":""}" id="hmGacha"><b class="ht-t">過年小鎮</b><span class="ht-p">\${bonus?"紅利累積 "+bonus+" 點":"過年限定"}</span><small>\${bonus?esc(hmBonusTip()):"每一家都有自己的小島"}</small><span class="ht-go">🏮 去逛逛</span><img class="or" src="cny-art/orange.webp" alt=""><img class="bl" src="cny-art/run.webp" alt=""></button>\`);
+  T.push(\`<button type="button" class="ht ht-ny\${nh>=18||nh<6?" nt":""}" id="hmGacha"><b class="ht-t">過年小鎮</b><span class="ht-p">\${bonus?"紅利累積 "+bonus+" 點":"過年限定"}</span><small>\${bonus?esc(hmBonusTip()):"每一家都有自己的小島"}</small><span class="ht-go">🏮 去逛逛</span></button>\`);
 `+t.slice(b);
 /* ② 點了去小鎮（庫斯馬斯小鎮那格沒有了，原本的綁定拿掉） */
 sub('document.getElementById("hmGacha").onclick=()=>hmGame.jp?goJump():openGacha();','document.getElementById("hmGacha").onclick=()=>{ parkToken(); location.href="cny-28.html" };');
 sub('  hx.onclick=xlOpen()||isStaff\n','  if(hx)hx.onclick=xlOpen()||isStaff\n');
 /* ③ 樣子 */
-sub('.ht-hl{background:#2f4a44;color:#fff}',`/* 小鎮的圖用遮罩淡出，任何寬度都不會露出圖的邊；貔貅只放在紅色區，不擋場景 */
-.ht.ht-ny{height:236px;padding:16px 14px;background:#b5301f;color:#fff;border-color:#f1c96b}
-.ht-ny::before{content:"";position:absolute;z-index:0;top:0;right:0;bottom:0;width:72%;background:url(cny-art/town-day.webp) 50% 50%/cover;-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 48%);mask-image:linear-gradient(90deg,transparent 4%,#000 48%)}
-.ht-ny.nt::before{background-image:url(cny-art/town-night.webp)}
-.ht-ny .ht-t{font-size:21px}.ht-ny .ht-p{background:#fff3c4;color:#8a1c1c}.ht-ny small{font-size:13px;max-width:43%}.ht-ny .ht-go{background:#fff;color:#b5301f;font-size:14px;padding:6px 14px;border-radius:16px}
-.ht-ny img{right:auto;bottom:54px}.ht-ny img.bl{height:60px;left:12px;animation:nyHop 2.4s ease-in-out infinite}.ht-ny img.or{height:64px;left:72px}
-@keyframes nyHop{50%{transform:translate(-4px,-5px) rotate(-4deg)}}@media(prefers-reduced-motion:reduce){.ht-ny img.bl{animation:none}}
-@media(min-width:700px){.ht.ht-ny{height:200px}.ht-ny::before{width:66%}.ht-ny small{max-width:none}.ht-ny img{bottom:10px}.ht-ny img.bl{height:100px;left:170px}.ht-ny img.or{height:106px;left:266px}}
+sub('.ht-hl{background:#2f4a44;color:#fff}',`/* 整張卡片就是小鎮，兩隻貔貅是站在小鎮裡拍的；左邊一層紅色漸層只為了讓字清楚 */
+.ht.ht-ny{height:236px;padding:16px 14px;background:#b5301f url(cny-art/town-day.webp?v=2) 0 94%/auto 119%;color:#fff;border-color:#f1c96b}
+.ht.ht-ny.nt{background-image:url(cny-art/town-night.webp?v=2)}
+.ht-ny::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#b5301f 8%,#b5301fd0 24%,#b5301f50 37%,#b5301f00 47%)}
+.ht-ny .ht-t{font-size:21px}.ht-ny .ht-p{background:#fff3c4;color:#8a1c1c}.ht-ny small{font-size:13px;max-width:46%;text-shadow:0 1px 3px #7a1a10}.ht-ny .ht-go{background:#fff;color:#b5301f;font-size:14px;padding:6px 14px;border-radius:16px}
+@media(min-width:420px){.ht.ht-ny{height:252px}}
+@media(min-width:460px){.ht.ht-ny{height:clamp(200px,27vw,320px);background-image:url(cny-art/town-day-w.webp);background-position:50% 88%;background-size:cover}.ht.ht-ny.nt{background-image:url(cny-art/town-night-w.webp)}}
 .ht-hl{background:#2f4a44;color:#fff}`);
 document.open();document.write(t);document.close();
 }catch(e){document.getElementById('m').textContent='沒有載到，請重新整理一次（'+e.message+'）'}})();
