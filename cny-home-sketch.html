@@ -16,12 +16,13 @@ t=t.slice(0,a)+`  const nh=new Date(Date.now()+8*3600e3).getUTCHours();   /* 晚
 sub('document.getElementById("hmGacha").onclick=()=>hmGame.jp?goJump():openGacha();','document.getElementById("hmGacha").onclick=()=>{ parkToken(); location.href="cny-28.html" };');
 sub('  hx.onclick=xlOpen()||isStaff\n','  if(hx)hx.onclick=xlOpen()||isStaff\n');
 /* ③ 樣子 */
-sub('.ht-hl{background:#2f4a44;color:#fff}',`.ht-ny{background:#b5301f url(cny-art/town-day.webp) right -84px top 40%/auto 118% no-repeat;color:#fff;border-color:#f1c96b}
+sub('.ht-hl{background:#2f4a44;color:#fff}',`.ht-ny{background:#b5301f url(cny-art/town-day.webp) right -168px top 60%/auto 112% no-repeat;color:#fff;border-color:#f1c96b}
 .ht-ny.nt{background-image:url(cny-art/town-night.webp)}
 .ht-ny::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#b5301f 30%,#b5301fd9 42%,#b5301f00 66%);z-index:0}
-.ht.ht-ny{height:180px;padding:16px 14px}.ht-ny .ht-t{font-size:21px}.ht-ny .ht-p{background:#fff3c4;color:#8a1c1c}.ht-ny small{font-size:13px;max-width:43%}.ht-ny .ht-go{background:#fff;color:#b5301f;font-size:14px;padding:6px 14px;border-radius:16px}
-.ht-ny img.or{height:100px;right:6px;bottom:2px}
-.ht-ny img.bl{height:84px;right:auto;left:47%;bottom:6px;animation:nyHop 2.4s ease-in-out infinite}
+.ht.ht-ny{height:200px;padding:16px 14px}.ht-ny .ht-t{font-size:21px}.ht-ny .ht-p{background:#fff3c4;color:#8a1c1c}.ht-ny small{font-size:13px;max-width:43%}.ht-ny .ht-go{background:#fff;color:#b5301f;font-size:14px;padding:6px 14px;border-radius:16px}
+.ht-ny img.or{height:80px;right:auto;left:calc(max(128px,33%) + 68px);bottom:4px}
+.ht-ny img.bl{height:76px;right:auto;left:max(128px,33%);bottom:6px;animation:nyHop 2.4s ease-in-out infinite}
+@media(min-width:600px){.ht-ny{background-size:70% auto;background-position:right 0 top 62%}.ht-ny img.bl{height:110px}.ht-ny img.or{height:116px;left:calc(33% + 98px)}}
 @keyframes nyHop{50%{transform:translate(-7px,-10px) rotate(-4deg)}}@media(prefers-reduced-motion:reduce){.ht-ny img.bl{animation:none}}
 .ht-hl{background:#2f4a44;color:#fff}`);
 document.open();document.write(t);document.close();
