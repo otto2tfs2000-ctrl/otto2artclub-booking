@@ -150,10 +150,40 @@ const CATS=[['小攤子',['candy','lstall','cstall','tang','yam','nian','flow','
  ['過年',['gold','fire','lionh','drum','hongbao','fu','mtree','sheep','cake','tbox','pine','gong','fwk','coin','desk']],
  ['燈飾',['lamp','stone','persiml','bunny','fishl','starl','lotus','ltree','lstring','street','cloudl','moon','campf','jar','arch']],
  ['休閒',['bench','swing','pond','picnic','parasol','easel','hammock','slide','seesaw','rock','tent','fount','well','boat','gotab']]];
+/* 四位老闆送的（小鎮裡點到本人才拿得到，不在扭蛋裡）：每位三款，一款一種花樣 */
+const PAT={plum(q,W,H,c,c2){q.fillStyle=c;q.fillRect(0,0,W,H);for(let i=0,y=0;y<H+40;y+=44,i++)for(let x=i%2*32;x<W+40;x+=64){q.fillStyle=c2;for(let k=0;k<5;k++){const a=k*PI*.4-PI/2;q.beginPath();q.arc(x+Math.cos(a)*9,y+Math.sin(a)*9,7.5,0,7);q.fill()}q.fillStyle='#f2c14e';q.beginPath();q.arc(x,y,4.5,0,7);q.fill()}},
+  wave(q,W,H,c,c2){q.fillStyle=c;q.fillRect(0,0,W,H);q.strokeStyle=c2;q.lineWidth=4;for(let y=H+32,i=0;y>-32;y-=16,i++)for(let x=i%2*32;x<W+64;x+=64)for(const r of[30,20,10]){q.fillStyle=c;q.beginPath();q.arc(x,y,r,PI,0);q.fill();q.stroke()}},
+  coin(q,W,H,c,c2){q.fillStyle=c;q.fillRect(0,0,W,H);q.strokeStyle=c2;q.lineWidth=4;for(let y=16;y<H+32;y+=64)for(let x=16;x<W+32;x+=64)for(const[a,b]of[[x,y],[x+32,y+32]]){q.beginPath();q.arc(a,b,20,0,7);q.stroke();q.fillStyle=c2;q.beginPath();for(let k=0;k<8;k++){const t=k*PI/4,e=k%2?5:14;q.lineTo(a+Math.cos(t)*e,b+Math.sin(t)*e)}q.fill()}}};
+const pat=(p,c,c2,w=256,h=256)=>new T.MeshToonMaterial({map:cvs(w,h,(q,W,H)=>PAT[p](q,W,H,c,c2)),side:T.DoubleSide});
+const GIFTS={cloth:[],tea:[],lantern:[],candy:[]},gift=(who,id,n,make)=>{ITEMS[id]={n,make};GIFTS[who].push(id)};
+/* 布莊：曬布架，一整片垂下來看花紋 */
+[['g_cloth1','梅花紋花布','plum','#b8362c','#fbe9e4'],['g_cloth2','海浪紋花布','wave','#2f5f94','#f3eee4'],['g_cloth3','錢幣紋花布','coin','#e0a93a','#b8362c']].forEach(([id,n,p,c,c2])=>gift('cloth',id,n,()=>{const g=new T.Group(),k=kit(.02);
+  [-.62,.62].forEach(x=>k.a(cyl(.045,.055,1.6,8),0x7a4a2c,x,.8,0).a(rbox(.1,.08,.6,.02),0x7a4a2c,x,.05,0).a(sph(.07,8,6),0xf2c14e,x,1.64,0));k.a(cyl(.035,.035,1.4,8),0xb07a4c,0,1.5,0,{r:[0,0,PI/2]});g.add(k.done());
+  const e=new T.PlaneGeometry(1.06,2.5,12,30),a=e.attributes.position;for(let i=0;i<a.count;i++){const s=a.getY(i)+1.25,f=s>1.25,h=f?2.5-s:s;a.setXYZ(i,a.getX(i),.3+h*.98,(f?-1:1)*(.05+(1.25-h)*.1)+Math.sin(a.getX(i)*9)*.03*(1.25-h))}e.computeVertexNormals();g.add(new T.Mesh(e,pat(p,c,c2,256,600)));return g}));
+/* 茶樓：小木几上的蓋碗茶 */
+[['g_tea1','紅梅蓋碗茶','plum','#fbf6ec','#c8362a'],['g_tea2','青花蓋碗茶','wave','#fbf6ec','#2f5f94'],['g_tea3','金錢蓋碗茶','coin','#8e2a20','#f2c14e']].forEach(([id,n,p,c,c2])=>gift('tea',id,n,()=>{const g=new T.Group(),k=kit(.018);
+  k.a(cyl(.5,.5,.07,20),0xb07a4c,0,.46,0);for(let i=0;i<3;i++){const a=i*PI*2/3+.5;k.a(cyl(.04,.05,.44,6),0x7a4a2c,Math.cos(a)*.34,.22,Math.sin(a)*.34)}
+  k.a(cyl(.36,.2,.06,24),+('0x'+c.slice(1)),0,.53,0).a(cyl(.3,.3,.03,24),0x8a5a2c,0,.97,0,{line:0}).a(cyl(.1,.31,.14,24),+('0x'+c2.slice(1)),0,1.05,0).a(cyl(.09,.07,.07,14),+('0x'+c.slice(1)),0,1.15,0);g.add(k.done());
+  const m=pat(p,c,c2,512,128),b=new T.Mesh(new T.LatheGeometry([[.13,0],[.2,.05],[.28,.18],[.33,.42]].map(v=>new T.Vector2(...v)),28),m);b.position.y=.56;g.add(b);return g}));
+/* 燈籠鋪：手繪落地燈籠 */
+[['g_lan1','手繪梅花燈籠','plum','#d63a2f','#fbe9e4'],['g_lan2','手繪海浪燈籠','wave','#f3eee4','#3f7fb0'],['g_lan3','手繪錢幣燈籠','coin','#f2c14e','#c8362a']].forEach(([id,n,p,c,c2])=>gift('lantern',id,n,()=>{const g=new T.Group(),k=kit(.02);
+  k.a(cyl(.3,.36,.1,12),0x7a4a2c,0,.05,0).a(cyl(.22,.22,.1,16),0xf2c14e,0,.16,0).a(cyl(.22,.22,.1,16),0xf2c14e,0,1.2,0).a(tor(.1,.02,6,14),0xf2c14e,0,1.33,0);g.add(k.done());
+  const m=pat(p,c,c2,640,256);m.emissive=new T.Color(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.28;const b=new T.Mesh(new T.SphereGeometry(.56,28,18),m);b.scale.y=.95;b.position.y=.68;g.add(b);return g}));
+/* 年貨行：打開的喜糖盒 */
+[['g_candy1','紅福喜糖盒',0xc8362a,'福'],['g_candy2','藍春喜糖盒',0x2f5f94,'春'],['g_candy3','金財喜糖盒',0xe0a93a,'財']].forEach(([id,n,c,w])=>gift('candy',id,n,()=>{const g=new T.Group(),k=kit(.018);
+  k.a(rbox(.95,.1,.8,.03),0xb07a4c,0,.3,0);[[-.4,-.3],[.4,-.3],[-.4,.3],[.4,.3]].forEach(([x,z])=>k.a(rbox(.08,.28,.08,.02),0x7a4a2c,x,.14,z));
+  k.a(cyl(.44,.42,.26,24),c,0,.48,.05).a(cyl(.45,.45,.04,24),0xf2c14e,0,.6,.05,{line:0}).a(cyl(.46,.46,.1,28),c,0,.95,-.36,{r:[PI/2-.18,0,0]});
+  for(let i=0;i<26;i++){const a=i*2.4,r=.07*Math.sqrt(i);k.a(sph(.075,8,6),[0xc8362a,0xf2c14e,0xf3eee4,0xf0aebb,0x9fd3cc][i%5],Math.cos(a)*r,.64+(i<10?.06:0),.05+Math.sin(a)*r,{s:[1.25,.8,.9],line:.008})}g.add(k.done());
+  const d=new T.Mesh(new T.CircleGeometry(.36,28),new T.MeshToonMaterial({map:cvs(160,160,(q,W)=>{q.fillStyle='#f2c14e';q.fillRect(0,0,W,W);q.fillStyle='#8e2a20';q.font=`700 104px ${KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText(w,W/2,W/2+6)})}));d.position.set(0,.96,-.295);d.rotation.x=-.18;g.add(d);return g}));
+/* 老闆送的東西記在這支手機：{have:{擺設:幾個},day:{老闆:哪一天拿的}}。shortcut: 草稿先放手機裡，12/28 上線時要改成伺服器記 */
+const GKEY='otto2_cny_gifts',gifts=()=>{try{const o=JSON.parse(localStorage.getItem(GKEY))||{};return{have:o.have||{},day:o.day||{}}}catch(e){return{have:{},day:{}}}};
+const today=()=>new Date().toLocaleDateString('sv');
+/* 每位老闆一天送一樣，先送還沒有的；今天送過了回 null */
+function takeGift(who){const o=gifts();if(o.day[who]===today())return null;const id=[...GIFTS[who]].sort((a,b)=>(o.have[a]||0)-(o.have[b]||0))[0];o.have[id]=(o.have[id]||0)+1;o.day[who]=today();try{localStorage.setItem(GKEY,JSON.stringify(o))}catch(e){return null}return id}
 /* 把 3D 東西拍成小圖 */
 const thumbs={};let tR=null;
 function thumbOf(id){if(thumbs[id])return thumbs[id];if(!tR){tR=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tR.setSize(px,px)}
   const s2=new T.Scene(),o=ITEMS[id].make();o.rotation.y=-.5;s2.add(o,new T.HemisphereLight(0xffffff,0xb9a98a,.64));const d=new T.DirectionalLight(0xfff0d4,.5);d.position.set(3,6,5);s2.add(d);o.updateMatrixWorld(true);
   const bb=new T.Box3().setFromObject(o),c=bb.getCenter(new T.Vector3()),r=bb.getSize(new T.Vector3()).length()*.48,q=new T.OrthographicCamera(-r,r,r,-r,.1,60);q.position.copy(c).add(new T.Vector3(5,6,12));q.lookAt(c);
   tR.render(s2,q);return thumbs[id]=tR.domElement.toDataURL()}
-return{ITEMS,CATS,thumbOf,paperTex,pic}};
+return{ITEMS,CATS,GIFTS,gifts,takeGift,today,thumbOf,paperTex,pic}};
