@@ -266,18 +266,19 @@ const IT=IslandItems(L,300),{ITEMS,CATS,GIFTS,thumbOf}=IT,{get:gifts,boss:takeGi
 /* 手機太慢（平均低於每秒 28 格）：先降畫質，還是慢就收掉一半路人 */
 let sn=0,st=0,lv=0;function slow(raw){if(lv>1||document.hidden||!town.ready||raw>.3)return;sn++;st+=raw;if(st<3)return;if(sn/st<28){if(!lv++)R.setPixelRatio(1.25),resize();else town.thin()}sn=st=0}
 const street=[[-5.5,3,-8.6],[5.5,3,-8.6],[-11,3,-.6],[11,3,-.6]].map(p=>{const l=new T.PointLight(0xffb066,0,7.2,1.1);l.position.set(...p);sc.add(l);return l});   /* 攤子街的暖光：放外圍、照不到中間的貔貅（會過白） */
-/* ── 老街點燈：規則照聖誕樹（全店累積、五段門檻），試玩一次點 75 盞、重新整理就重來。12/28 接伺服器後一個小燈籠 10 盞 ── */
-const STEP=[150,400,700,1050,1500],LOOK=[0,.38,-.38,1.05,-1.05];let tot=75,shown=75,gyaw=null;
+/* ── 老街點燈：規則照聖誕樹（全店累積、五段門檻），試玩一次點 75 盞、重新整理就重來。有登入就用雲端的（lampC）：真的全店總數，盞數、獎勵照過年後台 ── */
+const STEP=[150,400,700,1050,1500],LOOK=[0,.38,-.38,1.05,-1.05];let tot=75,shown=75,gyaw=null,lampC=null;
 const lvl=(v=shown)=>{const i=STEP.findIndex(s=>v<s);return i<0?5:i+(v-(STEP[i-1]||0))/(STEP[i]-(STEP[i-1]||0))};
-function ltUI(){const p=lvl(),z=Math.min(4,p|0);$('ltn').textContent=p>=5?'整條老街都亮了！':`第 ${z+1} 段・${town.ZONES[z]}`;$('lamp').disabled=p>=5;if(p>=5)$('lamp').textContent='🏮 全亮了';$('ltv').textContent=`全店 ${shown}／${STEP[z]} 盞`;[...$('ltb').children].forEach((b,i)=>{b.style.flex=STEP[i]-(STEP[i-1]||0);b.style.setProperty('--p',Math.max(0,Math.min(1,p-i))*100+'%')})}
+function ltUI(){const p=lvl(),z=Math.min(4,p|0);$('ltn').textContent=p>=5?'整條老街都亮了！':`第 ${z+1} 段・${town.ZONES[z]}`;$('lamp').disabled=p>=5;if(p>=5)$('lamp').textContent='🏮 全亮了';$('ltv').textContent=`全店 ${shown}／${STEP[z]} 盞`;if(lampC){if(p>=5)$('ltv').textContent=`全店 ${shown} 盞`;const r=lampC.ready.length;$('lamp').disabled=!r&&!lampC.left;$('lamp').textContent=r?'🎁 領燈籠禮':lampC.left?'🏮 點燈':'今天點過了'}[...$('ltb').children].forEach((b,i)=>{b.style.flex=STEP[i]-(STEP[i-1]||0);b.style.setProperty('--p',Math.max(0,Math.min(1,p-i))*100+'%')})}
 const setLamps=v=>{shown=v;town.light(lvl());ltUI();applyNight()};
 const sparks=Array.from({length:5},()=>{const s=new T.Sprite(new T.SpriteMaterial({map:dot,color:0xffdc9a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));s.visible=false;sc.add(s);return{s,a:new T.Vector3(),b:new T.Vector3(),t:9}});
-$('lamp').onclick=()=>{if(spin||shown!==tot||tot>=STEP[4]||!town.ready)return;const from=tot,z=lvl()|0;tot=Math.min(tot+75,STEP[z]);auto=false;gyaw=LOOK[z];   /* 鏡頭轉去看正在點的那一段 */
-  sparks.forEach((k,i)=>{k.v=Math.round(from+(tot-from)*(i+1)/5);k.t=-.35-i*.14;k.from=1})};
+$('lamp').onclick=async()=>{if(spin||asking||shown!==tot||!town.ready)return;asking=true;await cloudOn;asking=false;if(lampC)return lampC.ready.length?lampClaim():lampAsk();if(tot>=STEP[4])return;const z=lvl()|0;lampFly(Math.min(tot+75,STEP[z]))};
+function lampFly(to){const from=tot,z=Math.min(4,lvl()|0);tot=to;auto=false;gyaw=LOOK[z];   /* 鏡頭轉去看正在點的那一段 */
+  sparks.forEach((k,i)=>{k.v=Math.round(from+(tot-from)*(i+1)/5);k.t=-.35-i*.14;k.from=1})}
 function fly(dt){sparks.forEach(k=>{if(k.t>1.5)return;k.t+=dt/.95;if(k.t<0)return;
     if(k.from){k.from=0;k.a.set((Math.random()-.5)*.5,-.35,.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(6).add(cam.position);k.b.set(...town.lampAt(lvl(k.v)));k.s.visible=true}
     const u=Math.min(1,k.t),e=u*u*(3-2*u);k.s.position.lerpVectors(k.a,k.b,e);k.s.position.y+=Math.sin(u*PI)*1.4;k.s.scale.setScalar(k.t<1?.35+e*.9:1.25+(k.t-1)*3);k.s.material.opacity=k.t<1?1:Math.max(0,1-(k.t-1)*2);
-    if(k.t>=1&&k.v>shown){setLamps(k.v);if(shown===tot&&STEP.includes(tot))done(STEP.indexOf(tot))}if(k.t>1.5)k.s.visible=false})}
+    if(k.t>=1&&k.v>shown){setLamps(k.v);if(shown===tot){if(lampC){if(lampC.ready.length){town.cheer(9);setTimeout(lampClaim,3200)}}else if(STEP.includes(tot))done(STEP.indexOf(tot))}}if(k.t>1.5)k.s.visible=false})}
 /* 一段全亮：放煙火，有點過燈的人各拿一份（大熊：只送小島裝飾或少少紅利，不送課） */
 function done(z){town.cheer(9);const open=()=>{if(spin||gf.busy||$('env').classList.contains('on'))return setTimeout(open,800);const d=z<4?PRIZES[Math.random()*PRIZES.length|0]:null;if(d)CnyBag.gain(d);bagText(z<4?`${town.ZONES[z]}亮了`:'老 街 全 亮','謝謝你點燈',d?'已經放進小島背包，大家都有一份':'試玩不會入帳，大家都有一份',!!d);$('pname').textContent=d?ITEMS[d].n:'紅利 3 點';$('pimg').src=thumbOf(d||'coin');$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')};setTimeout(open,3200)}
 function applyNight(){const n=night;hemi.color.setHex(n?0x8aa4ff:0xffffff);hemi.groundColor.setHex(n?0x3a4a8e:0x9db27f);hemi.intensity=n?.72:.62;sun.color.setHex(n?0xb4c6ff:0xfff0d4);sun.intensity=n?.32:.62;
@@ -327,11 +328,17 @@ const art=f=>{const c=document.createElement('canvas');c.width=c.height=300;cons
 const tkt=(s='$100')=>art(q=>{q.translate(150,150);q.rotate(-.12);q.fillStyle='#f2c14e';q.beginPath();q.roundRect(-120,-66,240,132,16);q.fill();q.stroke();q.fillStyle='#c4553b';q.beginPath();q.roundRect(-98,-46,196,92,10);q.fill();q.fillStyle='#ffe9b0';q.font='600 54px "Noto Serif TC",serif';q.textAlign='center';q.textBaseline='middle';q.fillText(s,0,4)});
 /* 大熊 12-17：不送課、不送要出老師耗材的；小島裝飾最常中（真的放進背包），其他都是有付錢才用得到。這張表只有沒登入的試玩在用；登入的由伺服器照過年後台抽 */
 const GODP=[[null,68],['紅利 1 點',18,()=>thumbOf('coin')],['紅利 2 點',7,()=>thumbOf('coin')],['紅利 3 點',3,()=>thumbOf('coin')],['帶新朋友來，新朋友折 $100',3,tkt],['畫布升級券（限選圖繪畫）',1,()=>thumbOf('easel')]];
-let godLeft=2,cloud=null,asking=false;const cloudOn=CnyBag.sync().then(j=>{cloud=j;if(j)godLeft=j.god&&j.god.on?j.god.left:0});
+let godLeft=2,cloud=null,asking=false;const cloudOn=CnyBag.sync().then(j=>{cloud=j;if(j)godLeft=j.god&&j.god.on?j.god.left:0;if(j&&j.lamp){lampC=j.lamp;STEP.splice(0,5,...lampC.steps);tot=lampC.total;setLamps(tot)}});
+/* 伺服器發的獎放進紅包給他拆 */
+function showPrize(title,got,j,tail){const p=j.prize,d=p.type==='decor',amt=(p.nm||'').match(/\$\d+/);bagText(title,got,[j.sim?'測試紅包，不會真的入帳':d?'已經放進小島背包':p.type==='bonus'?'已經存進你的紅利':`可以用到 ${p.exp.replace(/-/g,'/')}`,tail].filter(Boolean).join('・'),d);
+  $('pname').textContent=d?ITEMS[p.id].n:p.nm;$('pimg').src=d?thumbOf(p.id):p.type==='bonus'?thumbOf('coin'):p.id==='up'?thumbOf('easel'):amt?tkt(amt[0]):thumbOf('hongbao');$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')}
+/* 點燈、領燈籠禮：失敗就把原因寫在進度條上面，3 秒後換回來 */
+const lampErr=e=>{$('ltn').textContent=e.message;setTimeout(ltUI,3000)};
+async function lampAsk(){asking=true;$('lamp').disabled=true;try{const j=await CnyBag.call('/cny/lamp');lampC=j.lamp;lampFly(lampC.total)}catch(e){if(e.code==='DONE')lampC.left=0;ltUI();lampErr(e)}finally{asking=false}}
+async function lampClaim(){if(asking||!lampC.ready.length)return;if(spin||gf.busy||$('env').classList.contains('on'))return setTimeout(lampClaim,800);asking=true;try{const j=await CnyBag.call('/cny/lamp/claim');lampC=j.lamp;ltUI();showPrize(j.zone<4?`${town.ZONES[j.zone]}亮了`:'老 街 全 亮','謝謝你點燈',j,lampC.ready.length?`還有 ${lampC.ready.length} 份可以領`:'')}catch(e){lampErr(e)}finally{asking=false}}
 /* 雲端版：先問伺服器抽到什麼，再讓財神爺丟紅包 */
-async function godAsk(){asking=true;gf.pause(6);try{const j=await CnyBag.call('/cny/god'),p=j.prize,d=p.type==='decor',amt=(p.nm||'').match(/\$\d+/);godLeft=j.left;gf.talked=true;speak(GOD,'恭喜發財！接好囉～',2.5);
-  gf.give(()=>{bagText('財 神 爺 送 你','拿到',`${j.sim?'測試紅包，不會真的入帳':d?'已經放進小島背包':p.type==='bonus'?'已經存進你的紅利':`可以用到 ${p.exp.replace(/-/g,'/')}`}・${j.left?`今晚還能再領 ${j.left} 次`:'今晚領完囉，明天晚上再來'}`,d);
-    $('pname').textContent=d?ITEMS[p.id].n:p.nm;$('pimg').src=d?thumbOf(p.id):p.type==='bonus'?thumbOf('coin'):p.id==='up'?thumbOf('easel'):amt?tkt(amt[0]):thumbOf('hongbao');$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')})
+async function godAsk(){asking=true;gf.pause(6);try{const j=await CnyBag.call('/cny/god');godLeft=j.left;gf.talked=true;speak(GOD,'恭喜發財！接好囉～',2.5);
+  gf.give(()=>showPrize('財 神 爺 送 你','拿到',j,j.left?`今晚還能再領 ${j.left} 次`:'今晚領完囉，明天晚上再來'))
   }catch(e){if(e.code==='DONE')godLeft=0;gf.talked=true;speak(GOD,e.message,4.5)}finally{asking=false}}
 async function godTap(){if(spin||asking||gf.busy||$('env').classList.contains('on'))return;asking=true;await cloudOn;asking=false;if(cloud)return godAsk();if(!night){gf.pause(3);return speak(GOD,'晚上 5 點後再來點我，有紅包！',3.5)}if(godLeft<1){gf.pause(3);return speak(GOD,'今晚的紅包發完囉，明天見！',3.5)}
   let w=Math.random()*GODP.reduce((a,p)=>a+p[1],0);const p=GODP.find(p=>(w-=p[1])<0)||GODP[0];godLeft--;gf.talked=true;speak(GOD,'恭喜發財！接好囉～',2.5);
