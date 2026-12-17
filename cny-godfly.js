@@ -27,5 +27,5 @@ function tick(dt,now){if(!god)return;cam.getWorldDirection(F);RT.crossVectors(F,
   if((coinT-=dt)<0&&hold<=0){coinT=.28;const b=bits.slice(0,10).find(b=>!b.m.visible);if(b)shoot(b,-dir*1.6,0,-dir*.5,.5)}}
 function give(done){if(drop)return;hold=3.2;drop={t:-.55,from:root.localToWorld(new T.Vector3(0,1.1,.9)),done};gift.visible=true;gift.material=pkM[Math.random()*3|0];gift.position.copy(drop.from);gift.scale.setScalar(.001);bits.slice(10).forEach((b,i)=>shoot(b,(i-7.5)*.06,1.3,(i-7.5)*.38,2.4+Math.random()*1.6))}
 const px=h=>{A.copy(root.localToWorld(A.set(0,h,0))).project(cam);return[(A.x+1)/2*innerWidth,(1-A.y)/2*innerHeight]};
-return{tick,give,px,hit(x,y){if(!root.visible)return false;const[a,t]=px(2.4),[,b]=px(-.8);return Math.abs(x-a)<(b-t)*.62&&y>t-12&&y<b+12},night(n){dark=n;lit()},pause(s){hold=Math.max(hold,s)},
+return{root,tick,give,px,hit(x,y){if(!root.visible)return false;const[a,t]=px(2.4),[,b]=px(-.8);return Math.abs(x-a)<(b-t)*.62&&y>t-12&&y<b+12},night(n){dark=n;lit()},pause(s){hold=Math.max(hold,s)},
   get on(){return root.visible},get mid(){const p=t0/PASS;return root.visible&&p>.28&&p<.6},get busy(){return!!drop},get talked(){return talked},set talked(v){talked=v},fly(){next=0}}};
