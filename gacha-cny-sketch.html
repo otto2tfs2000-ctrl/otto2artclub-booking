@@ -37,6 +37,7 @@ body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .bag .ok{margin-top:12px;width:100%;min-height:44px;border:0;border-radius:12px;background:#f2c14e;color:#5a2a10;font-weight:700;font-size:16px;font-family:inherit}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
+#toisle[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -297,16 +298,15 @@ function chat(dt){const busy=spin||$('env').classList.contains('on');
 function meet(k){if(spin||$('env').classList.contains('on'))return;const w=WHO[k.k],id=takeGift(k.k);town.greet(k);if(!id)return speak(k,w.bye,4);
   speak(k,w.ty,9);setTimeout(()=>{const h=gifts().have,all=Object.values(GIFTS).flat();bagText(w.n+'送你','收到',`已收集 ${all.filter(i=>h[i]).length}／${all.length}，明天再來拿`,true);$('pname').textContent=ITEMS[id].n;$('pimg').src=thumbOf(id);$('bag').classList.add('open');$('ok').hidden=false;$('env').classList.add('on')},1300)}
 say.onclick=()=>talk&&(talk===GOD?godTap():meet(talk));
-/* ── 財神爺：規則照聖誕老公公雪橇（晚上點到才給、一晚 2 次、同一張獎項表）。草稿重新整理就重算，不會入帳 ── */
+/* ── 財神爺：規則照聖誕老公公雪橇（晚上點到才給、一晚 2 次、獎項另訂）。草稿重新整理就重算，不會入帳 ── */
 const art=f=>{const c=document.createElement('canvas');c.width=c.height=300;const q=c.getContext('2d');q.lineJoin='round';q.lineWidth=8;q.strokeStyle='#6b5444';f(q);return c.toDataURL()};
-const tkt=()=>art(q=>{q.translate(150,150);q.rotate(-.12);q.fillStyle='#f2c14e';q.beginPath();q.roundRect(-120,-66,240,132,16);q.fill();q.stroke();q.fillStyle='#c4553b';q.beginPath();q.roundRect(-98,-46,196,92,10);q.fill();q.fillStyle='#ffe9b0';q.font='600 54px "Noto Serif TC",serif';q.textAlign='center';q.textBaseline='middle';q.fillText('$100',0,4)}),
- egg=()=>art(q=>{q.fillStyle='#f6f3ee';q.beginPath();q.arc(150,150,96,0,7);q.fill();q.fillStyle='#b9c0cc';q.beginPath();q.arc(150,150,96,0,PI);q.fill();q.beginPath();q.arc(150,150,96,0,7);q.moveTo(54,150);q.lineTo(246,150);q.stroke();q.strokeStyle='#fff';q.lineWidth=12;q.beginPath();q.arc(150,150,70,PI*1.1,PI*1.45);q.stroke()}),
- book=()=>art(q=>{q.translate(150,150);q.rotate(-.1);q.fillStyle='#fbf6ec';q.fillRect(-68,-92,150,190);q.strokeRect(-68,-92,150,190);q.fillStyle='#c4553b';q.beginPath();q.roundRect(-82,-100,150,190,8);q.fill();q.stroke();q.fillStyle='#f2c14e';q.beginPath();q.arc(-6,-8,34,0,7);q.fill();q.stroke()});
-const GODP=[['紅利 1 點',55,()=>thumbOf('coin')],['紅利 2 點',20,()=>thumbOf('coin')],['走格子紅包 ×3',18,()=>thumbOf('hongbao')],['銀色扭蛋 1 顆',5,egg],['課程折價券 $100',1.4,tkt],['畫布 1 張（搭配上課使用）',.4,()=>thumbOf('easel')],['手繪本 1 本',.2,book]];
+const tkt=()=>art(q=>{q.translate(150,150);q.rotate(-.12);q.fillStyle='#f2c14e';q.beginPath();q.roundRect(-120,-66,240,132,16);q.fill();q.stroke();q.fillStyle='#c4553b';q.beginPath();q.roundRect(-98,-46,196,92,10);q.fill();q.fillStyle='#ffe9b0';q.font='600 54px "Noto Serif TC",serif';q.textAlign='center';q.textBaseline='middle';q.fillText('$100',0,4)});
+/* 大熊 12-17：不送課、不送要出老師耗材的；小島裝飾最常中（真的放進背包），其他都是有付錢才用得到。機率是試玩用的，正式的在過年後台改 */
+const GODP=[[null,68],['紅利 1 點',18,()=>thumbOf('coin')],['紅利 2 點',7,()=>thumbOf('coin')],['紅利 3 點',3,()=>thumbOf('coin')],['帶新朋友來，新朋友折 $100',3,tkt],['畫布升級券（限選圖繪畫）',1,()=>thumbOf('easel')]];
 let godLeft=2;
 function godTap(){if(spin||gf.busy||$('env').classList.contains('on'))return;if(!night){gf.pause(3);return speak(GOD,'晚上 5 點後再來點我，有紅包！',3.5)}if(godLeft<1){gf.pause(3);return speak(GOD,'今晚的紅包發完囉，明天見！',3.5)}
   let w=Math.random()*GODP.reduce((a,p)=>a+p[1],0);const p=GODP.find(p=>(w-=p[1])<0)||GODP[0];godLeft--;gf.talked=true;speak(GOD,'恭喜發財！接好囉～',2.5);
-  gf.give(()=>{bagText('財 神 爺 送 你','拿到',`試玩不會入帳・${godLeft?`今晚還能再領 ${godLeft} 次`:'今晚領完囉，明天晚上再來'}`,false);$('pname').textContent=p[0];$('pimg').src=p[2]();$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')})}
+  gf.give(()=>{const d=p[0]?null:PRIZES[Math.random()*PRIZES.length|0];if(d)CnyBag.gain(d);bagText('財 神 爺 送 你','拿到',`${d?'已經放進小島背包':'試玩不會入帳'}・${godLeft?`今晚還能再領 ${godLeft} 次`:'今晚領完囉，明天晚上再來'}`,!!d);$('pname').textContent=d?ITEMS[d].n:p[0];$('pimg').src=d?thumbOf(d):p[2]();$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')})}
 /* 手指點的位置離哪位老闆最近（放寬一點，小朋友也點得到） */
 const hitKeeper=(x,y)=>town.keepers.filter(seen).map(k=>{const[a,t]=at(k,2),[,b]=at(k,0),h=b-t;return{k,d:Math.abs(x-a),ok:Math.abs(x-a)<Math.max(26,h*.4)&&y>t-10&&y<b+10}}).filter(o=>o.ok).sort((a,b)=>a.d-b.d)[0];
 /* ── 鏡頭：拖曳轉、兩指縮放 ── */
