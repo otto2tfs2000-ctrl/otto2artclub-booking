@@ -10,7 +10,7 @@ const sub=(a,b)=>{if(t.split(a).length!==2)throw Error('找不到要改的地方
 /* ① 格子 */
 const a=t.indexOf('  T.push(`<button type="button" class="ht ht-gm"'),b=t.indexOf('  T.push(`<button type="button" class="ht ht-hl"');if(a<0||b<a)throw Error('格子');
 t=t.slice(0,a)+`  const nh=new Date(Date.now()+8*3600e3).getUTCHours();   /* 晚上 6 點到早上 6 點換夜景，跟小鎮裡一樣 */
-  T.push(\`<button type="button" class="ht ht-ny\${nh>=18||nh<6?" nt":""}" id="hmGacha"><b class="ht-t">過年小鎮</b><span class="ht-p">\${bonus?"紅利累積 "+bonus+" 點":"過年限定"}</span><small>\${bonus?esc(hmBonusTip()):"每一家都有自己的小島"}</small><span class="ht-go">🏮 去逛逛</span><img src="cny-art/blue.webp" alt=""></button>\`);
+  T.push(\`<button type="button" class="ht ht-ny\${nh>=18||nh<6?" nt":""}" id="hmGacha"><b class="ht-t">過年小鎮</b><span class="ht-p">\${bonus?"紅利累積 "+bonus+" 點":"過年限定"}</span><small>\${bonus?esc(hmBonusTip()):"每一家都有自己的小島"}</small><span class="ht-go">🏮 去逛逛</span><img class="or" src="cny-art/orange.webp" alt=""><img class="bl" src="cny-art/run.webp" alt=""></button>\`);
 `+t.slice(b);
 /* ② 點了去小鎮（庫斯馬斯小鎮那格沒有了，原本的綁定拿掉） */
 sub('document.getElementById("hmGacha").onclick=()=>hmGame.jp?goJump():openGacha();','document.getElementById("hmGacha").onclick=()=>{ parkToken(); location.href="cny-28.html" };');
@@ -19,8 +19,10 @@ sub('  hx.onclick=xlOpen()||isStaff\n','  if(hx)hx.onclick=xlOpen()||isStaff\n')
 sub('.ht-hl{background:#2f4a44;color:#fff}',`.ht-ny{background:#b5301f url(cny-art/town-day.webp) right -84px top 40%/auto 118% no-repeat;color:#fff;border-color:#f1c96b}
 .ht-ny.nt{background-image:url(cny-art/town-night.webp)}
 .ht-ny::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#b5301f 30%,#b5301fd9 42%,#b5301f00 66%);z-index:0}
-.ht.ht-ny{height:180px;padding:16px 14px}.ht-ny .ht-t{font-size:21px}.ht-ny .ht-p{background:#fff3c4;color:#8a1c1c}.ht-ny small{font-size:13px;max-width:44%}.ht-ny .ht-go{background:#fff;color:#b5301f;font-size:14px;padding:6px 14px;border-radius:16px}
-.ht-ny img{height:88px;right:2px;bottom:-2px}
+.ht.ht-ny{height:180px;padding:16px 14px}.ht-ny .ht-t{font-size:21px}.ht-ny .ht-p{background:#fff3c4;color:#8a1c1c}.ht-ny small{font-size:13px;max-width:43%}.ht-ny .ht-go{background:#fff;color:#b5301f;font-size:14px;padding:6px 14px;border-radius:16px}
+.ht-ny img.or{height:100px;right:6px;bottom:2px}
+.ht-ny img.bl{height:84px;right:auto;left:47%;bottom:6px;animation:nyHop 2.4s ease-in-out infinite}
+@keyframes nyHop{50%{transform:translate(-7px,-10px) rotate(-4deg)}}@media(prefers-reduced-motion:reduce){.ht-ny img.bl{animation:none}}
 .ht-hl{background:#2f4a44;color:#fff}`);
 document.open();document.write(t);document.close();
 }catch(e){document.getElementById('m').textContent='沒有載到，請重新整理一次（'+e.message+'）'}})();
