@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>天宮・草稿</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Noto Sans TC","PingFang TC",sans-serif;overscroll-behavior:none;color:#3b2a20}
+body{background:linear-gradient(180deg,#4a4a94 0%,#8a66a8 26%,#d98a9a 48%,#f6b98e 66%,#ffe0ae 100%)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:fixed;left:14px;right:120px;top:max(12px,env(safe-area-inset-top));color:#fff3d0;pointer-events:none;text-shadow:0 0 3px rgba(60,30,70,.9),0 1px 6px rgba(60,30,70,.9)}
+#top h1{margin:0;font:600 24px "Noto Serif TC",serif;letter-spacing:.2em}#top p{margin:2px 0 0;font-size:14px}
+#back{position:fixed;right:14px;top:max(12px,env(safe-area-inset-top));min-height:44px;padding:0 14px;border-radius:22px;background:#fbf6ec;border:2px solid #e4d9c6;font-weight:700;font-size:15px;color:#1d2a44;text-decoration:none;display:flex;align-items:center}
+#card{position:fixed;left:0;right:0;bottom:0;background:#fbf6ec;border-radius:22px 22px 0 0;padding:12px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(29,42,68,.18);font-size:15px;line-height:1.5}
+#card b{color:#c4553b}#msg{min-height:45px}
+#sum{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:#8a5a2a;margin-top:4px}
+#roll{width:100%;margin-top:8px;min-height:48px;border:0;border-radius:12px;background:#c4553b;color:#fff;font-weight:700;font-size:17px;font-family:inherit}#roll:disabled{opacity:.5}
+#env{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(40,24,60,.5);z-index:5}#env.on{display:flex}
+.bag{width:270px;border-radius:26px;background:linear-gradient(180deg,#d4483a,#b8362c);box-shadow:0 14px 40px rgba(0,0,0,.3),inset 0 0 0 4px #e2a23a;padding:24px 18px 20px;text-align:center;color:#fbe7b8;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.bag .t{font:600 17px "Noto Serif TC",serif;letter-spacing:.16em}.prize{background:#fbf6ec;color:#3b2a20;border-radius:16px;padding:14px;margin-top:14px;font-size:14px}.prize img{width:170px;height:170px;display:block;margin:0 auto 4px}.prize b{display:block;color:#c4553b;font-size:19px}
+.bag button{margin-top:12px;width:100%;min-height:46px;border:0;border-radius:12px;background:#f2c14e;color:#5a2a10;font-weight:700;font-size:16px;font-family:inherit}.bag a{display:block;margin-top:12px;color:#fbe7b8;font-weight:700;font-size:15px}.bag a[hidden]{display:none}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+button:focus-visible,a:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top"><h1>天宮</h1><p>草稿・走格子第二層</p></div>
+<a id="back" href="gacha-cny-sketch.html">回小鎮</a>
+<div id="card"><div id="msg">擲骰子，讓<b>藍貔貅</b>繞天宮走一圈。走完送一樣<b>天宮限定</b>的小島裝飾。</div><div id="sum"><span id="ball"></span><span id="got"></span></div><button type="button" id="roll" disabled>天宮準備中…</button></div>
+<div id="env"><div class="bag"><div class="t" id="bt"></div><div class="prize"><img id="pimg" alt=""><b id="pname"></b><span id="pnote"></span></div><button type="button" id="ok">收下</button><a id="toisle" href="my-island-sketch.html">去小島擺擺看</a></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="folk3d/GLTFLoader.js?v=r128"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+<script src="folk3d.js?v=20261129a"></script>
+<script src="newyear-room.js?v=20261214n"></script>
+<script src="cny-bag.js?v=20261217c"></script>
+<script src="island-items.js?v=20261217c"></script>
+<script src="cny-props.js?v=20261217c"></script>
+<script src="cny-folk.js?v=20261217b"></script>
+<script>
+/* 草稿頁：走格子第二層的過年版。格子順序照 park.html 第二層（16 格、6×4），雪地→雲朵、金色天使→龍珠、雪橇→乘祥雲前進 3 格。
+   試玩不限次數、不入帳；12/28 接伺服器後是上課當天起三天、每筆預約擲 3 次，龍珠集 3 顆換畫布升級券（沿用金色天使的規則）。 */
+const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,cyl,sph,rbox,tor,cvs}=L,$=id=>document.getElementById(id),{ITEMS,SKY,thumbOf}=IslandItems(L,340);
+const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.3,200);
+sc.add(new T.HemisphereLight(0xfff0f4,0xe0a8a0,.66));const sun=new T.DirectionalLight(0xffe2b4,.6);sun.position.set(-8,14,12);sc.add(sun);L.G.ink.color.setHex(0x6b5444);
+/* ── 最後面高處：天宮（小島裝飾「小天宮」放大）；前面：格子圍著一塊白玉廣場 ── */
+const PY=1.5,PZ=-7.7,pal=ITEMS.sky4.make();pal.scale.setScalar(3.3);pal.position.set(0,PY,PZ);sc.add(pal);
+{const k=kit(.02);k.a(cyl(3.1,2.7,.4,48),0xfff1dc,0,PY-.2,PZ,{s:[1,1,.8],b:0xe7c3a8}).a(tor(3.1,.06,8,64),0xe6b04a,0,PY,PZ,{r:[PI/2,0,0],s:[1,.8,1],line:0});
+ /* 從廣場走上去的階梯 */for(let i=0;i<7;i++)k.a(rbox(1.5,.2,.42,.03),i%2?0xfff6e6:0xf6e2c6,0,.2+i*.19,-4.3-i*.2);
+ k.a(rbox(2.5,.3,4.3,.12),0xfff1dc,0,-.02,0,{b:0xe7c3a8}).a(rbox(2.1,.02,3.9,.008),0xb8392f,0,.14,0,{line:0}).a(rbox(1.94,.022,3.74,.008),0xe6b04a,0,.142,0,{line:0}).a(rbox(1.86,.024,3.66,.008),0xb8392f,0,.144,0,{line:0});sc.add(k.done());
+ [['gold',-.68,.15,1.45,.5,.3],['hongbao',.7,.15,1.4,.55,-.3],['coin',-.62,.15,-1.35,.6,.2],['lamp',.68,.15,-1.4,.62,0]].forEach(([id,x,y,z,s,ry])=>{const g=ITEMS[id].make();g.position.set(x,y,z);g.scale.setScalar(s);g.rotation.y=ry;sc.add(g)})}
+const cloud=(ls,o,x,y,z,s,ry=0)=>{const c=CnyCloud(L,ls,o);c.position.set(x,y,z);c.scale.setScalar(s);c.rotation.y=ry;sc.add(c);return c};
+const big=cloud([[[-2,.1,.5],[-1.2,.28,.62],[-.3,.36,.7],[.6,.32,.66],[1.4,.2,.56],[2.1,.05,.42]],[[-1.6,-.08,.48],[-.75,.02,.6],[.2,.06,.62],[1.05,-.02,.54],[1.75,-.14,.4]],[[-1.05,-.28,.44],[-.2,-.22,.52],[.65,-.28,.46]]],{tail:[.8,.6,.4],gap:.3},0,PY-.85,PZ+2.1,1.5);
+/* 遠處飄的祥雲：一份複製 */
+const far=[[-5.2,4.6,-9,1.1],[5.4,6.2,-11,1.3],[-5.4,5.6,-13,1],[4.4,2.6,-7.5,.8],[-6,1.4,-7,.9],[1.4,10.4,-15,1.2],[-4,-3.4,3,.8],[4.6,-3.8,2,.9]].map(([x,y,z,s],i)=>{const c=i?null:cloud([[[-1.2,0,.34],[-.5,.2,.56],[.45,.14,.5],[1.1,-.04,.3]],[[-.85,-.14,.4],[0,-.06,.52],[.8,-.16,.36]]],{tail:[.75,.6],seg:120},0,0,0,1);return{i,x,y,z,s,c}});
+far.forEach(f=>{if(!f.c){f.c=far[0].c.clone();sc.add(f.c)}f.c.scale.setScalar(f.s)});
+/* 大月亮，天宮站在月亮前面 */
+{const d=cvs(512,512,q=>{const g=q.createRadialGradient(256,256,150,256,256,256);g.addColorStop(0,'rgba(255,240,196,1)');g.addColorStop(.18,'rgba(255,226,160,.55)');g.addColorStop(1,'rgba(255,200,140,0)');q.fillStyle=g;q.fillRect(0,0,512,512);q.fillStyle='#fff2cc';q.beginPath();q.arc(256,256,158,0,7);q.fill();q.fillStyle='rgba(240,200,130,.28)';[[200,210,30],[300,180,18],[320,290,38],[220,320,22]].forEach(([x,y,r])=>{q.beginPath();q.arc(x,y,r,0,7);q.fill()})});
+ const m=new T.Sprite(new T.SpriteMaterial({map:d,transparent:true,depthWrite:false}));m.scale.set(17,17,1);m.position.set(1.6,3.2,-16);sc.add(m)}
+/* 天上的小星和飄燈 */
+const lamps=Array.from({length:9},(_,i)=>{const g=L.oneLamp(i%3?'red':'orange',1);g.scale.setScalar(.34+.12*(i%3));sc.add(g);return{g,x:(i%2?1:-1)*(2.6+(i*1.3)%3.4),z:-4-(i*1.9)%5,y:(i*1.37)%9}});
+/* ── 一圈 16 格：每格踩在一朵小祥雲上 ── */
+const KIND={start:['天門','#f0a03c','gate'],snow:['雲朵','#fff4e2','cloud'],angel:['龍珠','#ffd97a','ball'],fwd:['乘祥雲','#9fd8d0','fly']},path=['start','snow','angel','snow','snow','fwd','snow','angel','snow','snow','snow','fwd','snow','angel','snow','snow'];
+const face=([lbl,c,ic])=>cvs(256,256,q=>{q.fillStyle=c;q.fillRect(0,0,256,256);q.strokeStyle='#e0a03a';q.lineWidth=12;q.beginPath();q.roundRect(14,14,228,228,34);q.stroke();q.fillStyle='rgba(255,255,255,.35)';q.fill();q.lineJoin=q.lineCap='round';q.strokeStyle='#5a3a28';q.lineWidth=7;q.save();q.translate(128,98);
+  const cl=(x,y,s,f)=>{q.save();q.translate(x,y);q.scale(s,s);q.fillStyle=f;q.beginPath();q.moveTo(-62,26);q.quadraticCurveTo(-40,20,-40,4);q.arc(-20,0,22,PI,-.3);q.arc(16,-2,26,-2.3,.2);q.quadraticCurveTo(44,22,64,26);q.quadraticCurveTo(0,42,-62,26);q.fill();q.stroke();q.lineWidth=5;q.beginPath();for(let i=0;i<24;i++){const a=2.6-i*.26,r=17-i*.6;q.lineTo(14+Math.cos(a)*r,2-Math.sin(a)*r)}q.stroke();q.restore()};
+  if(ic==='cloud')cl(0,0,1,'#fff');if(ic==='fly'){cl(8,6,.95,'#fff');q.lineWidth=7;q.strokeStyle='#fff';[[-78,-18,30],[-86,4,24],[-80,26,20]].forEach(([x,y,w])=>{q.beginPath();q.moveTo(x,y);q.lineTo(x+w,y);q.stroke()})}
+  if(ic==='ball'){const g=q.createRadialGradient(-12,-14,4,0,0,44);g.addColorStop(0,'#fff');g.addColorStop(.5,'#ffe08a');g.addColorStop(1,'#f0a03c');q.fillStyle=g;q.beginPath();q.arc(0,-4,40,0,7);q.fill();q.stroke();q.lineWidth=5;q.beginPath();q.ellipse(0,-4,60,16,-.35,0,7);q.stroke()}
+  if(ic==='gate'){q.fillStyle='#c8362a';[-38,-14,14,38].forEach(x=>{q.fillRect(x-5,-12,10,54);q.strokeRect(x-5,-12,10,54)});q.fillStyle='#f2c14e';q.beginPath();q.moveTo(-62,-8);q.quadraticCurveTo(-34,-18,-28,-40);q.lineTo(28,-40);q.quadraticCurveTo(34,-18,62,-8);q.closePath();q.fill();q.stroke()}
+  q.restore();q.font='900 '+(lbl.length>2?54:62)+'px "PingFang TC","Noto Sans TC",sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineWidth=13;q.strokeStyle='#fff';q.strokeText(lbl,128,196);q.fillStyle='#2b1c14';q.fillText(lbl,128,196)});
+/* 直式手機：同一圈 16 格，改排成 4×6 */
+const GX=1.5,GZ=1.36,cell=i=>i<4?[i,5]:i<8?[3,8-i]:i<12?[11-i,0]:[0,i-11],pos=i=>{const[c,r]=cell((i%16+16)%16);return new T.Vector3((c-1.5)*GX,.1,(r-2.5)*GZ)};
+const tg=(()=>{const g=rbox(1.16,1.16,.2,.09);g.rotateX(-PI/2);return g})(),topG=new T.PlaneGeometry(1.06,1.06);topG.rotateX(-PI/2);const mats={},tiles=[];
+const small=CnyCloud(L,[[[-.62,0,.24],[-.1,.06,.32],[.5,.02,.26]],[[-.32,-.12,.24],[.26,-.14,.22]]],{tail:[.3,.22],gap:.2,seg:80});
+path.forEach((k,i)=>{const g=new T.Group(),[lbl,c]=KIND[k];mats[k]=mats[k]||[new T.MeshToonMaterial({color:new T.Color(c).multiplyScalar(.86)}),(m=>new T.MeshToonMaterial({map:m,emissive:0xffffff,emissiveMap:m,emissiveIntensity:.16}))(face(KIND[k]))];
+  const s=new T.Mesh(tg,mats[k][0]),t=new T.Mesh(topG,mats[k][1]);t.position.y=.102;const cl=small.clone();cl.position.set(0,-.46,.5);g.add(s,t,cl);const p=pos(i);g.position.copy(p);sc.add(g);tiles.push({g,y:p.y,ph:i*.8})});
+/* ── 藍貔貅（大熊的模型）和財神爺 ── */
+const gl=new T.GLTFLoader();gl.setDRACOLoader(new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'));
+const me=new T.Group(),body=new T.Group();me.add(body);sc.add(me);let at=0,ready=false;me.position.copy(pos(0));me.rotation.y=.5;
+gl.load('nian3d/gacha-blue.glb',o=>{const m=o.scene;m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.emissive=new T.Color(0xffd9a8);n.material.emissiveMap=n.material.map;n.material.emissiveIntensity=.16;n.material.needsUpdate=true}});const b=new T.Box3().setFromObject(m),h=b.max.y-b.min.y,c=b.getCenter(new T.Vector3());m.position.set(-c.x,-b.min.y,-c.z);body.add(m);body.scale.setScalar(1.25/h);ready=true;$('roll').disabled=false;$('roll').textContent='🎲 擲骰子'},undefined,()=>{$('msg').textContent='貔貅沒有載到，請重新整理一次。'});
+let god=null,gs=0,show=0;if(window.CnyFolk)CnyFolk.load(T,'god').then(g=>{CnyFolk.flat(T,g,{R});g.scale.setScalar(.82);g.position.set(0,.16,.1);sc.add(g);god=g}).catch(e=>console.warn('財神爺沒載到',e));
+/* ── 骰子 ── */
+const PIP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],dieM=[1,6,2,5,3,4].map(n=>new T.MeshToonMaterial({map:cvs(128,128,q=>{q.fillStyle='#fffaf0';q.fillRect(0,0,128,128);q.strokeStyle='#e0a03a';q.lineWidth=7;q.strokeRect(5,5,118,118);q.fillStyle=n===1||n===4?'#d8372b':'#3b2a20';PIP[n].forEach(p=>{q.beginPath();q.arc(32+p%3*32,32+(p/3|0)*32,n===1?20:11,0,7);q.fill()})}),emissive:0xffffff,emissiveIntensity:.12}));
+const die=new T.Mesh(new T.BoxGeometry(.85,.85,.85),dieM);die.visible=false;sc.add(die);const UPQ={1:[0,-PI/2,0],6:[0,PI/2,0],2:[PI/2,0,0],5:[-PI/2,0,0],3:[0,0,0],4:[0,PI,0]};   /* 點數正對著鏡頭停 */const dq=new T.Quaternion(),de=new T.Euler();
+/* ── 流程：擲 → 一格一格跳 → 看踩到什麼；過天門就是一圈 ── */
+let busy=false,job=null,balls=0,laps=0;const wait=(sec,f)=>new Promise(r=>job={t:0,d:sec,f,r});
+const hud=()=>{$('ball').textContent=`龍珠 ${balls}／3`;const h=CnyBag.get().have;$('got').textContent=`天宮限定 ${SKY.filter(i=>h[i]).length}／${SKY.length}`};hud();
+const pop=(t,id,name,note,isle)=>new Promise(r=>{$('bt').textContent=t;$('pimg').src=thumbOf(id);$('pname').textContent=name;$('pnote').textContent=note;$('toisle').hidden=!isle;$('env').classList.add('on');$('ok').onclick=()=>{$('env').classList.remove('on');r()}});
+async function walk(n){for(let s=0;s<n;s++){const a=pos(at),b=pos(at+1),ry=Math.atan2(b.x-a.x,b.z-a.z),r0=me.rotation.y;let e=(ry-r0)%(2*PI);if(e>PI)e-=2*PI;if(e<-PI)e+=2*PI;
+    await wait(.34,u=>{me.position.lerpVectors(a,b,u);me.position.y+=Math.sin(u*PI)*.55;me.rotation.y=r0+e*Math.min(1,u*2);const q=Math.sin(u*PI);body.children.length&&(me.scale.set(1-q*.05,1+q*.1,1-q*.05))});
+    at=(at+1)%16;tiles[at].hit=1;if(at===0)await lap()}}
+async function lap(){laps++;show=3.5;const id=CnyBag.sky();hud();await wait(1.1,()=>{});await pop('走 完 天 宮 一 圈',id,ITEMS[id].n,'天宮限定，扭蛋扭不到。已經放進小島背包',true)}
+async function land(){const k=path[at];if(k==='angel'){balls++;hud();if(balls>=3){balls=0;await pop('集 滿 三 顆 龍 珠','easel','畫布升級券','限選圖繪畫，換大一號畫布。試玩不會入帳',false);hud()}else $('msg').innerHTML=`撿到一顆<b>龍珠</b>！集滿 3 顆換<b>畫布升級券</b>，還差 ${3-balls} 顆。`}
+  else if(k==='fwd'){$('msg').innerHTML='踩到<b>祥雲</b>，咻～載你往前 3 格！';await wait(.6,()=>{});await walk(3);return land()}
+  else if(k==='snow')$('msg').innerHTML=`軟綿綿的雲朵。再走 <b>${16-at}</b> 格就回到天門。`;else $('msg').innerHTML='回到<b>天門</b>了，再走一圈還有別款裝飾。'}
+async function roll(n){if(busy||!ready)return;busy=true;$('roll').disabled=true;n=n||1+(Math.random()*6|0);const[rx,ry,rz]=UPQ[n];die.visible=true;
+  await wait(.95,u=>{const e=1-Math.pow(1-u,3);die.position.set(-.4+.4*e,3.4+Math.abs(Math.cos(u*PI*2.5))*(1-u)*1.7,4.4);die.quaternion.copy(cam.quaternion).multiply(dq.setFromEuler(de.set(.2+(1-e)*11,-.22+(1-e)*9,(1-e)*5))).multiply(dq.setFromEuler(de.set(rx,ry,rz)))});
+  $('msg').innerHTML=`擲出 <b>${n}</b>！`;await wait(.5,()=>{});die.visible=false;await walk(n);await land();busy=false;$('roll').disabled=false}
+$('roll').onclick=()=>roll();
+/* ── 鏡頭：左右拖一點點看旁邊，兩指縮放 ── */
+let yaw=0,gyaw=0,zoom=1,dist=20;const pts=new Map();let last=null,pin=0;
+cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);last=e.clientX;pin=0});
+addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size>1){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)zoom=Math.max(.55,Math.min(1.25,zoom*pin/d));pin=d;return}gyaw=Math.max(-.6,Math.min(.6,gyaw-(e.clientX-last)*.005));last=e.clientX});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{pts.delete(e.pointerId);pin=0}));
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.setViewOffset(w,h,0,$('card').offsetHeight/2,w,h);cam.updateProjectionMatrix();dist=Math.max(21,11.2/Math.min(.56,w/h))}addEventListener('resize',resize);resize();
+let lt=performance.now();
+function frame(dt,t){if(job){const j=job;j.t+=dt;const u=Math.min(1,j.t/j.d);j.f(u);if(u>=1){job=null;j.r()}}
+  tiles.forEach(o=>{o.hit=Math.max(0,(o.hit||0)-dt*3);o.g.position.y=o.y+Math.sin(t/900+o.ph)*.035-Math.sin(o.hit*PI)*.1});if(!job||!busy)me.position.y=tiles[at].g.position.y+.1+Math.abs(Math.sin(t/420))*.05;
+  far.forEach(f=>f.c.position.set(f.x+Math.sin(t/7000+f.i)*.8,f.y+Math.sin(t/2600+f.i*2)*.12,f.z));big.position.y=PY-.85+Math.sin(t/1700)*.03;
+  lamps.forEach((l,i)=>{l.y=(l.y+dt*.18)%9;l.g.position.set(l.x+Math.sin(t/2600+i)*.25,l.y+.5,l.z);l.g.rotation.z=Math.sin(t/900+i)*.06});
+  if(god){gs+=dt;show-=dt;god.userData.tick(gs,show>0?'show':Math.floor(gs/4)%3===1?'wave':'idle')}
+  yaw+=(gyaw-yaw)*Math.min(1,dt*6);const p=.56,d=dist*zoom;cam.position.set(Math.sin(yaw)*Math.cos(p)*d,Math.sin(p)*d+1,Math.cos(yaw)*Math.cos(p)*d);cam.lookAt(0,1.2,-2.4);R.render(sc,cam)}
+(function loop(t){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,(t-lt)/1000));lt=t;frame(dt,t)})(lt);
+</script>
+</body>
+</html>

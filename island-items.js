@@ -1,5 +1,18 @@
 /* 小島擺設：小島頁（my-island-sketch）和過年扭蛋台（gacha-cny-sketch）共用，扭到什麼、擺到島上就長什麼樣。
    用法：const {ITEMS,thumbOf}=IslandItems(NYRoom.lab(),圖的邊長) */
+/* 祥雲：一層一層的剪影（後面玫瑰、中間蜜桃、前面米白），每層滾金邊、圓瓣裡捲一圈。layers＝由後到前，每層是幾個 [x,y,半徑] 的圓瓣，底是平的 */
+window.CnyCloud=(L,layers,{gap=.24,tail=[],col=[0xf3b29a,0xffdcb4,0xfff6e6],gold=0xe0a03a,seg=200}={})=>{const T=THREE,k=L.kit(0),PI=Math.PI;
+  layers.forEach((cs,n)=>{const z=(n-(layers.length-1)/2)*gap,x0=Math.min(...cs.map(c=>c[0]-c[2])),x1=Math.max(...cs.map(c=>c[0]+c[2])),mid=(x0+x1)/2,half=(x1-x0)/2,lo=Math.min(...cs.map(c=>c[1]-c[2]*.62)),tl=tail[n]||0,pts=[],N=80;
+    /* 上緣＝圓瓣的外輪廓；兩端各拉一條往上翹的尖尾巴；下緣是一道弧 */
+    const top=x=>{let y=-9;cs.forEach(([a,b,r])=>{const q=r*r-(x-a)*(x-a);if(q>=0)y=Math.max(y,b+Math.sqrt(q))});return y},A=-half,yA=cs[0][1],yB=cs[cs.length-1][1];
+    if(tl)pts.push([x0-tl,yA+.16*tl],[x0-tl*.45,yA+.02]);for(let i=1;i<N;i++){const x=mid+A*Math.cos(i/N*PI);pts.push([x,Math.max(top(x),lo)])}if(tl)pts.push([x1+tl*.45,yB+.02],[x1+tl,yB+.16*tl]);
+    const H=half+tl*.55;for(let i=1;i<24;i++){const u=Math.cos(i/24*PI);pts.push([mid+u*H,lo+(Math.min(yA,yB)-.04-lo)*Math.pow(Math.abs(u),2.6)])}
+    const v=pts.map(p=>new T.Vector2(...p));
+    k.a(new T.ExtrudeGeometry(new T.Shape(v),{depth:.14,bevelEnabled:true,bevelSize:.03,bevelThickness:.05,bevelSegments:3}),col[n%col.length],0,0,z,{line:0});
+    k.a(new T.TubeGeometry(new T.CatmullRomCurve3(v.map(p=>new T.Vector3(p.x,p.y,z+.18)),true,'centripetal'),seg,.018,seg<200?4:6,true),gold,0,0,0,{line:0});
+    /* 每瓣一個大捲花，左右對稱往中間捲 */
+    cs.forEach(([a,b,r])=>{if(r<.3)return;const s=a<mid?1:-1,c=[];for(let j=0;j<=34;j++){const u=j/34,q=r*(.62-.46*u),w=PI*(1.02-2.5*u);c.push(new T.Vector3(a+s*Math.cos(w)*q,b+Math.sin(w)*q-.03,z+.2))}k.a(new T.TubeGeometry(new T.CatmullRomCurve3(c),44,.019,6),gold,0,0,0,{line:0})})});
+  return k.done()};
 window.IslandItems=(L,px=124)=>{const T=THREE,PI=Math.PI,{kit,C,cyl,sph,tor,rbox,cvs,KAI,oneLamp}=L;
 const paperTex=(txt,v)=>cvs(v?96:320,v?320:96,(q,W,H)=>{q.fillStyle='#d9382c';q.fillRect(0,0,W,H);q.strokeStyle='#f0c25c';q.lineWidth=5;q.strokeRect(6,6,W-12,H-12);q.fillStyle='#2a1512';q.font=`700 66px ${KAI}`;q.textAlign='center';q.textBaseline='middle';[...txt].forEach((c,i)=>v?q.fillText(c,W/2,46+i*76):q.fillText(c,48+i*75,H/2+4))});
 const pic=(tex,w,h,x,y,z)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);return m};
@@ -197,10 +210,45 @@ ITEMS.hill3={n:'瀑布山',w:3,hs:[2.1,null,2.1,1.35,null,1.35,.6,null,.6],make(
   const wm=new T.MeshToonMaterial({map:flowT,emissive:0xffffff,emissiveMap:flowT,emissiveIntensity:.18,side:T.DoubleSide}),fall=(w,pts)=>{const a=[],u=[],x=[];pts.forEach(([y,z],i)=>{a.push(-w/2,y,z,w/2,y,z);const v=1-i/(pts.length-1);u.push(0,v,1,v);if(i)x.push(i*2-2,i*2,i*2-1,i*2-1,i*2,i*2+1)});const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(a,3));q.setAttribute('uv',new T.Float32BufferAttribute(u,2));q.setIndex(x);q.computeVertexNormals();g.add(new T.Mesh(q,wm))};
   fall(.66,[[2.15,-.9],[2.15,-.46],[2.05,-.34],[1.6,-.26],[1,-.2],[.62,-.14]]);fall(.5,[[.66,1.1],[.66,1.52],[.58,1.63],[.3,1.7],[0,1.74]]);return g}};
 CATS.unshift(['場景',['hill1','hill2','hill3']]);
+/* ── 天宮限定（走格子第二層走完一圈才拿得到，不在扭蛋裡）── */
+/* 翹角屋頂：四面坡往中間收，坡面內凹、四個角往上翹；sty＝蓋屋脊 */
+const eaves=(w,d,w2,d2,h,up)=>{const P=[],N=56,M=7,at=(i,j)=>{const u=i/N*4,s=Math.floor(u)%4,f=(u-Math.floor(u))*2-1,v=j/M,X=w/2+(w2/2-w/2)*v,Z=d/2+(d2/2-d/2)*v,[x,z]=[[f*X,Z],[X,-f*Z],[-f*X,-Z],[-X,f*Z]][s],y=h*Math.pow(v,1.55)+up*Math.pow(Math.abs(f),5)*Math.pow(1-v,2);return[x*(1+.05*Math.pow(Math.abs(f),8)*(1-v)),y,z*(1+.05*Math.pow(Math.abs(f),8)*(1-v))]};
+  for(let i=0;i<N;i++){for(let j=0;j<M;j++){const a=at(i,j),b=at(i+1,j),c=at(i+1,j+1),e=at(i,j+1);P.push(...a,...b,...c,...a,...c,...e)}const a=at(i,0),b=at(i+1,0);P.push(...b,...a,0,.02,0)}
+  for(let i=0;i<N;i++)P.push(...at(i,M),...at(i+1,M),0,h,0);const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.computeVertexNormals();return q};
+const TILEC=0xf0ae34,TILED=0xc9742a,JADE=0x2f8f8a,WHT=0xfff6e6;
+const roofK=(k,y,w,d,w2,d2,h,up,ridge)=>{k.a(eaves(w,d,w2,d2,h,up),TILEC,0,y,0,{b:TILED,line:.01});
+  /* 瓦溝：順著坡往下的細條；屋簷一排瓦當 */
+  for(const[s,n,len]of[[1,Math.round(w/.11),w],[0,Math.round(d/.11),d]])for(const v of[1,-1])for(let i=1;i<n;i++){const f=i/n*2-1,pts=[];for(let j=0;j<=4;j++){const u=j/4,X=s?f*(w/2+(w2/2-w/2)*u):v*(w/2+(w2/2-w/2)*u),Z=s?v*(d/2+(d2/2-d/2)*u):f*(d/2+(d2/2-d/2)*u);pts.push(new T.Vector3(X,y+h*Math.pow(u,1.55)+up*Math.pow(Math.abs(f),5)*Math.pow(1-u,2)+.008,Z))}k.a(new T.TubeGeometry(new T.CatmullRomCurve3(pts),5,.012,4),0xffc95a,0,0,0,N0);k.a(sph(.02,6,4),JADE,pts[0].x,pts[0].y,pts[0].z,N0)}
+  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const c=[[a*w2/2,y+h,b*d2/2],[a*(w+w2)/4,y+h*.36,b*(d+d2)/4],[a*w/2*1.03,y+up*1.05,b*d/2*1.03],[a*w/2*1.1,y+up*1.7,b*d/2*1.1]];k.a(new T.TubeGeometry(new T.CatmullRomCurve3(c.map(p=>new T.Vector3(...p))),12,.022,5),JADE,0,0,0,N0).a(sph(.032,8,6),0xffd97a,...c[3],N0)});
+  if(ridge){k.a(rbox(w2+.1,.07,.07,.02),JADE,0,y+h+.02,0,N0);[-1,1].forEach(v=>k.a(tor(.055,.022,6,14,PI*1.5),0xffd97a,v*(w2/2+.05),y+h+.09,0,{r:[0,v>0?0:PI,0],line:0}));k.a(sph(.05,10,8),0xffd97a,0,y+h+.11,0,N0)}};
+const glowBits=(g,geo,list,c,e,gi)=>{const m=L.glowMat(c,e);m.userData.gi=gi;list.forEach(([x,y,z,s])=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);if(s)o.scale.set(...s);g.add(o)})};
+const SKY=['sky1','sky2','sky3','sky4'];
+/* 小天宮：白玉台、朱紅柱、金瓦雙層殿（天宮頁中間那座就是同一份放大） */
+ITEMS.sky4={n:'小天宮',make(){const g=new T.Group(),k=kit(.008);
+  k.a(rbox(1.56,.1,1.24,.03),0xf3e2cc,0,.05,0).a(rbox(1.36,.1,1.04,.03),WHT,0,.15,0).a(rbox(1.38,.025,1.06,.01),GD,0,.195,0,N0);
+  for(let i=0;i<4;i++)k.a(rbox(.4,.05,.09,.01),WHT,0,.175-i*.045,.55+i*.075);
+  const rail=(x,z)=>k.a(rbox(.035,.13,.035,.008),WHT,x,.27,z,{line:.005}).a(sph(.024,7,5),GD,x,.35,z,N0);for(let x=-.65;x<.66;x+=.13){if(Math.abs(x)>.2)rail(x,.49);rail(x,-.49)}for(let z=-.36;z<.4;z+=.12)[-.65,.65].forEach(x=>rail(x,z));
+  [[-.425,.49,.45],[.425,.49,.45],[0,-.49,1.3]].forEach(([x,z,w])=>k.a(rbox(w,.025,.025,.008),WHT,x,.3,z,N0));[-.65,.65].forEach(x=>k.a(rbox(.025,.025,.98,.008),WHT,x,.3,0,N0));
+  k.a(rbox(.94,.36,.56,.02),0xf7d9b0,0,.38,0);[-.47,-.28,-.12,.12,.28,.47].forEach(x=>[.31,-.31].forEach(z=>k.a(cyl(.028,.032,.38,10),RD,x,.39,z,{line:.005}).a(cyl(.042,.046,.035,10),WHT,x,.215,z,N0)));
+  k.a(rbox(1.04,.055,.68,.012),JADE,0,.575,0,N0).a(rbox(1.06,.018,.7,.006),GD,0,.605,0,N0);
+  [-.2,.2,-.375,.375].forEach(x=>{k.a(rbox(.13,.24,.02,.008),0x2c6f78,x,.36,.285,N0);for(let i=-1;i<2;i++)k.a(rbox(.008,.22,.01,.002),GD,x+i*.035,.36,.3,N0).a(rbox(.12,.008,.01,.002),GD,x,.36+i*.07,.3,N0)});
+  k.a(rbox(.2,.29,.02,.01),0x8e2a22,0,.345,.285,N0);for(let i=0;i<6;i++)k.a(sph(.011,6,4),GD,(i%2?.035:-.035),.27+(i>>1)*.07,.3,N0);
+  roofK(k,.63,1.4,1.02,.76,.46,.24,.1);
+  k.a(rbox(.66,.24,.38,.02),0xf7d9b0,0,.97,0);[-.31,-.1,.1,.31].forEach(x=>[.2,-.2].forEach(z=>k.a(cyl(.02,.022,.25,8),RD,x,.98,z,{line:.005})));k.a(rbox(.72,.04,.46,.01),JADE,0,1.1,0,N0);[-.205,.205].forEach(x=>k.a(rbox(.12,.13,.02,.006),0x2c6f78,x,.97,.195,N0).a(rbox(.008,.12,.01,.002),GD,x,.97,.21,N0).a(rbox(.11,.008,.01,.002),GD,x,.97,.21,N0));
+  roofK(k,1.13,1.02,.72,.5,.06,.28,.1,1);g.add(k.done());
+  g.add(pic(paperTex('天宮',0),.3,.09,0,1.0,.218));glowBits(g,sph(.05,12,9),[[-.28,.52,.39],[.28,.52,.39],[-.6,.58,.45],[.6,.58,.45],[-.42,1.1,.32],[.42,1.1,.32]],0xe0432f,0xff6a2c,.6);return g}};
+/* 南天門：三間牌樓站在雲上 */
+ITEMS.sky1={n:'南天門',make(){const g=new T.Group(),k=kit(.01);[-.62,-.26,.26,.62].forEach((x,i)=>{const h=i%3?1.06:.84;k.a(rbox(.17,.14,.3,.03),WHT,x,.2,0).a(cyl(.05,.055,h,12),RD,x,.24+h/2,0).a(tor(.056,.014,6,16),GD,x,.34,0,{r:[PI/2,0,0],line:0}).a(tor(.056,.014,6,16),GD,x,.2+h,0,{r:[PI/2,0,0],line:0})});
+  k.a(rbox(.62,.16,.1,.02),JADE,0,1.22,0).a(rbox(.64,.025,.12,.006),GD,0,1.13,0,N0).a(rbox(.64,.025,.12,.006),GD,0,1.31,0,N0);[-.44,.44].forEach(x=>k.a(rbox(.42,.11,.09,.02),JADE,x,1,0).a(rbox(.43,.02,.11,.006),GD,x,.935,0,N0));
+  roofK(k,1.34,.86,.42,.52,.05,.2,.08,1);[-1,1].forEach(v=>k.at(v*.47,0,0,0,1,q=>roofK(q,1.06,.5,.34,.28,.05,.15,.06,1)));g.add(k.done());g.add(pic(paperTex('天門',0),.36,.11,0,1.22,.062));glowBits(g,sph(.06,12,9),[[-.44,.8,.02],[.44,.8,.02],[0,1.02,.02]],0xe0432f,0xff6a2c,.6);
+  const c=CnyCloud(L,[[[-.6,.02,.2],[-.1,.1,.26],[.45,.04,.22]],[[-.4,-.04,.18],[.15,-.02,.22],[.6,-.06,.15]]],{tail:[.2,.16],gap:.2,seg:120});c.position.set(0,.1,.16);const c2=c.clone();c2.position.z=-.16;c2.rotation.y=PI;g.add(c,c2);return g}};
+ITEMS.sky2={n:'祥雲',make(){const g=new T.Group(),c=CnyCloud(L,[[[-1.2,0,.34],[-.5,.2,.56],[.45,.14,.5],[1.1,-.04,.3]],[[-.85,-.14,.4],[0,-.06,.52],[.8,-.16,.36]],[[-.42,-.3,.32],[.34,-.32,.28]]],{tail:[.5,.4,.25],gap:.18,seg:140});c.scale.setScalar(.5);c.position.set(0,.62,.06);const c2=c.clone();c2.position.z=-.06;c2.rotation.y=PI;const k=kit(.01);k.a(cyl(.02,.03,.4,8),GD,0,.2,0,N0).a(cyl(.2,.24,.06,20),W1,0,.03,0);g.add(k.done(),c,c2);return g}};
+ITEMS.sky3={n:'雲上龍珠',make(){const g=new T.Group(),c=CnyCloud(L,[[[-.5,.02,.22],[0,.12,.3],[.5,.02,.22]],[[-.28,-.08,.22],[.28,-.08,.22]]],{tail:[.25,.2],gap:.2,seg:120});c.position.set(0,.24,.1);const c2=c.clone();c2.position.z=-.1;c2.rotation.y=PI;g.add(c,c2);glowBits(g,sph(.3,24,18),[[0,.78,0]],0xffe2a0,0xffb040,.55);const k=kit(0);
+  k.a(tor(.4,.018,6,48),GD,0,.78,0,{r:[1.25,.2,0]}).a(tor(.4,.018,6,48),GD,0,.78,0,{r:[1.5,-.5,0]});for(let i=0;i<3;i++){const a=i*2.1+.4;k.a(ext(starPts(4,.09,.028),.02,.006),0xffd97a,Math.cos(a)*.5,.8+Math.sin(a)*.36,.12)}g.add(k.done());return g}};
 /* 把 3D 東西拍成小圖 */
 const thumbs={};let tR=null;
 function thumbOf(id){if(thumbs[id])return thumbs[id];if(!tR){tR=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tR.setSize(px,px)}
   const s2=new T.Scene(),o=ITEMS[id].make();o.rotation.y=-.5;s2.add(o,new T.HemisphereLight(0xffffff,0xb9a98a,.64));const d=new T.DirectionalLight(0xfff0d4,.5);d.position.set(3,6,5);s2.add(d);o.updateMatrixWorld(true);
   const bb=new T.Box3().setFromObject(o),c=bb.getCenter(new T.Vector3()),r=bb.getSize(new T.Vector3()).length()*.48,q=new T.OrthographicCamera(-r,r,r,-r,.1,60);q.position.copy(c).add(new T.Vector3(5,6,12));q.lookAt(c);
   tR.render(s2,q);return thumbs[id]=tR.domElement.toDataURL()}
-return{ITEMS,CATS,GIFTS,flowT,thumbOf,paperTex,pic}};
+return{ITEMS,CATS,GIFTS,SKY,flowT,thumbOf,paperTex,pic}};

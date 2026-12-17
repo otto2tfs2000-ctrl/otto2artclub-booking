@@ -1,11 +1,11 @@
 /* 財神爺騎雲：過年版的「聖誕老公公雪橇」。永遠飛在鏡頭前面的天空（不管鏡頭轉到哪都看得到），點到會停下來撒紅包。
    只管畫面；有沒有得領、領到什麼由頁面決定（12/28 接原本伺服器的 /gacha/sled，規則、機率、每晚次數不變）。
+   雲是 CnyCloud，在 island-items.js，要先載入。
    用法：const gf=CnyGodFly(NYRoom.lab(),scene,cam,{R})；每一幀 gf.tick(dt,t)；gf.hit(x,y) 點到了嗎；gf.give(落地後做什麼)；gf.night(n) */
 window.CnyGodFly=(L,sc,cam,{R}={})=>{const T=THREE,PI=Math.PI,{kit,sph,tor,cvs}=L,root=new T.Group(),body=new T.Group(),PASS=11;root.visible=false;root.add(body);sc.add(root);
 let god=null,fly=false,t0=0,next=4,dir=-1,K=1,hold=0,clock=0,drop=null,dark=false,talked=false,cm=null;
-/* 雲：一大朵＋往後飄的尾巴，跟小鎮的雲同色 */
-{const k=kit(.03),c=[0xfbe3d2,0xf3cfc8,0xd9c8ee,0xfdf1e2];[[0,0,.62],[-.62,-.04,.5],[.62,-.02,.52],[-1.1,-.02,.36],[1.08,.02,.36],[.3,-.12,.55],[-.32,-.14,.52]].forEach(([x,y,r],i)=>k.a(sph(r,16,11),c[i%4],x,y-.22,(i%3-1)*.16,{s:[1,.68,.9]}));
-  [[-1.5,.06,.24],[-1.82,.12,.17],[-2.08,.2,.11]].forEach(([x,y,r],i)=>k.a(sph(r,12,9),c[i],x,y-.16,0,{s:[1.2,.75,.9]}));[[-.75,-.2,.16],[.8,-.18,.15],[.05,-.34,.15]].forEach(([x,y,r])=>k.a(tor(r,.035,6,18,PI*1.6),0xf2c14e,x,y,.5,{line:0}));const g=k.done();cm=g.children[0].material=g.children[0].material.clone();cm.fog=false;cm.emissive=new T.Color(0xffc9a0);body.add(g)}
+{const g=CnyCloud(L,[[[-1.2,.0,.34],[-.5,.2,.56],[.45,.14,.5],[1.1,-.04,.3]],[[-.85,-.14,.4],[.0,-.06,.52],[.8,-.16,.36]],[[-.42,-.3,.32],[.34,-.32,.28]]],{tail:[.75,.6,.35]});
+  cm=g.children[0].material=g.children[0].material.clone();cm.fog=false;cm.emissive=new T.Color(0xffc9a0);g.position.y=-.42;body.add(g)}
 const pkT=['發','財','旺'].map(w=>cvs(96,140,(q,W,H)=>{q.fillStyle='#d8372b';q.fillRect(0,0,W,H);q.fillStyle='#ec6a50';q.beginPath();q.moveTo(0,0);q.lineTo(W,0);q.lineTo(W,26);q.quadraticCurveTo(W/2,66,0,26);q.fill();q.strokeStyle='#f2c14e';q.lineWidth=5;q.stroke();q.strokeRect(2,2,W-4,H-4);q.fillStyle='#ffe08a';q.font=`700 54px ${L.KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText(w,W/2,94)})),
  pkM=pkT.map(m=>new T.MeshBasicMaterial({map:m,fog:false})),pkG=new T.BoxGeometry(.3,.44,.03),coinG=new T.CylinderGeometry(.1,.1,.025,14),coinM=new T.MeshBasicMaterial({color:0xf7c948,fog:false});
 /* 尾巴掉金幣、點到時撒紅包：同一批零件重複用 */
@@ -22,7 +22,7 @@ function tick(dt,now){if(!god)return;cam.getWorldDirection(F);RT.crossVectors(F,
   if(!fly){root.visible=false;if((next-=dt)<=0){fly=true;t0=0;dir=-dir;talked=false}return}
   if(hold>0)hold-=dt;else t0+=dt;const p=t0/PASS;if(p>=1){fly=false;next=14+Math.random()*10;root.visible=false;return}
   const vh=2*D*Math.tan(cam.fov*PI/360),vw=Math.min(vh*cam.aspect,vh*.62);K=.4*vw/2.9;
-  A.set(dir*(-1.4+2.8*p)*Math.min(1,1),.34+Math.sin(p*PI)*.08,.5).unproject(cam).sub(cam.position).normalize();root.position.copy(cam.position).addScaledVector(A,D);root.position.y+=Math.sin(now/420)*.07*K*3;
+  A.set(dir*(-1.4+2.8*p)*Math.min(1,1),.39+Math.sin(p*PI)*.08,.5).unproject(cam).sub(cam.position).normalize();root.position.copy(cam.position).addScaledVector(A,D);root.position.y+=Math.sin(now/420)*.07*K*3;
   root.scale.setScalar(K);root.rotation.set(0,Math.atan2(-F.x,-F.z),0);root.visible=true;body.rotation.z=Math.sin(now/600)*.04;
   body.children[0].scale.x=dir;clock+=dt;god.rotation.y+=((hold>0?0:dir*.5)-god.rotation.y)*Math.min(1,dt*5);god.userData.tick(clock,hold>0||drop?'show':'wave');
   if((coinT-=dt)<0&&hold<=0){coinT=.28;const b=bits.slice(0,10).find(b=>!b.m.visible);if(b)shoot(b,-dir*1.6,0,-dir*.5,.5)}}

@@ -19,6 +19,7 @@ body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 #card{position:fixed;left:0;right:0;bottom:0;background:#fbf6ec;border-radius:22px 22px 0 0;padding:10px 14px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(29,42,68,.18);font-size:14px;line-height:1.5}
 #card b{color:#c4553b}
 #card .row{display:flex;gap:8px;margin-top:8px}#card button{flex:1;min-height:44px;border:0;border-radius:12px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.08);font-weight:700;font-size:15px;font-family:inherit;color:#3b2a20}
+#card .b{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.08);font-weight:700;font-size:15px;color:#3b2a20;text-decoration:none}
 #card .main{background:#c4553b;color:#fff}#card button:disabled{opacity:.5}
 /* 老闆頭上的對話 */
 #say{position:fixed;left:0;top:0;max-width:190px;padding:8px 13px;border:2px solid #3b2a20;border-radius:16px;background:#fffaf0;color:#3b2a20;font-family:inherit;font-weight:700;font-size:15px;line-height:1.4;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s;will-change:transform}
@@ -49,7 +50,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <div id="card">
   <div id="msg"><b>點橘貔貅</b>就能扭。扭蛋會順著<b>雲帶</b>繞到後面，猜猜看是高的還是低的藍貔貅吐出來？</div>
   <div class="lt"><span id="ltn"></span><span id="ltv"></span></div><div class="bar" id="ltb"><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="row"><button type="button" class="main" id="spin">🧧 扭一次</button><button type="button" id="lamp">🏮 幫老街點燈</button></div>
+  <div class="row"><button type="button" class="main" id="spin">🧧 扭一次</button><button type="button" id="lamp">🏮 點燈</button><a href="cny-sky-sketch.html" class="b">☁️ 上天宮</a></div>
 </div>
 <button type="button" id="say"></button>
 <div id="env"><div class="bag" id="bag"><div class="t" id="bt">新 春 好 運</div><button type="button" class="seal" id="seal" aria-label="打開紅包">福</button>
@@ -60,12 +61,12 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
-<script src="cny-bag.js?v=20261217a"></script>
-<script src="island-items.js?v=20261217b"></script>
+<script src="cny-bag.js?v=20261217c"></script>
+<script src="island-items.js?v=20261217c"></script>
 <script src="cny-props.js?v=20261217c"></script>
 <script src="cny-folk.js?v=20261217b"></script>
 <script src="cny-town.js?v=20261217e"></script>
-<script src="cny-godfly.js?v=20261217a"></script>
+<script src="cny-godfly.js?v=20261217b"></script>
 <script>
 /* 草稿頁：只給大熊看「走格子島中間的扭蛋台」長什麼樣子，不登入、不扣紅利、不碰現在的走格子。 */
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,cyl,sph,rbox,tube,tor,cvs,KAI,glowMat}=L,$=id=>document.getElementById(id);

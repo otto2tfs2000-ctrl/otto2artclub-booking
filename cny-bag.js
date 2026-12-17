@@ -9,7 +9,8 @@ const put=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));return true}catch(
 /* 拿到一個；who 有給的話，同一個 who 一天只給一次 */
 function gain(id,who){const o=get();if(who&&o.day[who]===today())return null;o.have[id]=(o.have[id]||0)+1;if(who)o.day[who]=today();return put(o)?id:null}
 const boss=who=>{const h=get().have;return gain([...BOSS[who]].sort((a,b)=>(h[a]||0)-(h[b]||0))[0],who)};   /* 先送還沒有的 */
+const SKY=['sky1','sky2','sky3','sky4'],sky=()=>{const h=get().have;return gain([...SKY].sort((a,b)=>(h[a]||0)-(h[b]||0))[0])};   /* 天宮走完一圈 */
 const game=k=>GAME[k]?gain(GAME[k][0],'game_'+k):null;
-/* 怎麼拿到：start 一開始就有｜game 玩遊戲｜boss 老闆送｜gacha 扭蛋 */
-const how=id=>{if(START.includes(id))return{t:'start'};const g=Object.keys(GAME).find(k=>GAME[k][0]===id);return g?{t:'game',k:g,n:GAME[g][1]}:Object.values(BOSS).some(a=>a.includes(id))?{t:'boss'}:{t:'gacha'}};
-return{get,gain,boss,game,how,today,BOSS,GAME,START}})();
+/* 怎麼拿到：start 一開始就有｜game 玩遊戲｜boss 老闆送｜gacha 扭蛋｜sky 天宮走一圈 */
+const how=id=>{if(START.includes(id))return{t:'start'};if(SKY.includes(id))return{t:'sky'};const g=Object.keys(GAME).find(k=>GAME[k][0]===id);return g?{t:'game',k:g,n:GAME[g][1]}:Object.values(BOSS).some(a=>a.includes(id))?{t:'boss'}:{t:'gacha'}};
+return{get,gain,boss,game,sky,SKY,how,today,BOSS,GAME,START}})();
