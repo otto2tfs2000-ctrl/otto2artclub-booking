@@ -16,14 +16,14 @@ t=t.slice(0,a)+`  const nh=new Date(Date.now()+8*3600e3).getUTCHours();   /* 晚
 sub('document.getElementById("hmGacha").onclick=()=>hmGame.jp?goJump():openGacha();','document.getElementById("hmGacha").onclick=()=>{ parkToken(); location.href="cny-28.html" };');
 sub('  hx.onclick=xlOpen()||isStaff\n','  if(hx)hx.onclick=xlOpen()||isStaff\n');
 /* ③ 樣子 */
-sub('.ht-hl{background:#2f4a44;color:#fff}',`.ht-ny{background:#b5301f url(cny-art/town-day.webp) right -168px top 60%/auto 112% no-repeat;color:#fff;border-color:#f1c96b}
-.ht-ny.nt{background-image:url(cny-art/town-night.webp)}
-.ht-ny::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#b5301f 30%,#b5301fd9 42%,#b5301f00 66%);z-index:0}
-.ht.ht-ny{height:200px;padding:16px 14px}.ht-ny .ht-t{font-size:21px}.ht-ny .ht-p{background:#fff3c4;color:#8a1c1c}.ht-ny small{font-size:13px;max-width:43%}.ht-ny .ht-go{background:#fff;color:#b5301f;font-size:14px;padding:6px 14px;border-radius:16px}
-.ht-ny img.or{height:80px;right:auto;left:calc(max(128px,33%) + 68px);bottom:4px}
-.ht-ny img.bl{height:76px;right:auto;left:max(128px,33%);bottom:6px;animation:nyHop 2.4s ease-in-out infinite}
-@media(min-width:600px){.ht-ny{background-size:70% auto;background-position:right 0 top 62%}.ht-ny img.bl{height:110px}.ht-ny img.or{height:116px;left:calc(33% + 98px)}}
-@keyframes nyHop{50%{transform:translate(-7px,-10px) rotate(-4deg)}}@media(prefers-reduced-motion:reduce){.ht-ny img.bl{animation:none}}
+sub('.ht-hl{background:#2f4a44;color:#fff}',`/* 小鎮的圖用遮罩淡出，任何寬度都不會露出圖的邊；貔貅只放在紅色區，不擋場景 */
+.ht.ht-ny{height:236px;padding:16px 14px;background:#b5301f;color:#fff;border-color:#f1c96b}
+.ht-ny::before{content:"";position:absolute;z-index:0;top:0;right:0;bottom:0;width:72%;background:url(cny-art/town-day.webp) 50% 50%/cover;-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 48%);mask-image:linear-gradient(90deg,transparent 4%,#000 48%)}
+.ht-ny.nt::before{background-image:url(cny-art/town-night.webp)}
+.ht-ny .ht-t{font-size:21px}.ht-ny .ht-p{background:#fff3c4;color:#8a1c1c}.ht-ny small{font-size:13px;max-width:43%}.ht-ny .ht-go{background:#fff;color:#b5301f;font-size:14px;padding:6px 14px;border-radius:16px}
+.ht-ny img{right:auto;bottom:54px}.ht-ny img.bl{height:60px;left:12px;animation:nyHop 2.4s ease-in-out infinite}.ht-ny img.or{height:64px;left:72px}
+@keyframes nyHop{50%{transform:translate(-4px,-5px) rotate(-4deg)}}@media(prefers-reduced-motion:reduce){.ht-ny img.bl{animation:none}}
+@media(min-width:700px){.ht.ht-ny{height:200px}.ht-ny::before{width:66%}.ht-ny small{max-width:none}.ht-ny img{bottom:10px}.ht-ny img.bl{height:100px;left:170px}.ht-ny img.or{height:106px;left:266px}}
 .ht-hl{background:#2f4a44;color:#fff}`);
 document.open();document.write(t);document.close();
 }catch(e){document.getElementById('m').textContent='沒有載到，請重新整理一次（'+e.message+'）'}})();
