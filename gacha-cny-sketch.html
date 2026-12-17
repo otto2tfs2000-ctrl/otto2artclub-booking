@@ -61,7 +61,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
-<script src="cny-bag.js?v=20261217c"></script>
+<script src="cny-bag.js?v=20261217d"></script>
 <script src="island-items.js?v=20261217d"></script>
 <script src="cny-props.js?v=20261217c"></script>
 <script src="cny-folk.js?v=20261217b"></script>
@@ -317,18 +317,23 @@ const seen=k=>{if(k===GOD)return gf.on;const[x,y]=at(k,1);if(x<30||x>innerWidth-
 const speak=(k,txt,sec)=>{talk=k;talkT=sec;say.textContent=txt;say.classList.add('on')};
 function chat(dt){const busy=spin||$('env').classList.contains('on');
   if(talk){talkT-=dt;if(talkT<0||busy||!seen(talk)){talk=null;say.classList.remove('on');nextT=3.5}else{const[x,y]=at(talk,2.15),w=say.offsetWidth/2+8;say.style.transform=`translate(${Math.max(w,Math.min(innerWidth-w,x))-say.offsetWidth/2}px,${y-say.offsetHeight-8}px)`}return}
-  if(!busy&&!gf.busy&&gf.mid&&!gf.talked){gf.talked=true;return speak(GOD,night?godLeft>0?'點我，發紅包囉！':'紅包發完囉，明天晚上見':'恭喜發財！晚上再來找我',4)}
+  if(!busy&&!gf.busy&&gf.mid&&!gf.talked){gf.talked=true;return speak(GOD,night||cloud&&cloud.sim?godLeft>0?'點我，發紅包囉！':'紅包發完囉，明天晚上見':'恭喜發財！晚上再來找我',4)}
   if(busy||(nextT-=dt)>0)return;nextT=1;const d=gifts().day,c=town.keepers.filter(k=>d[k.k]!==today()&&seen(k));if(c.length){const k=c[turn++%c.length],l=WHO[k.k].say;speak(k,l[turn%l.length],4.5)}}
 function meet(k){if(spin||$('env').classList.contains('on'))return;const w=WHO[k.k],id=takeGift(k.k);town.greet(k);if(!id)return speak(k,w.bye,4);
   speak(k,w.ty,9);setTimeout(()=>{const h=gifts().have,all=Object.values(GIFTS).flat();bagText(w.n+'送你','收到',`已收集 ${all.filter(i=>h[i]).length}／${all.length}，明天再來拿`,true);$('pname').textContent=ITEMS[id].n;$('pimg').src=thumbOf(id);$('bag').classList.add('open');$('ok').hidden=false;$('env').classList.add('on')},1300)}
 say.onclick=()=>talk&&(talk===GOD?godTap():meet(talk));
 /* ── 財神爺：規則照聖誕老公公雪橇（晚上點到才給、一晚 2 次、獎項另訂）。草稿重新整理就重算，不會入帳 ── */
 const art=f=>{const c=document.createElement('canvas');c.width=c.height=300;const q=c.getContext('2d');q.lineJoin='round';q.lineWidth=8;q.strokeStyle='#6b5444';f(q);return c.toDataURL()};
-const tkt=()=>art(q=>{q.translate(150,150);q.rotate(-.12);q.fillStyle='#f2c14e';q.beginPath();q.roundRect(-120,-66,240,132,16);q.fill();q.stroke();q.fillStyle='#c4553b';q.beginPath();q.roundRect(-98,-46,196,92,10);q.fill();q.fillStyle='#ffe9b0';q.font='600 54px "Noto Serif TC",serif';q.textAlign='center';q.textBaseline='middle';q.fillText('$100',0,4)});
-/* 大熊 12-17：不送課、不送要出老師耗材的；小島裝飾最常中（真的放進背包），其他都是有付錢才用得到。機率是試玩用的，正式的在過年後台改 */
+const tkt=(s='$100')=>art(q=>{q.translate(150,150);q.rotate(-.12);q.fillStyle='#f2c14e';q.beginPath();q.roundRect(-120,-66,240,132,16);q.fill();q.stroke();q.fillStyle='#c4553b';q.beginPath();q.roundRect(-98,-46,196,92,10);q.fill();q.fillStyle='#ffe9b0';q.font='600 54px "Noto Serif TC",serif';q.textAlign='center';q.textBaseline='middle';q.fillText(s,0,4)});
+/* 大熊 12-17：不送課、不送要出老師耗材的；小島裝飾最常中（真的放進背包），其他都是有付錢才用得到。這張表只有沒登入的試玩在用；登入的由伺服器照過年後台抽 */
 const GODP=[[null,68],['紅利 1 點',18,()=>thumbOf('coin')],['紅利 2 點',7,()=>thumbOf('coin')],['紅利 3 點',3,()=>thumbOf('coin')],['帶新朋友來，新朋友折 $100',3,tkt],['畫布升級券（限選圖繪畫）',1,()=>thumbOf('easel')]];
-let godLeft=2;
-function godTap(){if(spin||gf.busy||$('env').classList.contains('on'))return;if(!night){gf.pause(3);return speak(GOD,'晚上 5 點後再來點我，有紅包！',3.5)}if(godLeft<1){gf.pause(3);return speak(GOD,'今晚的紅包發完囉，明天見！',3.5)}
+let godLeft=2,cloud=null,asking=false;const cloudOn=CnyBag.sync().then(j=>{cloud=j;if(j)godLeft=j.god&&j.god.on?j.god.left:0});
+/* 雲端版：先問伺服器抽到什麼，再讓財神爺丟紅包 */
+async function godAsk(){asking=true;gf.pause(6);try{const j=await CnyBag.call('/cny/god'),p=j.prize,d=p.type==='decor',amt=(p.nm||'').match(/\$\d+/);godLeft=j.left;gf.talked=true;speak(GOD,'恭喜發財！接好囉～',2.5);
+  gf.give(()=>{bagText('財 神 爺 送 你','拿到',`${j.sim?'測試紅包，不會真的入帳':d?'已經放進小島背包':p.type==='bonus'?'已經存進你的紅利':`可以用到 ${p.exp.replace(/-/g,'/')}`}・${j.left?`今晚還能再領 ${j.left} 次`:'今晚領完囉，明天晚上再來'}`,d);
+    $('pname').textContent=d?ITEMS[p.id].n:p.nm;$('pimg').src=d?thumbOf(p.id):p.type==='bonus'?thumbOf('coin'):p.id==='up'?thumbOf('easel'):amt?tkt(amt[0]):thumbOf('hongbao');$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')})
+  }catch(e){if(e.code==='DONE')godLeft=0;gf.talked=true;speak(GOD,e.message,4.5)}finally{asking=false}}
+async function godTap(){if(spin||asking||gf.busy||$('env').classList.contains('on'))return;asking=true;await cloudOn;asking=false;if(cloud)return godAsk();if(!night){gf.pause(3);return speak(GOD,'晚上 5 點後再來點我，有紅包！',3.5)}if(godLeft<1){gf.pause(3);return speak(GOD,'今晚的紅包發完囉，明天見！',3.5)}
   let w=Math.random()*GODP.reduce((a,p)=>a+p[1],0);const p=GODP.find(p=>(w-=p[1])<0)||GODP[0];godLeft--;gf.talked=true;speak(GOD,'恭喜發財！接好囉～',2.5);
   gf.give(()=>{const d=p[0]?null:PRIZES[Math.random()*PRIZES.length|0];if(d)CnyBag.gain(d);bagText('財 神 爺 送 你','拿到',`${d?'已經放進小島背包':'試玩不會入帳'}・${godLeft?`今晚還能再領 ${godLeft} 次`:'今晚領完囉，明天晚上再來'}`,!!d);$('pname').textContent=d?ITEMS[d].n:p[0];$('pimg').src=d?thumbOf(d):p[2]();$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')})}
 /* 手指點的位置離哪位老闆最近（放寬一點，小朋友也點得到） */
