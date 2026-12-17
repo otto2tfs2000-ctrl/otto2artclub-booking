@@ -60,4 +60,5 @@ async function start(k){const n=++run,m=GM[k];$('x').hidden=false;$('x').onclick
   page(`<h1>${r.g?`拿到 ${r.g} 個紅包！`:'差一點點'}</h1><div class="big">${im(r.g?'yun':'fu')}</div><p>${r.msg}<br>${nw?`新紀錄：${r.lbl}！<br>`:old?`最高紀錄：${old.lbl}。<br>`:''}試玩頁不會真的發紅包。</p>${won?'<p id="won">再送你一樣小島擺設…</p>':''}<button class="red" id="go">再玩一次</button><button id="bk">回小遊戲</button>`);$('go').onclick=()=>start(k);$('bk').onclick=hub;
   if(won)thumb(won).then(i=>{const p=$('won');if(p)p.innerHTML=`<img src="${i.src}" alt="" style="width:96px;height:96px;display:block;margin:0 auto">小島擺設 <b>${i.n}</b> 送你！<a href="my-island-sketch.html" style="color:inherit">去擺擺看</a>`}).catch(()=>{const p=$('won');if(p)p.innerHTML='送你一樣小島擺設，<a href="my-island-sketch.html" style="color:inherit">去小島看看</a>'})}
 const q=new URLSearchParams(location.search).get('g');GM[q]?intro(q):hub();document.fonts.ready.then(paint);
-</script></body></html>
+</script><script src="cny-nav.js?v=20261217a" data-top="14"></script>
+</body></html>

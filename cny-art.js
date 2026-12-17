@@ -2,16 +2,23 @@
    用到 art.html 的 scene、makeHouse、bigTree…；要在 art.html 的主程式之後、safeStart 之前呼叫 CnyArt()。
    先載入：newyear-room.js、island-items.js、cny-props.js、cny-folk.js、cny-godfly.js。
    12/28 正式換：art.html 關掉聖誕（XDECO、XMAS）、ANIGHT 不再綁 XDECO，再加這一行呼叫；cny-art-sketch.html 就是照這樣改的 */
+/* 春聯＋福字貼圖五種（小鎮全景 cny-28.html 也用） */
+window.CnyCouplets=(T,dark)=>[['新春大吉','花開富貴','滿堂歡喜'],['五福臨門','筆下生花','彩色人生'],['歡喜過年','畫裡有春','家中有福'],['年年有餘','平安如意','萬事順心'],['春回大地','一筆一畫','都是好年']].map(([h,r,l])=>{const c=Object.assign(document.createElement('canvas'),{width:300,height:360}),x=c.getContext('2d');
+  const strip=(X,Y,W,H,t,v)=>{x.fillStyle='#c62f25';x.fillRect(X,Y,W,H);x.strokeStyle='#f0c05a';x.lineWidth=4;x.strokeRect(X+3,Y+3,W-6,H-6);x.fillStyle='#ffe3a0';x.font='900 '+(v?40:42)+'px "Noto Serif TC",serif';x.textAlign='center';x.textBaseline='middle';[...t].forEach((s,i)=>v?x.fillText(s,X+W/2,Y+H*(i+.5)/4+3):x.fillText(s,X+W*(i+.5)/4,Y+H/2+3))};
+  strip(52,8,196,58,h,0);strip(4,82,56,236,l,1);strip(240,82,56,236,r,1);x.save();x.translate(150,186);x.rotate(Math.PI/4);x.fillStyle='#c62f25';x.fillRect(-44,-44,88,88);x.strokeStyle='#f0c05a';x.lineWidth=5;x.strokeRect(-40,-40,80,80);x.restore();x.fillStyle='#ffe3a0';x.font='900 66px "Noto Serif TC",serif';x.textAlign='center';x.textBaseline='middle';x.fillText('福',150,190);
+  const t=new T.CanvasTexture(c);t.anisotropy=4;return new T.MeshBasicMaterial({map:t,transparent:true,color:dark?0xe8dcd4:0xffffff})});
+/* 畫面後面的煙火：host 裡最底層放一張畫布，回傳每一格要呼叫的 tick；show() 是 false 時不畫 */
+window.CnyFireworks=(host,show)=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';host.prepend(c);let fw=[],nx=0;
+  return(dt,t)=>{const w=innerWidth,h=innerHeight;if(c.width!==w||c.height!==h){c.width=w;c.height=h}x.clearRect(0,0,w,h);if(!show())return;
+    if(t>nx){nx=t+800+Math.random()*1100;const X=w*(.3+Math.random()*.66),Y=h*(.12+Math.random()*.2),C=['#ffd36b','#ff7d6b','#8fe0c8','#ffb3c8','#ffe9b0'][Math.random()*5|0],r=44+Math.random()*34;for(let k=0;k<2;k++)for(let i=0;i<26;i++)fw.push({x:X,y:Y,a:i/26*6.283,r:r*(k?.55:1),t,c:k?'#fff1c4':C})}
+    fw=fw.filter(p=>{const q=(t-p.t)/1500;if(q>1)return false;const e=1-Math.pow(1-Math.max(0,q),3);x.globalAlpha=1-q*q;x.strokeStyle=p.c;x.lineWidth=2;x.beginPath();[Math.max(0,e-.13),e].forEach((v,i)=>x[i?'lineTo':'moveTo'](p.x+Math.cos(p.a)*p.r*v,p.y+Math.sin(p.a)*p.r*v+q*q*14));x.stroke();return true});x.globalAlpha=1}};
 window.CnyArt=()=>{const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,cyl,sph,tor,rbox}=L,RD=0xd23a2c,GD=0xf0b94a,N0={line:0};let IT=null,gf=null;const tick=[];
 /* 一盞燈籠（半徑 1）；全部燈籠共用同一份形狀和材質 */
 const lampG=(()=>{const g=kit(0).a(sph(1,16,12),RD,0,0,0,{s:[1,.86,1],b:0xf0683c,line:0}).a(cyl(.5,.5,.18,14),GD,0,.82,0,N0).a(cyl(.5,.5,.18,14),GD,0,-.82,0,N0).a(cyl(.1,.2,.7,8),GD,0,-1.2,0,N0).done();return g.children[0].geometry})();
 const lampM=ANIGHT?new T.MeshBasicMaterial({vertexColors:true,color:0xffe0c8}):new T.MeshLambertMaterial({vertexColors:true,emissive:0x7a1c10,emissiveIntensity:.5}),decoM=new T.MeshLambertMaterial({vertexColors:true});
 const many=(list,par)=>{const m=new T.InstancedMesh(lampG,lampM,list.length),o=new T.Object3D();list.forEach(([x,y,z,s],i)=>{o.position.set(x,y,z);o.scale.setScalar(s);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.frustumCulled=false;par.add(m);return m};
 /* ── 每間房子：春聯、福字、屋簷燈籠、門口一盆年桔、一串鞭炮 ── */
-const CP=[['新春大吉','花開富貴','滿堂歡喜'],['五福臨門','筆下生花','彩色人生'],['歡喜過年','畫裡有春','家中有福'],['年年有餘','平安如意','萬事順心'],['春回大地','一筆一畫','都是好年']].map(([h,r,l])=>{const c=cvs(300,360),x=c.getContext('2d');
-  const strip=(X,Y,W,H,t,v)=>{x.fillStyle='#c62f25';x.fillRect(X,Y,W,H);x.strokeStyle='#f0c05a';x.lineWidth=4;x.strokeRect(X+3,Y+3,W-6,H-6);x.fillStyle='#ffe3a0';x.font='900 '+(v?40:42)+'px "Noto Serif TC",serif';x.textAlign='center';x.textBaseline='middle';[...t].forEach((s,i)=>v?x.fillText(s,X+W/2,Y+H*(i+.5)/4+3):x.fillText(s,X+W*(i+.5)/4,Y+H/2+3))};
-  strip(52,8,196,58,h,0);strip(4,82,56,236,l,1);strip(240,82,56,236,r,1);x.save();x.translate(150,186);x.rotate(PI/4);x.fillStyle='#c62f25';x.fillRect(-44,-44,88,88);x.strokeStyle='#f0c05a';x.lineWidth=5;x.strokeRect(-40,-40,80,80);x.restore();x.fillStyle='#ffe3a0';x.font='900 66px "Noto Serif TC",serif';x.textAlign='center';x.textBaseline='middle';x.fillText('福',150,190);
-  const t=new T.CanvasTexture(c);t.anisotropy=4;return new T.MeshBasicMaterial({map:t,transparent:true,color:ANIGHT?0xe8dcd4:0xffffff})});
+const CP=CnyCouplets(T,ANIGHT);
 const cpG=new T.PlaneGeometry(.5,.6),decoG=(()=>{const k=kit(0);   /* 原點＝一樓正面中央的地板 */
   k.a(cyl(.1,.075,.13,12),0x3f7f9a,.21,.06,.13,N0).a(sph(.13,12,9),0x3f7a45,.21,.25,.13,{s:[1,1.1,1],line:0});for(let i=0;i<9;i++){const a=i*2.4,y=.17+i*.02;k.a(sph(.03,7,5),0xf39a2c,.21+Math.cos(a)*.12,y,.13+Math.sin(a)*.12,N0)}
   k.a(rbox(.96,.03,.05,.01),GD,0,.67,.06,N0);for(let i=0;i<8;i++)k.a(cyl(.022,.022,.055,6),i%2?0xc62f25:0xe0523c,-.47+(i%2?.02:-.02),.58-i*.05,.05,{r:[0,0,i%2?.5:-.5],line:0});return k.done().children[0].geometry})();
@@ -21,7 +28,7 @@ makeHouse=(m,i)=>{const g=make(m,i),wing=normStyle(m.style,i)==='wing',d=new T.G
   /* 屋頂兩邊各一盞大的，高的房子每兩層再掛一對，整座島看的時候也看得到紅紅的 */
   const u=g.userData,hi=[];for(let y=(u.topY||1)-.06,s=.2;y>1.1||!hi.length;y-=1.45,s=.15)[-1,1].forEach(k=>hi.push([(u.ox||0)+k*.64,y,(u.oz||0)+.46,s]));many(hi,g);g.add(d);return g};
 /* ── 感恩節的長桌牆收起來 ── */
-buildDinnerWall=()=>{};
+buildDinnerWall=()=>{};document.head.insertAdjacentHTML('beforeend','<style>#alDinner{display:none!important}</style>');
 /* ── 大樹掛滿燈籠、廣場圍一圈燈籠串、擺幾攤 ── */
 const tree=buildBigTree;buildBigTree=()=>{tree();
   /* 樹冠外面掛一圈一圈的大燈籠：從樹心往外打一條線，掛在最外層葉子的表面 */
@@ -53,10 +60,7 @@ const folk=buildAnimals;buildAnimals=()=>{folk();IT=IslandItems(L,120);
 function skyLamps(){const N=26,g=new T.CylinderGeometry(.42,.3,.8,8,1),col=[],p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getY(i)/.8+.5;col.push(1,.86-.34*u,.5-.3*u)}g.setAttribute('color',new T.Float32BufferAttribute(col,3));
   const m=new T.InstancedMesh(g,new T.MeshBasicMaterial({vertexColors:true,fog:false}),N),o=new T.Object3D(),q=[...Array(N)].map((_,i)=>{const a=i*2.4,r=9+(i*7.3)%24;return{x:Math.cos(a)*r,z:Math.sin(a)*r,y:(i*5.7)%30,v:.35+(i%5)*.08,s:.8+(i%4)*.15}});m.frustumCulled=false;scene.add(m);
   tick.push((dt,now)=>{q.forEach((l,i)=>{l.y=(l.y+l.v*dt)%30;const e=Math.min(1,l.y/3,(30-l.y)/4);o.position.set(l.x+Math.sin(now/3000+i)*.8,l.y+3,l.z+Math.cos(now/3600+i)*.6);o.rotation.z=Math.sin(now/1500+i)*.07;o.scale.setScalar(Math.max(.001,l.s*e));o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.instanceMatrix.needsUpdate=true})}
-function fireworks(){document.body.classList.remove('xnite');const c=document.createElement('canvas'),x=c.getContext('2d');c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';$('stage').prepend(c);let fw=[],nx=0;
-  tick.push((dt,t)=>{const w=innerWidth,h=innerHeight;if(c.width!==w||c.height!==h){c.width=w;c.height=h}x.clearRect(0,0,w,h);if(focus)return;
-    if(t>nx){nx=t+800+Math.random()*1100;const X=w*(.3+Math.random()*.66),Y=h*(.12+Math.random()*.2),C=['#ffd36b','#ff7d6b','#8fe0c8','#ffb3c8','#ffe9b0'][Math.random()*5|0],r=44+Math.random()*34;for(let k=0;k<2;k++)for(let i=0;i<26;i++)fw.push({x:X,y:Y,a:i/26*6.283,r:r*(k?.55:1),t,c:k?'#fff1c4':C})}
-    fw=fw.filter(p=>{const q=(t-p.t)/1500;if(q>1)return false;const e=1-Math.pow(1-Math.max(0,q),3);x.globalAlpha=1-q*q;x.strokeStyle=p.c;x.lineWidth=2;x.beginPath();[Math.max(0,e-.13),e].forEach((v,i)=>x[i?'lineTo':'moveTo'](p.x+Math.cos(p.a)*p.r*v,p.y+Math.sin(p.a)*p.r*v+q*q*14));x.stroke();return true});x.globalAlpha=1})}
+function fireworks(){document.body.classList.remove('xnite');tick.push(CnyFireworks($('stage'),()=>!focus))}
 /* ── 每一格；點到財神爺、貔貅 ── */
 aSantaTick=(dt,now)=>{tick.forEach(f=>f(dt,now));if(gf){gf.tick(dt,now);if(focus||!$('modal').hidden)gf.root.visible=false}};   /* 看房子、開視窗時財神爺先躲起來 */
 const pick0=pick;pick=e=>{if(gf&&!focus&&gf.hit(e.clientX,e.clientY)){if(!gf.busy)ANIGHT?gf.give(()=>toast('財神爺送你一包紅包，恭喜發財！')):toast('財神爺：晚上再來找我，發紅包喔！');gf.pause(2.5);return{cny:1}}const u=pick0(e);if(u&&u.nian){u.nian.hop=1.3;toast('貔貅：發、財、旺！新年快樂');return{cny:1}}return u};

@@ -29,7 +29,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #1f5fa8;outline-offset:2p
 <body>
 <canvas id="c"></canvas>
 <div id="top"><h1>天宮</h1><p>草稿・走格子第二層</p></div>
-<a id="back" href="gacha-cny-sketch.html">回小鎮</a>
+<a id="back" href="gacha-cny-sketch.html">回老街</a>
 <div id="card"><div id="msg">擲骰子，讓<b>藍貔貅</b>繞天宮走一圈。走完送一樣<b>天宮限定</b>的小島裝飾。</div><div id="sum"><span id="ball"></span><span id="got"></span></div><button type="button" id="roll" disabled>天宮準備中…</button></div>
 <div id="env"><div class="bag"><div class="t" id="bt"></div><div class="prize"><img id="pimg" alt=""><b id="pname"></b><span id="pnote"></span></div><button type="button" id="ok">收下</button><a id="toisle" href="my-island-sketch.html">去小島擺擺看</a></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -113,5 +113,6 @@ function frame(dt,t){if(job){const j=job;j.t+=dt;const u=Math.min(1,j.t/j.d);j.f
   yaw+=(gyaw-yaw)*Math.min(1,dt*6);const p=.56,d=dist*zoom;cam.position.set(Math.sin(yaw)*Math.cos(p)*d,Math.sin(p)*d+1,Math.cos(yaw)*Math.cos(p)*d);cam.lookAt(0,1.2,-2.4);R.render(sc,cam)}
 (function loop(t){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,(t-lt)/1000));lt=t;frame(dt,t)})(lt);
 </script>
+<script src="cny-nav.js?v=20261217a"></script>
 </body>
 </html>
