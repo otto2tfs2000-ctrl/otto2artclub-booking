@@ -175,15 +175,32 @@ const GIFTS={cloth:[],tea:[],lantern:[],candy:[]},gift=(who,id,n,make)=>{ITEMS[i
   k.a(cyl(.44,.42,.26,24),c,0,.48,.05).a(cyl(.45,.45,.04,24),0xf2c14e,0,.6,.05,{line:0}).a(cyl(.46,.46,.1,28),c,0,.95,-.36,{r:[PI/2-.18,0,0]});
   for(let i=0;i<26;i++){const a=i*2.4,r=.07*Math.sqrt(i);k.a(sph(.075,8,6),[0xc8362a,0xf2c14e,0xf3eee4,0xf0aebb,0x9fd3cc][i%5],Math.cos(a)*r,.64+(i<10?.06:0),.05+Math.sin(a)*r,{s:[1.25,.8,.9],line:.008})}g.add(k.done());
   const d=new T.Mesh(new T.CircleGeometry(.36,28),new T.MeshToonMaterial({map:cvs(160,160,(q,W)=>{q.fillStyle='#f2c14e';q.fillRect(0,0,W,W);q.fillStyle='#8e2a20';q.font=`700 104px ${KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText(w,W/2,W/2+6)})}));d.position.set(0,.96,-.295);d.rotation.x=-.18;g.add(d);return g}));
-/* 老闆送的東西記在這支手機：{have:{擺設:幾個},day:{老闆:哪一天拿的}}。shortcut: 草稿先放手機裡，12/28 上線時要改成伺服器記 */
-const GKEY='otto2_cny_gifts',gifts=()=>{try{const o=JSON.parse(localStorage.getItem(GKEY))||{};return{have:o.have||{},day:o.day||{}}}catch(e){return{have:{},day:{}}}};
-const today=()=>new Date().toLocaleDateString('sv');
-/* 每位老闆一天送一樣，先送還沒有的；今天送過了回 null */
-function takeGift(who){const o=gifts();if(o.day[who]===today())return null;const id=[...GIFTS[who]].sort((a,b)=>(o.have[a]||0)-(o.have[b]||0))[0];o.have[id]=(o.have[id]||0)+1;o.day[who]=today();try{localStorage.setItem(GKEY,JSON.stringify(o))}catch(e){return null}return id}
+/* ── 場景：佔好幾格的大東西，上面的平台可以再擺裝飾 ──
+   w＝佔 w×w 格；hs＝每一格平台的高度（從後排左邊數到前排右邊），null＝不能擺（瀑布、水池） */
+const ROCK=[0xc9b48e,0x9b8a6c],GRASS=[0x7d9444,0x86a04c,0x6c843a];
+const slabShape=(hx,hz,k,sd)=>{const s=new T.Shape(),n=40;for(let i=0;i<=n;i++){const a=i/n*PI*2,c=Math.cos(a),d=Math.sin(a),q=k*(1+.025*Math.sin(3*a+sd)+.02*Math.sin(7*a+sd*2))/Math.pow(Math.abs(c)**5+Math.abs(d)**5,.2);i?s.lineTo(c*q*hx,d*q*hz):s.moveTo(c*q*hx,d*q*hz)}return s};
+/* 一層平台：下寬上窄的岩壁＋草皮＋垂下來的草邊＋腳邊的石頭 */
+function tier(k,cx,cz,hx,hz,y0,y1,sd){const h=y1-y0,g=new T.ExtrudeGeometry(slabShape(hx,hz,1,sd),{depth:h-.06,steps:3,bevelEnabled:false}),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const u=p.getZ(i)/h,a=Math.atan2(p.getY(i),p.getX(i)),f=1.1-.12*u+(u>.1&&u<.8?.035*Math.sin(a*9+u*14+sd):0);p.setX(i,p.getX(i)*f);p.setY(i,p.getY(i)*f)}g.computeVertexNormals();
+  k.a(g,ROCK[0],cx,y0,cz,{r:[-PI/2,0,0],b:ROCK[1]}).a(new T.ExtrudeGeometry(slabShape(hx,hz,.99,sd),{depth:.1,bevelEnabled:true,bevelSize:.05,bevelThickness:.04,bevelSegments:2}),GRASS[0],cx,y1-.14,cz,{r:[-PI/2,0,0]});
+  const n=Math.round((hx+hz)*6);for(let i=0;i<n;i++){const a=i/n*PI*2+sd,c=Math.cos(a),d=Math.sin(a),q=1/Math.pow(Math.abs(c)**5+Math.abs(d)**5,.2),x=cx+c*q*hx,z=cz-d*q*hz;k.a(sph(.07+(i%3)*.025,7,5),GRASS[i%3],x,y1-.1-(i%2)*.05,z,{s:[1.2,1.3,1.2],line:0});
+    if(i%4===1)k.a(sph(.11+(i%3)*.04,8,6),[0xd9cbab,0xc9b994,0xd2c3a3][i%3],cx+c*q*hx*1.1,y0+.05,cz-d*q*hz*1.1,{s:[1.3,.8,1.1],line:.01})}}
+const bush=(k,x,y,z,s=1)=>[[0,0,.17],[.15,.05,.12],[-.14,-.04,.13]].forEach(([a,b,r],i)=>k.a(sph(r*s,9,7),GRASS[i],x+a*s,y+r*.7*s,z+b*s,{line:.01}));
+const flowT=cvs(128,128,(q,W,H)=>{q.fillStyle='#8fd0dc';q.fillRect(0,0,W,H);for(let i=0;i<26;i++){q.fillStyle=i%3?'rgba(255,255,255,.75)':'rgba(93,176,200,.8)';const x=i*37%W,y=i*53%H,h=30+i*17%50;for(const d of[0,-H]){q.beginPath();q.roundRect(x,y+d,4+i%3*2,h,3);q.fill()}}});flowT.wrapS=flowT.wrapT=T.RepeatWrapping;
+ITEMS.hill1={n:'小山丘',w:2,hs:[1.15,.55,.55,.55],make(){const k=kit(.016);tier(k,0,0,1,1,0,.55,1);tier(k,-.5,-.5,.52,.52,.5,1.15,4);bush(k,.86,.52,-.9);bush(k,-.93,.52,.9,.8);[0,1,2].forEach(i=>k.a(rbox(.3,.1,.2,.03),0xd9cbab,.55,.1+i*.17,1.36-i*.14,{line:.01}));return k.done()}};
+ITEMS.hill2={n:'青山',w:3,hs:[2.15,2.15,1.35,1.35,1.35,1.35,.6,.6,.6],make(){const k=kit(.016);tier(k,0,0,1.5,1.5,0,.6,2);tier(k,0,-.5,1.5,1.02,.55,1.35,5);tier(k,-.5,-1,1.02,.52,1.3,2.15,3);bush(k,1.4,1.32,-1.4,1.1);bush(k,-1.42,.57,.75);bush(k,1.4,.57,1.35,.8);bush(k,.6,2.1,-1.42,.8);
+  [0,1,2].forEach(i=>k.a(rbox(.34,.1,.2,.03),0xd9cbab,.5,.1+i*.19,1.88-i*.15,{line:.01}));return k.done()}};
+ITEMS.hill3={n:'瀑布山',w:3,hs:[2.1,null,2.1,1.35,null,1.35,.6,null,.6],make(){const g=new T.Group(),k=kit(.016);tier(k,0,0,1.5,1.5,0,.6,6);tier(k,-1,-.5,.52,1.02,.55,1.35,2);tier(k,1,-.5,.52,1.02,.55,1.35,7);tier(k,0,-1,1.5,.52,.55,2.1,4);
+  k.a(cyl(.4,.4,.05,20),0x6aaab4,0,2.11,-1,{line:0}).a(sph(.14,8,6),0xc9b994,-.42,2.12,-.7,{line:.01}).a(sph(.16,8,6),0xd9cbab,.42,2.12,-.68,{line:.01}).a(cyl(.46,.46,.06,22),0x6aaab4,0,.61,.45,{s:[1,1,1.5],line:0});
+  for(let i=0;i<13;i++){const a=i/13*PI*2;if(Math.sin(a)>.86)continue;k.a(sph(.1+(i%3)*.02,8,6),[0xd9cbab,0xc9b994,0xd2c3a3][i%3],Math.cos(a)*.5,.63,.45+Math.sin(a)*.74,{line:.01})}
+  for(let i=0;i<9;i++)k.a(sph(.08+(i%3)*.03,8,6),0xffffff,-.32+i*.08,.66,-.1+(i%2)*.09,{line:0});for(let i=0;i<5;i++)k.a(sph(.07,7,5),0xffffff,-.2+i*.1,.04,1.78,{line:0});bush(k,-1.4,1.32,.4,.8);bush(k,1.4,.57,1.35,.9);g.add(k.done());
+  const wm=new T.MeshToonMaterial({map:flowT,emissive:0xffffff,emissiveMap:flowT,emissiveIntensity:.18,side:T.DoubleSide}),fall=(w,pts)=>{const a=[],u=[],x=[];pts.forEach(([y,z],i)=>{a.push(-w/2,y,z,w/2,y,z);const v=1-i/(pts.length-1);u.push(0,v,1,v);if(i)x.push(i*2-2,i*2,i*2-1,i*2-1,i*2,i*2+1)});const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(a,3));q.setAttribute('uv',new T.Float32BufferAttribute(u,2));q.setIndex(x);q.computeVertexNormals();g.add(new T.Mesh(q,wm))};
+  fall(.66,[[2.15,-.9],[2.15,-.46],[2.05,-.34],[1.6,-.26],[1,-.2],[.62,-.14]]);fall(.5,[[.66,1.1],[.66,1.52],[.58,1.63],[.3,1.7],[0,1.74]]);return g}};
+CATS.unshift(['場景',['hill1','hill2','hill3']]);
 /* 把 3D 東西拍成小圖 */
 const thumbs={};let tR=null;
 function thumbOf(id){if(thumbs[id])return thumbs[id];if(!tR){tR=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tR.setSize(px,px)}
   const s2=new T.Scene(),o=ITEMS[id].make();o.rotation.y=-.5;s2.add(o,new T.HemisphereLight(0xffffff,0xb9a98a,.64));const d=new T.DirectionalLight(0xfff0d4,.5);d.position.set(3,6,5);s2.add(d);o.updateMatrixWorld(true);
   const bb=new T.Box3().setFromObject(o),c=bb.getCenter(new T.Vector3()),r=bb.getSize(new T.Vector3()).length()*.48,q=new T.OrthographicCamera(-r,r,r,-r,.1,60);q.position.copy(c).add(new T.Vector3(5,6,12));q.lookAt(c);
   tR.render(s2,q);return thumbs[id]=tR.domElement.toDataURL()}
-return{ITEMS,CATS,GIFTS,gifts,takeGift,today,thumbOf,paperTex,pic}};
+return{ITEMS,CATS,GIFTS,flowT,thumbOf,paperTex,pic}};

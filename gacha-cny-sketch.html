@@ -56,7 +56,8 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
-<script src="island-items.js?v=20261217a"></script>
+<script src="cny-bag.js?v=20261217a"></script>
+<script src="island-items.js?v=20261217b"></script>
 <script src="cny-props.js?v=20261217c"></script>
 <script src="cny-folk.js?v=20261217b"></script>
 <script src="cny-town.js?v=20261217d"></script>
@@ -250,7 +251,7 @@ const glows=[];sc.traverse(o=>{if(o.material&&o.material.userData&&o.material.us
 const pl=new T.PointLight(0xffa04a,0,10,2);pl.position.set(0,2.2,4.2);sc.add(pl);
 
 /* 過年小鎮：整座佈景在 cny-town.js（12/28 走格子也用同一支） */
-const IT=IslandItems(L,300),{ITEMS,CATS,GIFTS,gifts,takeGift,today,thumbOf}=IT,town=CnyTown(L,IT,sc);
+const IT=IslandItems(L,300),{ITEMS,CATS,GIFTS,thumbOf}=IT,{get:gifts,boss:takeGift,today}=CnyBag,town=CnyTown(L,IT,sc);
 /* 手機太慢（平均低於每秒 28 格）：先降畫質，還是慢就收掉一半路人 */
 let sn=0,st=0,lv=0;function slow(raw){if(lv>1||document.hidden||!town.ready||raw>.3)return;sn++;st+=raw;if(st<3)return;if(sn/st<28){if(!lv++)R.setPixelRatio(1.25),resize();else town.thin()}sn=st=0}
 const street=[[-5.5,3,-8.6],[5.5,3,-8.6],[-11,3,-.6],[11,3,-.6]].map(p=>{const l=new T.PointLight(0xffb066,0,7.2,1.1);l.position.set(...p);sc.add(l);return l});   /* 攤子街的暖光：放外圍、照不到中間的貔貅（會過白） */
@@ -260,7 +261,7 @@ function applyNight(){const n=night;hemi.color.setHex(n?0x8aa4ff:0xffffff);hemi.
 $('nt').onclick=()=>{manual=true;night=!night;applyNight()};
 const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6;if(n!==night){night=n;applyNight()}};applyNight();
 /* 扭一次（點橘貔貅或按鈕）：肚子狂轉→一顆掉進雲帶→繞到背後→高的或低的那隻藍貔貅吐出來→紅包 */
-const PRIZES=CATS.flatMap(c=>c[1]);   /* 小島全部擺設，機率一樣 */
+const PRIZES=CATS.flatMap(c=>c[1]).filter(id=>['gacha','start'].includes(CnyBag.how(id).t)&&id!=='hill1');   /* 玩遊戲和老闆送的不在扭蛋裡；其他機率一樣 */
 setTimeout(()=>thumbOf(PRIZES[0]),2500);   /* 先暖機，第一次扭才不會頓 */
 let spin=null;
 const big=capsule(.2,0xe0483a),A=new T.Vector3(),B=new T.Vector3(),C0=new T.Vector3();big.visible=false;sc.add(big);
@@ -277,7 +278,7 @@ function play(dt,now,raw){const p=spin?(spin.t+=raw):-1,bump=(t0,d)=>p>t0&&p<t0+
   else if(p>=SPIT&&p<LAND){if(!spin.from)spin.from=blues[spin.k].body.localToWorld(A.set(0,.12,.78)).clone();const u=(p-SPIT)/(LAND-SPIT);B.copy(cam.position).lerp(C0.set(0,2.3,0),.45);big.visible=true;big.position.lerpVectors(spin.from,B,u*u);big.position.y+=Math.sin(u*PI)*.9;big.rotation.z-=dt*9;big.scale.setScalar(1)}
   else if(p>=LAND&&!spin.done){big.visible=false;spin.done=true;landed()}}
 function bagText(t,got,note,isle){$('bt').textContent=t;$('pgot').textContent=got;$('pnote').textContent=note;$('toisle').hidden=!isle}
-function landed(){const p=spin.p;bagText('新 春 好 運','扭到','可以拿回家佈置小島');$('pname').textContent=ITEMS[p].n;$('pimg').src=thumbOf(p);$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')}
+function landed(){const p=spin.p;CnyBag.gain(p);bagText('新 春 好 運','扭到',p.startsWith('hill')?'一整座山！山上還可以再擺裝飾':'可以拿回家佈置小島',true);$('pname').textContent=ITEMS[p].n;$('pimg').src=thumbOf(p);$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')}
 $('seal').onclick=()=>{$('bag').classList.add('open');$('ok').hidden=false};
 $('ok').onclick=()=>{$('env').classList.remove('on');spin=null;$('spin').disabled=false};
 /* ── 四位老闆：散步時頭上偶爾冒一句話，點到本人（或對話）就送一樣佈置小物，一人一天一樣 ── */

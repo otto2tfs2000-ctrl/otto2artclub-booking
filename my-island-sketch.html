@@ -52,10 +52,11 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
-<script src="island-items.js?v=20261217a"></script>
+<script src="cny-bag.js?v=20261217a"></script>
+<script src="island-items.js?v=20261217b"></script>
 <script>
-/* 草稿頁：給大熊看「一家一座小島」長什麼樣子。不登入、不存伺服器，重新整理就回到原樣。 */
-const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,C,cyl,sph,tor,rbox,cvs,KAI,oneLamp}=L,{ITEMS,CATS,GIFTS,gifts,thumbOf,paperTex,pic}=IslandItems(L),$=id=>document.getElementById(id);
+/* 草稿頁：給大熊看「一家一座小島」長什麼樣子。不登入、不存伺服器，擺設和佈置都記在這支手機。網址加 ?all=1 ＝全部擺設都有，試擺用。 */
+const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,C,cyl,sph,tor,rbox,cvs,KAI,oneLamp}=L,{ITEMS,CATS,GIFTS,flowT,thumbOf,paperTex,pic}=IslandItems(L),$=id=>document.getElementById(id);
 const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.3,300);sc.background=null;sc.fog=new T.Fog(0xa9d3e4,30,70);
 const hemi=new T.HemisphereLight(0xffffff,0x9db27f,.62);sc.add(hemi);const sun=new T.DirectionalLight(0xfff0d4,.62);sun.position.set(-12,20,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:60});sun.shadow.bias=-.0015;sun.shadow.normalBias=.03;sc.add(sun);
@@ -124,13 +125,23 @@ function reserve(x0,z0,x1,z1){for(let i=Math.floor(x0);i<Math.ceil(x1);i++)for(l
 reserve(-3.3,-3.6,-1.3,-1.6);reserve(.3,-3.4,3.7,-1.1);reserve(-.5,-1.4,.5,20);   /* 作品屋、過年小屋、小路 */
 const WH=workHouse();WH.position.set(-2.3,.2,-2.6);WH.rotation.y=.25;sc.add(WH);const CH=cnyHouse();CH.position.set(2,.2,-2.3);sc.add(CH);
 const grid=new T.Group();sc.add(grid);const gMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}),gGeo=new T.PlaneGeometry(.9,.9);
-function drawGrid(){grid.clear();const n=Math.ceil(LEVELS[LV].r);for(let i=-n;i<n;i++)for(let j=-n;j<n;j++){if(!inIsle(i,j)||fixed.has(key(i,j))||placed.has(key(i,j)))continue;const m=new T.Mesh(gGeo,gMat);m.rotation.x=-PI/2;const[x,z]=cen(i,j);m.position.set(x,.23,z);grid.add(m)}grid.visible=mode==='edit'}
+function drawGrid(){save();grid.clear();const n=Math.ceil(LEVELS[LV].r);for(let i=-n;i<n;i++)for(let j=-n;j<n;j++){if(!inIsle(i,j)||fixed.has(key(i,j))||placed.has(key(i,j))||hAt(i,j)===null)continue;const m=new T.Mesh(gGeo,gMat);m.rotation.x=-PI/2;const[x,z]=cen(i,j);m.position.set(x,.23+hAt(i,j),z);grid.add(m)}grid.visible=mode==='edit'}
 /* 院子裡那棵會長大的桂花樹：0 樹苗 → 3 大樹 */
 let stage=0;const STG=['小樹苗','小樹','開花了','大樹'],SC=[.35,.6,.85,1.15];const yard=ITEMS.gui.make();yard.position.set(4.2,.2,1.6);yard.scale.setScalar(.35);fixed.add(key(4,1));   /* 12-15 大熊：門前不要擺大樹 → 移到島的右前角 */sc.add(yard);
-function place(id,i,j,ry=0){const o=ITEMS[id].make(),[x,z]=cen(i,j);o.position.set(x,.2,z);o.rotation.y=ry;o.userData={id,i,j};sc.add(o);placed.set(key(i,j),o);return o}
-[['lamp',-2,1],['daff',2,-1],['stone',-3,0],['maple',-4,-2],['candy',-4,2],['lstall',3,2],['bed',1,1],['orange',-1,-1]].forEach(a=>place(...a));
+/* ── 場景（山）：佔 w×w 格、上面有高低平台；平台上的東西跟著山一起移動、一起轉 ── */
+const scenes=[],isSc=o=>!!(o&&o.userData.w);
+const scAt=(i,j)=>scenes.find(o=>{const u=o.userData,a=i-u.i,b=j-u.j;return a>=0&&b>=0&&a<u.w&&b<u.w});
+const hAt=(i,j)=>{const o=scAt(i,j);return o?o.userData.hs[(j-o.userData.j)*o.userData.w+i-o.userData.i]:0};   /* 這格的平台高度；null＝不能擺 */
+const baseY=o=>isSc(o)?.2:.2+(hAt(o.userData.i,o.userData.j)||0);
+const cellsOf=(w,i,j)=>{const a=[];for(let x=0;x<w;x++)for(let y=0;y<w;y++)a.push([i+x,j+y]);return a};
+const ridersOf=o=>cellsOf(o.userData.w,o.userData.i,o.userData.j).map(c=>placed.get(key(...c))).filter(Boolean);
+const settle=()=>placed.forEach(o=>o.position.y=baseY(o));
+const turnHs=(hs,w)=>{const r=[];for(let b=0;b<w;b++)for(let a=0;a<w;a++)r[(w-1-a)*w+b]=hs[b*w+a];return r};   /* 逆時針轉 90 度 */
+const offNian=()=>{if(nian&&scAt(Math.floor(nian.position.x),Math.floor(nian.position.z)))nian.position.set(0,.2,2);walk=null};
+function place(id,i,j,ry=0){const o=ITEMS[id].make(),w=ITEMS[id].w,[x,z]=w?[i+w/2,j+w/2]:cen(i,j);o.position.set(x,.2,z);o.rotation.y=ry;o.userData={id,i,j};sc.add(o);
+  if(w){let hs=ITEMS[id].hs;for(let n=Math.round(ry/(PI/2))%4;n>0;n--)hs=turnHs(hs,w);Object.assign(o.userData,{w,hs});scenes.push(o);offNian();settle()}else{placed.set(key(i,j),o);o.position.y=baseY(o)}return o}
 /* 年獸：在島上走來走去 */
-let nian=null,mix=null,acts={},cur=null,walk=null,wait=2;
+var nian=null,walk=null;let mix=null,acts={},cur=null,wait=2;
 new T.GLTFLoader().load('nian3d/nian.glb?v=20261215a',gl=>{nian=gl.scene;nian.scale.setScalar(1.6);nian.position.set(-1,.2,2);nian.traverse(n=>{if(n.isMesh){n.frustumCulled=false;n.castShadow=true;if(n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}}});sc.add(nian);
   mix=new T.AnimationMixer(nian);gl.animations.forEach(a=>acts[a.name]=mix.clipAction(a));act('dog_idle')});
 function act(n){const a=acts[n];if(!a||a===cur)return;if(cur)cur.fadeOut(.25);a.reset().fadeIn(.25).play();cur=a}
@@ -142,54 +153,72 @@ const count=()=>placed.size,lvTxt=()=>{$('lv').innerHTML=`小島大小 ${LV+1} /
 const LOOK_BTNS=()=>[['澆水',water1,'💧'],['島變大',grow,'➕'],['島變小',shrink,'➖']];
 function look(){mode='look';select(null);$('tLook').classList.add('on');$('tEdit').classList.remove('on');$('lookP').hidden=false;$('editP').hidden=true;grid.visible=false;
   say('點<b>過年小屋</b>走進去、點<b>桂花樹</b>澆水、點<b>年獸</b>玩遊戲。',LOOK_BTNS());resize()}
-function edit(){mode='edit';$('tEdit').classList.add('on');$('tLook').classList.remove('on');$('lookP').hidden=true;$('editP').hidden=false;drawGrid();palette();hint('點一樣東西，它會出現在島上。<b>用手指拖著它</b>就能換位置。');resize()}
+function edit(){mode='edit';$('tEdit').classList.add('on');$('tLook').classList.remove('on');$('lookP').hidden=true;$('editP').hidden=false;drawGrid();palette();hint('點一樣東西，它會出現在島上。<b>用手指拖著它</b>就能換位置，也可以拖到<b>山上</b>。');resize()}
 /* 分類＋小圖卡（小圖是把 3D 東西拍成照片） */
 let cat=0;
-/* 擁有幾個：重複扭到就多一個。草稿用假的數量，正式版從伺服器讀 */
-const own={},GI=Object.values(GIFTS).flat();CATS.flatMap(c=>c[1]).forEach((id,i)=>own[id]=[2,1,3,0,1,0,2,0][i%8]);CATS.push(['老闆送的',GI]);{const h=gifts().have;GI.forEach(id=>own[id]=h[id]||0)}   /* 老闆送的：讀在小鎮真的拿到的 */
-const onIsle=id=>[...placed.values()].filter(o=>o.userData.id===id).length,left=id=>own[id]-onIsle(id);
-placed.forEach(o=>{const id=o.userData.id;own[id]=Math.max(own[id],onIsle(id))});
+/* 擁有幾個：重複拿到就多一個，記在 cny-bag.js（正式版從伺服器讀） */
+const own={},ALL=/[?&]all=1/.test(location.search);CATS.push(['老闆送的',Object.values(GIFTS).flat()]);{const h=CnyBag.get();CnyBag.gain&&Object.keys(ITEMS).forEach(id=>own[id]=ALL?3:h.have[id]||0)}
+CATS.unshift(['我有的',Object.keys(ITEMS).filter(id=>own[id]).sort((a,b)=>!!ITEMS[b].w-!!ITEMS[a].w)]);
+/* 還沒有的：圖卡上寫怎麼拿，點了告訴他去哪裡 */
+const HOWT={game:'玩遊戲拿',boss:'老闆送',gacha:'扭蛋可得',start:'扭蛋可得'};
+const howTo=id=>{const h=CnyBag.how(id),n=`還沒有<b>${ITEMS[id].n}</b>。`;return h.t==='game'?`${n}玩<b>${h.n}</b>拿到紅包，就會送你。<a href="cny-games.html?g=${h.k}">去玩</a>`:h.t==='boss'?`${n}去<b>過年小鎮</b>點老闆，他會送你。<a href="gacha-cny-sketch.html">去小鎮</a>`:`${n}去<b>過年扭蛋台</b>扭扭看。<a href="gacha-cny-sketch.html">去扭蛋</a>`};
+const onIsle=id=>[...placed.values(),...scenes].filter(o=>o.userData.id===id).length,left=id=>own[id]-onIsle(id);
+/* 佈置記在手機：離開再回來還在 */
+const SK='otto2_cny_isle'+(ALL?'_all':'');let ready=false;
+function save(){if(!ready)return;try{localStorage.setItem(SK,JSON.stringify({lv:LV,unl:UNL,list:[...scenes,...placed.values()].map(o=>[o.userData.id,o.userData.i,o.userData.j,Math.round(o.rotation.y/(PI/2))%4])}))}catch(e){}}
+function restore(){let d;try{d=JSON.parse(localStorage.getItem(SK))}catch(e){}if(d&&Array.isArray(d.list)){UNL=Math.min(2,d.unl|0);LV=Math.min(UNL,d.lv|0);
+  d.list.forEach(([id,i,j,r])=>{const t=ITEMS[id];if(t&&left(id)>0&&(t.w?freeScene(t.w,i,j):freeCell(i,j)))place(id,i,j,(r|0)*PI/2)})}ready=true}
 function palette(){const keep=$('pal').dataset.cat===''+cat?$('pal').scrollLeft:0;const cs=$('cats');cs.innerHTML='';CATS.forEach(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;if(i===cat)b.className='on';b.onclick=()=>{cat=i;palette()};cs.appendChild(b)});
-  const p=$('pal');p.innerHTML='';[...CATS[cat][1]].sort((a,b)=>!own[a]-!own[b]).forEach(id=>{const b=document.createElement('button'),n=left(id);b.type='button';b.className='card'+(!own[id]?' none':n<1?' out':'');b.innerHTML=`<img alt="" src="${thumbOf(id)}"><em>${!own[id]?GI.includes(id)?'找老闆拿':'扭蛋可得':n<1?'擺完了':'×'+n}</em><span>${ITEMS[id].n}</span>`;b.onclick=()=>addItem(id);p.appendChild(b)});p.dataset.cat=cat;p.scrollLeft=keep}
+  const p=$('pal');p.innerHTML='';[...CATS[cat][1]].sort((a,b)=>!own[a]-!own[b]||(left(a)<1)-(left(b)<1)).forEach(id=>{const b=document.createElement('button'),n=left(id);b.type='button';b.className='card'+(!own[id]?' none':n<1?' out':'');b.innerHTML=`<img alt="" src="${thumbOf(id)}"><em>${!own[id]?HOWT[CnyBag.how(id).t]:n<1?'擺完了':'×'+n}</em><span>${ITEMS[id].n}</span>`;b.onclick=()=>addItem(id);p.appendChild(b)});p.dataset.cat=cat;p.scrollLeft=keep}
 $('tLook').onclick=look;$('tEdit').onclick=edit;
 /* 放東西：點小圖卡 → 直接出現在島上（選好的狀態）→ 拖著移動 → 按「好了」 */
-const freeCell=(i,j,self)=>inIsle(i,j)&&!fixed.has(key(i,j))&&(!placed.has(key(i,j))||placed.get(key(i,j))===self);
-function addItem(id){const nm=ITEMS[id].n;if(!own[id]&&GI.includes(id))return hint(`還沒有<b>${nm}</b>，去<b>過年小鎮</b>點老闆，他會送你。`);if(!own[id])return hint(`還沒有<b>${nm}</b>，去<b>過年扭蛋台</b>扭扭看，扭到就能擺。`);
-  if(left(id)<1)return hint(`<b>${nm}</b>你有 ${own[id]} 個，都擺在島上了。再扭到一個就能多擺一個。`);
-  if(count()>=LEVELS[LV].max)return hint(`小島最多擺 <b>${LEVELS[LV].max}</b> 樣。到「逛逛」讓島長大一圈，就能擺更多。`);
-  const n=Math.ceil(LEVELS[LV].r);let best=null,bd=1e9;for(let i=-n;i<n;i++)for(let j=-n;j<n;j++){if(!freeCell(i,j))continue;const[x,z]=cen(i,j),d=Math.hypot(x-.5,z-1.5);if(d<bd){bd=d;best=[i,j]}}
-  if(!best)return hint('島上沒有空位了，先收起一些東西吧。');const o=place(id,best[0],best[1],0);if(night)applyNight();lvTxt();drawGrid();select(o);palette();hint(`<b>${nm}</b>放上去了！${left(id)?`還有 ${left(id)} 個可以擺。`:'這是最後一個。'}用手指拖著它換位置。`)}
-function moveTo(o,i,j){if(!freeCell(i,j,o)||(i===o.userData.i&&j===o.userData.j))return;placed.delete(key(o.userData.i,o.userData.j));o.userData.i=i;o.userData.j=j;placed.set(key(i,j),o);const[x,z]=cen(i,j);o.position.x=x;o.position.z=z;if(night)applyNight();drawGrid()}
-function select(o){if(sel&&sel!==o)sel.position.y=.2;sel=o;$('tool').hidden=!o}
-$('bRot').onclick=()=>{if(sel)sel.rotation.y+=PI/2};
-$('bDel').onclick=()=>{if(!sel)return;const n=ITEMS[sel.userData.id].n;sc.remove(sel);placed.delete(key(sel.userData.i,sel.userData.j));select(null);if(night)applyNight();drawGrid();lvTxt();palette();hint(`<b>${n}</b>收起來了，隨時可以再擺。`)};
+/* 山可以放這裡嗎：整塊都要空；自己山上的東西會跟著走，不算擋路 */
+const freeScene=(w,i,j,self)=>{const r=self?ridersOf(self):[];return cellsOf(w,i,j).every(([a,b])=>{const s=scAt(a,b),p=placed.get(key(a,b));return inIsle(a,b)&&!fixed.has(key(a,b))&&(!s||s===self)&&(!p||r.includes(p))})};
+const freeCell=(i,j,self)=>inIsle(i,j)&&hAt(i,j)!==null&&!fixed.has(key(i,j))&&(!placed.has(key(i,j))||placed.get(key(i,j))===self);
+function addItem(id){const nm=ITEMS[id].n;const w=ITEMS[id].w;if(!own[id])return hint(howTo(id));
+  if(left(id)<1)return hint(`<b>${nm}</b>你有 ${own[id]} 個，都擺在島上了。再拿到一個就能多擺一個。`);
+  if(!w&&count()>=LEVELS[LV].max)return hint(`小島最多擺 <b>${LEVELS[LV].max}</b> 樣。到「逛逛」讓島長大一圈，就能擺更多。`);
+  const n=Math.ceil(LEVELS[LV].r);let best=null,bd=1e9;for(let i=-n;i<n;i++)for(let j=-n;j<n;j++){if(!(w?freeScene(w,i,j):freeCell(i,j)))continue;const[x,z]=w?[i+w/2,j+w/2]:cen(i,j),d=w?Math.hypot(x+3.5,z-2):Math.hypot(x-.5,z-1.5);   /* 山先放左邊空地，不擋小屋的門 */
+    if(d<bd){bd=d;best=[i,j]}}
+  if(!best)return hint(w?`<b>${nm}</b>要一塊 ${w}×${w} 格的空地，先挪開一些東西，或讓島變大。`:'島上沒有空位了，先收起一些東西吧。');const o=place(id,best[0],best[1],0);if(night)applyNight();lvTxt();drawGrid();select(o);palette();hint(`<b>${nm}</b>放上去了！${left(id)?`還有 ${left(id)} 個可以擺。`:'這是最後一個。'}${w?'點下面的擺設，再拖到<b>山上</b>就能裝飾它。':'用手指拖著它換位置。'}`)}
+function moveTo(o,i,j){if(isSc(o)){const u=o.userData,di=i-u.i,dj=j-u.j;if((!di&&!dj)||!freeScene(u.w,i,j,o))return;const rs=ridersOf(o);rs.forEach(p=>placed.delete(key(p.userData.i,p.userData.j)));u.i=i;u.j=j;o.position.x+=di;o.position.z+=dj;
+    rs.forEach(p=>{p.userData.i+=di;p.userData.j+=dj;p.position.x+=di;p.position.z+=dj;placed.set(key(p.userData.i,p.userData.j),p)});offNian();if(night)applyNight();return drawGrid()}
+  if(!freeCell(i,j,o)||(i===o.userData.i&&j===o.userData.j))return;placed.delete(key(o.userData.i,o.userData.j));o.userData.i=i;o.userData.j=j;placed.set(key(i,j),o);const[x,z]=cen(i,j);o.position.x=x;o.position.z=z;o.position.y=baseY(o);if(night)applyNight();drawGrid()}
+function select(o){if(sel&&sel!==o)sel.position.y=baseY(sel);sel=o;$('tool').hidden=!o}
+$('bRot').onclick=()=>{if(!sel)return;sel.rotation.y+=PI/2;if(isSc(sel)){const u=sel.userData,rs=ridersOf(sel);u.hs=turnHs(u.hs,u.w);rs.forEach(p=>placed.delete(key(p.userData.i,p.userData.j)));
+  rs.forEach(p=>{const v=p.userData,a=v.i-u.i,b=v.j-u.j;v.i=u.i+b;v.j=u.j+u.w-1-a;const[x,z]=cen(v.i,v.j);p.position.x=x;p.position.z=z;p.rotation.y+=PI/2;placed.set(key(v.i,v.j),p)});settle();if(night)applyNight()}drawGrid()};
+const take=o=>{sc.remove(o);if(isSc(o)){scenes.splice(scenes.indexOf(o),1);settle()}else placed.delete(key(o.userData.i,o.userData.j))};
+$('bDel').onclick=()=>{if(!sel)return;const n=ITEMS[sel.userData.id].n;const o=sel;select(null);take(o);if(night)applyNight();drawGrid();lvTxt();palette();hint(`<b>${n}</b>收起來了，隨時可以再擺。`)};
 $('bOk').onclick=()=>{select(null);hint('擺好了！再點下面的東西可以繼續放。')};
 function water1(){if(stage>=3){say('桂花樹已經是<b>大樹</b>了！正式版每天來澆水、或來上一堂課，樹就會長大一點。',LOOK_BTNS());return}stage++;say(`澆水了！桂花樹變成<b>${STG[stage]}</b>。${stage<3?'再澆一次會再長大。':''}<br>（正式版：每天澆一次，來上課會長得特別快。）`,LOOK_BTNS())}
 function resizeIsle(){sc.remove(land);land=landMesh(LEVELS[LV].r);sc.add(land);if(night)applyNight();drawGrid();lvTxt();goalD=fitD()}
 function grow(){if(LV>=2)return say('已經是<b>最大的小島</b>了（草稿最多 3 級）。',LOOK_BTNS());const fresh=LV===UNL;LV++;UNL=Math.max(UNL,LV);resizeIsle();
   say(fresh?`小島長大一圈了！可以擺 <b>${LEVELS[LV].max}</b> 樣東西。<br>（正式版：上課、玩遊戲累積到一定程度才會解鎖。解鎖後想變小隨時可以。）`:`小島變回大一號了，可以擺 <b>${LEVELS[LV].max}</b> 樣。`,LOOK_BTNS())}
-function shrink(){if(LV<=0)return say('已經是<b>最小的小島</b>了。',LOOK_BTNS());LV--;const out=[...placed.values()].filter(o=>!inIsle(o.userData.i,o.userData.j));[...placed.values()].slice(LEVELS[LV].max).forEach(o=>out.includes(o)||out.push(o));
-  out.forEach(o=>{sc.remove(o);placed.delete(key(o.userData.i,o.userData.j))});resizeIsle();
+function shrink(){if(LV<=0)return say('已經是<b>最小的小島</b>了。',LOOK_BTNS());LV--;const out=[...scenes.filter(o=>!cellsOf(o.userData.w,o.userData.i,o.userData.j).every(c=>inIsle(...c))),...[...placed.values()].filter(o=>!inIsle(o.userData.i,o.userData.j))];[...placed.values()].slice(LEVELS[LV].max).forEach(o=>out.includes(o)||out.push(o));
+  out.forEach(take);resizeIsle();
   say(`小島縮小一圈了。${out.length?`島邊放不下的 <b>${out.length}</b> 樣東西先幫你收起來了。`:''}<br>解鎖過的大小都還在，想變大再按「島變大」。`,LOOK_BTNS())}
 /* 點畫面 */
 const ray=new T.Raycaster(),floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshBasicMaterial({visible:false}));floor.rotation.x=-PI/2;floor.position.y=.2;sc.add(floor);
 const isIn=(o,root)=>{for(;o;o=o.parent)if(o===root)return true;return false};
 function tap(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);
-  const objs=[...placed.values()],hit=ray.intersectObjects(objs.concat([CH,yard].concat(nian?[nian]:[])),true)[0];
+  const objs=[...placed.values(),...scenes],hit=ray.intersectObjects(objs.concat([CH,yard].concat(nian?[nian]:[])),true)[0];
   if(mode==='look'&&hit){const o=hit.object;
     if(isIn(o,CH))return say('這是<b>過年小屋</b>。走進去就是「我家過年」，屋子裡面也可以佈置。',[['走進去',()=>location.href='newyear-room.html','🚪',1],['回到逛逛',look,'🏝️']]);
     if(isIn(o,yard))return water1();
     if(nian&&isIn(o,nian))return say('年獸跑來你家玩了！要跟牠玩<b>敲木塊</b>嗎？',[['去敲木塊',()=>location.href='nian-demo.html','🔨',1],['回到逛逛',look,'🏝️']])}
   if(mode!=='edit')return;
-  const own=hit&&objs.find(x=>isIn(hit.object,x));if(own){select(own);return hint(`選了<b>${ITEMS[own.userData.id].n}</b>，拖著它換位置，或按上面的按鈕。`)}
-  const f=ray.intersectObject(floor)[0];if(!f||!sel)return select(null);moveTo(sel,Math.floor(f.point.x),Math.floor(f.point.z))}
+  const own=hit&&objs.find(x=>isIn(hit.object,x));if(own&&isSc(own)&&sel&&!isSc(sel)){const[a,b]=spot();return moveTo(sel,a,b)}   /* 手上有東西時點山＝放到那一階 */
+  if(own){select(own);return hint(`選了<b>${ITEMS[own.userData.id].n}</b>，拖著它換位置，或按上面的按鈕。${isSc(own)?'山上的東西會一起走。':''}`)}
+  const f=ray.intersectObject(floor)[0];if(!f||!sel)return select(null);const a=isSc(sel)?sel.userData.w/2-.5:0;moveTo(sel,Math.floor(f.point.x-a),Math.floor(f.point.z-a))}
+/* 手指指到哪一格：先看山，再看地面 */
+function spot(){const f=ray.intersectObjects(scenes.concat(floor),true)[0];if(!f)return null;const p=f.point.addScaledVector(ray.ray.direction,.06);return[Math.floor(p.x),Math.floor(p.z)]}
 /* 鏡頭：拖曳轉方向，兩指或滾輪縮放 */
 let yaw=.5,pitch=.82,dist=30,goalD=30,auto=true,drag=null,moved=0;const pts=new Map();let pinch=0;
 function fitD(){const a=innerWidth/(innerHeight-barH());return Math.min(90,(LEVELS[LV].r*2+3)/(2*Math.tan(20*PI/180)*Math.min(a,1.3)))}
 const barH=()=>$('bar').offsetHeight;
-let carry=false;cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};moved=0;auto=false;carry=false;if(mode==='edit'&&sel){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);carry=ray.intersectObject(sel,true).length>0}if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+let carry=false,grab=[0,0];cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};moved=0;auto=false;carry=false;if(mode==='edit'&&sel){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);carry=ray.intersectObject(sel,true).length>0;if(carry&&isSc(sel)){const f=ray.intersectObject(floor)[0];if(f)grab=[f.point.x-sel.userData.i,f.point.z-sel.userData.j]}}if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)goalD=Math.max(8,Math.min(90,goalD*pinch/d));pinch=d;moved=99;return}
-  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(carry&&sel){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);const f=ray.intersectObject(floor)[0];if(f)moveTo(sel,Math.floor(f.point.x),Math.floor(f.point.z));moved=99;drag={x:e.clientX,y:e.clientY};return}yaw-=dx*.007;pitch=Math.max(.35,Math.min(1.25,pitch+dy*.004));drag={x:e.clientX,y:e.clientY}});
+  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(carry&&sel){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);if(isSc(sel)){const f=ray.intersectObject(floor)[0];if(f)moveTo(sel,Math.round(f.point.x-grab[0]),Math.round(f.point.z-grab[1]))}else{const c=spot();if(c)moveTo(sel,...c)}moved=99;drag={x:e.clientX,y:e.clientY};return}yaw-=dx*.007;pitch=Math.max(.35,Math.min(1.25,pitch+dy*.004));drag={x:e.clientX,y:e.clientY}});
 addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(drag&&moved<8&&!pts.size)tap(e);if(!pts.size){drag=null;pinch=0}});
 cv.addEventListener('wheel',e=>{goalD=Math.max(8,Math.min(90,goalD*(1+e.deltaY*.001)))},{passive:true});
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);const pr=R.getPixelRatio();rt.setSize(w*pr,h*pr);cam.aspect=w/h;cam.setViewOffset(w,h,0,barH()/2-30,w,h);cam.updateProjectionMatrix();goalD=fitD()}
@@ -234,15 +263,15 @@ const moon=new T.Mesh(new T.SphereGeometry(3.2,24,16),new T.MeshBasicMaterial({c
 const moonH=new T.Sprite(new T.SpriteMaterial({map:haloTex,color:0xfff3d6,depthWrite:false,transparent:true,opacity:.5,fog:false}));moonH.scale.setScalar(16);moonH.position.copy(moon.position);moonH.visible=false;sc.add(moonH);
 function nightExtra(n){strM.emissiveIntensity=n?.85:0;strHalo.forEach(h=>h.material.opacity=n?.4:0);shim.material.uniforms.op.value=n?1:0;mtM.color.setHex(n?0x31407e:0x8fb0b4);mtM2.color.setHex(n?0x26346c:0x7a9ea6);moon.visible=moonH.visible=n}
 $('nt').onclick=()=>{manual=true;night=!night;applyNight();nightExtra(night)};
-land=landMesh(LEVELS[0].r);sc.add(land);look();lvTxt();resize();dist=goalD;
+restore();land=landMesh(LEVELS[LV].r);sc.add(land);look();lvTxt();resize();dist=goalD;
 /* 照手機的時間：晚上 6 點到早上 6 點是晚上；之後每分鐘看一次，手動切過就不再自動換 */
 let manual=false;const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6;if(n!==night){night=n;applyNight();nightExtra(n)}};autoNight();setInterval(autoNight,60000);
 let last=performance.now();
 (function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;shim.material.uniforms.t.value=t/1000;if(auto)yaw+=dt*.08;dist+=(goalD-dist)*(1-Math.exp(-dt*4));
   const ys=SC[stage];yard.scale.x+=(ys-yard.scale.x)*dt*3;yard.scale.y=yard.scale.z=yard.scale.x;
   if(nian&&mix){mix.update(dt);if(walk){const dx=walk[0]-nian.position.x,dz=walk[1]-nian.position.z,d=Math.hypot(dx,dz);if(d<.1){walk=null;wait=2+Math.random()*3;act('dog_idle')}else{const sp=Math.min(d,dt*1.1);nian.position.x+=dx/d*sp;nian.position.z+=dz/d*sp;nian.rotation.y=Math.atan2(-dz,dx)}}
-    else if((wait-=dt)<0){const r=LEVELS[LV].r-1.6;for(let n=0;n<20;n++){const a=Math.random()*PI*2,q=Math.random()*r,x=Math.cos(a)*q,z=Math.sin(a)*q;if(!fixed.has(key(Math.floor(x),Math.floor(z)))&&!placed.has(key(Math.floor(x),Math.floor(z)))&&z>-1){walk=[x,z];act('dog_walk');break}}wait=1}}
-  cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,.6,0);if(sel){sel.position.y=.32+Math.sin(t/220)*.06;const v=sel.position.clone();v.y+=2.1;v.project(cam);const tl=$('tool').style;tl.left=Math.max(100,Math.min(innerWidth-100,(v.x+1)/2*innerWidth))+'px';tl.top=Math.max(130,(1-v.y)/2*innerHeight)+'px'}sc.fog.near=dist+10;sc.fog.far=dist+55;R.setRenderTarget(rt);R.render(sc,cam);R.setRenderTarget(null);R.render(ps,pc)})(last);
+    else if((wait-=dt)<0){const r=LEVELS[LV].r-1.6;for(let n=0;n<20;n++){const a=Math.random()*PI*2,q=Math.random()*r,x=Math.cos(a)*q,z=Math.sin(a)*q;if(!fixed.has(key(Math.floor(x),Math.floor(z)))&&!placed.has(key(Math.floor(x),Math.floor(z)))&&z>-1&&![...Array(13)].some((_,k)=>scAt(Math.floor(nian.position.x+(x-nian.position.x)*k/12),Math.floor(nian.position.z+(z-nian.position.z)*k/12)))){walk=[x,z];act('dog_walk');break}}wait=1}}
+  cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,.6,0);flowT.offset.y=t/1600%1;if(sel){if(!isSc(sel))sel.position.y=baseY(sel)+.12+Math.sin(t/220)*.06;const v=sel.position.clone();v.y+=isSc(sel)?2.9:2.1;v.project(cam);const tl=$('tool').style;tl.left=Math.max(100,Math.min(innerWidth-100,(v.x+1)/2*innerWidth))+'px';tl.top=Math.max(130,(1-v.y)/2*innerHeight)+'px'}sc.fog.near=dist+10;sc.fog.far=dist+55;R.setRenderTarget(rt);R.render(sc,cam);R.setRenderTarget(null);R.render(ps,pc)})(last);
 </script>
 </body>
 </html>
