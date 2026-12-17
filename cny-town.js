@@ -2,7 +2,7 @@
    用法：const town=CnyTown(NYRoom.lab(),IslandItems(...),scene)；每一幀叫 step()（還沒蓋完時）和 tick(dt,t,鏡頭轉角)；換日夜叫 night(n)。
    點燈：light(p)，p＝0（整條街暗）～5（全亮），分五段 ZONES；沒叫就是全亮。lampAt(p)＝輪到哪一盞的位置。
    格子佔 x±6.8、z±4.95，外面留一圈 x±7.5、z±5.6 給人走，佈景都放在這圈外面。 */
-window.CnyTown=(L,{ITEMS,paperTex,pic},sc)=>{const T=THREE,PI=Math.PI,{kit,cyl,sph,rbox,glowMat}=L,Y=.16;let dark=false;
+window.CnyTown=(L,{ITEMS,paperTex,pic},sc,only)=>{const T=THREE,PI=Math.PI,{kit,cyl,sph,rbox,glowMat}=L,Y=.16;let dark=false;
 const RED=0xc8362a,DEEP=0x8e2a22,GOLD=0xf2c14e,WOOD=0x7a4a2c,CREAM=0xfbf6ec;
 const winT=L.cvs(84,100,(q,W,H)=>{q.fillStyle='#fff';q.fillRect(0,0,W,H);q.fillStyle='#7a4a2c';q.fillRect(W/2-3,0,6,H);[.33,.66].forEach(v=>q.fillRect(0,H*v-2,W,5));[[.25,.16],[.75,.82]].forEach(([x,y])=>{q.beginPath();q.arc(W*x,H*y,7,0,7);q.fill()})}),winM=new T.MeshToonMaterial({map:winT,emissiveMap:winT,color:0xf2c27a,emissive:0xff8c2c,emissiveIntensity:0}),lampM=glowMat(0xdb3a30,0xff5a2a);winM.userData.wglow=1;lampM.userData.gi=.5;
 const root=new T.Group();sc.add(root);const wins=[],lamps=[],jobs=[],walkers=[],extra=[];
@@ -41,6 +41,7 @@ const folk=(x,z,ry,hold)=>jobs.push(()=>{const g=person(hold);add(g,x,z,ry,g.use
 const made={};function item(id){if(made[id])return made[id].clone();const g=ITEMS[id].make(),ink=[];g.traverse(o=>{if(o.isMesh&&(o.material===L.G.ink||o.material.side===T.BackSide))ink.push(o)});ink.forEach(o=>o.parent.remove(o));return made[id]=g}   /* 佈景不描邊，少四成的面 */
 const it=(id,x,z,ry=0,s=1,y=0)=>jobs.push(()=>add(item(id),x,z,ry,s,Y+y));
 const turf=(x,z,r,rz=r,c=0xe6cf98)=>{const m=new T.Mesh(new T.CylinderGeometry(1,1.04,.05,28),new T.MeshToonMaterial({color:c}));m.scale.set(r,1,rz);m.position.set(x,Y+.015,z);root.add(m)};
+if(only)return{root,shop,person,item,roof,wins,lamps,winM};   /* 小鎮全景 cny-28.html 只借零件，不蓋整條街 */
 
 /* 後面：過年老街。房子高高低低、有前有後，攤子在街上面對面 */
 [[-10.3,-8.3,.62,{w:2.5,fl:2,wall:0xd98f7c,sign:'糕餅鋪',awn:0x3f7f8c}],[-7.5,-10.1,.2,{w:2.7,fl:3,wall:0xeed3a0,sign:'新春布莊',awn:RED,tile:0x3f6f78}],[-4.6,-10.7,.06,{w:2.4,fl:2,wall:0x9fbfae,sign:'南北貨',awn:GOLD,tile:0xa84a36}],[-1.75,-10.8,0,{w:2.7,fl:3,wall:0xe9b48c,sign:'貔貅酒樓',awn:0x5f7f3c,tile:0x4f5d78}],
