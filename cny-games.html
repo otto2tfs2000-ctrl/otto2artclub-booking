@@ -4,10 +4,14 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#7c1719}
 #g{position:fixed;inset:0}
+#g{bottom:var(--cnb,0px)}body:has(#x:not([hidden])) #g{bottom:0}   /* 選單別被下面那排擋住；玩遊戲時下面那排會收起來 */
 .hub{padding-top:calc(env(safe-area-inset-top,0px) + 16px)!important;gap:10px!important}.hub h1{margin:0;font-size:29px;font-weight:400;color:#ffe9c4}
 .gr{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:10px;flex:1;min-height:0;width:100%;max-width:560px;max-height:720px}
 .gr button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:0;padding:8px 4px;background:#fffaf2;color:#2b2320;border:3px solid #2b2320;border-radius:20px;box-shadow:0 5px 0 #2b2320;font:17px/1.3 "Huninn","PingFang TC",sans-serif;cursor:pointer}.gr button:active{transform:translateY(3px);box-shadow:0 2px 0 #2b2320}
 .gr .p{flex:1;min-height:0;width:100%;display:grid;place-items:center}.gr .p>*{max-width:94%;max-height:100%;min-height:0;height:100%;object-fit:contain}.gr small{font-size:13px;color:#a3402f;min-height:17px}
+.gr button{position:relative}.nw{position:absolute;top:6px;left:6px;padding:1px 7px;border-radius:9px;background:#e23c2a;color:#fff;font:700 11px/1.5 sans-serif;font-style:normal;letter-spacing:.04em}
+.sec{margin:2px 0 6px;width:100%;max-width:560px;color:#ffe9c4;font-size:15px;text-align:left}
+.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:560px;margin-bottom:10px}.dl a{display:flex;align-items:center;gap:4px;min-height:54px;padding:4px 6px 4px 3px;background:#fff4d6;color:#2b2320;border:3px solid #2b2320;border-radius:16px;box-shadow:0 4px 0 #2b2320;font:15px/1.2 "Huninn","PingFang TC",sans-serif;text-decoration:none;white-space:nowrap}.dl img{width:38px;height:38px;object-fit:contain;flex:none}
 .box{width:min(350px,100%);max-height:100%;overflow:auto;background:#fffaf2;color:#2b2320;border:3px solid #2b2320;border-radius:24px;box-shadow:0 8px 0 #2b2320;padding:18px;text-align:center}
 .box h1{margin:0 0 6px;font-size:27px;font-weight:400}.box p{margin:0 0 12px;font-size:16px;line-height:1.55;text-wrap:pretty}.box b{font-weight:400;color:#c23e32}
 .big{height:150px;margin-bottom:8px;display:grid;place-items:center}.big>*{height:150px;max-width:100%;object-fit:contain}
@@ -16,7 +20,7 @@
 .box .red,.box a.red{background:#cf4034;color:#fff}.box button:active{transform:translateY(2px);box-shadow:0 2px 0 #2b2320}
 #x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:6;font:15px "Huninn","PingFang TC",sans-serif;color:#2b2320;background:#fffaf2;border:2px solid #2b2320;border-radius:99px;padding:9px 16px;box-shadow:0 3px 0 #2b2320}
 #x:not([hidden])~a[href="cny-28.html"]{display:none!important}</style></head><body><div id="g"></div><button id="x" type="button" hidden>不玩了</button>
-<script src="cny-bag.js?v=20261218b"></script><script src="cny-nian.js?v=20261217b"></script><script src="cny-jump.js?v=20261217a"></script><script src="cny-mini.js?v=20261218a"></script><script src="cny-fun.js?v=20261218a"></script>
+<script src="cny-bag.js?v=20261218c"></script><script src="cny-nian.js?v=20261217b"></script><script src="cny-jump.js?v=20261217a"></script><script src="cny-mini.js?v=20261218a"></script><script src="cny-fun.js?v=20261218a"></script>
 <script>
 const $=i=>document.getElementById(i),g=$('g'),read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},BK='otto2-cny-best';let best=read(BK)||{},run=0,ac;
 const tone=(f,d,ty='sine',v=.2,sl=0,dl=0)=>{if(!ac)return;const t=ac.currentTime+dl,o=ac.createOscillator(),n=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(Math.max(40,f+sl),t+d);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(n).connect(ac.destination);o.start(t);o.stop(t+d)};
@@ -59,7 +63,9 @@ const GM={
  hue:['眼力辨色',grid,'一堆色塊裡<b>有一格顏色不一樣</b>，把它找出來。越後面越難，20 秒內找越多越好，點錯扣 2 秒。']};
 const paint=()=>g.querySelectorAll('canvas[data-k]').forEach(c=>{const k=c.dataset.k,x=c.getContext('2d');if(k==='bear'){c.width=240;c.height=280;x.translate(114,270);x.scale(3,3);CnyJump.bear(x,1.1,0)}else{c.width=c.height=150;x.scale(2.5,2.5);k==='wang'?CnyJump.packet(x,'旺'):CnyJump.ART[k](x)}});
 const page=(h,hub)=>{$('x').hidden=true;g.innerHTML=`<div class="nn ${hub?'hub':''}">${CnyNian.BG}${hub?h:`<div class="box">${h}</div>`}</div>`;paint()};
-function hub(){history.replaceState(0,'',location.pathname);page(`<h1>過年小遊戲</h1><div class="gr">${Object.entries(GM).map(([k,m])=>`<button type="button" data-g="${k}"><span class="p">${m[1]}</span>${m[0]}<small>${best[k]?'最高 '+best[k].lbl:''}</small></button>`).join('')}</div>`,1);g.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>intro(b.dataset.g))}
+/* 12-18 大熊：每天要照顧的（澆水仙、種桂花、找小虎爺）放最上面；新遊戲標 NEW，一眼看到 */
+const DAILY=[['澆水仙','plants/narcissus-6.webp','newyear-room.html'],['種桂花樹','cny-art/gui.webp','my-island-sketch.html'],['找小虎爺','cny-art/tiger.webp','cny-28.html']],NEW=['mj','lot','riddle'];
+function hub(){history.replaceState(0,'',location.pathname);page(`<h1>過年小遊戲</h1><p class="sec">每天來照顧</p><div class="dl">${DAILY.map(([t,i,u])=>`<a href="${u}"><img alt="" src="${i}">${t}</a>`).join('')}</div><p class="sec">小遊戲</p><div class="gr">${Object.entries(GM).map(([k,m])=>`<button type="button" data-g="${k}">${NEW.includes(k)?'<i class="nw">NEW</i>':''}<span class="p">${m[1]}</span>${m[0]}<small>${best[k]?'最高 '+best[k].lbl:''}</small></button>`).join('')}</div>`,1);g.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>intro(b.dataset.g))}
 function intro(k){const m=GM[k];history.replaceState(0,'','?g='+k);page(`<h1>${m[0]}</h1><div class="big">${m[1]}</div><p>${m[2]}</p>${m[4]||''}<button class="red" id="go">開始</button><button id="bk">回小遊戲</button>`);$('go').onclick=()=>start(k);$('bk').onclick=hub}
 /* 拿到紅包就送那一款自己的擺設：登入的由伺服器照過年後台送，沒登入一天一樣記在手機；小圖要用 3D 拍，真的拿到才下載 */
 let IT=null;const thumb=async id=>{if(!IT){if(!window.THREE)await js('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!window.NYRoom)await js('newyear-room.js?v=20261214n');if(!window.IslandItems)await js('island-items.js?v=20261218a');IT=IslandItems(NYRoom.lab(),300)}return{n:IT.ITEMS[id].n,src:IT.thumbOf(id)}};

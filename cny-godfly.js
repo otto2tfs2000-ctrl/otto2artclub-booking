@@ -2,8 +2,8 @@
    只管畫面；有沒有得領、領到什麼由頁面決定（12/28 接原本伺服器的 /gacha/sled，規則、機率、每晚次數不變）。
    雲是 CnyCloud，在 island-items.js，要先載入。
    用法：const gf=CnyGodFly(NYRoom.lab(),scene,cam,{R})；每一幀 gf.tick(dt,t)；gf.hit(x,y) 點到了嗎；gf.give(落地後做什麼)；gf.night(n) */
-window.CnyGodFly=(L,sc,cam,{R}={})=>{const T=THREE,PI=Math.PI,{kit,sph,tor,cvs}=L,root=new T.Group(),body=new T.Group(),PASS=11;root.visible=false;root.add(body);sc.add(root);
-let god=null,crew=[],turn=0,fly=false,t0=0,next=8,dir=-1,K=1,hold=0,clock=0,drop=null,dark=false,talked=false,cm=null;
+window.CnyGodFly=(L,sc,cam,{R,who:WHO,y:Y=.39,gap=[18,14],first=8,skip}={})=>{const T=THREE,PI=Math.PI,{kit,sph,tor,cvs}=L,root=new T.Group(),body=new T.Group(),PASS=11;root.visible=false;root.add(body);sc.add(root);
+let god=null,crew=[],turn=0,fly=false,t0=0,next=first,dir=-1,K=1,hold=0,clock=0,drop=null,dark=false,talked=false,cm=null;
 {const g=CnyCloud({s:1.75,two:true,gap:.5,own:true});cm=g.mat;cm.fog=false;g.position.y=-.42;body.add(g)}
 const pkT=['發','財','旺'].map(w=>cvs(96,140,(q,W,H)=>{q.fillStyle='#d8372b';q.fillRect(0,0,W,H);q.fillStyle='#ec6a50';q.beginPath();q.moveTo(0,0);q.lineTo(W,0);q.lineTo(W,26);q.quadraticCurveTo(W/2,66,0,26);q.fill();q.strokeStyle='#f2c14e';q.lineWidth=5;q.stroke();q.strokeRect(2,2,W-4,H-4);q.fillStyle='#ffe08a';q.font=`700 54px ${L.KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText(w,W/2,94)})),
  pkM=pkT.map(m=>new T.MeshBasicMaterial({map:m,fog:false})),pkG=new T.BoxGeometry(.3,.44,.03),coinG=new T.CylinderGeometry(.1,.1,.025,14),coinM=new T.MeshBasicMaterial({color:0xf7c948,fog:false});
@@ -15,17 +15,19 @@ const shoot=(b,x,y,vx,vy)=>{b.t=1.7;b.m.visible=true;b.m.scale.setScalar(K);b.m.
 const lit=()=>{cm.emissiveIntensity=dark?.5:.3;crew.forEach(c=>c.g.traverse(o=>{if(o.isMesh&&o.material.emissiveMap)o.material.emissiveIntensity=dark?.4:.24}))};
 /* 12-18 大熊：財神爺太常出來、太大隻 → 縮小、隔久一點，跟藍貔貅、橘貔貅輪流坐雲（貔貅是他自己的模型）。順序：財神爺→藍→財神爺→橘→財神爺→虎爺（12-18 加：黑色布老虎虎爺，咬畫筆、尾巴是筆毛） */
 const join=(n,g)=>{CnyFolk.flat(T,g,{R,fog:false});g.visible=false;body.add(g);crew.push({n,g});if(!god){god=g;g.visible=true}lit()};
-window.CnyFolk&&CnyFolk.load(T,'god').then(g=>{g.userData.quiet=true;g.scale.setScalar(1.15);g.position.y=.08;join('財神爺',g)}).catch(e=>console.warn('財神爺沒載到',e));
-[['藍貔貅','gacha-blue'],['橘貔貅','gacha-orange'],['虎爺','tiger']].forEach(([n,f],i,a,G=T.GLTFLoader&&new T.GLTFLoader())=>G&&(T.DRACOLoader&&G.setDRACOLoader(new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/')),G).load(`nian3d/${f}.glb`,o=>{const m=o.scene,w=new T.Group(),b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3());m.position.set(-c.x,-b.min.y,-c.z);w.add(m);w.scale.setScalar(1.9/(b.max.y-b.min.y));w.position.y=.05;w.userData.tick=t=>{w.position.y=.05+Math.abs(Math.sin(t*3))*.12};join(n,w)},undefined,e=>console.warn(n+'沒載到',e)));
-const ORDER=['財神爺','藍貔貅','財神爺','橘貔貅','財神爺','虎爺'],O=ORDER.length,pick=()=>{for(let i=0;i<O;i++){const c=crew.find(c=>c.n===ORDER[(turn+i)%O]);if(c){turn=(turn+i+1)%O;crew.forEach(o=>o.g.visible=o===c);god=c.g;return c}}};let who=null;
+const ORDER=WHO||['財神爺','藍貔貅','財神爺','橘貔貅','財神爺','虎爺'],O=ORDER.length;
+/* 12-18：who＝這條航線輪流誰（小鎮開兩條，天上同時飛兩位）、y＝飛多高（0 中間～.5 頂）、gap＝隔幾秒［最少,再多隨機］ */
+ORDER.includes('財神爺')&&window.CnyFolk&&CnyFolk.load(T,'god').then(g=>{g.userData.quiet=true;g.scale.setScalar(1.15);g.position.y=.08;join('財神爺',g)}).catch(e=>console.warn('財神爺沒載到',e));
+[['藍貔貅','gacha-blue'],['橘貔貅','gacha-orange'],['虎爺','tiger']].filter(([n])=>ORDER.includes(n)).forEach(([n,f],i,a,G=T.GLTFLoader&&new T.GLTFLoader())=>G&&(T.DRACOLoader&&G.setDRACOLoader(new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/')),G).load(`nian3d/${f}.glb`,o=>{const m=o.scene,w=new T.Group(),b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3());m.position.set(-c.x,-b.min.y,-c.z);w.add(m);w.scale.setScalar(1.9/(b.max.y-b.min.y));w.position.y=.05;w.userData.tick=t=>{w.position.y=.05+Math.abs(Math.sin(t*3))*.12};join(n,w)},undefined,e=>console.warn(n+'沒載到',e)));
+const pick=()=>{for(let i=0;i<O;i++){const c=crew.find(c=>c.n===ORDER[(turn+i)%O]);if(c&&!(skip&&skip(c.n))){turn=(turn+i+1)%O;crew.forEach(o=>o.g.visible=o===c);god=c.g;return c}}};let who=null;
 function tick(dt,now){if(!god)return;cam.getWorldDirection(F);RT.crossVectors(F,UP).normalize();
   for(const b of bits)if(b.m.visible){b.t-=dt;if(b.t<=0){b.m.visible=false;continue}b.v.y-=dt*4.2*K;b.m.position.addScaledVector(b.v,dt);b.m.rotation.x+=dt*b.w;b.m.rotation.y+=dt*b.w*1.3;if(b.t<.4)b.m.scale.setScalar(K*b.t/.4)}
   /* 掉給客人的那一包：從財神爺手上飛到畫面中間、越來越大 */
   if(drop){drop.t+=dt;const u=Math.min(1,drop.t/1.15),e=u*u*(3-2*u);A.set(0,.06,.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(D*.8).add(cam.position);gift.position.lerpVectors(drop.from,A,e).addScaledVector(UP,Math.sin(u*PI)*.35);gift.quaternion.copy(cam.quaternion);gift.rotateY(u*PI*4);gift.scale.setScalar(K*(1+e*3.2));if(u>=1){gift.visible=false;const f=drop.done;drop=null;f()}}
-  if(!fly){root.visible=false;if((next-=dt)<=0){fly=true;t0=0;dir=-dir;talked=false;who=pick()}return}
-  if(hold>0)hold-=dt;else t0+=dt;const p=t0/PASS;if(p>=1){fly=false;next=35+Math.random()*25;root.visible=false;return}
+  if(!fly){root.visible=false;if((next-=dt)<=0){const c=pick();if(!c){next=3;return}fly=true;t0=0;dir=-dir;talked=false;who=c}return}
+  if(hold>0)hold-=dt;else t0+=dt;const p=t0/PASS;if(p>=1){fly=false;next=gap[0]+Math.random()*gap[1];root.visible=false;return}
   const vh=2*D*Math.tan(cam.fov*PI/360),vw=Math.min(vh*cam.aspect,vh*.62);K=.14*vw/2.9;  /* 12-18 大熊：還是太大、像突然衝到鏡頭前 → 再小一半 */
-  A.set(dir*(-1.4+2.8*p)*Math.min(1,1),.39+Math.sin(p*PI)*.08,.5).unproject(cam).sub(cam.position).normalize();root.position.copy(cam.position).addScaledVector(A,D);root.position.y+=Math.sin(now/420)*.07*K*3;
+  A.set(dir*(-1.4+2.8*p)*Math.min(1,1),Y+Math.sin(p*PI)*.08,.5).unproject(cam).sub(cam.position).normalize();root.position.copy(cam.position).addScaledVector(A,D);root.position.y+=Math.sin(now/420)*.07*K*3;
   root.scale.setScalar(K);root.rotation.set(0,Math.atan2(-F.x,-F.z),0);root.visible=true;body.rotation.z=Math.sin(now/600)*.04;
   body.children[0].scale.x=dir;clock+=dt;god.rotation.y+=((hold>0?0:dir*.5)-god.rotation.y)*Math.min(1,dt*5);god.userData.tick(clock,hold>0||drop?'show':'wave');
   if((coinT-=dt)<0&&hold<=0){coinT=.28;const b=bits.slice(0,10).find(b=>!b.m.visible);if(b)shoot(b,-dir*1.6,0,-dir*.5,.5)}}
