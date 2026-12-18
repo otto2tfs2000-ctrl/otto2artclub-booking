@@ -22,6 +22,7 @@ body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 #card .row{display:flex;gap:8px;margin-top:8px}#card button{flex:1;min-height:42px;border:0;border-radius:12px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.08);font-weight:700;font-size:15px;font-family:inherit;color:#3b2a20}
 #card .main{background:#c4553b;color:#fff}
 #card .row{flex-wrap:wrap}#card button{min-height:44px;padding:0 10px;white-space:nowrap}#card .ws{display:flex;gap:8px;margin-top:8px;overflow-x:auto}#card .ws img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:#eadcbc}
+#card .ar{display:flex;gap:12px;align-items:center;margin-bottom:6px}#card .ar i{flex:none;width:64px;height:64px;border-radius:12px;background:url(artists3d/paint.webp?v=20261219a) 0 0/400%}#card .ar small{display:block;font-size:13px;line-height:1.45;color:#6b5446}
 #card .list{max-height:38vh;overflow-y:auto}#card .list button{flex:1 0 28%}
 #nwB{position:fixed;z-index:1;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 50px);min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #e4d9c6;background:#fbf6ec;font-weight:700;font-size:15px;font-family:inherit;color:#1d2a44}
 #card .gd{display:flex;align-items:center;gap:12px;min-height:44px;padding:2px 14px 2px 10px;border-radius:14px;background:linear-gradient(135deg,#fde4d8,#fdf1cf);box-shadow:0 2px 8px rgba(60,40,10,.12);color:#3b2a20;text-decoration:none}
@@ -83,6 +84,7 @@ window.Cover=(()=>{const q=s=>document.querySelector('#cov '+s),c=document.getEl
 <script src="cny-godfly.js?v=20261218d"></script>
 <script src="cny-town.js?v=20261217f"></script>
 <script src="cny-art.js?v=20261219g"></script>
+<script src="cny-artists.js?v=20261219a"></script>
 <script>
 (async()=>{
 /* 開場的進度：模型一個一個到（12 秒還沒到齊就先進去，剩下的進去後自己出現） */
@@ -266,10 +268,13 @@ const ring=[],outer=[];
 for(let j=0;j<15;j++){const a=j/15*PI*2+PI/5,p=[Math.sin(a)*R1,Math.cos(a)*R1];if(j%3===0)ring.push({p,r:SR,y:H});else if(HOMES[homes.length]){islet(homes.length,...p);ring.push({p,r:homes[homes.length-1].r})}}
 /* 內圈 10 家，再來一圈一圈往外：每圈放得下幾家就放幾家，家多了島就自己往外長 */
 let RX=R1;for(let R2=24.4,i=homes.length;i<HOMES.length;R2+=7.2){const n=Math.min(Math.floor(2*PI*R2/6.4),HOMES.length-i);RX=R2;for(let q=0;q<n;q++,i++){const a=(q+.5)/n*PI*2+PI/5,p=[Math.sin(a)*R2,Math.cos(a)*R2];islet(i,...p);outer.push({p,r:homes[homes.length-1].r})}}
-const br=kit(0);
-ring.forEach((o,j)=>{const q=ring[(j+1)%ring.length];bridge(br,...edge(o.p,q.p,o.r,q.r),o.y||0,q.y||0);if(j%3===1)bridge(br,...edge([0,0],o.p,HUB,o.r))});
-outer.forEach((o,i)=>{let best=ring[0],bd=1e9;ring.forEach(q=>{const d=Math.hypot(o.p[0]-q.p[0],o.p[1]-q.p[1]);if(d<bd){bd=d;best=q}});if(i%2===0&&bd<11)bridge(br,...edge(best.p,o.p,best.r,o.r),best.y||0,0);const q=outer[(i+1)%outer.length];if(i%3!==2&&Math.hypot(o.p[0]-q.p[0],o.p[1]-q.p[1])<9.5)bridge(br,...edge(o.p,q.p,o.r,q.r))});
+/* 每蓋一座橋就記下兩邊是哪座島，藝術家照著走 */
+const br=kit(0),hubN={p:[0,0],r:HUB,y:0,kind:'hub',to:[]},join=(a,b)=>{const e=edge(a.p,b.p,a.r,b.r);bridge(br,...e,a.y||0,b.y||0);a.to.push({n:b,e});b.to.push({n:a,e:[e[2],e[3],e[0],e[1]]})};
+ring.concat(outer).forEach(o=>{o.to=[];o.kind=o.y?'spot':'home'});
+ring.forEach((o,j)=>{join(o,ring[(j+1)%ring.length]);if(j%3===1)join(hubN,o)});
+outer.forEach((o,i)=>{let best=ring[0],bd=1e9;ring.forEach(q=>{const d=Math.hypot(o.p[0]-q.p[0],o.p[1]-q.p[1]);if(d<bd){bd=d;best=q}});if(i%2===0&&bd<11)join(best,o);const q=outer[(i+1)%outer.length];if(i%3!==2&&Math.hypot(o.p[0]-q.p[0],o.p[1]-q.p[1])<9.5)join(o,q)});
 sc.add(bake(br.done()));
+const AR=CnyArtists({T,sc,gl,nodes:[hubN,...ring,...outer]});
 /* 所有小燈籠、窗戶：一次畫完 */
 const lampMat=new T.MeshLambertMaterial({vertexColors:true,emissive:0xb83a1c,emissiveIntensity:.35}),lampG=kit(0).a(sph(1,11,7),0xd8362a,0,0,0,{s:[1,.86,1],b:0xf0683c,line:0}).a(cyl(.5,.5,.18,6),0xf0b94a,0,.82,0,{line:0}).a(cyl(.5,.5,.18,6),0xf0b94a,0,-.82,0,{line:0}).a(cyl(.1,.2,.7,6),0xf0b94a,0,-1.2,0,{line:0}).done().children[0].geometry;
 const mt=new T.Matrix4(),LM=new T.InstancedMesh(lampG,lampMat,lamps.length);lamps.forEach((p,i)=>{mt.makeScale(p[3]||.18,p[3]||.18,p[3]||.18).setPosition(p[0],p[1],p[2]);LM.setMatrixAt(i,mt)});sc.add(LM);
@@ -349,7 +354,7 @@ const to=u=>()=>location.href=u,say=t=>{const o=$('toast');o.textContent=t;o.cla
 let TOWN='過年小鎮';const setTown=n=>{if(typeof n!=='string'||!n||n.length>10)return;TOWN=n.replace(/[<>&]/g,'');document.title='OTTO2 '+TOWN;document.querySelector('#top h1').textContent=TOWN};
 try{setTown(localStorage.getItem('otto2-town'))}catch(e){}
 Cover.town.then(n=>{if(!n||n===TOWN)return;setTown(n);try{localStorage.setItem('otto2-town',TOWN)}catch(e){}if($('nw').open&&!nwI)nwShow()});
-function home(){sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card('<a class="gd" href="garden.html"><img src="cny-art/narc-s.webp" alt=""><span><b>花信深處</b><small>每天澆水，過年就開花</small></span><i aria-hidden="true">›</i></a>',[['我的小島',to('my-island-sketch.html'),1],['遊戲島',to('gacha-cny-sketch.html')],['大樹相簿',to('cny-art-sketch.html?album=1')]]);resize()}
+function home(){AR.hold(artO=null);sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card('<a class="gd" href="garden.html"><img src="cny-art/narc-s.webp" alt=""><span><b>花信深處</b><small>每天澆水，過年就開花</small></span><i aria-hidden="true">›</i></a>',[['我的小島',to('my-island-sketch.html'),1],['遊戲島',to('gacha-cny-sketch.html')],['大樹相簿',to('cny-art-sketch.html?album=1')]]);resize()}
 /* 公告兩則、分開講（12-19 大熊）：歡迎介紹只在第一次來自動跳；找小虎爺每天第一次進來跳一次。右上「公告」從介紹開始看 */
 const NW=[()=>['歡迎來'+TOWN,'','每一家都有<b>自己的小島</b>。<br>點一座島，就能過去逛逛。'],
  ()=>{const n=3-fnd.got.length,im=['t2','tiger','t1'].map(f=>`<img src="cny-art/${f}.webp" alt="">`).join('');return n>0?['今天的捉迷藏',im,`還有 <b>${n}</b> 隻小虎爺、小貔貅，<br>躲在別人家的小島邊。<br>把地圖放大，找找看！`]:['今天都找到了',im,'小虎爺、小貔貅都被你找到了，<br>明天再來！']}];
@@ -365,9 +370,20 @@ function clearYaw(h,d,top){const f=Math.atan2(h.x,h.z);let best=f,bc=1e9;for(let
 function visit(i){const m=HOMES[i],h=homes[i],F=floorsOf(m.n),u=hits.find(x=>x.userData.i===i).userData;go(h.x,h.z,Math.max(15,u.top*2.1+9),h.r+.3);goal.y=Math.max(1,u.top*.45);goal.p=.42;sel=i;yaw=clearYaw(h,goal.d,u.top);
   card('<h2></h2><span></span>',[['看作品',to('cny-art-sketch.html?house='+i),1],['過年小屋',to('newyear-room.html')],['回全景',home]]);const c=$('card');c.querySelector('h2').textContent=m.name+'的小島';c.querySelector('span').textContent=`作品屋 ${F} 層・${m.n} 件作品，旁邊是過年小屋`;
   const w=(m.works||[]).filter(x=>x.img);if(w.length){const d=document.createElement('div');d.className='ws';w.forEach(x=>{const im=new Image;im.alt=x.title||'作品';im.src=x.img;d.append(im)});c.insertBefore(d,c.querySelector('.row'))}resize()}
+/* 藝術家：點一位，鏡頭靠過去，他停下來面向你 */
+let artO=null;
+/* 從他面前開始往兩邊、往高處找，找到中間沒東西擋的角度 */
+const vray=new T.Raycaster();
+function clearView(o,a0,d){const list=[],[x,y,z]=o.pos,A=new T.Vector3(),C=new T.Vector3();sc.traverseVisible(m=>{if(m.isMesh&&!m.isInstancedMesh&&!m.material.transparent&&m.material.visible)list.push(m)});const own=new Set();o.g.traverse(m=>own.add(m));const l=list.filter(m=>!own.has(m));vray.far=d;
+ for(const p of[.36,.6,.85])for(let i=0;i<13;i++){const a=a0+(i%2?1:-1)*Math.ceil(i/2)*.4;C.set(x+Math.sin(a)*Math.cos(p)*d,y+Math.sin(p)*d,z+Math.cos(a)*Math.cos(p)*d);
+  if([1.1,.45].every(h=>{A.set(x,y+h,z);const v=C.clone().sub(A);vray.far=v.length();vray.set(A,v.normalize());return!vray.intersectObjects(l,false).length}))return[a,p]}
+ return[a0,1]}
+function openArt(i){const o=AR.ppl[i],d=o.d,n=o.n,[x,y,z]=o.pos,hubS=n===hubN;go(x||.01,z,hubS?10:11,2.2);artO=o;AR.hold(o);goal.y=y+.9;goal.p=.36;[yaw,goal.p]=clearView(o,Math.atan2(x-n.p[0],z-n.p[1]),goal.d);
+  const tour=d.n==='梵谷'||d.n==='莫內';
+  card(`<div class="ar"><i style="background-position:${i%4/3*100}% ${(i>>2)/3*100}%"></i><div><h2>${d.n}</h2><small>${d.full}<br>${d.life}・${d.style}</small></div></div>${d.fact}<br><b>代表作</b>　${d.works}`,[...(tour?[['聽他的故事',to('cny-art-sketch.html?hall=1'),1]]:[]),['下一位',()=>openArt((i+1)%AR.ppl.length),!tour],['回全景',home]]);resize()}
 /* 縮放：在某座島上一直縮小，就回到全景 */
 const zoomBy=f=>{const D=fitD();goal.d=Math.max(10,Math.min(D*1.25,goal.d*f));if(goal.d0&&f>1&&goal.d>Math.max(goal.d0*1.8,D*.6))home()};
-const go=(x,z,d,r)=>{goal={x,z,d,d0:d,r,p:.8,y:1};auto=false;sel=-1};
+const go=(x,z,d,r)=>{AR.hold(artO=null);goal={x,z,d,d0:d,r,p:.8,y:1};auto=false;sel=-1};
 cv.addEventListener('pointerdown',e=>{pts2.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};moved=0;auto=false;if(pts2.size===2){const[a,b]=[...pts2.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 addEventListener('pointermove',e=>{if(!pts2.has(e.pointerId))return;pts2.set(e.pointerId,[e.clientX,e.clientY]);if(pts2.size===2){const[a,b]=[...pts2.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomBy(pinch/d);pinch=d;moved=99;return}
   if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);yaw-=dx*.006;goal.p=Math.max(.35,Math.min(1.3,goal.p+dy*.004));drag={x:e.clientX,y:e.clientY}});
@@ -376,17 +392,19 @@ cv.addEventListener('wheel',e=>{zoomBy(1+e.deltaY*.001)},{passive:true});
 const ray=new T.Raycaster();
 function tap(e){if(!goal.x&&!goal.z&&gf.hit(e.clientX,e.clientY)){gf.pause(2.5);if(gf.busy)return;card(`<h2>${gf.name}</h2>`+'恭喜發財！晚上到<b>過年老街</b>點我，就有紅包。',[['去老街',to('gacha-cny-sketch.html'),1],['回全景',home]]);return resize()}
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);
+  /* 放大以後才點得到藝術家；隔著大樹的不算 */
+  if(dist<fitD()*.62){const a=ray.intersectObjects(AR.hits)[0];if(a){const p=ray.ray.intersectSphere(new T.Sphere(new T.Vector3(0,5.6,0),3.6),new T.Vector3());if(!p||p.distanceTo(cam.position)>a.distance)return openArt(a.object.userData.artist)}}
   /* 用鏡頭實際的投影（有往上移），不能只看螢幕中心 */
   const h=ray.intersectObjects(hits).find(h=>{const f=h.object.userData.find;return f==null||hides[f]&&hides[f].g.visible});if(h)open(h.object)}
 function open(o){const u=o.userData,p=o.position;if(u.find!=null)return found(u.find,o);
   if(u.sky){go(0,.01,34);goal.y=14;goal.p=.3;card('<h2>天宮</h2>來上課就能上天宮，走一圈送<b>天宮限定</b>的擺設。',[['上天宮',to('cny-sky-sketch.html'),1],['回全景',home]]);return resize()}
-  if(u.spot==='hub'){go(0,.01,33);goal.p=.5;goal.y=3.6;card('<h2>廣場・大樹</h2>上課的照片都在<b>大樹相簿</b>裡，梵谷、莫內這些<b>藝術家</b>在作品小屋的廣場畫畫。',[['看大樹相簿',to('cny-art-sketch.html?album=1'),1],['找藝術家',to('cny-art-sketch.html')],['回全景',home]]);return resize()}
+  if(u.spot==='hub'){go(0,.01,33);goal.p=.5;goal.y=3.6;card('<h2>廣場・大樹</h2>上課的照片都在<b>大樹相簿</b>裡，梵谷、莫內這些<b>藝術家</b>在樹下畫畫，也會走去大家的小島逛逛。',[['看大樹相簿',to('cny-art-sketch.html?album=1'),1],['找藝術家',()=>openArt(Math.random()*AR.ppl.length|0)],['回全景',home]]);return resize()}
   if(u.spot!=null){const o=SPOTS[u.spot];go(p.x,p.z,21,SR+.5);goal.p=.62;goal.y=2.2;yaw=clearYaw(p,21,5);card(`<h2>${o.n}</h2>${o.d}`,o.go.map(([t,u])=>[t,to(u),1]).concat([['回全景',home]]));return resize()}
   visit(u.i)}
 function resize(){const w=innerWidth,h=innerHeight,u=2*Math.tan(20*PI/180)/h*signPx;signs.forEach(m=>m.scale.set(96*u,m.userData.h*u,1));R.setSize(w,h,false);cam.aspect=w/h;const ch=$('card').offsetHeight;cam.setViewOffset(w,h,0,ch/2-20,w,h);cam.updateProjectionMatrix();if(!goal.d||goal.x===0&&goal.z===0)goal.d=fitD()}
 addEventListener('resize',resize);home();resize();dist=goal.d;{const n=/^#(\d+)$/.exec(location.hash);if(n&&homes[n[1]])visit(+n[1])}autoNight();setInterval(autoNight,60000);
 let last=performance.now(),introT=0;
-(function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(auto)yaw+=dt*.05;$('top').style.opacity=goal.x||goal.z?0:1-dimA;waterU.t.value=t/1000;waterU.d.value=dist;walkers.forEach(o=>{o.a+=o.v*dt;const w=t/170+o.ph;o.g.position.set(Math.sin(o.a)*o.q,.2+Math.abs(Math.sin(w))*.05,Math.cos(o.a)*o.q);o.g.rotation.set(0,o.a+(o.v>0?PI/2:-PI/2),Math.sin(w)*.05)});boats.forEach(o=>{o.a+=dt*.02;o.o.position.set(Math.sin(o.a)*o.r,-.88+Math.sin(t/900+o.a*9)*.05,Math.cos(o.a)*o.r);o.o.rotation.y=o.a+PI/2+PI/2});drift.forEach(o=>{o.a+=dt*.006;o.c.position.set(Math.sin(o.a)*o.r,o.y+Math.sin(t/2600+o.r)*.3,Math.cos(o.a)*o.r);o.c.rotation.y=yaw});skyG.position.y=14.5+Math.sin(t/1500)*.15;skyG.rotation.y=yaw*1;pixiu.forEach(o=>{o.g.position.y=o.y+Math.max(0,Math.sin(t/1100+o.ph)-.75)*1.4});yards.forEach(o=>{o[2].visible=Math.hypot(cam.position.x-o[0],cam.position.y,cam.position.z-o[1])<dist*.95+12});gf.tick(dt,t);runT(dt,t);if(drag||goal.x||goal.z)gf.hide();fwT(dt,t);tags.forEach((l,i)=>l.visible=i===sel&&dist<45);
+(function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(auto)yaw+=dt*.05;$('top').style.opacity=goal.x||goal.z?0:1-dimA;waterU.t.value=t/1000;waterU.d.value=dist;walkers.forEach(o=>{o.a+=o.v*dt;const w=t/170+o.ph;o.g.position.set(Math.sin(o.a)*o.q,.2+Math.abs(Math.sin(w))*.05,Math.cos(o.a)*o.q);o.g.rotation.set(0,o.a+(o.v>0?PI/2:-PI/2),Math.sin(w)*.05)});boats.forEach(o=>{o.a+=dt*.02;o.o.position.set(Math.sin(o.a)*o.r,-.88+Math.sin(t/900+o.a*9)*.05,Math.cos(o.a)*o.r);o.o.rotation.y=o.a+PI/2+PI/2});drift.forEach(o=>{o.a+=dt*.006;o.c.position.set(Math.sin(o.a)*o.r,o.y+Math.sin(t/2600+o.r)*.3,Math.cos(o.a)*o.r);o.c.rotation.y=yaw});skyG.position.y=14.5+Math.sin(t/1500)*.15;skyG.rotation.y=yaw*1;pixiu.forEach(o=>{o.g.position.y=o.y+Math.max(0,Math.sin(t/1100+o.ph)-.75)*1.4});yards.forEach(o=>{o[2].visible=Math.hypot(cam.position.x-o[0],cam.position.y,cam.position.z-o[1])<dist*.95+12});gf.tick(dt,t);runT(dt,t);AR.tick(dt,t,cam);if(drag||goal.x||goal.z)gf.hide();fwT(dt,t);tags.forEach((l,i)=>l.visible=i===sel&&dist<45);
   pets.forEach(o=>{const q=t/1000+o.ph;o.m.position.set(o.ox+Math.sin(q*.5)*.3,H+.2+(o.frog?Math.max(0,Math.sin(q*3))*.25:Math.abs(Math.sin(q*4))*.04),o.oz+Math.cos(q*.4)*.3)});
   const k=1-Math.exp(-dt*(introT>0&&!drag?1.15:3));introT-=dt;tx+=(goal.x-tx)*k;tz+=(goal.z-tz)*k;ty+=((goal.y||1)-ty)*k;dist+=(goal.d-dist)*k;pitch+=(goal.p-pitch)*k;
   cam.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*dist,ty-1+Math.sin(pitch)*dist,tz+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(tx,ty,tz);
@@ -395,7 +413,7 @@ let last=performance.now(),introT=0;
    sc.fog.near=Math.hypot(cam.position.x-tx,cam.position.y-ty,cam.position.z-tz);sc.fog.far=Math.round(dimR*10)+Math.min(.99,dimA*.99);waterU.f.value.set(tx,tz,dimR,dimA);$('dim').style.opacity=dimA*.6;homeL.position.set(tx+Math.sin(yaw)*2.4,4.2,tz+Math.cos(yaw)*2.4);homeL.intensity=night&&goal.r?dimA*1.15:0;hillM.color.setHex(night?0x4a5a9c:0xffffff).multiplyScalar(1-dimA*.6)}labs.forEach(l=>{l.visible=dist>40;if(l.visible&&gf.on){const v=l.position.clone().project(cam);if(gf.hit((v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight-l.userData.h*signPx/2))l.visible=false}});   /* 財神爺飛過時牌子讓開 */
   if(sky.visible){sk.forEach((o,i)=>{o.y+=o.v*dt;if(o.y>30){o.y=0;o.x=(Math.random()-.5)*8;o.z=(Math.random()-.5)*8}const sp=1+o.y*.1;mt.makeTranslation(o.x*sp+Math.sin(t/1500+o.w)*.6,3+o.y,o.z*sp);sky.setMatrixAt(i,mt)});sky.instanceMatrix.needsUpdate=true}
   R.render(sc,cam)})(last);
-window.TOWN={gf,open,visit,home,find,hits,cam,R,setNight(n){manual=true;night=n;applyNight()},
+window.TOWN={gf,AR,openArt,open,visit,home,find,hits,cam,R,setNight(n){manual=true;night=n;applyNight()},
  /* 從老街前面開始，再慢慢拉開成全景 */
  intro(){if(goal.x||goal.z)return;yaw=2.1;pitch=.4;dist=36;ty=4;introT=4;setTimeout(newsOnce,2600)}};
 Cover.to(.6);up();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Cover.seen||ld===tt)Cover.open();else setTimeout(Cover.open,12000)}));
