@@ -45,12 +45,13 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="top"><h1>過年扭蛋台</h1><p>扭蛋、點燈籠、找老闆</p></div>
+<div id="top"><h1>遊戲島</h1><p>擲骰子、扭蛋、點燈籠</p></div>
 <button type="button" id="nt">🌙 晚上</button>
 <div id="card">
   <div id="msg"><b>點橘貔貅</b>就能扭。扭蛋會順著<b>雲帶</b>繞到後面，猜猜看是高的還是低的藍貔貅吐出來？</div>
   <div class="lt"><span id="ltn"></span><span id="ltv"></span></div><div class="bar" id="ltb"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="row"><button type="button" class="main" id="spin">🧧 扭一次</button><button type="button" id="lamp">🏮 點燈</button><a href="cny-sky-sketch.html" class="b">☁️ 上天宮</a></div>
+  <div class="row"><a href="park.html?xmas=0" class="b main">🎲 擲骰子</a><a href="cny-games.html" class="b">🎮 遊戲室</a><a href="park.html?xmas=0" class="b">👕 小衣櫥</a></div>
 </div>
 <button type="button" id="say"></button>
 <div id="env"><div class="bag" id="bag"><div class="t" id="bt">新 春 好 運</div><button type="button" class="seal" id="seal" aria-label="打開紅包">福</button>
@@ -370,6 +371,6 @@ let last=performance.now();const up=new T.Vector3(0,.32,0);
   dist+=(gd-dist)*Math.min(1,dt*4);cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist+2.2,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,2.75,0);
   cam.updateMatrixWorld();gf.tick(dt,t);R.render(sc,cam);chat(dt)})(last);
 </script>
-<script src="cny-nav.js?v=20261217a"></script>
+<script src="cny-nav.js?v=20261218c"></script>
 </body>
 </html>

@@ -183,7 +183,7 @@ const SPOTS=[
  {go:[['去老街走格子','gacha-cny-sketch.html']],n:'過年老街',d:'走格子、<b>貔貅扭蛋</b>、點燈籠，四位老闆也在街上走。'},
  {go:[['進吉祥物島','park.html?isl=mascot&xmas=0']],n:'吉祥物島',d:'嘎逼、卡布、摩卡、小熊、蛙蛙叫住在這裡。過年外觀 12/26 後換。'},
  {go:[['進萬神殿','cny-art-sketch.html?hall=1']],n:'萬神殿',d:'大師開講，跟現在一樣。'},
- {go:[['玩小遊戲','cny-games.html'],['敲木塊','nian-demo.html']],n:'遊戲島',d:'抓貔貅、貔貅跳跳、疊紅包…九個<b>過年小遊戲</b>都在這裡。'}];
+ {go:[['進遊戲島','gacha-cny-sketch.html'],['玩小遊戲','cny-games.html']],n:'遊戲島',d:'擲骰子走格子、小衣櫥、<b>遊戲室</b>（12 個過年小遊戲）都在這裡。'}];
 const spotPos=[],shopWin=[];
 const beads=(g,x,z,r,n=9)=>{for(let j=0;j<n;j++){const a=j/n*PI*2+.3;const q=kit(0),u=Math.sin(a)*r,v=Math.cos(a)*r;q.a(cyl(.04,.05,1.9,6),0xb8392b,u,1.1,v).a(sph(.08,6,5),0xf0b94a,u,2.1,v);g.add(q.done())}};
 SPOTS.forEach((o,i)=>{const a=i/5*PI*2+PI/5,x=Math.sin(a)*R1,z=Math.cos(a)*R1,face=a,k=kit(0),b=kit(0),G=new T.Group(),loc=new T.Group();spotPos.push([x,z,face]);
@@ -319,5 +319,6 @@ let last=performance.now();
 window.TOWN={gf,open,visit,home,find,hits,cam,R,setNight(n){manual=true;night=n;applyNight()}};
 })();
 </script>
+<script src="cny-nav.js?v=20261218c" data-home="0"></script>
 </body>
 </html>
