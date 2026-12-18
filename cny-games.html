@@ -19,7 +19,7 @@
 .box a.red{display:grid;place-items:center;text-decoration:none}.box button,.box a.red{width:100%;min-height:50px;margin-top:10px;border:2.5px solid #2b2320;border-radius:99px;font:inherit;font-size:18px;background:#fffaf2;color:#2b2320;box-shadow:0 4px 0 #2b2320;cursor:pointer}
 .box .red,.box a.red{background:#cf4034;color:#fff}.box button:active{transform:translateY(2px);box-shadow:0 2px 0 #2b2320}
 #x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:6;font:15px "Huninn","PingFang TC",sans-serif;color:#2b2320;background:#fffaf2;border:2px solid #2b2320;border-radius:99px;padding:9px 16px;box-shadow:0 3px 0 #2b2320}
-#x:not([hidden])~a[href="cny-28.html"]{display:none!important}</style></head><body><div id="g"></div><button id="x" type="button" hidden>不玩了</button>
+#x:not([hidden])~#cnyBack{display:none!important}</style></head><body><div id="g"></div><button id="x" type="button" hidden>不玩了</button>
 <script src="cny-bag.js?v=20261218c"></script><script src="cny-nian.js?v=20261217b"></script><script src="cny-jump.js?v=20261217a"></script><script src="cny-mini.js?v=20261218a"></script><script src="cny-fun.js?v=20261218a"></script>
 <script>
 const $=i=>document.getElementById(i),g=$('g'),read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},BK='otto2-cny-best';let best=read(BK)||{},run=0,ac;
@@ -75,5 +75,5 @@ async function start(k){const n=++run,m=GM[k];$('x').hidden=false;$('x').onclick
   if(won)thumb(won).then(i=>{const p=$('won');if(p)p.innerHTML=`<img src="${i.src}" alt="" style="width:96px;height:96px;display:block;margin:0 auto">小島擺設 <b>${i.n}</b> 送你！<a href="my-island-sketch.html" style="color:inherit">去擺擺看</a>`}).catch(()=>{const p=$('won');if(p)p.innerHTML='送你一樣小島擺設，<a href="my-island-sketch.html" style="color:inherit">去小島看看</a>'})}
 const q=new URLSearchParams(location.search).get('g');const go1=()=>GM[q]?intro(q):hub();/[?&]login=1/.test(Q)?cloudOn.then(go1):go1();   /* 登入前先別改網址，LINE 要用 */
 document.fonts.ready.then(paint);
-</script><script src="cny-nav.js?v=20261218c" data-top="14"></script>
+</script><script src="cny-nav.js?v=20261218e" data-top="14" data-href="gacha-cny-sketch.html" data-text="🎲 回遊戲島"></script>
 </body></html>
