@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>OTTO2 過年小鎮</title>
+<link rel="preload" as="image" href="cny-art/cover.webp" fetchpriority="high">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&family=LXGW+WenKai+TC:wght@700&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -24,10 +25,41 @@ body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 #card .row{flex-wrap:wrap}#card button{min-height:44px;padding:0 10px;white-space:nowrap}#card .ws{display:flex;gap:8px;margin-top:8px;overflow-x:auto}#card .ws img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:#eadcbc}
 #card .list{max-height:38vh;overflow-y:auto}#card .list button{flex:1 0 28%}
 #toast{position:fixed;left:50%;top:104px;transform:translateX(-50%);background:#fbf6ec;color:#1d2a44;border-radius:18px;padding:8px 16px;font-weight:700;font-size:15px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}#toast.on{opacity:1}
+/* 開場：滿版主視覺，後面載入完自動進小鎮 */
+#cov{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#161c46;color:#fdf1cf;text-align:center;transition:opacity 1.1s ease;touch-action:none}
+#cov.off{opacity:0;pointer-events:none}#cov .im{position:absolute;inset:0;background:url(cny-art/cover.webp) top/cover;animation:covz 14s ease-out both}#cov.off .im{transform:scale(1.12)}@keyframes covz{from{transform:scale(1.07)}to{transform:scale(1)}}
+#cov:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,15,44,.5) 0%,rgba(12,15,44,.18) 24%,transparent 36%,transparent 68%,rgba(12,15,44,.86) 100%)}
+#cov .tt{position:absolute;z-index:1;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 9vh);opacity:0;transform:translateY(8px);transition:opacity .8s,transform .8s}#cov.nm .tt{opacity:1;transform:none}
+#cov h1{margin:0;font:700 var(--fs,64px)/1.15 "LXGW WenKai TC","Noto Serif TC",serif;letter-spacing:.1em;text-indent:.1em;white-space:nowrap;text-shadow:0 2px 3px rgba(10,12,40,.75),0 0 28px rgba(255,178,84,.6)}
+#cov h1+p{display:inline-block;margin:12px 0 0;padding:3px 10px 4px 14px;background:#b8402c;border-radius:5px;font:700 21px/1.4 "LXGW WenKai TC","Noto Serif TC",serif;letter-spacing:.3em;box-shadow:0 2px 10px rgba(10,12,40,.45)}#cov h1+p:empty{display:none}
+#cov .ld{position:absolute;z-index:1;left:50%;width:min(280px,74vw);transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 7vh)}#cov .ld p{margin:0 0 12px;font-size:17px;letter-spacing:.06em;text-shadow:0 1px 4px rgba(10,12,40,.9)}
+#cov .br{height:8px;border-radius:4px;background:rgba(253,241,207,.28);overflow:hidden}#cov .br i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#f0a04a,#ffe09a);transform:scaleX(0);transform-origin:left;transition:transform .7s ease-out}
+#cov button{min-height:48px;padding:0 26px;border:0;border-radius:24px;background:#fdf1cf;color:#3b2a20;font:700 17px inherit;font-family:inherit}
+@media(prefers-reduced-motion:reduce){#cov .im{animation:none}#cov.off .im{transform:none}}
 button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 </style>
 </head>
 <body>
+<div id="cov"><div class="im"></div><div class="tt"><h1></h1><p></p></div><div class="ld"><p role="status">即將進入…</p><div class="br"><i></i></div></div></div>
+<script>
+/* 開場：進度照真的載入走（程式 → 蓋小鎮 → 3D 模型），跑完自動進去。名字在後台「過年活動 → 活動設定」改，
+   「大標。小標」這樣寫會分成大字＋紅底小字。同一次逛第二次回小鎮，載好就直接進，不等 */
+window.Cover=(()=>{const q=s=>document.querySelector('#cov '+s),c=document.getElementById('cov'),t0=Date.now();let p=0,js=0,out=false,bad=false,seen=false,show='';
+  try{seen=!!sessionStorage.getItem('otto2-cov');sessionStorage.setItem('otto2-cov',1)}catch(e){}
+  const to=v=>{if(v>p){p=v;q('.br i').style.transform=`scaleX(${p})`}};
+  const name=n=>{const a=n.split(/[。．・·，、|｜\s]+/).filter(Boolean),m=a[0]||n;show=a.slice(0,2).join('・');c.style.setProperty('--fs',`min(${Math.min(21,Math.floor(82/(m.length*1.1)))}vw,92px)`);q('h1').textContent=m;q('h1+p').textContent=a.slice(1).join('・');if(!bad)q('.ld p').textContent=`即將進入${show}`;c.classList.add('nm')};
+  const fail=()=>{if(out||bad)return;bad=true;q('.ld').innerHTML='<p role="status">小鎮沒有載入成功</p><button type="button">再試一次</button>';q('button').onclick=()=>location.reload()};
+  const open=()=>{if(out||bad)return;out=true;to(1);setTimeout(()=>{if(window.TOWN&&TOWN.intro)TOWN.intro();c.classList.add('off');setTimeout(()=>c.remove(),1200)},Math.max(seen?250:700,seen?0:3000-(Date.now()-t0)))};
+  document.addEventListener('load',e=>{if(e.target.tagName==='SCRIPT')to(Math.min(.45,.05+(++js)*.031))},true);
+  addEventListener('error',e=>{if(!window.TOWN&&/cny-28/.test(e.filename||''))fail()});
+  addEventListener('unhandledrejection',()=>{if(!window.TOWN)fail()});
+  to(.05);setTimeout(()=>{if(!window.TOWN)fail()},45000);
+  let nm='';try{nm=localStorage.getItem('otto2-town')||''}catch(e){}if(nm)name(nm);
+  /* 名字先問，跟程式一起載；問不到就用預設 */
+  const town=fetch('https://otto2-notify-production.up.railway.app/cny/town').then(r=>r.json()).then(j=>j.ok&&typeof j.name==='string'&&j.name?j.name:'').catch(()=>'');
+  town.then(n=>{n=n||nm||'過年小鎮';if(n!==nm)name(n)});setTimeout(()=>{if(!show)name('過年小鎮')},2500);
+  return{to,open,town,seen}})();
+</script>
 <div id="dim"></div><canvas id="c"></canvas><div id="fw"></div>
 <div id="top"><h1>過年小鎮</h1><p>每一家都有一座小島</p></div>
 <div id="toast" role="status"></div>
@@ -47,6 +79,8 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="cny-art.js?v=20261217b"></script>
 <script>
 (async()=>{
+/* 開場的進度：模型一個一個到（12 秒還沒到齊就先進去，剩下的進去後自己出現） */
+let ld=0,tt=0;const dlm=THREE.DefaultLoadingManager,up=()=>{if(window.TOWN&&tt)Cover.to(.6+.38*ld/tt)};dlm.onProgress=(u,l,t)=>{ld=l;tt=t;up()};dlm.onLoad=()=>{if(window.TOWN)Cover.open()};
 /* 12/28 過年小鎮全景（預覽）：每家一座小島，樣子照作品小屋的真資料蓋（牆色、屋頂、樓層、疊高／擴建）。
    預覽讀訪客快照 guest-island.json（名字已遮）；正式版把 HOMES 換成伺服器的 G.members 就好，格式一樣。不登入、不寫資料。 */
 const HOMES=await fetch('guest-island.json?v=20261024g').then(r=>r.json()).then(j=>j.houses).catch(()=>[]);
@@ -308,7 +342,7 @@ const to=u=>()=>location.href=u,say=t=>{const o=$('toast');o.textContent=t;o.cla
 /* 名字在後台「過年活動 → 活動設定」改；先用上次記得的，再問伺服器 */
 let TOWN='過年小鎮';const setTown=n=>{if(typeof n!=='string'||!n||n.length>10)return;TOWN=n.replace(/[<>&]/g,'');document.title='OTTO2 '+TOWN;document.querySelector('#top h1').textContent=TOWN};
 try{setTown(localStorage.getItem('otto2-town'))}catch(e){}
-fetch('https://otto2-notify-production.up.railway.app/cny/town').then(r=>r.json()).then(j=>{if(!j.ok||j.name===TOWN)return;setTown(j.name);try{localStorage.setItem('otto2-town',TOWN)}catch(e){}const h=document.querySelector('#card h2');if(h&&h.textContent.startsWith('歡迎來'))h.textContent='歡迎來'+TOWN}).catch(()=>{});
+Cover.town.then(n=>{if(!n||n===TOWN)return;setTown(n);try{localStorage.setItem('otto2-town',TOWN)}catch(e){}const h=document.querySelector('#card h2');if(h&&h.textContent.startsWith('歡迎來'))h.textContent='歡迎來'+TOWN});
 function home(){sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card(`<h2>歡迎來${TOWN}</h2>每一家都有<b>自己的小島</b>。點一座島就能過去。<br>${3-fnd.got.length>0?`🔍 今天有 <b>${3-fnd.got.length}</b> 隻小虎爺、小貔貅躲在別人家的小島邊，放大找找看！<br>`:''}🌱 <a href="garden.html" style="color:#c0392b">過年花園</a>：每天澆水，過年就開花。`,[['我的小島',to('my-island-sketch.html'),1],['大樹相簿',to('cny-art-sketch.html?album=1')]]);resize()}
 function find(){card('<h2>找小屋</h2><div class="list"><div class="row"></div></div>');const r=$('card').querySelector('.row');HOMES.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=m.name;b.onclick=()=>visit(i);r.append(b)});const b=document.createElement('button');b.type='button';b.textContent='回全景';b.onclick=home;b.style.cssText='width:100%;margin-top:8px';$('card').append(b);resize()}
 /* 站在哪個方向看才不會被鄰居的高樓擋住：從正面開始往兩邊找 */
@@ -337,17 +371,20 @@ function open(o){const u=o.userData,p=o.position;if(u.find!=null)return found(u.
   visit(u.i)}
 function resize(){const w=innerWidth,h=innerHeight,u=2*Math.tan(20*PI/180)/h*signPx;signs.forEach(m=>m.scale.set(96*u,m.userData.h*u,1));R.setSize(w,h,false);cam.aspect=w/h;const ch=$('card').offsetHeight;cam.setViewOffset(w,h,0,ch/2-20,w,h);cam.updateProjectionMatrix();if(!goal.d||goal.x===0&&goal.z===0)goal.d=fitD()}
 addEventListener('resize',resize);home();resize();dist=goal.d;{const n=/^#(\d+)$/.exec(location.hash);if(n&&homes[n[1]])visit(+n[1])}autoNight();setInterval(autoNight,60000);
-let last=performance.now();
+let last=performance.now(),introT=0;
 (function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(auto)yaw+=dt*.05;$('top').style.opacity=goal.x||goal.z?0:1-dimA;waterU.t.value=t/1000;waterU.d.value=dist;walkers.forEach(o=>{o.a+=o.v*dt;const w=t/170+o.ph;o.g.position.set(Math.sin(o.a)*o.q,.2+Math.abs(Math.sin(w))*.05,Math.cos(o.a)*o.q);o.g.rotation.set(0,o.a+(o.v>0?PI/2:-PI/2),Math.sin(w)*.05)});boats.forEach(o=>{o.a+=dt*.02;o.o.position.set(Math.sin(o.a)*o.r,-.88+Math.sin(t/900+o.a*9)*.05,Math.cos(o.a)*o.r);o.o.rotation.y=o.a+PI/2+PI/2});drift.forEach(o=>{o.a+=dt*.006;o.c.position.set(Math.sin(o.a)*o.r,o.y+Math.sin(t/2600+o.r)*.3,Math.cos(o.a)*o.r);o.c.rotation.y=yaw});skyG.position.y=14.5+Math.sin(t/1500)*.15;skyG.rotation.y=yaw*1;pixiu.forEach(o=>{o.g.position.y=o.y+Math.max(0,Math.sin(t/1100+o.ph)-.75)*1.4});yards.forEach(o=>{o[2].visible=Math.hypot(cam.position.x-o[0],cam.position.y,cam.position.z-o[1])<dist*.95+12});gf.tick(dt,t);runT(dt,t);if(drag||goal.x||goal.z)gf.hide();fwT(dt,t);tags.forEach((l,i)=>l.visible=i===sel&&dist<45);
   pets.forEach(o=>{const q=t/1000+o.ph;o.m.position.set(o.ox+Math.sin(q*.5)*.3,H+.2+(o.frog?Math.max(0,Math.sin(q*3))*.25:Math.abs(Math.sin(q*4))*.04),o.oz+Math.cos(q*.4)*.3)});
-  const k=1-Math.exp(-dt*3);tx+=(goal.x-tx)*k;tz+=(goal.z-tz)*k;ty+=((goal.y||1)-ty)*k;dist+=(goal.d-dist)*k;pitch+=(goal.p-pitch)*k;
+  const k=1-Math.exp(-dt*(introT>0&&!drag?1.15:3));introT-=dt;tx+=(goal.x-tx)*k;tz+=(goal.z-tz)*k;ty+=((goal.y||1)-ty)*k;dist+=(goal.d-dist)*k;pitch+=(goal.p-pitch)*k;
   cam.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*dist,ty-1+Math.sin(pitch)*dist,tz+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(tx,ty,tz);
   /* 全景不暗；放大到一半開始暗。點了島就以那座島的距離為準，縮小回去會自己亮回來 */
   {const near=goal.x||goal.z,D=fitD(),a=near?Math.max(D*.85,goal.d0*1.7):D*.85,b=near?goal.d0*1.25:D*.42,q=Math.max(0,Math.min(1,(a-dist)/(a-b)));dimA+=(q*q*(3-2*q)-dimA)*k;dimR+=((goal.r||HUB+.4)-dimR)*k;
    sc.fog.near=Math.hypot(cam.position.x-tx,cam.position.y-ty,cam.position.z-tz);sc.fog.far=Math.round(dimR*10)+Math.min(.99,dimA*.99);waterU.f.value.set(tx,tz,dimR,dimA);$('dim').style.opacity=dimA*.6;homeL.position.set(tx+Math.sin(yaw)*2.4,4.2,tz+Math.cos(yaw)*2.4);homeL.intensity=night&&goal.r?dimA*1.15:0;hillM.color.setHex(night?0x4a5a9c:0xffffff).multiplyScalar(1-dimA*.6)}labs.forEach(l=>{l.visible=dist>40;if(l.visible&&gf.on){const v=l.position.clone().project(cam);if(gf.hit((v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight-l.userData.h*signPx/2))l.visible=false}});   /* 財神爺飛過時牌子讓開 */
   if(sky.visible){sk.forEach((o,i)=>{o.y+=o.v*dt;if(o.y>30){o.y=0;o.x=(Math.random()-.5)*8;o.z=(Math.random()-.5)*8}const sp=1+o.y*.1;mt.makeTranslation(o.x*sp+Math.sin(t/1500+o.w)*.6,3+o.y,o.z*sp);sky.setMatrixAt(i,mt)});sky.instanceMatrix.needsUpdate=true}
   R.render(sc,cam)})(last);
-window.TOWN={gf,open,visit,home,find,hits,cam,R,setNight(n){manual=true;night=n;applyNight()}};
+window.TOWN={gf,open,visit,home,find,hits,cam,R,setNight(n){manual=true;night=n;applyNight()},
+ /* 開場圖就是從這個角度拍的：先停在同一個地方，再慢慢拉開成全景 */
+ intro(){if(goal.x||goal.z)return;yaw=2.1;pitch=.27;dist=58;ty=10;introT=4}};
+Cover.to(.6);up();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Cover.seen||ld===tt)Cover.open();else setTimeout(Cover.open,12000)}));
 })();
 </script>
 <script src="cny-nav.js?v=20261218f" data-home="0"></script>
