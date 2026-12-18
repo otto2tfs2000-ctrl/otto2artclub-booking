@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex">
-<title>過年花園・OTTO2</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<title>花信深處・OTTO2</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#fbeedd;font-family:"Huninn","PingFang TC",sans-serif;color:#2b2320}
 #c{position:fixed;left:0;top:0;width:100%;height:calc(100% - var(--cnb,0px));touch-action:none}
@@ -19,7 +19,7 @@ h1{margin:0;font-size:28px;font-weight:400;letter-spacing:.08em}header p{margin:
 #msg{z-index:9;position:fixed;width:max-content;max-width:86vw;left:50%;top:40%;transform:translate(-50%,-50%);padding:10px 18px;background:rgba(43,35,32,.85);color:#fff;border-radius:14px;font-size:17px;opacity:0;transition:opacity .3s;pointer-events:none}
 </style></head><body>
 <canvas id="c"></canvas>
-<header><h1>過年花園</h1><p>一天澆一次水，過年開花</p></header>
+<header><h1>花信深處</h1><p>一天澆一次水，過年開花</p></header>
 <div id="pots"></div>
 <div id="card"><h2 id="t">讀取中</h2><p id="d"></p><div id="bar"><i></i></div><button type="button" id="go" disabled>澆水</button><div id="two"><button type="button" id="fe" disabled>施肥</button><button type="button" id="gi" hidden>換禮物</button></div></div>
 <dialog id="sw" aria-label="換禮物"></dialog>
@@ -29,7 +29,7 @@ h1{margin:0;font-size:28px;font-weight:400;letter-spacing:.08em}header p{margin:
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="cny-bag.js?v=20261218g"></script>
 <script>
-/* 過年花園（12-18 大熊）：1/1 開種、初五～初七開花、3 月底前用開的花換小禮物。
+/* 花信深處（原名過年花園，12-18 大熊）：1/1 開種、初五～初七開花、3 月底前用開的花換小禮物。
    每澆一天就長高一點；隔兩天沒澆葉子變黃、四天沒澆會掉葉子；再澆回來兩天內恢復。不會死。
    sz＝整盆放大縮小（盆子太大的）；rim＝盆口高度（葉子比盆子寬的，自動量會量錯，用小苗那一階量好填進來）
    n＝澆了幾天（一天只算一次，登入的人日期以伺服器為準）；stage＝[第幾天換模型, 說明] */

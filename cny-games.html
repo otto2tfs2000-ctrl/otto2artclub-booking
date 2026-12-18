@@ -64,7 +64,7 @@ const GM={
 const paint=()=>g.querySelectorAll('canvas[data-k]').forEach(c=>{const k=c.dataset.k,x=c.getContext('2d');if(k==='bear'){c.width=240;c.height=280;x.translate(114,270);x.scale(3,3);CnyJump.bear(x,1.1,0)}else{c.width=c.height=150;x.scale(2.5,2.5);k==='wang'?CnyJump.packet(x,'旺'):CnyJump.ART[k](x)}});
 const page=(h,hub)=>{$('x').hidden=true;g.innerHTML=`<div class="nn ${hub?'hub':''}">${CnyNian.BG}${hub?h:`<div class="box">${h}</div>`}</div>`;paint()};
 /* 12-18 大熊：每天要照顧的（澆水仙、種桂花、找小虎爺）放最上面；新遊戲標 NEW，一眼看到 */
-const DAILY=[['過年花園・澆水','plants/narcissus-6.webp','garden.html'],['找小虎爺','cny-art/tiger.webp','cny-28.html']],NEW=['mj','lot','riddle'];
+const DAILY=[['花信深處・澆水','plants/narcissus-6.webp','garden.html'],['找小虎爺','cny-art/tiger.webp','cny-28.html']],NEW=['mj','lot','riddle'];
 function hub(){history.replaceState(0,'',location.pathname);page(`<h1>過年小遊戲</h1><p class="sec">每天來照顧</p><div class="dl">${DAILY.map(([t,i,u])=>`<a href="${u}"><img alt="" src="${i}">${t}</a>`).join('')}</div><p class="sec">小遊戲</p><div class="gr">${Object.entries(GM).map(([k,m])=>`<button type="button" data-g="${k}">${NEW.includes(k)?'<i class="nw">NEW</i>':''}<span class="p">${m[1]}</span>${m[0]}<small>${best[k]?'最高 '+best[k].lbl:''}</small></button>`).join('')}</div>`,1);g.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>intro(b.dataset.g))}
 function intro(k){const m=GM[k];history.replaceState(0,'','?g='+k);page(`<h1>${m[0]}</h1><div class="big">${m[1]}</div><p>${m[2]}</p>${m[4]||''}<button class="red" id="go">開始</button><button id="bk">回小遊戲</button>`);$('go').onclick=()=>start(k);$('bk').onclick=hub}
 /* 拿到紅包就送那一款自己的擺設：登入的由伺服器照過年後台送，沒登入一天一樣記在手機；小圖要用 3D 拍，真的拿到才下載 */
