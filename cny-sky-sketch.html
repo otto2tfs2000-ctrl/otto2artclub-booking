@@ -115,6 +115,6 @@ function frame(dt,t){if(job){const j=job;j.t+=dt;const u=Math.min(1,j.t/j.d);j.f
   yaw+=(gyaw-yaw)*Math.min(1,dt*6);const p=.56,d=dist*zoom;cam.position.set(Math.sin(yaw)*Math.cos(p)*d,Math.sin(p)*d+1,Math.cos(yaw)*Math.cos(p)*d);cam.lookAt(0,1.2,-2.4);R.render(sc,cam)}
 (function loop(t){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,(t-lt)/1000));lt=t;frame(dt,t)})(lt);
 </script>
-<script src="cny-nav.js?v=20261218c"></script>
+<script src="cny-nav.js?v=20261218f"></script>
 </body>
 </html>
