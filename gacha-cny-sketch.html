@@ -62,7 +62,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261214n"></script>
-<script src="cny-bag.js?v=20261218c"></script>
+<script src="cny-bag.js?v=20261218g"></script>
 <script src="island-items.js?v=20261218a"></script>
 <script src="cny-props.js?v=20261217c"></script>
 <script src="cny-folk.js?v=20261217b"></script>
@@ -311,7 +311,7 @@ function play(dt,now,raw){const p=spin?(spin.t+=raw):-1,bump=(t0,d)=>p>t0&&p<t0+
   else if(p>=SPIT&&p<LAND){if(!spin.from)spin.from=blues[spin.k].body.localToWorld(A.set(0,.12,.78)).clone();const u=(p-SPIT)/(LAND-SPIT);B.copy(cam.position).lerp(C0.set(0,2.3,0),.45);big.visible=true;big.position.lerpVectors(spin.from,B,u*u);big.position.y+=Math.sin(u*PI)*.9;big.rotation.z-=dt*9;big.scale.setScalar(1)}
   else if(p>=LAND&&!spin.done){big.visible=false;spin.done=true;landed()}}
 function bagText(t,got,note,isle){$('bt').textContent=t;$('pgot').textContent=got;$('pnote').textContent=note;$('toisle').hidden=!isle}
-function landed(){const p=spin.p,j=spin.j;if(!j)CnyBag.gain(p);bagText('新 春 好 運','扭到',(j&&j.sim?'測試・':'')+(p.startsWith('hill')?'一整座山！山上還可以再擺裝飾':'可以拿回家佈置小島'),true);$('pname').textContent=ITEMS[p].n;$('pimg').src=thumbOf(p);$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')}
+function landed(){const p=spin.p,j=spin.j,fe=j?j.fert:CnyBag.tryFert();if(!j)CnyBag.gain(p);bagText('新 春 好 運','扭到',(j&&j.sim?'測試・':'')+(p.startsWith('hill')?'一整座山！山上還可以再擺裝飾':'可以拿回家佈置小島')+(fe?'・再多送你一包肥料，可以給花園用':''),true);$('pname').textContent=ITEMS[p].n;$('pimg').src=thumbOf(p);$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')}
 $('seal').onclick=()=>{$('bag').classList.add('open');$('ok').hidden=false};
 $('ok').onclick=()=>{$('env').classList.remove('on');spin=null;spinUI()};
 /* ── 四位老闆：散步時頭上偶爾冒一句話，點到本人（或對話）就送一樣佈置小物。沒登入一天一樣；登入的照過年後台，由伺服器送 ── */

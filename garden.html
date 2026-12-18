@@ -6,24 +6,28 @@
 #c{position:fixed;left:0;top:0;width:100%;height:calc(100% - var(--cnb,0px));touch-action:none}
 header{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:0;right:0;text-align:center;pointer-events:none}
 h1{margin:0;font-size:28px;font-weight:400;letter-spacing:.08em}header p{margin:2px 0 0;font-size:14px;color:#8a5a3c}
-#pots{position:fixed;top:calc(env(safe-area-inset-top,0px) + 108px);left:0;right:0;display:flex;justify-content:center;gap:8px;padding:0 10px}
+#pots{position:fixed;top:calc(env(safe-area-inset-top,0px) + 116px);left:0;right:0;display:flex;justify-content:center;gap:8px;padding:0 10px}
 #pots button{flex:1;max-width:86px;padding:6px 2px;background:#fffaf2;border:2.5px solid #2b2320;border-radius:14px;box-shadow:0 3px 0 #2b2320;font:15px/1.2 inherit;font-family:inherit;color:inherit;cursor:pointer}
 #pots button[aria-pressed=true]{background:#e23c2a;color:#fff}#pots button small{display:block;font-size:11px;opacity:.75}
 #card{position:fixed;left:12px;right:12px;bottom:calc(var(--cnb,0px) + 12px);max-width:520px;margin:0 auto;padding:14px 16px 16px;background:#fffaf2;border:3px solid #2b2320;border-radius:20px;box-shadow:0 5px 0 #2b2320}
 #card h2{margin:0;font-size:21px;font-weight:400}#card p{margin:4px 0 0;font-size:15px;line-height:1.45}#card .sad{color:#b0541c}
 #bar{height:12px;margin:10px 0 12px;background:#f1e2c9;border-radius:6px;overflow:hidden}#bar i{display:block;height:100%;background:linear-gradient(90deg,#8cc65b,#f1c53b);border-radius:6px;transition:width .8s}
 #go{width:100%;padding:12px;background:#3b8ed8;color:#fff;border:3px solid #2b2320;border-radius:16px;box-shadow:0 4px 0 #2b2320;font:20px/1 inherit;font-family:inherit;cursor:pointer}#go:disabled{background:#d9cdb9;color:#7a6a58;box-shadow:none;transform:translateY(3px)}
-#msg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);padding:10px 18px;background:rgba(43,35,32,.85);color:#fff;border-radius:14px;font-size:17px;opacity:0;transition:opacity .3s;pointer-events:none}
+#two{display:flex;gap:8px;margin-top:12px}#two button,#sw button{flex:1;min-height:44px;padding:8px 6px;background:#fff;border:2.5px solid #2b2320;border-radius:14px;box-shadow:0 3px 0 #2b2320;font:16px/1.2 inherit;font-family:inherit;color:inherit;cursor:pointer}#two button:disabled,#sw button:disabled{background:#eee3d0;color:#7a6a58;box-shadow:none}
+#sw{border:3px solid #2b2320;border-radius:20px;padding:18px 16px;width:min(360px,92vw);max-height:80vh;overflow:auto;background:#fffaf2;color:inherit;font-family:inherit}#sw::backdrop{background:rgba(43,35,32,.5)}#sw h2{margin:0;font-size:22px;font-weight:400}#sw p{margin:4px 0 12px;font-size:15px}
+#sw .g{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1.5px solid #ecdcc0;font-size:16px}#sw .g div{flex:1}#sw .g small{display:block;font-size:13px;color:#8a5a3c}#sw .g button{flex:none;min-width:84px}#sw .x{width:100%;margin-top:12px}
+#msg{z-index:9;position:fixed;width:max-content;max-width:86vw;left:50%;top:40%;transform:translate(-50%,-50%);padding:10px 18px;background:rgba(43,35,32,.85);color:#fff;border-radius:14px;font-size:17px;opacity:0;transition:opacity .3s;pointer-events:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <header><h1>過年花園</h1><p>一天澆一次水，過年開花</p></header>
 <div id="pots"></div>
-<div id="card"><h2 id="t">讀取中</h2><p id="d"></p><div id="bar"><i></i></div><button type="button" id="go" disabled>澆水</button></div>
+<div id="card"><h2 id="t">讀取中</h2><p id="d"></p><div id="bar"><i></i></div><button type="button" id="go" disabled>澆水</button><div id="two"><button type="button" id="fe" disabled>施肥</button><button type="button" id="gi" hidden>換禮物</button></div></div>
+<dialog id="sw" aria-label="換禮物"></dialog>
 <div id="msg"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
-<script src="cny-bag.js?v=20261218c"></script>
+<script src="cny-bag.js?v=20261218g"></script>
 <script>
 /* 過年花園（12-18 大熊）：1/1 開種、初五～初七開花、3 月底前用開的花換小禮物。
    每澆一天就長高一點；隔兩天沒澆葉子變黃、四天沒澆會掉葉子；再澆回來兩天內恢復。不會死。
@@ -45,7 +49,8 @@ const sadOf=(s,t)=>{if(!s||!s.last)return 0;const off=daysOff(s,t),f=g=>g<2?0:Ma
 const flowersOf=(P,n)=>n<P.stage[P.stage.length-1][0]?0:Math.min(12,3+n-P.stage[P.stage.length-1][0]);
 console.assert(stageOf(PLANTS.narc,0)===0&&stageOf(PLANTS.narc,6)===1&&stageOf(PLANTS.narc,36)===3&&growOf(PLANTS.narc,36)===1&&sadOf({last:'2027-01-01',gap:0},'2027-01-02')===0&&sadOf({last:'2027-01-01'},'2027-01-03')===0&&sadOf({last:'2027-01-01'},'2027-01-06')===.75&&sadOf({last:'2027-01-06',gap:5},'2027-01-06')===1&&sadOf({last:'2027-01-06',gap:5},'2027-01-08')===0&&flowersOf(PLANTS.narc,31)===4,'花園算錯');
 
-let cloud=null,G={},cur='narc';
+let cloud=null,G={},cur='narc',gard=null,asking=false;   /* gard＝伺服器給的肥料、花、禮物；沒登入是 null（試玩） */
+const fertN=()=>gard?gard.fert:cloud?0:CnyBag.fert();
 const local=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 const msg=t=>{const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.opacity=0,1800)};
 const open=k=>cloud&&!cloud.sim&&today()<PLANTS[k].from?false:true;   /* 試玩、測試的人每盆都能先種 */
@@ -87,7 +92,7 @@ async function show(k){const P=PLANTS[k],s=G[k]||{n:0},n=s.n||0;want=k+n;if(!P.g
 
 /* 澆水的水滴、掉下來的黃葉子 */
 const drops=[],dropG=new THREE.SphereGeometry(.03,8,6),dropM=new THREE.MeshLambertMaterial({color:0x7cc4f2}),leafG=new THREE.PlaneGeometry(.09,.04),leafM=new THREE.MeshLambertMaterial({color:0xc8a043,side:2});
-function rain(){for(let i=0;i<40;i++){const d=new THREE.Mesh(dropG,dropM);d.position.set((Math.random()-.5)*.8,2+Math.random()*1.2,(Math.random()-.5)*.8);d.userData.v=-1.5-Math.random();drops.push(d);sc.add(d)}}
+function rain(c){const M=c?new THREE.MeshLambertMaterial({color:c}):dropM;for(let i=0;i<40;i++){const d=new THREE.Mesh(dropG,M);d.position.set((Math.random()-.5)*.8,2+Math.random()*1.2,(Math.random()-.5)*.8);d.userData.v=-1.5-Math.random();drops.push(d);sc.add(d)}}
 let leafT=0;
 let drag=null,spin=0;cv.addEventListener('pointerdown',e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(drag==null)return;spin+=(e.clientX-drag)*.01;drag=e.clientX});cv.addEventListener('pointerup',()=>drag=null);
 let last=performance.now(),bounce=0;
@@ -103,7 +108,10 @@ addEventListener('resize',size);size();
   R.render(sc,cam)})(last);
 
 /* ── 畫面上的字 ── */
-function draw(){const P=PLANTS[cur],s=G[cur]||{n:0},n=s.n||0,t=today(),ok=open(cur),done=s.last===t,sad=sadOf(s,t),off=daysOff(s,t);
+function extra(){const s=G[cur],f=fertN(),P=PLANTS[cur],used=s&&s.fd===today()?s.fk||0:0,full=used>=(gard?gard.day:1),can=P.glb&&open(cur)&&s&&s.n;
+  $('fe').textContent=!f?'肥料：扭蛋、玩遊戲拿':can&&full?`今天施過肥了（剩 ${f} 包）`:`施肥（有 ${f} 包）`;$('fe').disabled=asking||!!f&&(!can||full)||!!cloud&&!gard;
+  $('gi').hidden=!(gard&&gard.prizes.length);$('gi').textContent=`換禮物（${gard?gard.flowers:0} 朵）`}
+function draw(){extra();const P=PLANTS[cur],s=G[cur]||{n:0},n=s.n||0,t=today(),ok=open(cur),done=s.last===t,sad=sadOf(s,t),off=daysOff(s,t);
   $('pots').innerHTML=Object.entries(PLANTS).map(([k,p])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${p.nm}<small>${!open(k)?`${+p.from.slice(5,7)}/${+p.from.slice(8)} 開放`:!p.glb?'準備中':G[k]&&G[k].n?`第 ${G[k].n} 天`:'還沒種'}</small></button>`).join('');
   $('pots').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;draw();show(cur)});
   if(!P.glb){$('t').textContent=P.nm+'正在準備';$('d').textContent=`${+P.from.slice(5,7)} 月 ${+P.from.slice(8)} 日開放，先把水仙照顧好。`;$('bar').firstChild.style.width='0';$('go').disabled=true;$('go').textContent='還不能種';return}
@@ -111,14 +119,30 @@ function draw(){const P=PLANTS[cur],s=G[cur]||{n:0},n=s.n||0,t=today(),ok=open(c
   const i=stageOf(P,n),nx=P.stage[i+1],fl=flowersOf(P,n);
   $('t').textContent=n?`${P.nm}・${P.stage[i][1]}`:`${P.nm}・還沒澆過水`;
   $('d').innerHTML=(off>=3?'<span class="sad">好幾天沒喝水，葉子開始掉了，快澆水！</span><br>':sad>0?`<span class="sad">${off>=2?'口渴了，葉子有點黃':'喝到水了，葉子慢慢綠回來'}</span><br>`:'')+
-    (fl?`開了 <b>${fl}</b> 朵，繼續澆會越開越多（最多 12 朵）。`:n?`已經照顧 <b>${n}</b> 天，再 <b>${nx[0]-n}</b> 天${i===2?'開花':i===1?'長花苞':cur==='gui'?'長成小樹':'長葉子'}。`:'每天來澆一次水，過年的時候就會開花。');
+    (fl?`開了 <b>${fl}</b> 朵，繼續澆會越開越多（最多 12 朵）。`:n?`已經長了 <b>${n}</b> 天，再 <b>${nx[0]-n}</b> 天${i===2?'開花':i===1?'長花苞':cur==='gui'?'長成小樹':'長葉子'}。`:'每天來澆一次水，過年的時候就會開花。');
   $('bar').firstChild.style.width=Math.min(100,n/P.need*100)+'%';$('go').disabled=done;$('go').textContent=done?'今天澆過了，明天再來':'澆水'}
+$('fe').onclick=async()=>{if(!fertN()){location.href='cny-games.html';return}if(asking)return;asking=true;extra();const k=cur;let grow=1;
+  try{if(cloud){grow=gard.grow;const j=await CnyBag.call('/cny/garden/fert',{plant:k});G[k]=j.s;gard=j.gard}
+    else{const o=local(),s=o[k];o[k]={...s,n:s.n+1,gap:0,fd:today(),fk:1};localStorage.setItem(KEY,JSON.stringify(o));CnyBag.fert(-1);G=o}
+    rain(0xd9a441);setTimeout(()=>{bounce=1;show(cur)},700);msg(`施肥好了，多長 ${grow} 天！`)}
+  catch(e){msg(e.message)}asking=false;draw()};
+/* 換禮物：禮物、要幾朵花都在後台「花園」分頁 */
+const E=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+function swap(note){const d=$('sw'),[,m,y]=gard.until.split('-');
+  d.innerHTML=`<h2>用花換禮物</h2><p role="status">${note||`你有 <b>${gard.flowers}</b> 朵花可以換，${+m} 月 ${+y} 日以前都能換。`}</p>${gard.prizes.map((x,i)=>`<div class="g"><span>${E(x.ic)}</span><div>${E(x.nm)}<small>要 ${x.need} 朵花${x.left===0?'・已經換過了':''}</small></div><button type="button" data-i="${i}"${x.left===0||gard.flowers<x.need?' disabled':''}>${x.left===0?'換過了':gard.flowers<x.need?`還差 ${x.need-gard.flowers} 朵`:'換'}</button></div>`).join('')}<button type="button" class="x">關起來</button>`;
+  d.querySelector('.x').onclick=()=>d.close();
+  d.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{const x=gard.prizes[b.dataset.i];
+    if(!b.dataset.ok){b.dataset.ok=1;b.textContent=`確定用 ${x.need} 朵？`;return}   /* 花扣掉不能退，按兩下才換 */
+    d.querySelectorAll('button').forEach(q=>q.disabled=true);
+    try{const j=await CnyBag.call('/cny/garden/swap',{id:x.id});gard=j.gard;swap(`${j.sim?'測試・':''}換到 <b>${E(x.nm)}</b> 了！${j.prize.type==='ticket'?`已經放進你的票券，${j.prize.exp.replace(/-/g,'/')} 以前來店裡用。`:'已經存進你的紅利。'}`)}catch(e){swap(E(e.message))}extra()});
+  if(!d.open)d.showModal()}
+$('gi').onclick=()=>swap();
 $('go').onclick=async()=>{const t=today(),b=$('go');b.disabled=true;
-  try{if(cloud){const j=await CnyBag.call('/cny/garden',{plant:cur});G[cur]=j.s}
-    else{const o=local(),s=o[cur]||{n:0};if(s.last===t)throw Error('今天澆過了，明天再來');o[cur]={n:(s.n||0)+1,last:t,gap:s.last?Math.max(0,daysOff(s,t)-1):0};localStorage.setItem(KEY,JSON.stringify(o));G=o}
+  try{if(cloud){const j=await CnyBag.call('/cny/garden',{plant:cur});G[cur]=j.s;if(j.gard)gard=j.gard}
+    else{const o=local(),s=o[cur]||{n:0};if(s.last===t)throw Error('今天澆過了，明天再來');o[cur]={...s,n:(s.n||0)+1,last:t,gap:s.last?Math.max(0,daysOff(s,t)-1):0};localStorage.setItem(KEY,JSON.stringify(o));G=o}
     rain();setTimeout(()=>{bounce=1;show(cur)},700);msg(cloud?'澆好了':'澆好了（試玩，記在這支手機）')}
   catch(e){msg(e.message)}draw()};
-(async()=>{G=local();draw();show(cur);const j=await CnyBag.sync();if(j&&!j.err){cloud=j;G=j.garden||{}}draw();show(cur)})();
+(async()=>{G=local();draw();show(cur);const j=await CnyBag.sync();if(j&&!j.err){cloud=j;G=j.garden||{};gard=j.gard||null}draw();show(cur)})();
 </script>
 <script src="cny-nav.js?v=20261218f"></script>
 </body></html>

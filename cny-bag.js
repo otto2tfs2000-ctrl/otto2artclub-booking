@@ -26,9 +26,11 @@ const askPhone=guess=>new Promise(ok=>{const d=document.createElement('dialog');
   d.querySelector('form').onsubmit=async e=>{e.preventDefault();go.disabled=true;m.textContent='';try{const j=await call('/cny/state',{phone:i.value});if(!j.needPhone)return end(j);m.textContent='請輸入手機號碼'}catch(x){m.textContent=x.message}go.disabled=false};document.body.append(d);d.showModal()});
 /* 有登入回 {status,sim,god…}；沒登入、還沒開放、不留電話回 null（試玩）；連不上回 {err}，點了會告訴他原因，不會假裝送出 */
 const sync=()=>login().then(()=>tok()?call('/cny/state'):null).then(j=>j&&j.needPhone?askPhone(j.guess):j).then(j=>j&&(j.sim||j.status!=='soon')?j:null).catch(e=>{console.warn('過年雲端沒連上',e);return{err:e.message}});
+/* 試玩的肥料：一開始送 3 包，扭蛋、小遊戲兩成機率多一包；登入的由伺服器發（後台「花園」分頁） */
+const fert=(d=0)=>{const o=raw();o.fert=Math.max(0,(o.fert??3)+d);if(d)put(o);return o.fert},tryFert=()=>Math.random()<.2?(fert(1),1):0;
 const boss=who=>{const h=get().have;return gain([...BOSS[who]].sort((a,b)=>(h[a]||0)-(h[b]||0))[0],who)};   /* 先送還沒有的 */
 const SKY=['sky1','sky2','sky3','sky4'],sky=()=>{const h=get().have;return gain([...SKY].sort((a,b)=>(h[a]||0)-(h[b]||0))[0])};   /* 天宮走完一圈 */
 const game=k=>GAME[k]?gain(GAME[k][0],'game_'+k):null;
 /* 怎麼拿到：start 一開始就有｜game 玩遊戲｜boss 老闆送｜gacha 扭蛋｜sky 天宮走一圈 */
 const how=id=>{if(START.includes(id))return{t:'start'};if(SKY.includes(id))return{t:'sky'};const g=Object.keys(GAME).find(k=>GAME[k][0]===id);return g?{t:'game',k:g,n:GAME[g][1]}:Object.values(BOSS).some(a=>a.includes(id))?{t:'boss'}:{t:'gacha'}};
-return{get,gain,call,sync,tok,boss,game,sky,SKY,how,today,BOSS,GAME,START}})();
+return{fert,tryFert,get,gain,call,sync,tok,boss,game,sky,SKY,how,today,BOSS,GAME,START}})();
