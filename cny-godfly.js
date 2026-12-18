@@ -24,7 +24,7 @@ function tick(dt,now){if(!god)return;cam.getWorldDirection(F);RT.crossVectors(F,
   if(drop){drop.t+=dt;const u=Math.min(1,drop.t/1.15),e=u*u*(3-2*u);A.set(0,.06,.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(D*.8).add(cam.position);gift.position.lerpVectors(drop.from,A,e).addScaledVector(UP,Math.sin(u*PI)*.35);gift.quaternion.copy(cam.quaternion);gift.rotateY(u*PI*4);gift.scale.setScalar(K*(1+e*3.2));if(u>=1){gift.visible=false;const f=drop.done;drop=null;f()}}
   if(!fly){root.visible=false;if((next-=dt)<=0){fly=true;t0=0;dir=-dir;talked=false;who=pick()}return}
   if(hold>0)hold-=dt;else t0+=dt;const p=t0/PASS;if(p>=1){fly=false;next=35+Math.random()*25;root.visible=false;return}
-  const vh=2*D*Math.tan(cam.fov*PI/360),vw=Math.min(vh*cam.aspect,vh*.62);K=.28*vw/2.9;
+  const vh=2*D*Math.tan(cam.fov*PI/360),vw=Math.min(vh*cam.aspect,vh*.62);K=.14*vw/2.9;  /* 12-18 大熊：還是太大、像突然衝到鏡頭前 → 再小一半 */
   A.set(dir*(-1.4+2.8*p)*Math.min(1,1),.39+Math.sin(p*PI)*.08,.5).unproject(cam).sub(cam.position).normalize();root.position.copy(cam.position).addScaledVector(A,D);root.position.y+=Math.sin(now/420)*.07*K*3;
   root.scale.setScalar(K);root.rotation.set(0,Math.atan2(-F.x,-F.z),0);root.visible=true;body.rotation.z=Math.sin(now/600)*.04;
   body.children[0].scale.x=dir;clock+=dt;god.rotation.y+=((hold>0?0:dir*.5)-god.rotation.y)*Math.min(1,dt*5);god.userData.tick(clock,hold>0||drop?'show':'wave');
