@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>過年老街・OTTO2</title>
-<link rel="preload" href="font/core.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="cny-font.css?v=20261219b"><script src="cny-font.js?v=20261219a"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&display=swap">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;font-family:"Otto Play","PingFang TC",sans-serif;overscroll-behavior:none;color:#3b2a20}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Noto Sans TC","PingFang TC",sans-serif;overscroll-behavior:none;color:#3b2a20}
 body{background:linear-gradient(180deg,#5b9fcb 0%,#80b9dc 42%,#b3d5e7 78%,#d3e6ec 100%)}
 body.night{background:linear-gradient(180deg,#141c44 0%,#22306a 50%,#3b4c8c 100%)}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #top{position:fixed;left:14px;right:120px;top:max(12px,env(safe-area-inset-top));color:#1d2a44;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.5)}
 body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
-#top h1{margin:0;font:600 24px "Otto Play","PingFang TC",sans-serif;letter-spacing:.12em}#top p{margin:2px 0 0;font-size:14px;opacity:.85}
+#top h1{margin:0;font:600 24px "Noto Serif TC",serif;letter-spacing:.12em}#top p{margin:2px 0 0;font-size:14px;opacity:.85}
 #nt{position:fixed;right:14px;top:max(12px,env(safe-area-inset-top));min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #e4d9c6;background:#fbf6ec;font-weight:700;font-size:15px;font-family:inherit;color:#1d2a44}
 #card{position:fixed;left:0;right:0;bottom:0;background:#fbf6ec;border-radius:22px 22px 0 0;padding:10px 14px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(29,42,68,.18);font-size:14px;line-height:1.5}
 #card b{color:#c4553b}
@@ -30,8 +30,8 @@ body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 #env.on{display:flex}
 .bag{width:260px;border-radius:26px;background:linear-gradient(180deg,#d4483a,#b8362c);box-shadow:0 14px 40px rgba(0,0,0,.3),inset 0 0 0 4px #e2a23a;padding:26px 18px 22px;text-align:center;color:#fbe7b8;position:relative;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 .bag:before{content:"";position:absolute;left:0;right:0;top:0;height:92px;border-radius:26px 26px 50% 50%/26px 26px 40px 40px;background:#c23e32;box-shadow:inset 0 -3px 0 #e2a23a}
-.bag .t{position:relative;font:600 15px "Otto Play","PingFang TC",sans-serif;letter-spacing:.2em}
-.seal{position:relative;margin:30px auto 14px;width:92px;height:92px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffe7a0,#e2a23a 70%);color:#8e2a20;font:600 34px "Otto Play","PingFang TC",sans-serif;box-shadow:0 4px 0 #a8701e}
+.bag .t{position:relative;font:600 15px "Noto Serif TC",serif;letter-spacing:.2em}
+.seal{position:relative;margin:30px auto 14px;width:92px;height:92px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffe7a0,#e2a23a 70%);color:#8e2a20;font:600 34px "Noto Serif TC",serif;box-shadow:0 4px 0 #a8701e}
 .prize{display:none;position:relative;background:#fbf6ec;color:#3b2a20;border-radius:16px;padding:14px;margin-top:18px}
 .prize img{width:150px;height:150px;display:block;margin:0 auto 4px}.prize b{color:#c4553b;font-size:18px}
 .bag.open .seal{display:none}.bag.open .prize{display:block;animation:pop .3s}
@@ -61,14 +61,14 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
-<script src="newyear-room.js?v=20261219f"></script>
-<script src="cny-bag.js?v=20261219f"></script>
+<script src="newyear-room.js?v=20261219g"></script>
+<script src="cny-bag.js?v=20261219g"></script>
 <script src="island-items.js?v=20261218a"></script>
-<script src="cny-props.js?v=20261219f"></script>
-<script src="cny-folk.js?v=20261219f"></script>
+<script src="cny-props.js?v=20261219g"></script>
+<script src="cny-folk.js?v=20261219g"></script>
 <script src="cny-town.js?v=20261217f"></script>
 <script src="cny-godfly.js?v=20261218d"></script>
-<script type="text/cny">
+<script>
 /* 草稿頁：只給大熊看「走格子島中間的扭蛋台」長什麼樣子，不登入、不扣紅利、不碰現在的走格子。 */
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,cyl,sph,rbox,tube,tor,cvs,KAI,glowMat}=L,$=id=>document.getElementById(id);
 const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
@@ -173,8 +173,8 @@ function tileTexture(t){
   x.fillStyle=t.c;x.fillRect(0,0,256,256);
   x.fillStyle='rgba(255,255,255,.4)';rr(18,18,220,220,34,x);x.fill();
   icon(x,t.ic,128,92,104);
-  /* 2026-10-04 大熊說格子字看不清楚：改用粗體黑體、字放大、白邊加粗 */
-  x.font=`900 ${t.lbl.length>3?50:t.lbl.length>2?60:68}px "Otto Play","PingFang TC",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=14;x.strokeStyle='#fff';x.lineJoin='round';
+  /* 2026-10-04 大熊說格子字看不清楚：改用粗體黑體、字放大、白邊加粗（原本 Huninn 細圓體斜著看會糊） */
+  x.font=`900 ${t.lbl.length>3?50:t.lbl.length>2?60:68}px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=14;x.strokeStyle='#fff';x.lineJoin='round';
   x.strokeText(t.lbl,128,198);x.fillStyle='#1d1814';x.fillText(t.lbl,128,198);
   const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;return tex;
 }
@@ -333,7 +333,7 @@ async function meet(k){if(spin||asking||$('env').classList.contains('on'))return
 say.onclick=()=>talk&&(talk===GOD?godTap():meet(talk));
 /* ── 財神爺：規則照聖誕老公公雪橇（晚上點到才給、一晚 2 次、獎項另訂）。草稿重新整理就重算，不會入帳 ── */
 const art=f=>{const c=document.createElement('canvas');c.width=c.height=300;const q=c.getContext('2d');q.lineJoin='round';q.lineWidth=8;q.strokeStyle='#6b5444';f(q);return c.toDataURL()};
-const tkt=(s='$100')=>art(q=>{q.translate(150,150);q.rotate(-.12);q.fillStyle='#f2c14e';q.beginPath();q.roundRect(-120,-66,240,132,16);q.fill();q.stroke();q.fillStyle='#c4553b';q.beginPath();q.roundRect(-98,-46,196,92,10);q.fill();q.fillStyle='#ffe9b0';q.font='600 54px "Otto Play","PingFang TC",sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(s,0,4)});
+const tkt=(s='$100')=>art(q=>{q.translate(150,150);q.rotate(-.12);q.fillStyle='#f2c14e';q.beginPath();q.roundRect(-120,-66,240,132,16);q.fill();q.stroke();q.fillStyle='#c4553b';q.beginPath();q.roundRect(-98,-46,196,92,10);q.fill();q.fillStyle='#ffe9b0';q.font='600 54px "Noto Serif TC",serif';q.textAlign='center';q.textBaseline='middle';q.fillText(s,0,4)});
 /* 大熊 12-17：不送課、不送要出老師耗材的；小島裝飾最常中（真的放進背包），其他都是有付錢才用得到。這張表只有沒登入的試玩在用；登入的由伺服器照過年後台抽 */
 const GODP=[[null,68],['紅利 1 點',18,()=>thumbOf('coin')],['紅利 2 點',7,()=>thumbOf('coin')],['紅利 3 點',3,()=>thumbOf('coin')],['帶新朋友來，新朋友折 $100',3,tkt],['畫布升級券（限選圖繪畫）',1,()=>thumbOf('easel')]];
 let godLeft=2,cloud=null,asking=false;const cloudOn=CnyBag.sync().then(j=>{cloud=j;if(j&&!j.err)godLeft=j.god&&j.god.on?j.god.left:0;spinUI();if(j&&j.lamp){lampC=j.lamp;STEP.splice(0,5,...lampC.steps);tot=lampC.total;setLamps(tot)}});
@@ -371,6 +371,6 @@ let last=performance.now();const up=new T.Vector3(0,.32,0);
   dist+=(gd-dist)*Math.min(1,dt*4);cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist+2.2,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,2.75,0);
   cam.updateMatrixWorld();gf.tick(dt,t);R.render(sc,cam);chat(dt)})(last);
 </script>
-<script src="cny-nav.js?v=20261219f"></script>
+<script src="cny-nav.js?v=20261219g"></script>
 </body>
 </html>

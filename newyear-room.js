@@ -30,7 +30,7 @@ function cvs(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height
 const matT=(map,o)=>new T.MeshToonMaterial(Object.assign({map,gradientMap:toonMap},o||{}));
 function pic(map,w,h,o){const m=new T.Mesh(new T.PlaneGeometry(w,h),matT(map,Object.assign({transparent:true},o||{})));m.receiveShadow=true;return m}
 const glowMat=(c,e)=>{const m=new T.MeshToonMaterial({color:c,gradientMap:toonMap,emissive:e,emissiveIntensity:.12});m.userData.glow=1;return m};
-const KAI='"Otto Play","PingFang TC",sans-serif';
+const KAI='"LXGW WenKai TC","Kaiti TC","BiauKai",serif';
 
 /* ── 手繪貼圖 ── */
 function hexFloor(p=['#bf6244','#b5583c','#c76c4b','#ad5238','#c2684a','#b95d42'],bg='#8d4632'){return cvs(1024,1024,(x,w)=>{x.fillStyle=bg;x.fillRect(0,0,w,w);const r=47,dx=r*Math.sqrt(3),dy=r*1.5;

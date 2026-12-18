@@ -44,7 +44,7 @@ var P={};
   else{var m=M(cols[(i+k)%5],.3);ball(.125,m,0,0,0,o,1.15,.85,.9);[-1,1].forEach(function(d){var t=ms(new T.ConeGeometry(.095,.13,14,1,true),m,.185*d,0,0,o);m.side=T.DoubleSide;t.rotation.z=d*Math.PI/2})}}}
  /* 蓋子靠在後面 */
  var l=new T.Group();g.add(l);l.position.set(0,.48,-1.12);l.rotation.x=1.2;lathe([[1.08,-.1],[1.08,.1],[1,.16],[0,.2]],RED,l);ring(1.08,.04,AU,-.08,l);ring(.82,.025,AU,.185,l);
- var ft=tex(512,512,function(c){c.fillStyle='#cf2018';c.fillRect(0,0,512,512);c.fillStyle='#ffc53f';c.font='900 330px "Otto Play","PingFang TC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('福',256,270)});var d=ms(new T.CircleGeometry(.74,48),ft,0,.205,0,l);d.rotation.x=-Math.PI/2})();
+ var ft=tex(512,512,function(c){c.fillStyle='#cf2018';c.fillRect(0,0,512,512);c.fillStyle='#ffc53f';c.font='900 330px "Kaiti TC","BiauKai","Noto Serif TC",serif';c.textAlign='center';c.textBaseline='middle';c.fillText('福',256,270)});var d=ms(new T.CircleGeometry(.74,48),ft,0,.205,0,l);d.rotation.x=-Math.PI/2})();
 
 /* 畫到一半的燈籠 */
 (function(){var g=P.lantern=new T.Group(),m=tex(1024,512,function(c,w,h){var q=c.createLinearGradient(0,0,0,h);q.addColorStop(0,'#d3261d');q.addColorStop(.5,'#ee4030');q.addColorStop(1,'#c9211a');c.fillStyle=q;c.fillRect(0,0,w,h);c.lineCap='round';
@@ -60,5 +60,5 @@ var P={};
 
 /* 大元寶 */
 (function(){var g=P.ingot=new T.Group(),s=new T.SphereGeometry(1,72,48),p=s.attributes.position;for(var i=0;i<p.count;i++){var x=p.getX(i),y=p.getY(i),z=p.getZ(i),u=Math.pow(Math.abs(x),2.2);p.setXYZ(i,x*1.1,(y>0?y*.16:y*.55)+u*.62-.15,z*.56*(1-.38*u))}s.computeVertexNormals();ms(s,AU,0,0,0,g);ball(.48,AU,0,.02,0,g,1,.95,.88);
- var f=tex(256,256,function(c){c.fillStyle='#c9241b';c.beginPath();c.arc(128,128,120,0,7);c.fill();c.strokeStyle='#ffe08a';c.lineWidth=9;c.beginPath();c.arc(128,128,106,0,7);c.stroke();c.fillStyle='#ffe08a';c.font='900 140px "Otto Play","PingFang TC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('財',128,134)});f.transparent=true;f.alphaTest=.5;var d=ms(new T.CircleGeometry(.23,40),f,0,-.36,.532,g);d.rotation.x=.42;d.castShadow=false;ball(.06,M('#fff6d8',.1),-.17,.28,.3,g,1.6,.7,.5)})();
+ var f=tex(256,256,function(c){c.fillStyle='#c9241b';c.beginPath();c.arc(128,128,120,0,7);c.fill();c.strokeStyle='#ffe08a';c.lineWidth=9;c.beginPath();c.arc(128,128,106,0,7);c.stroke();c.fillStyle='#ffe08a';c.font='900 140px "Kaiti TC","BiauKai","Noto Serif TC",serif';c.textAlign='center';c.textBaseline='middle';c.fillText('財',128,134)});f.transparent=true;f.alphaTest=.5;var d=ms(new T.CircleGeometry(.23,40),f,0,-.36,.532,g);d.rotation.x=.42;d.castShadow=false;ball(.06,M('#fff6d8',.1),-.17,.28,.3,g,1.6,.7,.5)})();
 return P}}})();

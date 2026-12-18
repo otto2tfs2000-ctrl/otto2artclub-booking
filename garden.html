@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex">
-<title>花信深處・OTTO2</title><link rel="preload" href="font/core.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="cny-font.css?v=20261219b"><script src="cny-font.js?v=20261219a"></script>
+<title>花信深處・OTTO2</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&display=swap">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#fbeedd;font-family:"Otto Play","PingFang TC",sans-serif;color:#2b2320}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#fbeedd;font-family:"Noto Sans TC","PingFang TC",sans-serif;color:#2b2320}
 #c{position:fixed;left:0;top:0;width:100%;height:calc(100% - var(--cnb,0px));touch-action:none}
 header{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:0;right:0;text-align:center;pointer-events:none}
 h1{margin:0;font-size:28px;font-weight:400;letter-spacing:.08em}header p{margin:2px 0 0;font-size:14px;color:#8a5a3c}
@@ -17,7 +17,7 @@ h1{margin:0;font-size:28px;font-weight:400;letter-spacing:.08em}header p{margin:
 #sw{border:3px solid #2b2320;border-radius:20px;padding:18px 16px;width:min(360px,92vw);max-height:80vh;overflow:auto;background:#fffaf2;color:inherit;font-family:inherit}#sw::backdrop{background:rgba(43,35,32,.5)}#sw h2{margin:0;font-size:22px;font-weight:400}#sw p{margin:4px 0 12px;font-size:15px}
 #sw .g{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1.5px solid #ecdcc0;font-size:16px}#sw .g div{flex:1}#sw .g small{display:block;font-size:13px;color:#8a5a3c}#sw .g button{flex:none;min-width:84px}#sw .x{width:100%;margin-top:12px}
 #msg{z-index:9;position:fixed;width:max-content;max-width:86vw;left:50%;top:40%;transform:translate(-50%,-50%);padding:10px 18px;background:rgba(43,35,32,.85);color:#fff;border-radius:14px;font-size:17px;opacity:0;transition:opacity .3s;pointer-events:none}
-</style></head><body>
+header h1{font-family:"Noto Serif TC",serif;font-weight:600}</style></head><body>
 <canvas id="c"></canvas>
 <header><h1>花信深處</h1><p>一天澆一次水，過年開花</p></header>
 <div id="pots"></div>
@@ -27,7 +27,7 @@ h1{margin:0;font-size:28px;font-weight:400;letter-spacing:.08em}header p{margin:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
-<script src="cny-bag.js?v=20261219f"></script>
+<script src="cny-bag.js?v=20261219g"></script>
 <script>
 /* 花信深處（原名過年花園，12-18 大熊）：1/1 開種、初五～初七開花、3 月底前用開的花換小禮物。
    每澆一天就長高一點；隔兩天沒澆葉子變黃、四天沒澆會掉葉子；再澆回來兩天內恢復。不會死。
@@ -144,5 +144,5 @@ $('go').onclick=async()=>{const t=today(),b=$('go');b.disabled=true;
   catch(e){msg(e.message)}draw()};
 (async()=>{G=local();draw();show(cur);const j=await CnyBag.sync();if(j&&!j.err){cloud=j;G=j.garden||{};gard=j.gard||null}draw();show(cur)})();
 </script>
-<script src="cny-nav.js?v=20261219f"></script>
+<script src="cny-nav.js?v=20261219g"></script>
 </body></html>

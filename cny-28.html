@@ -5,32 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>OTTO2 過年小鎮</title>
-<link rel="preload" href="font/core.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="cny-font.css?v=20261219b"><script src="cny-font.js?v=20261219a"></script>
+<link rel="preload" href="font/core.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&family=LXGW+WenKai+TC:wght@700&display=swap"><link rel="stylesheet" href="cny-font.css?v=20261219b"><script src="cny-font.js?v=20261219a"></script>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;font-family:"Otto Play","PingFang TC",sans-serif;overscroll-behavior:none;color:#3b2a20}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Noto Sans TC","PingFang TC",sans-serif;overscroll-behavior:none;color:#3b2a20}
 body{background:linear-gradient(180deg,#5b9fcb 0%,#80b9dc 42%,#b3d5e7 78%,#d3e6ec 100%)}
 body.night{background:linear-gradient(180deg,#141c44 0%,#22306a 50%,#3b4c8c 100%)}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #dim{position:fixed;inset:0;background:#0a1030;opacity:0;pointer-events:none}
 #top{position:fixed;left:14px;right:120px;top:max(12px,env(safe-area-inset-top));color:#1d2a44;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.5)}
 body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
-#top h1{margin:0;font:600 24px "Otto Play","PingFang TC",sans-serif;letter-spacing:.12em}#top p{margin:6px 0 0;font-size:14px;opacity:.85}
+#top h1{margin:0;font:600 24px "Noto Serif TC",serif;letter-spacing:.12em}#top p{margin:6px 0 0;font-size:14px;opacity:.85}
 #nt{position:fixed;right:14px;top:max(12px,env(safe-area-inset-top));min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #e4d9c6;background:#fbf6ec;font-weight:700;font-size:15px;font-family:inherit;color:#1d2a44}
 #card{position:fixed;left:0;right:0;bottom:0;background:#fbf6ec;border-radius:22px 22px 0 0;padding:10px 14px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(29,42,68,.18);font-size:14px;line-height:1.5}
-#card b{color:#c4553b}#card h2{margin:0 0 2px;font:600 17px "Otto Play","PingFang TC",sans-serif;color:#1d2a44}
+#card b{color:#c4553b}#card h2{margin:0 0 2px;font:600 17px "Noto Serif TC",serif;color:#1d2a44}
 #card .row{display:flex;gap:8px;margin-top:8px}#card button{flex:1;min-height:42px;border:0;border-radius:12px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.08);font-weight:700;font-size:15px;font-family:inherit;color:#3b2a20}
 #card .main{background:#c4553b;color:#fff}
 #card .row{flex-wrap:wrap}#card button{min-height:44px;padding:0 10px;white-space:nowrap}#card .ws{display:flex;gap:8px;margin-top:8px;overflow-x:auto}#card .ws img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:#eadcbc}
 #card .list{max-height:38vh;overflow-y:auto}#card .list button{flex:1 0 28%}
 #nwB{position:fixed;z-index:1;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 50px);min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #e4d9c6;background:#fbf6ec;font-weight:700;font-size:15px;font-family:inherit;color:#1d2a44}
 #card .gd{display:flex;align-items:center;gap:12px;min-height:44px;padding:2px 14px 2px 10px;border-radius:14px;background:linear-gradient(135deg,#fde4d8,#fdf1cf);box-shadow:0 2px 8px rgba(60,40,10,.12);color:#3b2a20;text-decoration:none}
-#card .gd img{width:38px;height:38px;object-fit:contain;flex:none}#card .gd span{flex:1;display:flex;align-items:baseline;gap:10px;white-space:nowrap}#card .gd b{font:600 18px/1.4 "Otto Play","PingFang TC",sans-serif;letter-spacing:.08em;color:#1d2a44}#card .gd small{font-size:14px;color:#6b5446}#card .gd i{font:22px/1 sans-serif;color:#c4553b}
+#card .gd img{width:38px;height:38px;object-fit:contain;flex:none}#card .gd span{flex:1;display:flex;align-items:baseline;gap:10px;white-space:nowrap}#card .gd b{font:600 18px/1.4 "Noto Serif TC",serif;letter-spacing:.08em;color:#1d2a44}#card .gd small{font-size:14px;color:#6b5446}#card .gd i{font:22px/1 sans-serif;color:#c4553b}
 #nw{width:min(340px,calc(100vw - 40px));border:0;border-radius:22px;padding:22px 20px 18px;background:#fbf6ec;color:#3b2a20;box-shadow:0 12px 40px rgba(10,16,48,.45);font-size:16px;line-height:1.65}#nw::backdrop{background:rgba(10,16,48,.5)}
-#nw h2{margin:0 0 10px;font:600 20px "Otto Play","PingFang TC",sans-serif;color:#1d2a44}#nw{text-align:center}#nw p{margin:0 0 18px}#nw .pic{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:6px 0 10px}#nw .pic:empty{display:none}#nw .pic img{height:84px;width:auto}#nw b{color:#c4553b}#nw button{width:100%;min-height:48px;border:0;border-radius:14px;background:#c4553b;color:#fff;font-weight:700;font-size:17px;font-family:inherit}
+#nw h2{margin:0 0 10px;font:600 20px "Noto Serif TC",serif;color:#1d2a44}#nw{text-align:center}#nw p{margin:0 0 18px}#nw .pic{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:6px 0 10px}#nw .pic:empty{display:none}#nw .pic img{height:84px;width:auto}#nw b{color:#c4553b}#nw button{width:100%;min-height:48px;border:0;border-radius:14px;background:#c4553b;color:#fff;font-weight:700;font-size:17px;font-family:inherit}
 #toast{position:fixed;left:50%;top:104px;transform:translateX(-50%);background:#fbf6ec;color:#1d2a44;border-radius:18px;padding:8px 16px;font-weight:700;font-size:15px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}#toast.on{opacity:1}
 /* 開場：滿版主視覺，後面載入完自動進小鎮 */
-#cov{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#3a1638;color:#fff3d6;text-align:center;transition:opacity 1.1s ease;touch-action:none}
+#cov{font-family:"Otto Play","PingFang TC",sans-serif;position:fixed;inset:0;z-index:9999;overflow:hidden;background:#3a1638;color:#fff3d6;text-align:center;transition:opacity 1.1s ease;touch-action:none}
 #cov.off{opacity:0;pointer-events:none}#cov .im{position:absolute;inset:0;background:url(cny-art/open-1.webp) top/cover;animation:covz 14s ease-out both}#cov.off .im{transform:scale(1.12)}@keyframes covz{from{transform:scale(1.07)}to{transform:scale(1)}}
 #cov:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(44,12,44,.45) 0%,rgba(44,12,44,.2) 24%,transparent 36%,transparent 70%,rgba(58,14,28,.88) 100%)}
 #cov .tt{position:absolute;z-index:1;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 9vh);opacity:0;transform:translateY(8px);transition:opacity .8s,transform .8s}#cov.nm .tt{opacity:1;transform:none}
@@ -75,16 +75,16 @@ window.Cover=(()=>{const q=s=>document.querySelector('#cov '+s),c=document.getEl
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
-<script src="newyear-room.js?v=20261219f"></script>
+<script src="newyear-room.js?v=20261219g"></script>
 <script src="island-items.js?v=20261218a"></script>
-<script src="cny-props.js?v=20261219f"></script>
-<script src="cny-folk.js?v=20261219f"></script>
-<script src="cny-bag.js?v=20261219f"></script>
+<script src="cny-props.js?v=20261219g"></script>
+<script src="cny-folk.js?v=20261219g"></script>
+<script src="cny-bag.js?v=20261219g"></script>
 <script src="cny-godfly.js?v=20261218d"></script>
 <script src="cny-town.js?v=20261217f"></script>
-<script src="cny-art.js?v=20261219f"></script>
+<script src="cny-art.js?v=20261219g"></script>
 <script>
-(async()=>{await cnyFont;
+(async()=>{
 /* 開場的進度：模型一個一個到（12 秒還沒到齊就先進去，剩下的進去後自己出現） */
 let ld=0,tt=0;const dlm=THREE.DefaultLoadingManager,up=()=>{if(window.TOWN&&tt)Cover.to(.6+.38*ld/tt)};dlm.onProgress=(u,l,t)=>{ld=l;tt=t;up()};dlm.onLoad=()=>{if(window.TOWN)Cover.open()};
 /* 12/28 過年小鎮全景（預覽）：每家一座小島，樣子照作品小屋的真資料蓋（牆色、屋頂、樓層、疊高／擴建）。
@@ -189,9 +189,9 @@ function bridge(k,ax,az,bx2,bz,ya=0,yb=0){const dx=bx2-ax,dz=bz-az,l=Math.hypot(
   (l>3?[.12,.5,.88]:[.5]).forEach((t,i)=>{lampW([ax+dx*t+Math.sin(ry)*(i%2?.42:-.42),Y(t)+.72,az+dz*t+Math.cos(ry)*(i%2?.42:-.42)])})}
 const edge=(a,b,ra,rb)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),g=l-ra-rb;if(g<1.2){ra-=(1.2-g)/2;rb-=(1.2-g)/2}return[a[0]+dx/l*ra,a[1]+dz/l*ra,b[0]-dx/l*rb,b[1]-dz/l*rb]};
 /* 招牌：奶油底＋陶土紅字，跟作品小屋同一套 */
-/* 島名牌子：直式，跟全遊戲同一種字，先畫成圖 cny-art/signs.webp，每支手機看到的都一樣。大小固定，不會拉近就變大 */
+/* 島名牌子：直式隸書（隸變-繁），字先畫成圖 cny-art/signs.webp，每支手機看到的都一樣。大小固定，不會拉近就變大 */
 const SIGN_H={"廣場・大樹": 324, "選品館": 232, "過年老街": 298, "吉祥物島": 298, "萬神殿": 232, "遊戲島": 232, "天宮": 166},signs=[],signPx=.27;
-const signImg=new Promise(ok=>{const i=new Image;i.onload=()=>ok(i);i.src='cny-art/signs.webp?v=20261219a'});
+const signImg=new Promise(ok=>{const i=new Image;i.onload=()=>ok(i);i.src='cny-art/signs.webp?v=20261217a'});
 function sign(t,x,y,z){const m=new T.Sprite(new T.SpriteMaterial({depthTest:false,sizeAttenuation:false,transparent:true,fog:false,opacity:0})),h=SIGN_H[t],n=Object.keys(SIGN_H).indexOf(t);m.center.set(.5,0);m.position.set(x,y,z);m.renderOrder=9;m.userData.h=h;sc.add(m);labs.push(m);signs.push(m);
   signImg.then(i=>{const c=document.createElement('canvas');c.width=96;c.height=h;c.getContext('2d').drawImage(i,-96*n,0);const q=new T.CanvasTexture(c);q.generateMipmaps=false;q.minFilter=T.LinearFilter;m.material.map=q;m.material.opacity=1;m.material.needsUpdate=true});return m}
 function label(t,x,y,z,w=7){const m=new T.Sprite(new T.SpriteMaterial({fog:false,map:cvs(512,128,(q,W,H)=>{q.fillStyle='rgba(251,246,236,.95)';q.beginPath();q.roundRect?q.roundRect(8,8,W-16,H-16,40):q.rect(8,8,W-16,H-16);q.fill();q.strokeStyle='#c4553b';q.lineWidth=6;q.stroke();q.fillStyle='#c4553b';q.font=`700 60px ${KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText(t,W/2,H/2+4)}),depthTest:false}));m.scale.set(w,w/4,1);m.position.set(x,y,z);m.renderOrder=9;sc.add(m);labs.push(m);return m}
@@ -380,7 +380,7 @@ function tap(e){if(!goal.x&&!goal.z&&gf.hit(e.clientX,e.clientY)){gf.pause(2.5);
   const h=ray.intersectObjects(hits).find(h=>{const f=h.object.userData.find;return f==null||hides[f]&&hides[f].g.visible});if(h)open(h.object)}
 function open(o){const u=o.userData,p=o.position;if(u.find!=null)return found(u.find,o);
   if(u.sky){go(0,.01,34);goal.y=14;goal.p=.3;card('<h2>天宮</h2>來上課就能上天宮，走一圈送<b>天宮限定</b>的擺設。',[['上天宮',to('cny-sky-sketch.html'),1],['回全景',home]]);return resize()}
-  if(u.spot==='hub'){go(0,.01,33);goal.p=.5;goal.y=3.6;card('<h2>廣場・大樹</h2>上課的照片都在<b>大樹相簿</b>裡。',[['看大樹相簿',to('cny-art-sketch.html?album=1'),1],['回全景',home]]);return resize()}
+  if(u.spot==='hub'){go(0,.01,33);goal.p=.5;goal.y=3.6;card('<h2>廣場・大樹</h2>上課的照片都在<b>大樹相簿</b>裡，梵谷、莫內這些<b>藝術家</b>在作品小屋的廣場畫畫。',[['看大樹相簿',to('cny-art-sketch.html?album=1'),1],['找藝術家',to('cny-art-sketch.html')],['回全景',home]]);return resize()}
   if(u.spot!=null){const o=SPOTS[u.spot];go(p.x,p.z,21,SR+.5);goal.p=.62;goal.y=2.2;yaw=clearYaw(p,21,5);card(`<h2>${o.n}</h2>${o.d}`,o.go.map(([t,u])=>[t,to(u),1]).concat([['回全景',home]]));return resize()}
   visit(u.i)}
 function resize(){const w=innerWidth,h=innerHeight,u=2*Math.tan(20*PI/180)/h*signPx;signs.forEach(m=>m.scale.set(96*u,m.userData.h*u,1));R.setSize(w,h,false);cam.aspect=w/h;const ch=$('card').offsetHeight;cam.setViewOffset(w,h,0,ch/2-20,w,h);cam.updateProjectionMatrix();if(!goal.d||goal.x===0&&goal.z===0)goal.d=fitD()}
@@ -401,6 +401,6 @@ window.TOWN={gf,open,visit,home,find,hits,cam,R,setNight(n){manual=true;night=n;
 Cover.to(.6);up();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Cover.seen||ld===tt)Cover.open();else setTimeout(Cover.open,12000)}));
 })();
 </script>
-<script src="cny-nav.js?v=20261219f" data-home="0"></script>
+<script src="cny-nav.js?v=20261219g" data-home="0"></script>
 </body>
 </html>
