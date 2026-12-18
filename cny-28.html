@@ -41,7 +41,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="island-items.js?v=20261218a"></script>
 <script src="cny-props.js?v=20261217c"></script>
 <script src="cny-folk.js?v=20261217b"></script>
-<script src="cny-godfly.js?v=20261217d"></script>
+<script src="cny-godfly.js?v=20261218a"></script>
 <script src="cny-town.js?v=20261217f"></script>
 <script src="cny-art.js?v=20261217b"></script>
 <script>
@@ -295,7 +295,7 @@ addEventListener('pointermove',e=>{if(!pts2.has(e.pointerId))return;pts2.set(e.p
 addEventListener('pointerup',e=>{pts2.delete(e.pointerId);if(drag&&moved<8&&!pts2.size)tap(e);if(!pts2.size){drag=null;pinch=0}});
 cv.addEventListener('wheel',e=>{zoomBy(1+e.deltaY*.001)},{passive:true});
 const ray=new T.Raycaster();
-function tap(e){if(!goal.x&&!goal.z&&gf.hit(e.clientX,e.clientY)){gf.pause(2.5);if(gf.busy)return;card('<h2>財神爺</h2>恭喜發財！晚上到<b>過年老街</b>點我，就有紅包。',[['去老街',to('gacha-cny-sketch.html'),1],['回全景',home]]);return resize()}
+function tap(e){if(!goal.x&&!goal.z&&gf.hit(e.clientX,e.clientY)){gf.pause(2.5);if(gf.busy)return;card(`<h2>${gf.name}</h2>`+'恭喜發財！晚上到<b>過年老街</b>點我，就有紅包。',[['去老街',to('gacha-cny-sketch.html'),1],['回全景',home]]);return resize()}
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);
   /* 用鏡頭實際的投影（有往上移），不能只看螢幕中心 */
   const h=ray.intersectObjects(hits)[0];if(h)open(h.object)}

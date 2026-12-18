@@ -67,7 +67,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="cny-props.js?v=20261217c"></script>
 <script src="cny-folk.js?v=20261217b"></script>
 <script src="cny-town.js?v=20261217f"></script>
-<script src="cny-godfly.js?v=20261217d"></script>
+<script src="cny-godfly.js?v=20261218a"></script>
 <script>
 /* 草稿頁：只給大熊看「走格子島中間的扭蛋台」長什麼樣子，不登入、不扣紅利、不碰現在的走格子。 */
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,cyl,sph,rbox,tube,tor,cvs,KAI,glowMat}=L,$=id=>document.getElementById(id);
@@ -346,11 +346,11 @@ async function lampAsk(){asking=true;$('lamp').disabled=true;try{const j=await C
 async function lampClaim(){if(asking||!lampC.ready.length)return;if(spin||gf.busy||$('env').classList.contains('on'))return setTimeout(lampClaim,800);asking=true;try{const j=await CnyBag.call('/cny/lamp/claim');lampC=j.lamp;ltUI();showPrize(j.zone<4?`${town.ZONES[j.zone]}亮了`:'老 街 全 亮','謝謝你點燈',j,lampC.ready.length?`還有 ${lampC.ready.length} 份可以領`:'')}catch(e){lampErr(e)}finally{asking=false}}
 /* 雲端版：先問伺服器抽到什麼，再讓財神爺丟紅包 */
 async function godAsk(){asking=true;gf.pause(6);try{const j=await CnyBag.call('/cny/god');godLeft=j.left;gf.talked=true;speak(GOD,'恭喜發財！接好囉～',2.5);
-  gf.give(()=>showPrize('財 神 爺 送 你','拿到',j,j.left?`今晚還能再領 ${j.left} 次`:'今晚領完囉，明天晚上再來'))
+  gf.give(()=>showPrize([...gf.name].join(' ')+' 送 你','拿到',j,j.left?`今晚還能再領 ${j.left} 次`:'今晚領完囉，明天晚上再來'))
   }catch(e){if(e.code==='DONE')godLeft=0;gf.talked=true;speak(GOD,e.message,4.5)}finally{asking=false}}
 async function godTap(){if(spin||asking||gf.busy||$('env').classList.contains('on'))return;asking=true;await cloudOn;asking=false;if(cloud)return godAsk();if(!night){gf.pause(3);return speak(GOD,'晚上 5 點後再來點我，有紅包！',3.5)}if(godLeft<1){gf.pause(3);return speak(GOD,'今晚的紅包發完囉，明天見！',3.5)}
   let w=Math.random()*GODP.reduce((a,p)=>a+p[1],0);const p=GODP.find(p=>(w-=p[1])<0)||GODP[0];godLeft--;gf.talked=true;speak(GOD,'恭喜發財！接好囉～',2.5);
-  gf.give(()=>{const d=p[0]?null:PRIZES[Math.random()*PRIZES.length|0];if(d)CnyBag.gain(d);bagText('財 神 爺 送 你','拿到',`${d?'已經放進小島背包':'試玩不會入帳'}・${godLeft?`今晚還能再領 ${godLeft} 次`:'今晚領完囉，明天晚上再來'}`,!!d);$('pname').textContent=d?ITEMS[d].n:p[0];$('pimg').src=d?thumbOf(d):p[2]();$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')})}
+  gf.give(()=>{const d=p[0]?null:PRIZES[Math.random()*PRIZES.length|0];if(d)CnyBag.gain(d);bagText([...gf.name].join(' ')+' 送 你','拿到',`${d?'已經放進小島背包':'試玩不會入帳'}・${godLeft?`今晚還能再領 ${godLeft} 次`:'今晚領完囉，明天晚上再來'}`,!!d);$('pname').textContent=d?ITEMS[d].n:p[0];$('pimg').src=d?thumbOf(d):p[2]();$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')})}
 /* 手指點的位置離哪位老闆最近（放寬一點，小朋友也點得到） */
 const hitKeeper=(x,y)=>town.keepers.filter(seen).map(k=>{const[a,t]=at(k,2),[,b]=at(k,0),h=b-t;return{k,d:Math.abs(x-a),ok:Math.abs(x-a)<Math.max(26,h*.4)&&y>t-10&&y<b+10}}).filter(o=>o.ok).sort((a,b)=>a.d-b.d)[0];
 /* ── 鏡頭：拖曳轉、兩指縮放 ── */
