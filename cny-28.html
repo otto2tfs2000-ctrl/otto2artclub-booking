@@ -80,7 +80,7 @@ window.Cover=(()=>{const q=s=>document.querySelector('#cov '+s),c=document.getEl
 <script src="island-items.js?v=20261218a"></script>
 <script src="cny-props.js?v=20261219g"></script>
 <script src="cny-folk.js?v=20261219g"></script>
-<script src="cny-bag.js?v=20261219g"></script>
+<script src="cny-bag.js?v=20261219h"></script>
 <script src="cny-godfly.js?v=20261218d"></script>
 <script src="cny-town.js?v=20261217f"></script>
 <script src="cny-art.js?v=20261219g"></script>
@@ -354,7 +354,7 @@ const to=u=>()=>location.href=u,say=t=>{const o=$('toast');o.textContent=t;o.cla
 let TOWN='過年小鎮';const setTown=n=>{if(typeof n!=='string'||!n||n.length>10)return;TOWN=n.replace(/[<>&]/g,'');document.title='OTTO2 '+TOWN;document.querySelector('#top h1').textContent=TOWN};
 try{setTown(localStorage.getItem('otto2-town'))}catch(e){}
 Cover.town.then(n=>{if(!n||n===TOWN)return;setTown(n);try{localStorage.setItem('otto2-town',TOWN)}catch(e){}if($('nw').open&&!nwI)nwShow()});
-function home(){AR.hold(artO=null);sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card('<a class="gd" href="garden.html"><img src="cny-art/narc-s.webp" alt=""><span><b>花信深處</b><small>每天澆水，過年就開花</small></span><i aria-hidden="true">›</i></a>',[['我的小島',to('my-island-sketch.html'),1],['遊戲島',to('gacha-cny-sketch.html')],['大樹相簿',to('cny-art-sketch.html?album=1')]]);resize()}
+function home(){AR.hold(artO=null);sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card(!CnyBag.GARDEN?'':'<a class="gd" href="garden.html"><img src="cny-art/narc-s.webp" alt=""><span><b>花信深處</b><small>每天澆水，過年就開花</small></span><i aria-hidden="true">›</i></a>',[['我的小島',to('my-island-sketch.html'),1],['遊戲島',to('gacha-cny-sketch.html')],['大樹相簿',to('cny-art-sketch.html?album=1')]]);resize()}
 /* 公告兩則、分開講（12-19 大熊）：歡迎介紹只在第一次來自動跳；找小虎爺每天第一次進來跳一次。右上「公告」從介紹開始看 */
 const NW=[()=>['歡迎來'+TOWN,'','每一家都有<b>自己的小島</b>。<br>點一座島，就能過去逛逛。'],
  ()=>{const n=3-fnd.got.length,im=['t2','tiger','t1'].map(f=>`<img src="cny-art/${f}.webp" alt="">`).join('');return n>0?['今天的捉迷藏',im,`還有 <b>${n}</b> 隻小虎爺、小貔貅，<br>躲在別人家的小島邊。<br>把地圖放大，找找看！`]:['今天都找到了',im,'小虎爺、小貔貅都被你找到了，<br>明天再來！']}];

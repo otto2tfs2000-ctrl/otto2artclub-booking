@@ -69,7 +69,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #1f5fa8;outline-offs
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219g"></script>
-<script src="cny-bag.js?v=20261219g"></script>
+<script src="cny-bag.js?v=20261219h"></script>
 <script>
 /* 過年老屋佈置試玩：登入的人擺設存雲端（/cny/room），沒登入只存這支手機。點房間裡的東西或下面的分類都能換。 */
 const NOTIFY_URL='https://otto2-notify-production.up.railway.app',$=id=>document.getElementById(id),KEY='otto2-nyroom-demo';
@@ -77,7 +77,7 @@ const CAT=[['theme','整組'],['grow','水仙'],['who','角色'],['room','房子
   ['couplet','門聯',{spring:'紅紙春聯',cloth:'花布春聯',gold:'金字春聯',jade:'墨綠灑金',indigo:'藍染春聯',pink:'桃粉春聯'}],['lantern','燈籠',{red:'大紅燈籠',cloth:'花布燈籠',palace:'六角宮燈',orange:'橘子燈籠',fish:'年年有魚',indigo:'青花燈籠'}],
   ['flower','盆花',{kumquat:'金桔樹',peach:'桃花',willow:'銀柳',orchid:'蝴蝶蘭',sweet:'臘梅',bamboo:'開運竹'}],['table','年菜',{hotpot:'圍爐鍋',feast:'年夜飯',cake:'發糕茶點',dumpling:'包水餃',mahjong:'打麻將',tea:'泡茶'}],
   ['desk','長案',{pineapple:'旺來橘子',candy:'糖果盒',persimmon:'柿柿如意',tv:'老電視',pot:'聚寶盆',ink:'寫春聯'}],['art','掛軸'],['rug','地毯',{cloud:'祥雲紅毯',cloth:'花布毯',indigo:'藍染毯',jade:'翡翠毯',pink:'桃粉毯',mat:'春字草蓆'}],
-  ['front','門前',{lion:'紅醒獅',lionG:'金醒獅',lionB:'青醒獅',basket:'年貨籃',cracker:'鞭炮',drum:'大鼓',gift:'伴手禮'}]];
+  ['front','門前',{lion:'紅醒獅',lionG:'金醒獅',lionB:'青醒獅',basket:'年貨籃',cracker:'鞭炮',drum:'大鼓',gift:'伴手禮'}]].filter(x=>x[0]!=='grow'||CnyBag.GARDEN);
 const HOUSE=[['wall','牆面',{cream:'米黃',mint:'薄荷綠',peach:'粉桃',sky:'天空藍',sun:'暖陽黃',wine:'酒紅'}],['floor','地板',{brick:'六角紅磚',sage:'六角綠磚',wood:'木地板',terrazzo:'磨石子',checker:'綠白格',flower:'花磚'}],['door','門窗',{jade:'老綠',red:'朱紅',navy:'深藍',wood:'原木',pink:'粉紅',ink:'墨黑'}]];
 const FOLK={giftelf:['福虎精靈','folk3d/ny/giftelf-s.webp'],baker:['發糕師傅','folk3d/ny/baker-s.webp'],elf:['彩繪精靈','folk3d/ny/elf-s.webp'],queen:['花開女王','folk3d/ny/queen-s.webp'],yeti:['福氣雪怪','folk3d/ny/yeti-s.webp']};
 const T=(n,wall,floor,door,couplet,lantern,flower,table,desk,rug,front)=>[n,{wall,floor,door,couplet,lantern,flower,table,desk,rug,front}];
@@ -116,7 +116,7 @@ function fill(box){
   if(tab==='art')return arts(box);
   box.append(card('不放',!st[tab],null,()=>put(tab,null),'off'));row(box,tab,CAT.find(x=>x[0]===tab)[2])}
 function live(k){st.who=k;NYRoom.who(k);save();items()}
-function growing(box){const i=stageOf(st.day),done=st.day>=DAYS;box.innerHTML=`<div id="grow"><p>${done?'水仙全開了，新年快樂':STAGE[i][2]}<span>${st.day?'':'還沒澆水'}</span></p><div id="bar"><i style="width:${st.day/DAYS*100}%"></i></div><div class="row"><a class="go" href="garden.html" style="display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:24px;text-decoration:none">🌱 去過年花園澆水</a></div></div>`}
+function growing(box){const i=stageOf(st.day),done=st.day>=DAYS;box.innerHTML=`<div id="grow"><p>${done?'水仙全開了，新年快樂':STAGE[i][2]}<span>${st.day||!CnyBag.GARDEN?'':'還沒澆水'}</span></p><div id="bar"><i style="width:${st.day/DAYS*100}%"></i></div>${!CnyBag.GARDEN?'':`<div class="row"><a class="go" href="garden.html" style="display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:24px;text-decoration:none">🌱 去過年花園澆水</a></div>`}</div>`}
 function lucky(){const m={};NAMES.forEach(([s,,n])=>{const k=Object.keys(n).filter(i=>i!==st[s]);m[s]=k[Math.random()*k.length|0]});all(m)}
 /* 電腦滑鼠滾輪也能左右捲 */
 $('items').addEventListener('wheel',e=>{const b=e.target.closest('#strip')||$('items');if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&b.scrollWidth>b.clientWidth){b.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});

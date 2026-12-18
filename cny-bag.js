@@ -33,4 +33,5 @@ const SKY=['sky1','sky2','sky3','sky4'],sky=()=>{const h=get().have;return gain(
 const game=k=>GAME[k]?gain(GAME[k][0],'game_'+k):null;
 /* 怎麼拿到：start 一開始就有｜game 玩遊戲｜boss 老闆送｜gacha 扭蛋｜sky 天宮走一圈 */
 const how=id=>{if(START.includes(id))return{t:'start'};if(SKY.includes(id))return{t:'sky'};const g=Object.keys(GAME).find(k=>GAME[k][0]===id);return g?{t:'game',k:g,n:GAME[g][1]}:Object.values(BOSS).some(a=>a.includes(id))?{t:'boss'}:{t:'gacha'}};
-return{fert,tryFert,get,gain,call,sync,tok,boss,game,sky,SKY,how,today,BOSS,GAME,START}})();
+const GARDEN=false;   /* 花信深處先收起來（12-19 大熊要再想想）：改 true，小鎮入口、小遊戲捷徑、肥料訊息就全部回來 */
+return{GARDEN,fert,tryFert,get,gain,call,sync,tok,boss,game,sky,SKY,how,today,BOSS,GAME,START}})();
