@@ -1,13 +1,13 @@
 /* 過年版每一頁：左上「回小鎮」＋最下面一排固定六顆（12-18 大熊：怕大家不習慣，到哪座島都要有那一排）。
-   data-left、data-top 換回小鎮的位置；data-home="0" 不要回小鎮（小鎮本身）；data-href、data-text 換按鈕去哪、寫什麼；data-bar="0" 不要下面那排 */
+   data-left、data-top 換回小鎮的位置；data-home="0" 不要回小鎮（小鎮本身）；data-bar="0" 不要下面那排 */
 (()=>{const d=document.currentScript.dataset,S=document.createElement('style');
-if(d.home!=='0'){const a=document.createElement('a');a.href=d.href||'cny-28.html';a.textContent=d.text||'🏘️ 回小鎮';a.id='cnyBack';
+if(d.home!=='0'){const a=document.createElement('a');a.href='cny-28.html';a.textContent='🏘️ 回小鎮';
 a.style.cssText=`position:fixed;left:${d.left||14}px;top:calc(env(safe-area-inset-top,0px) + ${d.top||74}px);z-index:4;display:flex;align-items:center;min-height:36px;padding:0 14px;border-radius:18px;background:#c4553b;color:#fff;font:700 14px "PingFang TC","Noto Sans TC",sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(40,20,10,.25)`;
 document.body.append(a)}
 if(d.bar==='0')return;
 const K='stroke="#1d2a44" stroke-width="1.6" stroke-linejoin="round"',
 P=location.pathname+location.search,
-T=[['遊戲島','gacha-cny-sketch.html',/gacha-cny|nian-demo/,`<rect x="5" y="5" width="22" height="22" rx="5" fill="#fffaf2" ${K}/><circle cx="11.5" cy="11.5" r="2" fill="#c4553b"/><circle cx="20.5" cy="11.5" r="2" fill="#c4553b"/><circle cx="16" cy="16" r="2" fill="#c4553b"/><circle cx="11.5" cy="20.5" r="2" fill="#c4553b"/><circle cx="20.5" cy="20.5" r="2" fill="#c4553b"/>`],
+T=[['遊戲島','gacha-cny-sketch.html',/gacha-cny|cny-games|nian-demo/,`<rect x="5" y="5" width="22" height="22" rx="5" fill="#fffaf2" ${K}/><circle cx="11.5" cy="11.5" r="2" fill="#c4553b"/><circle cx="20.5" cy="11.5" r="2" fill="#c4553b"/><circle cx="16" cy="16" r="2" fill="#c4553b"/><circle cx="11.5" cy="20.5" r="2" fill="#c4553b"/><circle cx="20.5" cy="20.5" r="2" fill="#c4553b"/>`],
 ['選品館','park.html?isl=oct&shop=1&xmas=0',/isl=oct/,`<rect x="6" y="13" width="20" height="15" rx="1.5" fill="#fffaf2" ${K}/><rect x="13" y="18.5" width="6" height="9.5" fill="#2f5d9a" ${K}/><path d="M4 8.5h24l-1.6 5.5H5.6z" fill="#c4553b" ${K}/><rect x="8.5" y="3.5" width="15" height="5" rx="1.2" fill="#1e2b4f" ${K}/>`],
 ['吉祥物島','park.html?isl=mascot&xmas=0',/isl=mascot/,`<circle cx="9" cy="9" r="4" fill="#e2b24a" ${K}/><circle cx="23" cy="9" r="4" fill="#e2b24a" ${K}/><circle cx="16" cy="17" r="10" fill="#f2c14e" ${K}/><circle cx="12.5" cy="16" r="1.4" fill="#1d2a44"/><circle cx="19.5" cy="16" r="1.4" fill="#1d2a44"/><ellipse cx="16" cy="21" rx="3" ry="2.2" fill="#fffaf2" ${K}/>`],
 ['萬神殿','cny-art-sketch.html?hall=1',/hall=1/,`<path d="M16 4l12 7H4z" fill="#c9a24f" stroke="#f4e4b8" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 13v10M13 13v10M19 13v10M24 13v10" stroke="#f4e4b8" stroke-width="2.4"/><path d="M4 25h24v3H4z" fill="#c9a24f" stroke="#f4e4b8" stroke-width="1.2"/>`],
