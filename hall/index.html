@@ -141,10 +141,12 @@ const ARTISTS=[
   /* 2026-11-01 大熊：只排畫作已是公有領域、可以放真跡圖片的（過世滿 70 年）；畢卡索、達利、卡蘿等國際上還有版權，先不排 */
   {id:'monet',n:'莫內',sub:'印象派・法國',open:true},{id:'klimt',n:'克林姆',sub:'維也納分離派・奧地利'},
   {id:'rembrandt',n:'林布蘭',sub:'巴洛克・荷蘭'},{id:'davinci',n:'達文西',sub:'文藝復興・義大利'},{id:'hokusai',n:'葛飾北齋',sub:'浮世繪・日本'}];
-/* 2026-11-05 大熊定的權限：非會員＝梵谷前三集（總導覽＋EP01、EP02）；會員＝梵谷全部；工作人員＝全部。其他藝術家只有工作人員進得去。
+/* 2026-11-05 大熊定的權限：非會員＝梵谷前三集（總導覽＋EP01、EP02）；會員＝梵谷全部；工作人員＝全部。其他藝術家只有工作人員進得去（2026-12-18 起莫內也照梵谷規則開放）。
    身分問 art.html 的 hallTier()；單獨打開展間（沒有 parent）一律當非會員 */
 function hallTier(){try{if(parent!==window&&parent.hallTier)return parent.hallTier()}catch(e){}return 'guest'}
-ARTISTS.forEach(a=>{if(a.id!=='vangogh'&&hallTier()!=='staff')a.open=false});
+/* 2026-12-18 大熊：莫內開放，規則跟梵谷一樣（非會員＝總導覽＋EP01、EP02；會員、工作人員＝全部）。之後開放別人就加進 PUBLIC */
+const PUBLIC=['vangogh','monet'];
+ARTISTS.forEach(a=>{if(!PUBLIC.includes(a.id)&&hallTier()!=='staff')a.open=false});
 /* 展間內容：每一面展牆＝一幅畫＋一集語音（大熊用 Gemini Notebook 依「梵谷_NotebookLM素材包」一集一集做，壓成單聲道放 ../artist-audio/）
    audio 還沒做好的集數顯示「即將推出」；img 還沒放的畫顯示「展牆準備中」。guide＝最早那段 8 分鐘總導覽 */
 /* 2026-11-03 大熊：所有藝術家都只開放總導覽＋EP01、EP02，後面鎖起來；工作人員全開。之後開放新藝術家不用另外設定 */
@@ -340,7 +342,7 @@ function openZoom(src,alt){$('zImg').src=src;$('zImg').alt=alt;$('zoom').hidden=
 function home(){stopAudio();$('room').hidden=true;$('ovB').hidden=true;$('barR').hidden=false;$('goon').hidden=true;$('home').hidden=false;$('barT').textContent='畫框背後';scrollTo(0,0)}
 $('grid').innerHTML=ARTISTS.map(a=>`<button type="button" class="art${a.open?' open':''}" data-id="${a.id}"${a.open?'':' disabled'}><em>${a.open?'開放中':'籌備中'}</em><b>${esc(a.n)}</b><span>${esc(a.sub)}</span></button>`).join('');
 $('grid').querySelectorAll('.art.open').forEach(b=>b.onclick=()=>openRoom(b.dataset.id));
-function openRoom(id){const tier=hallTier();if(id!=='vangogh'&&tier!=='staff')id='vangogh';const R=ROOMS[id];if(!R)return;paintWall(id);const free=tier==='guest'?FREE_EPS:null;   // 會員、工作人員不受上鎖限制
+function openRoom(id){const tier=hallTier();if(!PUBLIC.includes(id)&&tier!=='staff')id='vangogh';const R=ROOMS[id];if(!R)return;paintWall(id);const free=tier==='guest'?FREE_EPS:null;   // 會員、工作人員不受上鎖限制
   $('home').hidden=true;$('barT').textContent=R.n;list=[];stops=[];curStop=-1;
   hlRoom=id;hlLog('enter',0);if(R.guide)list.push({src:R.guide.src,label:R.guide.t,img:null,guide:1,ep:'guide'});
   /* 一站＝一集（有 ep 的那面牆）＋後面跟著的對照牆（例如浮世繪三組）；list 照站的順序排，播完自動接 */

@@ -2266,7 +2266,7 @@ function climbHall(arrive,done,gate){hallG.updateMatrixWorld(true);const at=hall
       r:()=>{if(focus&&focus.fix===fx)delete focus.fix}};tweens.push(tw)};
   setTimeout(()=>{fx.soft=false;walk()},arrive?500:1300)}   // 從作品小屋按的：先飛到階梯下面（約 1.3 秒）再開始爬
 /* art.html?hall=1&hroom=vangogh：走進大廳後直接打開那個展間（2026-11-15 接火雞結束畫面的「聽這幅畫真正的故事」用） */
-const HROOM=(m=>m&&/^[a-z]+$/.test(m[1])&&m[1]==='vangogh'?m[1]:'')(/[?&]hroom=([a-z]+)/.exec(location.search));
+const HROOM=(m=>m&&/^[a-z]+$/.test(m[1])&&['vangogh','monet'].includes(m[1])?m[1]:'')(/[?&]hroom=([a-z]+)/.exec(location.search));
 function walkIntoHall(arrive){closeSheet();$('hud').hidden=true;
   focus={pos:new THREE.Vector3(),d:1.2,yaw:hallFront(),pitch:.06,obj:hallG,loc:HALL_DOOR.clone()};   // 走完停在門裡（跟 fix 最後一格一樣，放掉 fix 時鏡頭不會跳）
   const need=hallNeedTicket();climbHall(arrive,skip=>{hallGuardGone();const w=whoP?Promise.race([whoP,sleep(4500)]):Promise.resolve();w.catch(()=>{}).then(()=>Hall3D.walkIn(skip,HROOM?()=>Hall3D.openRoom(HROOM):null))},need?{show:ticketGate}:null)}   /* 大廳要等認出身分才蓋（誰開放看身分） */
