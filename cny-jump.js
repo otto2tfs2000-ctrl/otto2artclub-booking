@@ -1,7 +1,7 @@
 /* 小熊跳跳（過年版的「雪地跳跳」平面版）。速度、重力、跳 3 下、出現機率、分數、第 40 秒加速、每 30 秒飛過一次，全部照 jump.js 的 play2d；只換畫面。
    CnyJump.play(root,{bcap,sfx,gone}) → Promise<{sc,b,sec,crashed}|null>（null＝中途關掉）。要先載 cny-nian.js（花紋、藍貔貅共用） */
 window.CnyJump=(()=>{
-const K='#2b2320',FONT='"Huninn","PingFang TC","Microsoft JhengHei",sans-serif',TAU=Math.PI*2,FLY=6,DBL=5,BOOST=5,JUMPS=3,
+const K='#2b2320',FONT='"Otto Play","PingFang TC",sans-serif',TAU=Math.PI*2,FLY=6,DBL=5,BOOST=5,JUMPS=3,
   EVERY=/[?&]fly=1/.test(location.search)?6:30; /* ?fly=1：測試用，6 秒貔貅就來 */
 const ITEMS={g1:{g:1,lab:'+1',w:44},g2:{g:2,lab:'+2',w:14},g5:{g:5,lab:'+5',w:6,high:1,glow:'#ffe05a'},
   c1:{b:1,lab:'紅利 1',w:7},c3:{b:3,lab:'紅利 3',w:2.5,big:1,glow:'#ffe05a'},c5:{b:5,lab:'紅利 5',w:1,high:1,glow:'#a6f0b8'},
@@ -53,7 +53,7 @@ const img=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=
 async function play(root,{bcap=3,sfx=()=>{},gone=()=>false}={}){
   root.innerHTML=`<div class="cj"><canvas></canvas><div class="cjh"><span><b data-t>0</b> 秒</span><span>紅包 <b data-s>0</b></span><span>紅利 <b data-b>0</b></span><span class="d" data-d hidden>雙倍 <b>5</b></span><span class="o" data-o hidden>加速×2 <b>5</b></span></div><p class="cjt">點一下跳，在空中還能再點，最多連跳 3 下</p></div>`;
   const ov=root.firstElementChild,$=s=>ov.querySelector(s),cv=$('canvas'),x=cv.getContext('2d'),DP=Math.min(2,devicePixelRatio||1),W=ov.clientWidth,H=ov.clientHeight;cv.width=W*DP;cv.height=H*DP;
-  const[tile,px,gold,tiles]=await Promise.all([img(CnyNian.tile),img(CnyNian.art('blue3d')),img(CnyNian.art('gold')),img(CnyNian.art('tiles')),Promise.race([document.fonts.load('20px Huninn','年貨行茶樓餅舖布莊燈籠店發財旺').catch(()=>{}),new Promise(r=>setTimeout(r,1500))])]);
+  const[tile,px,gold,tiles]=await Promise.all([img(CnyNian.tile),img(CnyNian.art('blue3d')),img(CnyNian.art('gold')),img(CnyNian.art('tiles')),Promise.race([document.fonts.load('20px "Otto Play"','年貨行茶樓餅舖布莊燈籠店發財旺').catch(()=>{}),new Promise(r=>setTimeout(r,1500))])]);
   if(gone())return null;
   return new Promise(res=>{
   const U=Math.min(W,560)/400,S=U*DP,GROUND=Math.round(H*.64),GRAV=H*2.9,JUMP=H*1.02,

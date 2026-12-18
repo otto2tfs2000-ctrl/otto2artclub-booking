@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex">
-<title>花信深處・OTTO2</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<title>花信深處・OTTO2</title><link rel="preload" href="font/core.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="cny-font.css?v=20261219b"><script src="cny-font.js?v=20261219a"></script>
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#fbeedd;font-family:"Huninn","PingFang TC",sans-serif;color:#2b2320}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#fbeedd;font-family:"Otto Play","PingFang TC",sans-serif;color:#2b2320}
 #c{position:fixed;left:0;top:0;width:100%;height:calc(100% - var(--cnb,0px));touch-action:none}
 header{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:0;right:0;text-align:center;pointer-events:none}
 h1{margin:0;font-size:28px;font-weight:400;letter-spacing:.08em}header p{margin:2px 0 0;font-size:14px;color:#8a5a3c}
@@ -27,7 +27,7 @@ h1{margin:0;font-size:28px;font-weight:400;letter-spacing:.08em}header p{margin:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
-<script src="cny-bag.js?v=20261218g"></script>
+<script src="cny-bag.js?v=20261219f"></script>
 <script>
 /* 花信深處（原名過年花園，12-18 大熊）：1/1 開種、初五～初七開花、3 月底前用開的花換小禮物。
    每澆一天就長高一點；隔兩天沒澆葉子變黃、四天沒澆會掉葉子；再澆回來兩天內恢復。不會死。
@@ -144,5 +144,5 @@ $('go').onclick=async()=>{const t=today(),b=$('go');b.disabled=true;
   catch(e){msg(e.message)}draw()};
 (async()=>{G=local();draw();show(cur);const j=await CnyBag.sync();if(j&&!j.err){cloud=j;G=j.garden||{};gard=j.gard||null}draw();show(cur)})();
 </script>
-<script src="cny-nav.js?v=20261218g"></script>
+<script src="cny-nav.js?v=20261219f"></script>
 </body></html>

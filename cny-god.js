@@ -88,7 +88,7 @@ function reach(a,x,y,z,tw){a.h.set(x,y,z);_v.copy(a.h).sub(a.S);var D=Math.min(_
 /* ---- 元寶 ---- */
 var ing=new T.Group();bod.add(ing);(function(){var g=new T.SphereGeometry(1,48,32),p=g.attributes.position;for(var i=0;i<p.count;i++){var x=p.getX(i),y=p.getY(i),z=p.getZ(i),up=Math.pow(Math.abs(x),2.2);p.setXYZ(i,x*.62,(y>0?y*.1:y*.3)+up*.4,z*.3*(1-.35*up))}g.computeVertexNormals();ms(g,AU,0,0,0,ing);ball(.27,AU,0,.1,0,ing,1,.9,.85)})();
 /* ---- 撒出去的紅包 ---- */
-var et=cv(128,192,function(c){c.fillStyle='#d42a20';c.fillRect(0,0,128,192);c.fillStyle='#e8503e';c.beginPath();c.moveTo(0,0);c.lineTo(128,0);c.lineTo(128,30);c.quadraticCurveTo(64,88,0,30);c.fill();c.fillStyle='#ffc94a';c.font='bold 66px serif';c.textAlign='center';c.fillText('財',64,150)});
+var et=cv(128,192,function(c){c.fillStyle='#d42a20';c.fillRect(0,0,128,192);c.fillStyle='#e8503e';c.beginPath();c.moveTo(0,0);c.lineTo(128,0);c.lineTo(128,30);c.quadraticCurveTo(64,88,0,30);c.fill();c.fillStyle='#ffc94a';c.font='bold 66px "Otto Play",sans-serif';c.textAlign='center';c.fillText('財',64,150)});
 var em=M('#ffffff',.6,{map:et}),env=[];for(i=0;i<9;i++){var o=ms(new T.BoxGeometry(.3,.45,.03),em,0,0,0,root);o.visible=false;env.push({o:o,t:9,v:new T.Vector3(),w:0})}
 
 /* ---- 動作 ---- */

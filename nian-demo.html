@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>舞獅疊疊樂・試玩</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap">
+
+<link rel="preload" href="font/core.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="cny-font.css?v=20261219b"><script src="cny-font.js?v=20261219a"></script>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#1b2145;font-family:"Noto Sans TC","PingFang TC",sans-serif;color:#3b2018;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:#1b2145;font-family:"Otto Play","PingFang TC",sans-serif;color:#3b2018;overflow:hidden;overscroll-behavior:none}
 button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
 #app{position:relative;height:100%;height:100dvh;max-width:620px;margin:0 auto;overflow:hidden;background:linear-gradient(#141b3d,#2f2f62 52%,#7a4a5c 78%,#c8795a);user-select:none;-webkit-user-select:none}
 #clouds{position:absolute;inset:0;width:100%;height:100%;opacity:.2}
 #three{position:absolute;inset:0;touch-action:none}
 #top{position:absolute;left:14px;right:14px;top:max(12px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#ffe3a6}
-#top h1{margin:0;font:700 28px "LXGW WenKai TC","Kaiti TC",serif}
+#top h1{margin:0;font:700 28px "Otto Play","PingFang TC",sans-serif}
 #score{text-align:right;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}#bal{font-size:17px;margin-top:2px}#bal[hidden]{display:none}
-#say{position:absolute;left:0;right:0;top:16%;text-align:center;font:700 40px "LXGW WenKai TC","Kaiti TC",serif;color:#ffe3a6;text-shadow:0 3px 0 #7d1c1c,0 0 14px #141b3d;pointer-events:none;opacity:0}
+#say{position:absolute;left:0;right:0;top:16%;text-align:center;font:700 40px "Otto Play","PingFang TC",sans-serif;color:#ffe3a6;text-shadow:0 3px 0 #7d1c1c,0 0 14px #141b3d;pointer-events:none;opacity:0}
 #say.on{animation:say .8s ease-out}@keyframes say{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.1)}75%{opacity:1;transform:none}to{opacity:0;transform:translateY(-16px)}}
 #panel{position:absolute;left:0;right:0;bottom:0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));background:#fff8ea;box-shadow:0 -3px 0 #b5292b,0 -7px 0 #e5b04a;text-align:center}
 #panel p{margin:0 0 12px;font-size:18px;line-height:1.5}#panel b{color:#b5292b}
@@ -42,8 +42,8 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="folk3d.js?v=20261129a"></script>
-<script src="newyear-room.js?v=20261214n"></script>
-<script>
+<script src="newyear-room.js?v=20261219f"></script>
+<script type="text/cny">
 /* 舞獅疊疊樂試玩：獨立測試頁，不登入、不碰伺服器。年獸坐在一疊木塊上壓著，敲不動；牠跳起來才敲得掉最下面那塊。
    跳到最高點敲一次飛兩塊。沒敲到，落地前又滾進一塊；整疊一起跳是騙人的，敲了揮空也多一塊。敲光贏，疊到 15 塊輸。 */
 const $=id=>document.getElementById(id),T=THREE,PI=Math.PI,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -136,8 +136,8 @@ function start(){wake();build();$('panel').hidden=true;hits=money=combo=0;state=
 function done(won){if(state==='idle')return;const b=best(),rec=money>b;if(rec)localStorage.setItem('otto2-lion-best',money);panel(`<p>${won?'木塊<b>全部敲光</b>，年獸投降了！':'敲掉 '+hits+' 塊，疊太高倒了，'}賺了 <b>${money} 金幣</b>。<br>${rec?'這是您最多的一次！':'最多 '+b+' 金幣'}</p>`,[['再敲一次','go',start]])}
 host.addEventListener('pointerdown',hit);addEventListener('keydown',e=>{if(e.code==='Space'&&state==='play'){e.preventDefault();hit()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){build();menu()}});
-build();fit();menu();requestAnimationFrame(tick);document.fonts.load(`700 40px "LXGW WenKai TC"`,'越敲打旺賺').then(()=>{const o=sc.children.find(c=>c.type==='Group');sc.remove(o);sc.add(yard())}).catch(()=>{});
+build();fit();menu();requestAnimationFrame(tick);document.fonts.load(`700 40px "Otto Play"`,'越敲打旺賺').then(()=>{const o=sc.children.find(c=>c.type==='Group');sc.remove(o);sc.add(yard())}).catch(()=>{});
 </script>
-<script src="cny-nav.js?v=20261218g"></script>
+<script src="cny-nav.js?v=20261219f"></script>
 </body>
 </html>

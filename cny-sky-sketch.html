@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>天宮・OTTO2</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&display=swap">
+<link rel="preload" href="font/core.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="cny-font.css?v=20261219b"><script src="cny-font.js?v=20261219a"></script>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;font-family:"Noto Sans TC","PingFang TC",sans-serif;overscroll-behavior:none;color:#3b2a20}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Otto Play","PingFang TC",sans-serif;overscroll-behavior:none;color:#3b2a20}
 body{background:linear-gradient(180deg,#4a4a94 0%,#8a66a8 26%,#d98a9a 48%,#f6b98e 66%,#ffe0ae 100%)}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #top{position:fixed;left:14px;right:120px;top:max(12px,env(safe-area-inset-top));color:#fff3d0;pointer-events:none;text-shadow:0 0 3px rgba(60,30,70,.9),0 1px 6px rgba(60,30,70,.9)}
-#top h1{margin:0;font:600 24px "Noto Serif TC",serif;letter-spacing:.2em}#top p{margin:2px 0 0;font-size:14px}
+#top h1{margin:0;font:600 24px "Otto Play","PingFang TC",sans-serif;letter-spacing:.2em}#top p{margin:2px 0 0;font-size:14px}
 #back{position:fixed;right:14px;top:max(12px,env(safe-area-inset-top));min-height:44px;padding:0 14px;border-radius:22px;background:#fbf6ec;border:2px solid #e4d9c6;font-weight:700;font-size:15px;color:#1d2a44;text-decoration:none;display:flex;align-items:center}
 #card{position:fixed;left:0;right:0;bottom:0;background:#fbf6ec;border-radius:22px 22px 0 0;padding:12px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(29,42,68,.18);font-size:15px;line-height:1.5}
 #card b{color:#c4553b}#msg{min-height:45px}
@@ -20,7 +20,7 @@ body{background:linear-gradient(180deg,#4a4a94 0%,#8a66a8 26%,#d98a9a 48%,#f6b98
 #roll{width:100%;margin-top:8px;min-height:48px;border:0;border-radius:12px;background:#c4553b;color:#fff;font-weight:700;font-size:17px;font-family:inherit}#roll:disabled{opacity:.5}
 #env{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(40,24,60,.5);z-index:5}#env.on{display:flex}
 .bag{width:270px;border-radius:26px;background:linear-gradient(180deg,#d4483a,#b8362c);box-shadow:0 14px 40px rgba(0,0,0,.3),inset 0 0 0 4px #e2a23a;padding:24px 18px 20px;text-align:center;color:#fbe7b8;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
-.bag .t{font:600 17px "Noto Serif TC",serif;letter-spacing:.16em}.prize{background:#fbf6ec;color:#3b2a20;border-radius:16px;padding:14px;margin-top:14px;font-size:14px}.prize img{width:170px;height:170px;display:block;margin:0 auto 4px}.prize b{display:block;color:#c4553b;font-size:19px}
+.bag .t{font:600 17px "Otto Play","PingFang TC",sans-serif;letter-spacing:.16em}.prize{background:#fbf6ec;color:#3b2a20;border-radius:16px;padding:14px;margin-top:14px;font-size:14px}.prize img{width:170px;height:170px;display:block;margin:0 auto 4px}.prize b{display:block;color:#c4553b;font-size:19px}
 .bag button{margin-top:12px;width:100%;min-height:46px;border:0;border-radius:12px;background:#f2c14e;color:#5a2a10;font-weight:700;font-size:16px;font-family:inherit}.bag a{display:block;margin-top:12px;color:#fbe7b8;font-weight:700;font-size:15px}.bag a[hidden]{display:none}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 button:focus-visible,a:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
@@ -36,12 +36,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #1f5fa8;outline-offset:2p
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
-<script src="newyear-room.js?v=20261214n"></script>
-<script src="cny-bag.js?v=20261218g"></script>
+<script src="newyear-room.js?v=20261219f"></script>
+<script src="cny-bag.js?v=20261219f"></script>
 <script src="island-items.js?v=20261218a"></script>
-<script src="cny-props.js?v=20261217c"></script>
-<script src="cny-folk.js?v=20261217b"></script>
-<script>
+<script src="cny-props.js?v=20261219f"></script>
+<script src="cny-folk.js?v=20261219f"></script>
+<script type="text/cny">
 /* 草稿頁：走格子第二層的過年版。格子順序照 park.html 第二層（16 格、6×4），雪地→雲朵、金色天使→龍珠、雪橇→乘祥雲前進 3 格。
    登入的人：點數、龍珠、獎品都由伺服器決定（/cny/sky），次數照過年後台；沒登入是試玩，不限次數、不入帳。 */
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,cyl,sph,rbox,tor,cvs}=L,$=id=>document.getElementById(id),{ITEMS,SKY,thumbOf}=IslandItems(L,340);
@@ -69,7 +69,7 @@ const face=([lbl,c,ic])=>cvs(256,256,q=>{q.fillStyle=c;q.fillRect(0,0,256,256);q
   if(ic==='cloud')cl(0,0,1,'#fff');if(ic==='fly'){cl(8,6,.95,'#fff');q.lineWidth=7;q.strokeStyle='#fff';[[-78,-18,30],[-86,4,24],[-80,26,20]].forEach(([x,y,w])=>{q.beginPath();q.moveTo(x,y);q.lineTo(x+w,y);q.stroke()})}
   if(ic==='ball'){const g=q.createRadialGradient(-12,-14,4,0,0,44);g.addColorStop(0,'#fff');g.addColorStop(.5,'#ffe08a');g.addColorStop(1,'#f0a03c');q.fillStyle=g;q.beginPath();q.arc(0,-4,40,0,7);q.fill();q.stroke();q.lineWidth=5;q.beginPath();q.ellipse(0,-4,60,16,-.35,0,7);q.stroke()}
   if(ic==='gate'){q.fillStyle='#c8362a';[-38,-14,14,38].forEach(x=>{q.fillRect(x-5,-12,10,54);q.strokeRect(x-5,-12,10,54)});q.fillStyle='#f2c14e';q.beginPath();q.moveTo(-62,-8);q.quadraticCurveTo(-34,-18,-28,-40);q.lineTo(28,-40);q.quadraticCurveTo(34,-18,62,-8);q.closePath();q.fill();q.stroke()}
-  q.restore();q.font='900 '+(lbl.length>2?54:62)+'px "PingFang TC","Noto Sans TC",sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineWidth=13;q.strokeStyle='#fff';q.strokeText(lbl,128,196);q.fillStyle='#2b1c14';q.fillText(lbl,128,196)});
+  q.restore();q.font='900 '+(lbl.length>2?54:62)+'px "Otto Play","PingFang TC",sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineWidth=13;q.strokeStyle='#fff';q.strokeText(lbl,128,196);q.fillStyle='#2b1c14';q.fillText(lbl,128,196)});
 /* 直式手機：同一圈 16 格，改排成 4×6 */
 const GX=1.5,GZ=1.36,cell=i=>i<4?[i,5]:i<8?[3,8-i]:i<12?[11-i,0]:[0,i-11],pos=i=>{const[c,r]=cell((i%16+16)%16);return new T.Vector3((c-1.5)*GX,.1,(r-2.5)*GZ)};
 const tg=(()=>{const g=rbox(1.16,1.16,.2,.09);g.rotateX(-PI/2);return g})(),topG=new T.PlaneGeometry(1.06,1.06);topG.rotateX(-PI/2);const mats={},tiles=[];
@@ -115,6 +115,6 @@ function frame(dt,t){if(job){const j=job;j.t+=dt;const u=Math.min(1,j.t/j.d);j.f
   yaw+=(gyaw-yaw)*Math.min(1,dt*6);const p=.56,d=dist*zoom;cam.position.set(Math.sin(yaw)*Math.cos(p)*d,Math.sin(p)*d+1,Math.cos(yaw)*Math.cos(p)*d);cam.lookAt(0,1.2,-2.4);R.render(sc,cam)}
 (function loop(t){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,(t-lt)/1000));lt=t;frame(dt,t)})(lt);
 </script>
-<script src="cny-nav.js?v=20261218g"></script>
+<script src="cny-nav.js?v=20261219f"></script>
 </body>
 </html>

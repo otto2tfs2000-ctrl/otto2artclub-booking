@@ -1,7 +1,7 @@
 /* 過年版小遊戲其餘七個。玩法、秒數、分數門檻都照 park.html 同名的 g 開頭函式，只換畫面。要先載 cny-nian.js、cny-jump.js。
    CnyMini.名字(root,{sfx,gone}) → Promise<{s,lbl,g,msg}|null>（null＝中途關掉） */
 window.CnyMini=(()=>{
-const K='#2b2320',FONT='"Huninn","PingFang TC","Microsoft JhengHei",sans-serif',TAU=Math.PI*2,A=CnyNian.art,sleep=t=>new Promise(r=>setTimeout(r,t)),
+const K='#2b2320',FONT='"Otto Play","PingFang TC",sans-serif',TAU=Math.PI*2,A=CnyNian.art,sleep=t=>new Promise(r=>setTimeout(r,t)),
   img=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
 if(!document.getElementById('cmCss'))document.head.insertAdjacentHTML('beforeend',`<style id="cmCss">
 .cmc{position:absolute!important;inset:0;width:100%;height:100%;display:block}.nn>.nnst{z-index:2}.cmc+.cmt{animation:cmt .5s 4s forwards}@keyframes cmt{to{opacity:0}}.cmt{position:absolute!important;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);margin:0;text-align:center;font-size:17px;pointer-events:none;color:#ffe9c4;text-wrap:balance}
@@ -23,7 +23,7 @@ const shell=(root,chips,body)=>{root.innerHTML=`<div class="nn">${CnyNian.BG}<di
 const chip=(t,k,v,u='')=>`<span>${t} <b data-${k}>${v}</b>${u}</span>`;
 /* 畫布遊戲：邏輯寬固定 300（手感跟原本一樣），整張鋪滿螢幕 */
 async function stage(root,chips,tip,pics){const w=shell(root,chips,`<canvas class="cmc"></canvas><p class="cmt">${tip}</p>`),cv=w.querySelector('canvas'),D=Math.min(2,devicePixelRatio||1),bw=w.clientWidth,bh=w.clientHeight,k=Math.min(bw/300,bh/440),W=bw/k,H=bh/k;
-  cv.width=bw*D;cv.height=bh*D;const x=cv.getContext('2d'),im=await Promise.all(pics.map(n=>img(A(n))));await Promise.race([document.fonts.load('20px Huninn','發財旺'),sleep(1500)]).catch(()=>{});
+  cv.width=bw*D;cv.height=bh*D;const x=cv.getContext('2d'),im=await Promise.all(pics.map(n=>img(A(n))));await Promise.race([document.fonts.load('20px "Otto Play"','發財旺'),sleep(1500)]).catch(()=>{});
   return{w,cv,x,W,H,im,$:s=>w.querySelector(`[data-${s}]`),X:e=>(e.clientX-cv.getBoundingClientRect().left)/k,clear(){x.setTransform(k*D,0,0,k*D,0,0);x.clearRect(0,0,W,H)}}}
 const text=(x,t,a,b,z,f,st)=>{x.font=`${z}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';if(st){x.lineWidth=5;x.lineJoin='round';x.strokeStyle=K;x.strokeText(t,a,b)}x.fillStyle=f;x.fillText(t,a,b)};
 const rr=(x,a,b,w,h,r,f,lw=2.5)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h);if(f){x.fillStyle=f;x.fill()}if(lw){x.lineWidth=lw;x.strokeStyle=K;x.stroke()}};
