@@ -1908,6 +1908,7 @@ function tripDraw(msg){
     <div class="tp-in">
       <div class="tp-hero"><div class="tp-k">${esc(e.sub)}</div><h2>${esc(e.title)}</h2><div class="tp-s">行前提醒</div></div>
       ${e._demo?card("👀 工作人員看示範",`<p>下面就是家長看到的畫面。「我的報名」跟座位是<b>假資料</b>（示範家長，坐 Q4），主餐可以點點看，<b>不會真的存</b>。家長來問的時候，照這個畫面教就好。</p>`):""}
+      ${/坐下/.test(e.title)?tripGameCard(e):""}
       ${tripAllCard(e)}
       ${!e.me?(e.guest?tripClaimCard(e):""):card("🎫 我的報名",`<div class="tp-who">${esc(e.me.name)}・餐敘 <b>${ds.length}</b> 位${e._demo||TRIP_DEMO?"":`<button type="button" class="tp-nm" onclick="tripNotMe()">不是你？</button>`}</div>${seated?"":`<div class="tp-tip">座位安排中，排好後這裡會顯示桌號。</div>`}${dinerHtml}${mealFoot}`)}
       ${tripMapCard(e)}
@@ -1921,6 +1922,12 @@ function tripDraw(msg){
     </div>`;
   o.scrollTop=top;
 }
+/* 🎲 餐敘小遊戲（2026-12-18）：《坐下，聊花》當晚兩關都在同一個連結（otto2-notify /party/p/<活動id>），
+   後台設的時間到自動打開，打名字就能玩。放在行前資訊最上面，當晚家長點右下角的活動按鈕就看得到 */
+function tripGameCard(e){
+  const id=/^[A-Za-z0-9_]{3,24}$/.test(e.id||"")&&e.id!=="demo"?e.id:"evmv3x0tr3";
+  return `<section class="tp-c"><h3>🎲 餐敘小遊戲</h3><p>第一關「認識教室問答」、第二關「疊花比高」都在這裡，時間到會自動打開，打上名字就能玩。積分最高的人有禮物！</p>
+    <a class="tp-go" href="https://otto2-notify-production-7d34.up.railway.app/party/p/${id}" target="_blank" rel="noopener">🎲 進去玩</a></section>` }
 /* 👗 那晚怎麼穿（2026-12-13）：老闆給的固定文字＋三張示意圖，只在《坐下，聊花》出現；圖在 dinner-outfit/，點圖全螢幕放大 */
 function tripOutfitCard(){
   const im=n=>`<img class="tp-oimg" src="dinner-outfit/outfit-${n}.webp" alt="穿搭示意 ${n}" loading="lazy" onclick="tripZoom(this.src)">`;
