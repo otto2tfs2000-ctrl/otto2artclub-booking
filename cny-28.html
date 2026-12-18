@@ -346,7 +346,7 @@ const to=u=>()=>location.href=u,say=t=>{const o=$('toast');o.textContent=t;o.cla
 let TOWN='過年小鎮';const setTown=n=>{if(typeof n!=='string'||!n||n.length>10)return;TOWN=n.replace(/[<>&]/g,'');document.title='OTTO2 '+TOWN;document.querySelector('#top h1').textContent=TOWN};
 try{setTown(localStorage.getItem('otto2-town'))}catch(e){}
 Cover.town.then(n=>{if(!n||n===TOWN)return;setTown(n);try{localStorage.setItem('otto2-town',TOWN)}catch(e){}const h=document.querySelector('#card h2');if(h&&h.textContent.startsWith('歡迎來'))h.textContent='歡迎來'+TOWN});
-function home(){sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card(`<h2>歡迎來${TOWN}</h2>每一家都有<b>自己的小島</b>。點一座島就能過去。<br>${3-fnd.got.length>0?`🔍 今天有 <b>${3-fnd.got.length}</b> 隻小虎爺、小貔貅躲在別人家的小島邊，放大找找看！<br>`:''}🌱 <a href="garden.html" style="color:#c0392b">過年花園</a>：每天澆水，過年就開花。`,[['我的小島',to('my-island-sketch.html'),1],['大樹相簿',to('cny-art-sketch.html?album=1')]]);resize()}
+function home(){sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card(`<h2>歡迎來${TOWN}</h2>每一家都有<b>自己的小島</b>。點一座島就能過去。<br>${3-fnd.got.length>0?`🔍 今天有 <b>${3-fnd.got.length}</b> 隻小虎爺、小貔貅躲在別人家的小島邊，放大找找看！<br>`:''}🌱 <a href="garden.html" style="color:#c0392b">過年花園</a>：每天澆水，過年就開花。`,[['我的小島',to('my-island-sketch.html'),1],['遊戲島',to('gacha-cny-sketch.html')],['大樹相簿',to('cny-art-sketch.html?album=1')]]);resize()}
 function find(){card('<h2>找小屋</h2><div class="list"><div class="row"></div></div>');const r=$('card').querySelector('.row');HOMES.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=m.name;b.onclick=()=>visit(i);r.append(b)});const b=document.createElement('button');b.type='button';b.textContent='回全景';b.onclick=home;b.style.cssText='width:100%;margin-top:8px';$('card').append(b);resize()}
 /* 站在哪個方向看才不會被鄰居的高樓擋住：從正面開始往兩邊找 */
 function clearYaw(h,d,top){const f=Math.atan2(h.x,h.z);let best=f,bc=1e9;for(let q=0;q<22;q++){const a=f+(q%2?1:-1)*Math.ceil(q/2)*.12,sx=Math.sin(a),sz=Math.cos(a);let c=Math.abs(a-f)*2.5;
@@ -390,6 +390,6 @@ window.TOWN={gf,open,visit,home,find,hits,cam,R,setNight(n){manual=true;night=n;
 Cover.to(.6);up();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Cover.seen||ld===tt)Cover.open();else setTimeout(Cover.open,12000)}));
 })();
 </script>
-<script src="cny-nav.js?v=20261218f" data-home="0"></script>
+<script src="cny-nav.js?v=20261218g" data-home="0"></script>
 </body>
 </html>

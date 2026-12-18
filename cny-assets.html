@@ -20,7 +20,7 @@ header{background:linear-gradient(180deg,#5b9fcb,#b3d5e7 70%,#fbf6ec);padding:ca
 h1{font-size:24px;letter-spacing:.12em}
 .back{min-height:40px;display:flex;align-items:center;padding:0 16px;border-radius:20px;background:#c4553b;color:#fff;font-weight:700;font-size:15px}
 .bag{position:relative;max-width:528px;margin:112px auto 0;padding:0}
-.bag>img{position:absolute;width:148px;right:18px;top:-104px;animation:bob 4s ease-in-out infinite}
+.bag>img{position:absolute;width:148px;right:14px;top:-104px;animation:bob 4s ease-in-out infinite}.bag>img.or{width:120px;right:164px;animation-delay:-2s}
 @keyframes bob{50%{transform:translateY(-6px)}}
 .pk{position:relative;background:#c93a2b;border-radius:22px;color:#fff;padding:56px 18px 18px;overflow:hidden;box-shadow:0 10px 24px rgba(120,40,20,.25)}
 .pk:before{content:"";position:absolute;left:-12%;right:-12%;top:-150px;height:200px;border-radius:50%;background:#dd5240;border-bottom:3px solid #f2c14e}
@@ -59,7 +59,7 @@ dialog div{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog img
 </head>
 <body>
 <header><div class="hd"><h1>我的資產</h1><a class="back" href="cny-28.html">回小鎮</a></div>
-<div class="bag"><img src="cny-art/blue.webp" alt=""><div class="pk"><div class="nums"><a href="#bonus"><b id="nB"></b><span>紅利點數</span></a><a href="#draw"><b id="nT"></b><span>元宵抽獎券</span></a><a href="#coupon"><b id="nC"></b><span>優惠券</span></a></div></div></div></header>
+<div class="bag"><img class="or" src="cny-art/up4.webp" alt=""><img src="cny-art/blue.webp" alt=""><div class="pk"><div class="nums"><a href="#bonus"><b id="nB"></b><span>紅利點數</span></a><a href="#draw"><b id="nT"></b><span>元宵抽獎券</span></a><a href="#coupon"><b id="nC"></b><span>優惠券</span></a></div></div></div></header>
 <main>
 <p class="demo" id="demo" hidden></p>
 <section id="draw"><div class="sh"><h2>元宵抽獎券</h2><small id="dD"></small></div><div class="tks" id="tks"></div>
@@ -104,6 +104,6 @@ CATS.forEach(([n,l],i)=>{const b=el('button','',`${n} ${i?l.filter(x=>own[x]).le
 tab(0);addEventListener('cnycloud',()=>{if(CATS[cur][1].some(i=>SKY.includes(i)))tab(cur)});
 })();
 </script>
-<script src="cny-nav.js?v=20261218f" data-home="0"></script>
+<script src="cny-nav.js?v=20261218g" data-home="0"></script>
 </body>
 </html>
