@@ -13,12 +13,14 @@ const PLANTS={
 const stageOf=(P,n)=>P.stage.filter(s=>n>=s[0]).length-1;
 /* 這個階段長到幾成（0～1）：同一個模型每天長高一點 */
 const growOf=(P,n)=>{const i=stageOf(P,n),a=P.stage[i][0],b=(P.stage[i+1]||[P.need])[0];return b>a?Math.min(1,(n-a)/(b-a)):1};
-/* 錯過幾天沒澆（今天還沒澆不算錯過） */
-const daysOff=(s,t)=>s&&s.last?Math.max(0,Math.round((Date.parse(t)-Date.parse(s.last))/864e5)-1):0;
+/* 下雨天：花自己喝飽，不用澆，也不算錯過。日期排好（避開每種花開種那天、除夕到初七、元宵） */
+const RAIN=['2027-01-09','2027-01-14','2027-01-21','2027-01-27','2027-02-03','2027-02-15','2027-02-23','2027-03-02','2027-03-10','2027-03-17','2027-03-25'],rainy=t=>RAIN.includes(t);
+/* 錯過幾天沒澆（今天還沒澆不算錯過）。shortcut: 雲端記的 gap 沒扣雨天，剛澆回來那一兩天會稍微黃一點；下次動伺服器一起改 */
+const daysOff=(s,t)=>s&&s.last?Math.max(0,Math.round((Date.parse(t)-Date.parse(s.last))/864e5)-1-RAIN.filter(d=>d>s.last&&d<t).length):0;
 /* 黃了幾成：現在隔了幾天沒澆；剛澆回來的話，上次的黃兩天內慢慢退 */
 const sadOf=(s,t)=>{if(!s||!s.last)return 0;const off=daysOff(s,t),f=g=>g<2?0:Math.min(1,(g-1)/4);return Math.max(f(off),f(s.gap||0)*Math.max(0,1-(Date.parse(t)-Date.parse(s.last))/864e5/2))};
 const flowersOf=(P,n)=>n<P.stage[P.stage.length-1][0]?0:Math.min(12,3+n-P.stage[P.stage.length-1][0]);
-console.assert(stageOf(PLANTS.narc,0)===0&&stageOf(PLANTS.narc,6)===1&&stageOf(PLANTS.narc,36)===3&&growOf(PLANTS.narc,36)===1&&sadOf({last:'2027-01-01',gap:0},'2027-01-02')===0&&sadOf({last:'2027-01-01'},'2027-01-03')===0&&sadOf({last:'2027-01-01'},'2027-01-06')===.75&&sadOf({last:'2027-01-06',gap:5},'2027-01-06')===1&&sadOf({last:'2027-01-06',gap:5},'2027-01-08')===0&&flowersOf(PLANTS.narc,31)===4,'花園算錯');
+console.assert(stageOf(PLANTS.narc,0)===0&&stageOf(PLANTS.narc,6)===1&&stageOf(PLANTS.narc,36)===3&&growOf(PLANTS.narc,36)===1&&sadOf({last:'2027-01-01',gap:0},'2027-01-02')===0&&sadOf({last:'2027-01-01'},'2027-01-03')===0&&sadOf({last:'2027-01-01'},'2027-01-06')===.75&&sadOf({last:'2027-01-06',gap:5},'2027-01-06')===1&&sadOf({last:'2027-01-06',gap:5},'2027-01-08')===0&&flowersOf(PLANTS.narc,31)===4&&daysOff({last:'2027-01-08'},'2027-01-10')===0&&daysOff({last:'2027-01-08'},'2027-01-12')===2,'花園算錯');
 const local=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 const open=(cloud,k)=>!(cloud&&!cloud.sim&&today()<PLANTS[k].from);   /* 試玩、測試的人每盆都能先種 */
 /* 澆一盆，回 {s:這盆現在的樣子, gard}；登入的記在伺服器，試玩記在手機 */
@@ -52,4 +54,18 @@ function shape(M,k,sad){if(M.rim==null)M.rim=rimOf(M);M.parts.forEach(({m,p,o})=
   p.needsUpdate=true;m.geometry.computeBoundingSphere();m.userData.sad=sad;m.userData.rimY=rim;if(m.userData.sh){m.userData.sh.uniforms.sad.value=sad;m.userData.sh.uniforms.rimY.value=rim}})}
 /* 這盆今天的樣子（已經長高、變黃好的模型） */
 async function pot(k,s){const P=PLANTS[k],n=s&&s.n||0,sz=P.sz||1,M=await load(P.glb+(stageOf(P,n)+1)+'.glb',sz);if(P.rim)M.rim=P.rim*sz;shape(M,.72+.28*growOf(P,n),sadOf(s,today()));return M}
-return{PLANTS,KEY,stageOf,daysOff,sadOf,flowersOf,local,open,water,pot}})();
+/* 小島、過年小屋用的：顏色照貼圖原色（那兩頁沒有做色彩轉換）、會投影 */
+const flat=M=>{M.parts.forEach(({m})=>{m.castShadow=true;m.frustumCulled=false;const t=m.material.map;if(t&&t.encoding!==THREE.LinearEncoding){t.encoding=THREE.LinearEncoding;m.material.needsUpdate=true}});return M};
+/* 換禮物：禮物、要幾朵花都在後台「花園」分頁。done(新的 gard) */
+const E=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+function swap(gard,done,note){let d=document.getElementById('sw');const[,m,y]=gard.until.split('-');
+  if(!d){const c=document.createElement('style');c.textContent=`#sw{border:0;border-radius:20px;padding:18px 16px;width:min(360px,92vw);max-height:80vh;overflow:auto;background:#fbf6ec;color:#3b2a20;font-family:"PingFang TC","Noto Sans TC",sans-serif}#sw::backdrop{background:rgba(43,35,32,.5)}#sw h2{margin:0;font-size:21px;color:#1d2a44}#sw p{margin:4px 0 12px;font-size:15px}#sw .g{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #e4d9c6;font-size:16px}#sw .g div{flex:1}#sw small{display:block;font-size:13px;color:#8a5a3c}#sw button{min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:#c4553b;color:#fff;font:700 15px inherit;font-family:inherit}#sw button:disabled{background:#e4d9c6;color:#6d6252}#sw .x{width:100%;margin-top:12px;background:#1d2a44}`;
+    document.head.append(c);d=document.createElement('dialog');d.id='sw';d.setAttribute('aria-label','換禮物');document.body.append(d)}
+  d.innerHTML=`<h2>用花換禮物</h2><p role="status">${note||`你有 <b>${gard.flowers}</b> 朵花可以換，${+m} 月 ${+y} 日以前都能換。`}</p>${gard.prizes.map((x,i)=>`<div class="g"><span>${E(x.ic)}</span><div>${E(x.nm)}<small>要 ${x.need} 朵花${x.left===0?'・已經換過了':''}</small></div><button type="button" data-i="${i}"${x.left===0||gard.flowers<x.need?' disabled':''}>${x.left===0?'換過了':gard.flowers<x.need?`還差 ${x.need-gard.flowers} 朵`:'換'}</button></div>`).join('')}<button type="button" class="x">關起來</button>`;
+  d.querySelector('.x').onclick=()=>d.close();
+  d.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{const x=gard.prizes[b.dataset.i];
+    if(!b.dataset.ok){b.dataset.ok=1;b.textContent=`確定用 ${x.need} 朵？`;return}   /* 花扣掉不能退，按兩下才換 */
+    d.querySelectorAll('button').forEach(q=>q.disabled=true);
+    try{const j=await CnyBag.call('/cny/garden/swap',{id:x.id});done(j.gard);swap(j.gard,done,`${j.sim?'測試・':''}換到 <b>${E(x.nm)}</b> 了！${j.prize.type==='ticket'?`已經放進你的票券，${j.prize.exp.replace(/-/g,'/')} 以前來店裡用。`:'已經存進你的紅利。'}`)}catch(e){swap(gard,done,E(e.message))}});
+  if(!d.open)d.showModal()}
+return{PLANTS,KEY,stageOf,daysOff,sadOf,flowersOf,rainy,local,open,water,pot,flat,swap}})();

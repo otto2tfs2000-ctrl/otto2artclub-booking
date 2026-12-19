@@ -1,6 +1,6 @@
 /* 2026-12-14 過年老屋客廳（試玩）：立體、可佈置。台灣老屋（六角紅磚、花磚牆、綠木門、圓花窗），學員作品裱成掛軸。
    全部程式建模＋手繪貼圖；同一件擺設的零件合併成一個網格（kit），外加一層描邊，所以整間大約 40 次繪製，舊手機也跑得動。
-   NYRoom.open({host,lowmem,onTap}) → set(slot,id)、setArt(i,url)、night(on)、thumb(slot,id)、who(id) 住在這裡的聖誕角色、visit(id) 大羊來串門子、grow(天)／water() 水仙 */
+   NYRoom.open({host,lowmem,onTap}) → set(slot,id)、setArt(i,url)、night(on)、thumb(slot,id)、who(id) 住在這裡的聖誕角色、visit(id) 大羊來串門子、bloom(模型) 花几上的花 */
 (function(){
 const T=THREE,PI=Math.PI,INK=0x4b2a20,S=6.6,WH=3.95;
 const C={red:0xc8322b,deep:0x9d1f22,gold:0xe5b04a,jade:0x2f7a68,jade2:0x245f52,wood:0x9a5b34,dark:0x6a3b25,cream:0xf6e8cc,white:0xfffaf0,leaf:0x4f8b4a,leaf2:0x35703f,orange:0xf0902f,pink:0xf0a0a8,brick:0xb9583c};
@@ -246,12 +246,9 @@ function dressUp(g,id){const f=g.userData.f3,m=f.mesh;g.userData.ny=1;m.visible=
     (PROP[id]||[]).forEach(([b,fn])=>{const k=kit(0);fn(k);const o=k.done();/* 影子貼圖不會每格重拍，人會走動：道具不投影也不接影子，不然舊影子會疊在帽子上 */o.traverse(n=>n.castShadow=n.receiveShadow=false);o.matrixAutoUpdate=false;o.matrix.copy(m.skeleton.boneInverses[b]).multiply(new T.Matrix4().makeTranslation(0,.95*f.s,0)).multiply(new T.Matrix4().makeScale(f.s,f.s,f.s));f.bn[b].add(o)})},undefined,()=>{m.visible=true})}
 function wave(a='wave'){const u=folk&&folk.userData;if(u&&!u.anim){u.anim=a;u.a0=0}}
 
-/* ── 水仙：放在右邊花几上。盆口以上照天數拉高；圖是大熊自己生的六張 ── */
-const RIM=.622,PS=1.45;
-function growStand(){const k=kit(.018);k.a(rbox(.78,.07,.78,.03),C.wood,0,.7,0,{b:C.dark}).a(rbox(.62,.1,.62,.02),C.dark,0,.62,0).a(rbox(.6,.05,.6,.02),C.wood,0,.2,0);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,z])=>k.a(rbox(.08,.68,.08,.02),C.wood,x*.29,.34,z*.29,{b:C.dark}));const g=k.done(),mt=new T.MeshBasicMaterial({transparent:true,alphaTest:.05,depthWrite:false}),q=new T.Group();glow.push(mt);
-  const part=(v0,v1)=>{const e=new T.PlaneGeometry(PS,PS*(v1-v0));e.translate(0,PS*(v1-v0)/2,0);const a=e.attributes.uv;for(let i=0;i<a.count;i++)a.setY(i,v0+a.getY(i)*(v1-v0));const m=new T.Mesh(e,mt);q.add(m);return m},low_=part(0,1-RIM),up=part(1-RIM,1);up.position.y=PS*(1-RIM);mt.visible=false;q.quaternion.copy(cam.quaternion);q.position.set(0,.66,0);g.add(q);plant={mt,up,q,img:-1,h:1};return g}
-function grow(img,h){if(!plant)return;const p=plant;p.up.scale.y=h;if(p.img===img)return;p.img=img;new T.TextureLoader().load(`plants/narcissus-${img+1}.webp`,t=>{if(p.img!==img||p!==plant){t.dispose();return}if(p.mt.map)p.mt.map.dispose();t.anisotropy=4;p.mt.map=t;p.mt.visible=true;p.mt.needsUpdate=true})}
-function water(){if(!plant||!slots.grow)return;const k=kit(0);for(let i=0;i<9;i++)k.a(sph(.045,7,6),0x8fd0e8,Math.cos(i*2.4)*.07*Math.sqrt(i),(i%3)*.16,Math.sin(i*2.4)*.07*Math.sqrt(i),{s:[.8,1.5,.8],line:0});const o=k.done();o.position.set(POS.grow[0],2.6,POS.grow[2]+.25);sc.add(o);anim.push({o,t:0,rain:1})}
+/* ── 右邊的花几：擺從庭院搬進來的那一盆（12-19 大熊）。bloom(花的模型)、bloom(null) 空著 ── */
+function growStand(){const k=kit(.018);k.a(rbox(.78,.07,.78,.03),C.wood,0,.7,0,{b:C.dark}).a(rbox(.62,.1,.62,.02),C.dark,0,.62,0).a(rbox(.6,.05,.6,.02),C.wood,0,.2,0);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,z])=>k.a(rbox(.08,.68,.08,.02),C.wood,x*.29,.34,z*.29,{b:C.dark}));const g=k.done();plant=new T.Group();plant.position.y=.735;g.add(plant);return g}
+function bloom(o,h=1){if(!plant)return;plant.clear();if(o){plant.scale.setScalar(Math.min(.62,1.5/h));plant.add(o)}R.shadowMap.needsUpdate=true}
 
 /* ── 大羊串門子：從門口進來，待一下就走 ── */
 function visit(id){mount('sheep',id?B.sheep[id]():null,!!id)}
@@ -272,7 +269,6 @@ function tick(t){raf=requestAnimationFrame(tick);if(t-last<(low?48:30))return;co
   if(!opt.calm){const L=slots.lantern;if(L)L.children.forEach(l=>{l.rotation.z=Math.sin(s*1.2+l.userData.ph)*.045;l.rotation.x=Math.cos(s*.9+l.userData.ph)*.03})}
   if(sheepG&&!opt.calm&&!anim.some(a=>a.o===sheepG)){const b=Math.sin(s*2)*.012;sheepG.scale.set(1-b,1+b,1-b).multiplyScalar(SIZE.sheep)}
   if(folk){const u=folk.userData;if(u.f3){if(!u.ny)dressUp(folk,folkId);if(u.anim){if(!u.a0)u.a0=t;if(t-u.a0>1500)u.anim=null}Folk3D.tick(folk,t,!u.anim,{y:0,sx:1,sy:1},cam);u.f3.mesh.material.emissiveIntensity=.5-nk*.06}}
-  if(plant&&!opt.calm)plant.up.rotation.z=Math.sin(s*1.1)*.012;
   anim=anim.filter(a=>{a.t+=dt/.55;const q=Math.min(1,a.t);if(a.rain){a.o.position.y=2.6-q*q*1.5;if(q>=1){sc.remove(a.o);drop(a.o)}return q<1}if(a.bye){a.o.scale.setScalar(SIZE.sheep*Math.max(.01,1-q*q));if(q>=1&&sheepG===a.o)visit(null);return q<1}if(a.hop){const j=Math.abs(Math.sin(q*PI*2))*(1-q*.4)*.45;a.o.position.y=a.y+j}else{const e=1-Math.pow(1-q,3),w=Math.sin(q*PI*3)*(1-q)*.16;a.o.position.y=a.y+(a.wall?0:(1-e)*.7);a.o.scale.set(a.wall?.9+.1*e+w*.3:1+w,a.wall?.9+.1*e+w*.3:1-w,a.wall?1:1+w).multiplyScalar(a.z)}if(q>=1){a.o.position.y=a.y;a.o.scale.setScalar(a.z);R.shadowMap.needsUpdate=true}return q<1});
   R.render(sc,cam)}
 function pick(e){const r=R.domElement.getBoundingClientRect(),rc=new T.Raycaster();rc.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);
@@ -300,5 +296,5 @@ function open(o){opt=o;host=o.host;low=!!o.lowmem;R=new T.WebGLRenderer({antiali
   raf=requestAnimationFrame(tick)}
 /* 年獸頁（nian-demo）借用同一套捏東西的工具、畫風和角色衣服 */
 const lab=()=>{paints();return{kit,G,C,box,cyl,sph,tor,lathe,rbox,tube,cvs,flower,cloudPaint:cloud,KAI,hexFloor,wallTex,matT,glowMat,oneLamp,lion,blossom,plum,dressUp,FOLK_H}};
-window.NYRoom={lab,open,need:w=>w*asp+(opt.top||0)+GAP,has:(s,i)=>!!((SURF[s]||B[s]||{})[i]),set,setArt,thumb,fit,night:v=>{isNight=v},who,wave,grow,water,visit,bye,hop:()=>{if(sheepG&&!anim.some(a=>a.o===sheepG))anim.push({o:sheepG,z:SIZE.sheep,t:0,y:0,hop:1})},retone:()=>tone(),draw:()=>R.render(sc,cam),info:()=>R.info.render};
+window.NYRoom={lab,open,need:w=>w*asp+(opt.top||0)+GAP,has:(s,i)=>!!((SURF[s]||B[s]||{})[i]),set,setArt,thumb,fit,night:v=>{isNight=v},who,wave,bloom,visit,bye,hop:()=>{if(sheepG&&!anim.some(a=>a.o===sheepG))anim.push({o:sheepG,z:SIZE.sheep,t:0,y:0,hop:1})},retone:()=>tone(),draw:()=>R.render(sc,cam),info:()=>R.info.render};
 })();

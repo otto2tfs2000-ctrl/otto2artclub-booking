@@ -32,6 +32,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor
 #tool:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 #tool button{width:54px;min-height:50px;border:0;border-radius:13px;background:#f6efe2;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}#tool button small{font-size:11px;font-weight:700;color:#6b5a48}
 #tool button.ok{background:#c4553b}#tool button.ok,#tool button.ok small{color:#fff}
+#drop{position:fixed;z-index:4;width:56px;height:56px;margin:-56px 0 0 -28px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(29,42,68,.3);display:grid;place-items:center;animation:dp 1.6s ease-in-out infinite}#drop svg{width:30px;height:30px}@keyframes dp{50%{transform:translateY(-7px)}}@media(prefers-reduced-motion:reduce){#drop{animation:none}}
 [hidden]{display:none!important}
 #nt{position:fixed;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 54px);min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #e4d9c6;background:#fbf6ec;font-size:15px;font-weight:700;color:#1d2a44}
 body.night{background:linear-gradient(180deg,#141c44 0%,#22306a 50%,#3b4c8c 100%)}body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
@@ -42,6 +43,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <canvas id="c"></canvas>
 <button type="button" id="nt">🌙 晚上</button>
 <div id="top"><div><h1>我的小島</h1><p>整座島都是自己的</p></div><div id="lv"></div></div>
+<button type="button" id="drop" aria-label="澆花，整院一起澆" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.6 6.5 8 6.5 11.8a6.5 6.5 0 0 1-13 0C5.500 10.500 8.400 7.100 12 2.500z" fill="#4aa3e0" stroke="#1d5f96" stroke-width="1.4"/><path d="M8.700 14.500a3.400 3.400 0 0 0 2.600 3.200" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 <div id="tool" hidden><button type="button" id="bRot">↻<small>轉向</small></button><button type="button" id="bDel">🗑<small>收起來</small></button><button type="button" id="bOk" class="ok">✓<small>好了</small></button></div>
 <div id="bar">
   <div id="lookP"><div id="msg"></div><div id="acts"></div></div>
@@ -49,15 +51,17 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
-<script src="newyear-room.js?v=20261219g"></script>
+<script src="newyear-room.js?v=20261219h"></script>
 <script src="cny-bag.js?v=20261219h"></script>
+<script src="cny-garden.js?v=20261219b"></script>
 <script src="cny-works.js?v=20261219a"></script>
 <script src="island-items.js?v=20261218a"></script>
 <script>
 /* 我的小島：一家一座（12-19 大熊定）。作品屋要上傳作品才有，島的大小看作品件數；房子、石頭路都能自己擺。
-   花先收起來（12-19 大熊要再想），規則和模型還在 cny-garden.js。
-   試擺用：?all=1 全部擺設都有；?works=13 假裝有 13 件作品（這兩種都不會存到雲端） */
+   花（12-19 大熊定）：只種在自己庭院；渴了冒一顆水滴，按一下全部澆完；雨天自己喝飽；開了可以搬一盆進過年小屋，家裡的不用澆。規則和模型在 cny-garden.js。
+   試擺用：?all=1 全部擺設都有；?works=13 假裝有 13 件作品；?grow=36 假裝每盆都澆了 36 天；?rain=1 假裝下雨（都不會存到雲端） */
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,C,cyl,sph,tor,rbox,cvs,KAI,oneLamp}=L,{ITEMS,CATS,GIFTS,SKY,flowT,thumbOf,paperTex,pic}=IslandItems(L),$=id=>document.getElementById(id);
 const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.3,300);sc.background=null;sc.fog=new T.Fog(0xa9d3e4,30,70);
@@ -129,13 +133,19 @@ function plot(){const g=new T.Group(),m=pic(cvs(256,256,(q,W,H)=>{q.fillStyle='r
 /* 兩間房子都能搬：當成一座「上面不能擺東西的山」，拖著走、轉向都用同一套。過年小屋門前那一排是空地，放那裡的東西會跟著房子走 */
 const WH=new T.Group(),CH=new T.Group();let whF=-1,hop=0;{const h=cnyHouse();h.position.z=-.3;CH.add(h)}
 function buildWH(F){if(F===whF)return;whF=F;const h=F?workHouse(F):plot();h.rotation.y=F?.25:0;WH.clear();WH.add(h)}
-const no=n=>Array(n).fill(null),HOUSES={h_cny:{n:'過年小屋',w:4,hs:[...no(12),0,0,0,0],make:()=>CH,at:[0,-4]},h_art:{n:'作品屋',w:3,hs:no(9),make:()=>WH,at:[-4,-4]}},item=id=>ITEMS[id]||HOUSES[id];
+const no=n=>Array(n).fill(null),HOUSES={h_cny:{n:'過年小屋',w:4,hs:[...no(12),0,0,0,0],make:()=>CH,at:[0,-4]},h_art:{n:'作品屋',w:3,hs:no(9),make:()=>WH,at:[-4,-4]}},item=id=>ITEMS[id]||HOUSES[id]||POTS[id];
+/* ── 花盆：四種花，到了開種的日子自己出現在庭院，能拖、不能收。IN＝搬進過年小屋的那一盆（記得原本的位置） ── */
+const GA=CnyGarden,PK=Object.keys(GA.PLANTS),QS=new URLSearchParams(location.search),GROW=QS.get('grow'),SPOT={narc:[4,1],orchid:[-5,1],baosui:[3,3],gui:[-4,3]},potG={},POTS={},potN={},saved={};
+let G=GA.local(),cg=null,gard=null,gReady=false,gErr='',wet=false,IN=null;if(GROW!==null){G={};PK.forEach(k=>G[k]={n:GROW|0,last:''})}
+PK.forEach(k=>{potG[k]=new T.Group();POTS['f_'+k]={n:GA.PLANTS[k].nm,make:()=>potG[k]}});
+const isPot=o=>!!POTS[o.userData.id],potAt=k=>placed.get([...placed.keys()].find(c=>placed.get(c)===potG[k])),isOpen=k=>GROW!==null||GA.open(cg,k),
+ bloomed=k=>{const P=GA.PLANTS[k];return GA.stageOf(P,(G[k]||{}).n||0)===P.stage.length-1},thirsty=()=>PK.filter(k=>isOpen(k)&&(G[k]||{}).last!==CnyBag.today()),raining=QS.has('rain')||GA.rainy(CnyBag.today());
 /* 灌木叢：原本固定在島邊，現在自己擺，不用換 */
 ITEMS.bush={n:'灌木叢',free:6,make(){const k=kit(.02);[[0,0,.36],[.27,.1,.27],[-.27,-.12,.28],[.08,-.28,.24],[-.08,.27,.24]].forEach(([x,z,q],j)=>k.a(sph(q,12,9),[0x7d9444,0x6c843a,0x768d40,0x5f7734][j%4],x,q*.8,z,{line:.012}));for(let j=0;j<6;j++)k.a(sph(.045,6,5),0xf6d8e2,Math.cos(j*1.1)*.34,.36+(j%2)*.16,Math.sin(j*1.1)*.34,{line:0});return k.done()}};CATS.find(c=>c[1].includes('gui'))[1].unshift('bush');
 const grid=new T.Group();sc.add(grid);const gMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}),gGeo=new T.PlaneGeometry(.9,.9);
 function drawGrid(){save();grid.clear();const n=Math.ceil(LEVELS[LV].r);for(let i=-n;i<n;i++)for(let j=-n;j<n;j++){if(!inIsle(i,j)||placed.has(key(i,j))||hAt(i,j)===null)continue;const m=new T.Mesh(gGeo,gMat);m.rotation.x=-PI/2;const[x,z]=cen(i,j);m.position.set(x,.23+hAt(i,j),z);grid.add(m)}grid.visible=mode==='edit';ground()}
 /* ── 石頭路：一格一格，用手指畫。東西可以擺在路上；房子和山壓到的先不畫，移開就回來 ── */
-const paths=new Set(),MAXL=80,total=()=>scenes.length+placed.size+paths.size;   /* 伺服器一座島最多存 80 筆 */
+const paths=new Set(),MAXL=80,total=()=>scenes.length+placed.size+paths.size+(IN?1:0);   /* 伺服器一座島最多存 80 筆 */
 const pathOk=(i,j)=>{const[x,z]=cen(i,j);return Math.hypot(x,z)<LEVELS[LV].r-.4&&hAt(i,j)===0};
 let pathM=null,gSig='';
 function ground(){if(!land)return;const on=[...paths].filter(k=>pathOk(...k.split(',').map(Number))),under=scenes.flatMap(o=>cellsOf(o.userData.w,o.userData.i,o.userData.j)).filter(c=>hAt(...c)===null).map(c=>key(...c)),sig=on+'|'+under;if(sig===gSig)return;gSig=sig;mow(new Set([...on,...under]));
@@ -162,15 +172,16 @@ function act(n){const a=acts[n];if(!a||a===cur)return;if(cur)cur.fadeOut(.25);a.
 let mode='look',sel=null,nW=null;   /* nW：作品幾件；null＝還沒讀到 */
 const say=(h,btns=[])=>{if(mode==='edit')return hint(h);$('msg').innerHTML=h;const a=$('acts');a.innerHTML='';btns.forEach(([t,f,ic,main])=>{const b=document.createElement('button');b.type='button';if(main)b.className='main';b.innerHTML=(ic?`<i aria-hidden="true">${ic}</i>`:'')+t;b.onclick=f;a.appendChild(b)})};
 const hint=h=>{$('hint').innerHTML=h};
-const PLAY=new URLSearchParams(location.search).get('works'),count=()=>placed.size,lvTxt=()=>{$('lv').innerHTML=`${nW===null?WK.st==='err'?'作品讀不到':'作品讀取中':nW?`作品 ${nW} 件`:'還沒有作品'}<br>擺設 ${count()} / ${LEVELS[LV].max}`};
-const LOOK_BTNS=()=>[['佈置庭院',edit,'🪴'],['佈置房間',()=>location.href='newyear-room.html','🏮'],['上傳作品',WK_UP,'🖼️',nW===0]];
+const PLAY=new URLSearchParams(location.search).get('works'),count=()=>[...placed.values()].filter(o=>!isPot(o)).length,lvTxt=()=>{$('lv').innerHTML=`${nW===null?WK.st==='err'?'作品讀不到':'作品讀取中':nW?`作品 ${nW} 件`:'還沒有作品'}<br>擺設 ${count()} / ${LEVELS[LV].max}`};
+const LOOK_BTNS=()=>[['佈置庭院',edit,'🪴'],['佈置房間',goRoom,'🏮'],['上傳作品',WK_UP,'🖼️',nW===0]];
 const WK=CnyWorks(before=>{if(PLAY===null)applyWorks(WK.st==='err'?null:WK.n,before)}),WK_UP=()=>PLAY===null?WK.upload():say('這是試擺用的網址，不能上傳。',LOOK_BTNS());
 /* 作品件數變了：蓋作品屋、換島的大小 */
 function applyWorks(n,before){const F0=whF,L0=LV;nW=n;if(n===null){lvTxt();return}buildWH(floorsOf(n));const out=setLV(lvOf(n));lvTxt();if(mode!=='look')return;look();if(before===undefined)return;hop=1;
   if(n>before)say(`放好了，現在有 <b>${n}</b> 件作品。${F0<1?'作品屋蓋好了！':whF>F0?`作品屋長高到 <b>${whF}</b> 層了！`:''}${LV>L0?`小島也變大了，可以擺 <b>${LEVELS[LV].max}</b> 樣東西。`:''}`,LOOK_BTNS());
   else say(`刪掉了，現在有 <b>${n}</b> 件作品。${out?`島變小了，放不下的 <b>${out}</b> 樣東西先幫你收起來了。`:''}`,LOOK_BTNS())}
 function look(){mode='look';paint=0;select(null);$('lookP').hidden=false;$('editP').hidden=true;grid.visible=false;
-  say(nW===0?'這是你的小島。<b>上傳第一件作品</b>，空地上就會蓋好一間作品屋。':nW&&LV<2?`點<b>作品屋</b>看自己的作品。再上傳 <b>${UP[LV]-nW}</b> 件，小島就會變大。`:'點<b>作品屋</b>看自己的作品，點<b>過年小屋</b>走進去。',LOOK_BTNS());resize()}
+  const dry=gReady&&!wet&&thirsty().length;
+  say(raining&&gReady&&!dry?'今天下雨，花自己喝飽了，<b>不用澆</b>。':nW===0?'這是你的小島。<b>上傳第一件作品</b>，空地上就會蓋好一間作品屋。'+(dry?'按<b>水滴</b>可以澆花。':''):dry?'花渴了，按一下<b>水滴</b>，整院的花一起澆。':nW&&LV<2?`點<b>作品屋</b>看自己的作品。再上傳 <b>${UP[LV]-nW}</b> 件，小島就會變大。`:'點<b>作品屋</b>看自己的作品，點<b>過年小屋</b>走進去。',LOOK_BTNS());resize()}
 function edit(){mode='edit';$('lookP').hidden=true;$('editP').hidden=false;drawGrid();palette();hint('點一樣東西，它會出現在島上，<b>拖著它</b>就能換位置。<b>兩間房子</b>也可以點起來拖。');resize()}
 /* 分類＋小圖卡（小圖是把 3D 東西拍成照片） */
 let cat=0;
@@ -183,16 +194,48 @@ const HOWT={game:'玩遊戲拿',boss:'老闆送',sky:'天宮拿',gacha:'扭蛋�
 const howTo=id=>{const h=CnyBag.how(id),n=`還沒有<b>${ITEMS[id].n}</b>。`;return h.t==='game'?`${n}玩<b>${h.n}</b>拿到紅包，就會送你。<a href="cny-games.html?g=${h.k}">去玩</a>`:h.t==='boss'?`${n}去<b>過年小鎮</b>點老闆，他會送你。<a href="gacha-cny-sketch.html">去小鎮</a>`:h.t==='sky'?`${n}來上課就能上<b>天宮</b>，走完一圈送你。<a href="cny-sky-sketch.html">上天宮</a>`:`${n}去<b>過年扭蛋台</b>扭扭看。<a href="gacha-cny-sketch.html">去扭蛋</a>`};
 const onIsle=id=>[...placed.values(),...scenes].filter(o=>o.userData.id===id).length,left=id=>own[id]-onIsle(id);
 /* 佈置：登入的人存雲端（停手 1 秒才送），手機也留一份 */
-const SK='otto2_cny_isle'+(ALL||PLAY!==null?'_all':'');let ready=false,cloud=null,saveT=0;
-function save(){if(!ready)return;const isle={lv:LV,list:[...scenes,...placed.values()].map(o=>[o.userData.id,o.userData.i,o.userData.j,Math.round(o.rotation.y/(PI/2))%4]).concat([...paths].map(k=>['path',...k.split(',').map(Number),0]))};try{localStorage.setItem(SK,JSON.stringify(isle))}catch(e){}
-  if(cloud&&!ALL&&PLAY===null){clearTimeout(saveT);saveT=setTimeout(()=>CnyBag.call('/cny/isle',{isle}).catch(e=>hint('佈置沒有存到：'+e.message)),1000)}}
+const DRY=ALL||PLAY!==null||GROW!==null,SK='otto2_cny_isle'+(DRY?'_all':'');let ready=false,cloud=null,saveT=0;
+function save(){if(!ready)return;const isle={lv:LV,list:(IN?[['in_'+IN.k,IN.i,IN.j,IN.r]]:[]).concat([...scenes,...placed.values()].map(o=>[o.userData.id,o.userData.i,o.userData.j,Math.round(o.rotation.y/(PI/2))%4]),[...paths].map(k=>['path',...k.split(',').map(Number),0]))};try{localStorage.setItem(SK,JSON.stringify(isle))}catch(e){}
+  if(cloud&&!DRY){clearTimeout(saveT);push=()=>{clearTimeout(saveT);push=null;return CnyBag.call('/cny/isle',{isle}).catch(e=>say('佈置沒有存到：'+e.message,LOOK_BTNS()))};saveT=setTimeout(push,1000)}}
+let push=null;
+/* 進過年小屋：還沒送出的佈置先送完，小屋才看得到剛搬進去的花 */
+async function goRoom(){if(push)await push();location.href='newyear-room.html'+(DRY&&IN?'?in='+IN.k:'')}
+/* 花盆擺回庭院：原本的位置有東西就找最近的空地 */
+function putPot(k,i,j,r=0){if(!freeCell(i,j)){let bd=1e9,b=null;const n=Math.ceil(LEVELS[LV].r);for(let a=-n;a<n;a++)for(let c=-n;c<n;c++){const d=Math.hypot(a-i,c-j);if(d<bd&&freeCell(a,c)){bd=d;b=[a,c]}}if(!b)return;[i,j]=b}place('f_'+k,i,j,(r|0)*PI/2)}
+function syncPots(){if(IN&&!isOpen(IN.k))IN=null;PK.forEach(k=>{const o=potAt(k),ok=isOpen(k)&&!(IN&&IN.k===k);if(o&&!ok)take(o);if(!o&&ok)putPot(k,...(saved[k]||SPOT[k]))});drawPots()}
+async function drawPots(){for(const k of PK){if(!potAt(k))continue;const s=G[k],tag=potN[k]=JSON.stringify(s||0);
+  try{const M=GA.flat(await GA.pot(k,s));if(potN[k]!==tag)continue;potG[k].clear();potG[k].add(M.o);potG[k].scale.setScalar(1.05)}catch(e){console.warn('花沒讀到',k,e)}}}
+/* 澆花：一次把每一盆都澆（搬進家裡的那盆也算），一天一次 */
+async function waterAll(){if(wet)return;if(gErr)return say('現在連不上，花還沒澆到。'+gErr,LOOK_BTNS());wet=true;let ok=0,er='';
+  for(const k of thirsty())try{const s=GROW!==null?{n:(G[k].n||0)+1,last:CnyBag.today()}:await GA.water(cg,k).then(j=>{if(j.gard)gard=j.gard;return j.s});G[k]=s;ok++;if(!raining&&potAt(k))pour(potG[k])}catch(e){er=e.message}
+  wet=false;drawPots();if(mode!=='look')return;
+  say(er?`有花沒澆到：${er}`:raining?(look(),$('msg').innerHTML):'整院都澆好了，<b>明天再來</b>看它們長高。',LOOK_BTNS())}
+const drips=[],dripG=new T.SphereGeometry(.05,8,6),dripM=new T.MeshBasicMaterial({color:0x6fbcf0});
+function pour(g){for(let i=0;i<16;i++){const m=new T.Mesh(dripG,dripM);m.position.set(g.position.x+(Math.random()-.5)*.7,g.position.y+1.8+Math.random()*1.1,g.position.z+(Math.random()-.5)*.7);m.userData={v:0,y:g.position.y+.2};sc.add(m);drips.push(m)}}
+/* 下雨：細細的雨絲 */
+const rainN=240,rainA=new Float32Array(rainN*6),rainL=new T.LineSegments(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(rainA,3)),new T.LineBasicMaterial({color:0xe8f4ff,transparent:true,opacity:.6}));rainL.visible=raining;rainL.frustumCulled=false;sc.add(rainL);
+for(let i=0;i<rainN;i++){const a=Math.random()*6.283,q=Math.sqrt(Math.random())*11,y=Math.random()*10,o=i*6;rainA.set([Math.cos(a)*q,y,Math.sin(a)*q,Math.cos(a)*q,y+.45,Math.sin(a)*q],o)}
+const rainCalm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function wetTick(dt){for(let i=drips.length;i--;){const m=drips[i];m.userData.v+=dt*6;m.position.y-=m.userData.v*dt;if(m.position.y<m.userData.y){sc.remove(m);drips.splice(i,1)}}
+  if(raining&&!rainCalm){for(let i=0;i<rainN;i++){let y=rainA[i*6+1]-dt*9;if(y<0)y+=10;rainA[i*6+1]=y;rainA[i*6+4]=y+.45}rainL.geometry.attributes.position.needsUpdate=true}
+  /* 水滴：冒在第一盆口渴的花上面 */
+  const b=$('drop'),k=gReady&&mode==='look'&&!wet&&thirsty().find(potAt);b.hidden=!k;if(!k)return;
+  const v=potG[k].position.clone();v.y+=1.5;v.project(cam);b.style.left=Math.max(40,Math.min(innerWidth-40,(v.x+1)/2*innerWidth))+'px';b.style.top=Math.max(150,Math.min(innerHeight-barH()-70,(1-v.y)/2*innerHeight))+'px'}
+$('drop').onclick=waterAll;
+/* 點花盆 */
+function potInfo(k){const P=GA.PLANTS[k],n=(G[k]||{}).n||0,i=GA.stageOf(P,n),b=bloomed(k),sad=GA.sadOf(G[k],CnyBag.today());
+  say(`<b>${P.nm}</b>：${sad>0?'口渴太久，葉子有點黃，澆了就會恢復。':n?P.stage[i][1]+'。':'剛種下。'}${b?'可以搬進家裡擺。':`再澆 <b>${P.stage[P.stage.length-1][0]-n}</b> 天就開花。`}`,
+    [...(b?[['搬進家裡',()=>bring(k),'🏮',1]]:[]),...(b&&gard&&gard.prizes.length?[['換禮物',()=>GA.swap(gard,g=>gard=g),'🎁']]:[]),['回小島',look,'🏝️']])}
+function back(){if(!IN)return'';const o=IN;IN=null;putPot(o.k,o.i,o.j,o.r);return GA.PLANTS[o.k].nm}
+function bring(k){const o=potAt(k);if(!o)return;const u=o.userData,at={k,i:u.i,j:u.j,r:Math.round(o.rotation.y/(PI/2))%4};take(o);const old=back();IN=at;save();drawPots();
+  say(`<b>${GA.PLANTS[k].nm}</b>擺到家裡的花几上了。${old?`<b>${old}</b>搬回庭院。`:'家裡的花不用澆水。'}`,[['去看看',goRoom,'🏮',1],['回小島',look,'🏝️']])}
 /* 放房子：想放的地方不行就找最近的空地；整座島都滿了就把原本位置的東西收起來 */
 function putHouse(id,i,j,r){const{w,at}=HOUSES[id];if(!freeScene(w,i,j)){let bd=1e9,b=null;const n=Math.ceil(LEVELS[LV].r);for(let a=-n;a<n;a++)for(let c=-n;c<n;c++){const d=Math.hypot(a-at[0],c-at[1]);if(d<bd&&freeScene(w,a,c)){bd=d;b=[a,c]}}
     if(!b){b=at;const cs=cellsOf(w,...at);new Set(cs.flatMap(c=>[placed.get(key(...c)),scAt(...c)]).filter(o=>o&&!HOUSES[o.userData.id])).forEach(take)}[i,j]=b}place(id,i,j,(r|0)*PI/2)}
-function restore(){let d;try{d=JSON.parse(localStorage.getItem(SK))}catch(e){}const list=d&&Array.isArray(d.list)?d.list:[];if(d)LV=Math.max(0,Math.min(2,d.lv|0));paths.clear();
+function restore(){let d;try{d=JSON.parse(localStorage.getItem(SK))}catch(e){}const list=d&&Array.isArray(d.list)?d.list:[];if(d)LV=Math.max(0,Math.min(2,d.lv|0));paths.clear();IN=null;PK.forEach(k=>delete saved[k]);
   const old=!list.some(x=>x[0]==='h_cny');Object.keys(HOUSES).forEach(id=>{const x=list.find(x=>x[0]===id);x?putHouse(...x):putHouse(id,...HOUSES[id].at,0)});
   if(old)[[1,-1],[2,-1]].concat(roadTo(LV,-1)).forEach(c=>paths.add(key(...c)));   /* 第一次來、或以前存的：照原本的樣子鋪一條路到橋頭 */
-  list.forEach(([id,i,j,r])=>{if(id==='path')return paths.add(key(i,j));const t=ITEMS[id];if(t&&left(id)>0&&total()<MAXL&&(t.w?freeScene(t.w,i,j):freeCell(i,j)))place(id,i,j,(r|0)*PI/2)});ready=true}
+  list.forEach(([id,i,j,r])=>{if(id==='path')return paths.add(key(i,j));if(/^(f|in)_/.test(id)){const k=id.split('_')[1];if(!GA.PLANTS[k])return;saved[k]=[i,j,r];if(id[0]==='i')IN={k,i,j,r};return}const t=ITEMS[id];if(t&&left(id)>0&&total()<MAXL&&(t.w?freeScene(t.w,i,j):freeCell(i,j)))place(id,i,j,(r|0)*PI/2)});syncPots();ready=true}
 const roadTo=(lv,from)=>{const a=[];for(let j=from;Math.hypot(.5,j+.5)<LEVELS[lv].r-.4;j++)a.push([0,j]);return a};
 addEventListener('cnycloud',()=>$('pal').firstChild&&palette());   /* 祥雲載到了，重拍小圖 */
 function palette(){const keep=$('pal').dataset.cat===''+cat?$('pal').scrollLeft:0;const cs=$('cats');cs.innerHTML='';CATS.forEach(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;if(i===cat)b.className='on';b.onclick=()=>{cat=i;palette()};cs.appendChild(b)});
@@ -214,7 +257,7 @@ function addItem(id){const nm=ITEMS[id].n;const w=ITEMS[id].w;if(!own[id])return
 function moveTo(o,i,j){if(isSc(o)){const u=o.userData,di=i-u.i,dj=j-u.j;if((!di&&!dj)||!freeScene(u.w,i,j,o))return;const rs=ridersOf(o);rs.forEach(p=>placed.delete(key(p.userData.i,p.userData.j)));u.i=i;u.j=j;o.position.x+=di;o.position.z+=dj;
     rs.forEach(p=>{p.userData.i+=di;p.userData.j+=dj;p.position.x+=di;p.position.z+=dj;placed.set(key(p.userData.i,p.userData.j),p)});offNian();if(night)applyNight();return drawGrid()}
   if(!freeCell(i,j,o)||(i===o.userData.i&&j===o.userData.j))return;placed.delete(key(o.userData.i,o.userData.j));o.userData.i=i;o.userData.j=j;placed.set(key(i,j),o);const[x,z]=cen(i,j);o.position.x=x;o.position.z=z;o.position.y=baseY(o);if(night)applyNight();drawGrid()}
-function select(o){if(sel&&sel!==o)sel.position.y=baseY(sel);sel=o;$('tool').hidden=!o;$('bDel').hidden=!!(o&&HOUSES[o.userData.id])}
+function select(o){if(sel&&sel!==o)sel.position.y=baseY(sel);sel=o;$('tool').hidden=!o;$('bDel').hidden=!!(o&&(HOUSES[o.userData.id]||isPot(o)))}
 $('bRot').onclick=()=>{if(!sel)return;sel.rotation.y+=PI/2;if(isSc(sel)){const u=sel.userData,rs=ridersOf(sel);u.hs=turnHs(u.hs,u.w);rs.forEach(p=>placed.delete(key(p.userData.i,p.userData.j)));
   rs.forEach(p=>{const v=p.userData,a=v.i-u.i,b=v.j-u.j;v.i=u.i+b;v.j=u.j+u.w-1-a;const[x,z]=cen(v.i,v.j);p.position.x=x;p.position.z=z;p.rotation.y+=PI/2;placed.set(key(v.i,v.j),p)});settle();if(night)applyNight()}drawGrid()};
 const take=o=>{sc.remove(o);if(isSc(o)){scenes.splice(scenes.indexOf(o),1);settle()}else placed.delete(key(o.userData.i,o.userData.j))};
@@ -223,7 +266,7 @@ $('bOk').onclick=()=>{select(null);hint('擺好了！再點下面的東西可以
 function newLand(){if(land)sc.remove(land);land=landMesh(LEVELS[LV].r);sc.add(land);gSig='';gate.position.z=LEVELS[LV].r-.45;drawGrid()}
 function resizeIsle(){newLand();if(night)applyNight();lvTxt();goalD=fitD()}
 function setLV(v){if(v===LV)return 0;const small=v<LV,end=roadTo(LV,0).pop();if(!small&&paths.has(key(...end)))roadTo(v,end[1]+1).forEach(c=>total()<MAXL&&paths.add(key(...c)));   /* 島變大，接到橋頭的路也跟著變長 */
-  LV=v;let out=[];if(small){select(null);out=[...scenes.filter(o=>!cellsOf(o.userData.w,o.userData.i,o.userData.j).every(c=>inIsle(...c))),...[...placed.values()].filter(o=>!inIsle(o.userData.i,o.userData.j))];[...placed.values()].slice(LEVELS[LV].max).forEach(o=>out.includes(o)||out.push(o));const hs=out.filter(o=>HOUSES[o.userData.id]);out=out.filter(o=>!hs.includes(o));out.concat(hs).forEach(take);hs.forEach(o=>putHouse(o.userData.id,...HOUSES[o.userData.id].at,0))}   /* 房子不收，搬回島中間 */
+  LV=v;let out=[];if(small){select(null);out=[...scenes.filter(o=>!cellsOf(o.userData.w,o.userData.i,o.userData.j).every(c=>inIsle(...c))),...[...placed.values()].filter(o=>!inIsle(o.userData.i,o.userData.j))];[...placed.values()].filter(o=>!isPot(o)).slice(LEVELS[LV].max).forEach(o=>out.includes(o)||out.push(o));const hs=out.filter(o=>HOUSES[o.userData.id]),ps=out.filter(isPot);ps.forEach(take);out=out.filter(o=>!ps.includes(o));out=out.filter(o=>!hs.includes(o));out.concat(hs).forEach(take);hs.forEach(o=>putHouse(o.userData.id,...HOUSES[o.userData.id].at,0));syncPots()}   /* 房子不收，搬回島中間 */
   resizeIsle();if(mode==='edit')palette();return out.length}
 /* 點畫面 */
 const ray=new T.Raycaster(),floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshBasicMaterial({visible:false}));floor.rotation.x=-PI/2;floor.position.y=.2;sc.add(floor);
@@ -231,7 +274,8 @@ const isIn=(o,root)=>{for(;o;o=o.parent)if(o===root)return true;return false};
 function tap(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);
   const objs=[...placed.values(),...scenes],hit=ray.intersectObjects(objs.concat(nian?[nian]:[]),true)[0];
   if(mode==='look'&&hit){const o=hit.object;
-    if(isIn(o,CH))return say('這是<b>過年小屋</b>。走進去就是「我家過年」，屋子裡面也可以佈置。',[['走進去',()=>location.href='newyear-room.html','🚪',1],['回小島',look,'🏝️']]);
+    if(isIn(o,CH))return say(`這是<b>過年小屋</b>。${IN?`<b>${GA.PLANTS[IN.k].nm}</b>擺在裡面的花几上。`:'走進去就是「我家過年」，屋子裡面也可以佈置。'}`,[['走進去',goRoom,'🚪',1],...(IN?[['花搬回庭院',()=>{const n=back();save();drawPots();say(`<b>${n}</b>搬回庭院了。`,LOOK_BTNS())},'🪴']]:[]),['回小島',look,'🏝️']]);
+    {const k=PK.find(k=>isIn(o,potG[k]));if(k)return potInfo(k)}
     if(isIn(o,WH))return nW&&PLAY===null?WK.album():nW!==null&&WK_UP();
     if(nian&&isIn(o,nian))return say('年獸跑來你家玩了！要跟牠玩<b>敲木塊</b>嗎？',[['去敲木塊',()=>location.href='nian-demo.html','🔨',1],['回小島',look,'🏝️']])}
   if(mode!=='edit')return;if(paint)return draw(e.clientX,e.clientY);
@@ -295,9 +339,9 @@ const moonH=new T.Sprite(new T.SpriteMaterial({map:haloTex,color:0xfff3d6,depthW
 function nightExtra(n){strM.emissiveIntensity=n?.85:0;strHalo.forEach(h=>h.material.opacity=n?.4:0);shim.material.uniforms.op.value=n?1:0;mtM.color.setHex(n?0x31407e:0x8fb0b4);mtM2.color.setHex(n?0x26346c:0x7a9ea6);moon.visible=moonH.visible=n}
 $('nt').onclick=()=>{manual=true;night=!night;applyNight();nightExtra(night)};
 /* 登入的人：雲端的擺設和佈置到了就換上去；雲端還沒有佈置就沿用手機這份 */
-CnyBag.sync().then(j=>{if(!j||j.err||!j.have||ALL||PLAY!==null)return j;select(null);ready=false;[...scenes,...placed.values()].forEach(take);const h=CnyBag.get().have;Object.keys(ITEMS).forEach(i=>own[i]=ITEMS[i].free||h[i]||0);CATS[0][1]=Object.keys(ITEMS).filter(i=>own[i]).sort((a,b)=>!!ITEMS[b].w-!!ITEMS[a].w);
+CnyBag.sync().then(j=>{if(j&&j.err)gErr=j.err;else if(j&&GROW===null){cg=j;G=j.garden||{};gard=j.gard||null}if(!j||j.err||!j.have||DRY)return j;select(null);ready=false;[...scenes,...placed.values()].forEach(take);const h=CnyBag.get().have;Object.keys(ITEMS).forEach(i=>own[i]=ITEMS[i].free||h[i]||0);CATS[0][1]=Object.keys(ITEMS).filter(i=>own[i]).sort((a,b)=>!!ITEMS[b].w-!!ITEMS[a].w);
   if(j.isle)try{localStorage.setItem(SK,JSON.stringify({...j.isle,list:j.isle.list||[]}))}catch(e){}
-  LV=0;const on=j.status==='on'||j.status==='test';restore();if(on&&!j.isle)cloud=j;resizeIsle();cloud=on?j:null;if(mode==='edit')palette();return j}).then(j=>PLAY===null?WK.load(j&&j.err):applyWorks(Math.max(0,PLAY|0)));
+  LV=0;const on=j.status==='on'||j.status==='test';restore();if(on&&!j.isle)cloud=j;resizeIsle();cloud=on?j:null;if(mode==='edit')palette();return j}).then(j=>{syncPots();gReady=true;if(raining&&!gErr&&thirsty().length)waterAll();else if(mode==='look')look();return j}).then(j=>PLAY===null?WK.load(j&&j.err):applyWorks(Math.max(0,PLAY|0)));
 restore();newLand();look();lvTxt();resize();dist=goalD;
 /* 照手機的時間：晚上 6 點到早上 6 點是晚上；之後每分鐘看一次，手動切過就不再自動換 */
 let manual=false;const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6;if(n!==night){night=n;applyNight();nightExtra(n)}};autoNight();setInterval(autoNight,60000);
@@ -307,7 +351,7 @@ let last=performance.now();
   if(nian&&mix){mix.update(dt);if(walk){const dx=walk[0]-nian.position.x,dz=walk[1]-nian.position.z,d=Math.hypot(dx,dz);if(d<.1){walk=null;wait=2+Math.random()*3;act('dog_idle')}else{const sp=Math.min(d,dt*1.1);nian.position.x+=dx/d*sp;nian.position.z+=dz/d*sp;nian.rotation.y=Math.atan2(-dz,dx)}}
     else if((wait-=dt)<0){const r=LEVELS[LV].r-1.6;for(let n=0;n<20;n++){const a=Math.random()*PI*2,q=Math.random()*r,x=Math.cos(a)*q,z=Math.sin(a)*q;if(!placed.has(key(Math.floor(x),Math.floor(z)))&&z>-1&&![...Array(13)].some((_,k)=>scAt(Math.floor(nian.position.x+(x-nian.position.x)*k/12),Math.floor(nian.position.z+(z-nian.position.z)*k/12)))){walk=[x,z];act('dog_walk');break}}wait=1}}
   cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,.6,0);mts.forEach(m=>m.visible=m.position.x*cam.position.x+m.position.z*cam.position.z<0);   /* 鏡頭這一側的山會擋住畫面 */
-  flowT.offset.y=t/1600%1;if(sel){if(!isSc(sel))sel.position.y=baseY(sel)+.12+Math.sin(t/220)*.06;const v=sel.position.clone();v.y+=isSc(sel)?2.9:2.1;v.project(cam);const tl=$('tool').style;tl.left=Math.max(100,Math.min(innerWidth-100,(v.x+1)/2*innerWidth))+'px';tl.top=Math.max(130,(1-v.y)/2*innerHeight)+'px'}sc.fog.near=dist+10;sc.fog.far=dist+90;R.setRenderTarget(rt);R.render(sc,cam);R.setRenderTarget(null);R.render(ps,pc)})(last);
+  wetTick(dt);flowT.offset.y=t/1600%1;if(sel){if(!isSc(sel))sel.position.y=baseY(sel)+.12+Math.sin(t/220)*.06;const v=sel.position.clone();v.y+=isSc(sel)?2.9:2.1;v.project(cam);const tl=$('tool').style;tl.left=Math.max(100,Math.min(innerWidth-100,(v.x+1)/2*innerWidth))+'px';tl.top=Math.max(130,(1-v.y)/2*innerHeight)+'px'}sc.fog.near=dist+10;sc.fog.far=dist+90;R.setRenderTarget(rt);R.render(sc,cam);R.setRenderTarget(null);R.render(ps,pc)})(last);
 </script>
 <script src="cny-nav.js?v=20261219h"></script>
 </body>

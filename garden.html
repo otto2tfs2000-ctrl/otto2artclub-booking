@@ -13,22 +13,19 @@ h1{margin:0;font-size:28px;font-weight:400;letter-spacing:.08em}header p{margin:
 #card h2{margin:0;font-size:21px;font-weight:400}#card p{margin:4px 0 0;font-size:15px;line-height:1.45}#card .sad{color:#b0541c}
 #bar{height:12px;margin:10px 0 12px;background:#f1e2c9;border-radius:6px;overflow:hidden}#bar i{display:block;height:100%;background:linear-gradient(90deg,#8cc65b,#f1c53b);border-radius:6px;transition:width .8s}
 #go{width:100%;padding:12px;background:#3b8ed8;color:#fff;border:3px solid #2b2320;border-radius:16px;box-shadow:0 4px 0 #2b2320;font:20px/1 inherit;font-family:inherit;cursor:pointer}#go:disabled{background:#d9cdb9;color:#7a6a58;box-shadow:none;transform:translateY(3px)}
-#two{display:flex;gap:8px;margin-top:12px}#two button,#sw button{flex:1;min-height:44px;padding:8px 6px;background:#fff;border:2.5px solid #2b2320;border-radius:14px;box-shadow:0 3px 0 #2b2320;font:16px/1.2 inherit;font-family:inherit;color:inherit;cursor:pointer}#two button:disabled,#sw button:disabled{background:#eee3d0;color:#7a6a58;box-shadow:none}
-#sw{border:3px solid #2b2320;border-radius:20px;padding:18px 16px;width:min(360px,92vw);max-height:80vh;overflow:auto;background:#fffaf2;color:inherit;font-family:inherit}#sw::backdrop{background:rgba(43,35,32,.5)}#sw h2{margin:0;font-size:22px;font-weight:400}#sw p{margin:4px 0 12px;font-size:15px}
-#sw .g{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1.5px solid #ecdcc0;font-size:16px}#sw .g div{flex:1}#sw .g small{display:block;font-size:13px;color:#8a5a3c}#sw .g button{flex:none;min-width:84px}#sw .x{width:100%;margin-top:12px}
+#two{display:flex;gap:8px;margin-top:12px}#two button{flex:1;min-height:44px;padding:8px 6px;background:#fff;border:2.5px solid #2b2320;border-radius:14px;box-shadow:0 3px 0 #2b2320;font:16px/1.2 inherit;font-family:inherit;color:inherit;cursor:pointer}#two button:disabled{background:#eee3d0;color:#7a6a58;box-shadow:none}
 #msg{z-index:9;position:fixed;width:max-content;max-width:86vw;left:50%;top:40%;transform:translate(-50%,-50%);padding:10px 18px;background:rgba(43,35,32,.85);color:#fff;border-radius:14px;font-size:17px;opacity:0;transition:opacity .3s;pointer-events:none}
 header h1{font-family:"Noto Serif TC",serif;font-weight:600}</style></head><body>
 <canvas id="c"></canvas>
 <header><h1>花信深處</h1><p>一天澆一次水，過年開花</p></header>
 <div id="pots"></div>
 <div id="card"><h2 id="t">讀取中</h2><p id="d"></p><div id="bar"><i></i></div><button type="button" id="go" disabled>澆水</button><div id="two"><button type="button" id="fe" disabled>施肥</button><button type="button" id="gi" hidden>換禮物</button></div></div>
-<dialog id="sw" aria-label="換禮物"></dialog>
 <div id="msg"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="cny-bag.js?v=20261219h"></script>
-<script src="cny-garden.js?v=20261219a"></script>
+<script src="cny-garden.js?v=20261219b"></script>
 <script>
 const {PLANTS,KEY,stageOf,daysOff,sadOf,flowersOf,local}=CnyGarden,$=id=>document.getElementById(id),today=CnyBag.today;
 
@@ -83,17 +80,7 @@ $('fe').onclick=async()=>{if(!fertN()){location.href='cny-games.html';return}if(
     else{const o=local(),s=o[k];o[k]={...s,n:s.n+1,gap:0,fd:today(),fk:1};localStorage.setItem(KEY,JSON.stringify(o));CnyBag.fert(-1);G=o}
     rain(0xd9a441);setTimeout(()=>{bounce=1;show(cur)},700);msg(`施肥好了，多長 ${grow} 天！`)}
   catch(e){msg(e.message)}asking=false;draw()};
-/* 換禮物：禮物、要幾朵花都在後台「花園」分頁 */
-const E=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
-function swap(note){const d=$('sw'),[,m,y]=gard.until.split('-');
-  d.innerHTML=`<h2>用花換禮物</h2><p role="status">${note||`你有 <b>${gard.flowers}</b> 朵花可以換，${+m} 月 ${+y} 日以前都能換。`}</p>${gard.prizes.map((x,i)=>`<div class="g"><span>${E(x.ic)}</span><div>${E(x.nm)}<small>要 ${x.need} 朵花${x.left===0?'・已經換過了':''}</small></div><button type="button" data-i="${i}"${x.left===0||gard.flowers<x.need?' disabled':''}>${x.left===0?'換過了':gard.flowers<x.need?`還差 ${x.need-gard.flowers} 朵`:'換'}</button></div>`).join('')}<button type="button" class="x">關起來</button>`;
-  d.querySelector('.x').onclick=()=>d.close();
-  d.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{const x=gard.prizes[b.dataset.i];
-    if(!b.dataset.ok){b.dataset.ok=1;b.textContent=`確定用 ${x.need} 朵？`;return}   /* 花扣掉不能退，按兩下才換 */
-    d.querySelectorAll('button').forEach(q=>q.disabled=true);
-    try{const j=await CnyBag.call('/cny/garden/swap',{id:x.id});gard=j.gard;swap(`${j.sim?'測試・':''}換到 <b>${E(x.nm)}</b> 了！${j.prize.type==='ticket'?`已經放進你的票券，${j.prize.exp.replace(/-/g,'/')} 以前來店裡用。`:'已經存進你的紅利。'}`)}catch(e){swap(E(e.message))}extra()});
-  if(!d.open)d.showModal()}
-$('gi').onclick=()=>swap();
+$('gi').onclick=()=>CnyGarden.swap(gard,g=>{gard=g;extra()});
 $('go').onclick=async()=>{$('go').disabled=true;
   try{const j=await CnyGarden.water(cloud,cur);G[cur]=j.s;if(j.gard)gard=j.gard;
     rain();setTimeout(()=>{bounce=1;show(cur)},700);msg(cloud?'澆好了':'澆好了（試玩，記在這支手機）')}
