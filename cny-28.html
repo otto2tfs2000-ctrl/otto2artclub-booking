@@ -90,8 +90,8 @@ window.Cover=(()=>{const q=s=>document.querySelector('#cov '+s),c=document.getEl
 /* 開場的進度：模型一個一個到（12 秒還沒到齊就先進去，剩下的進去後自己出現） */
 let ld=0,tt=0;const dlm=THREE.DefaultLoadingManager,up=()=>{if(window.TOWN&&tt)Cover.to(.6+.38*ld/tt)};dlm.onProgress=(u,l,t)=>{ld=l;tt=t;up()};dlm.onLoad=()=>{if(window.TOWN)Cover.open()};
 /* 12/28 過年小鎮全景（預覽）：每家一座小島，樣子照作品小屋的真資料蓋（牆色、屋頂、樓層、疊高／擴建）。
-   預覽讀訪客快照 guest-island.json（名字已遮）；正式版把 HOMES 換成伺服器的 G.members 就好，格式一樣。不登入、不寫資料。 */
-const HOMES=await fetch('guest-island.json?v=20261024g').then(r=>r.json()).then(j=>j.houses).catch(()=>[]);
+   名單是現在真的，跟作品小屋同一份（/island/data，公開、只讀）；連不上試三次，還是不行就先開沒有住家的小鎮 */
+const API='https://otto2-notify-production.up.railway.app',HOMES=await(async()=>{for(let k=0;k<3;k++)try{const j=await fetch(API+'/island/data',{signal:AbortSignal.timeout(8000)}).then(r=>r.json());if(j.ok)return j.houses.map(h=>({...h,n:h.works.length}))}catch(e){await new Promise(r=>setTimeout(r,600))}return[]})();
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,C,cyl,sph,tor,rbox,cvs,KAI,glowMat}=L,$=id=>document.getElementById(id);
 /* 聚光：放大或點一座島時，看的那座亮著、周圍變暗。借用每個材質都有的霧：near＝鏡頭到看的點多遠，far＝整數是亮圈半徑×10、小數是暗多少 */
 {const S=T.ShaderChunk;S.fog_pars_vertex+='\n#ifdef USE_FOG\nvarying float vDim;uniform float fogNear;\n#endif';
@@ -178,7 +178,7 @@ const YARD=[['orange','daff','bed','tulip','peony','gold','jar','mush','bonsai',
 const yards=[];
 function islet(i,cx,cz){const m=HOMES[i],r=2.65+rnd()*.3,ry=Math.atan2(cx,cz),k=kit(0),g=new T.Group(),loc=new T.Group(),wing=styleOf(m,i)==='wing';let top=1;
   const c=Math.cos(ry),s=Math.sin(ry);k.at(cx,0,cz,0,1,k=>land(k,r,0,i*1.7,cx,cz,(x,z)=>{const u=x*c-z*s,v=x*s+z*c;return v>.95||v<-1.35||Math.abs(u)>1.75}));
-  k.at(cx,0,cz,ry,1,k=>{top=workH(k,wing?-.55:-.8,-.4,m,i,cx,cz,ry);cnyH(k,wing?1.15:.95,wing?.75:.25,cx,cz,ry);tree(k,1.55,-1.05,['gui','maple','plum','maple'][i%4],(a,b,d)=>W(cx,cz,ry,a,b,d));
+  k.at(cx,0,cz,ry,1,k=>{if(m.n)top=workH(k,wing?-.55:-.8,-.4,m,i,cx,cz,ry);/* 有作品才有作品屋（大熊） */cnyH(k,wing?1.15:.95,wing?.75:.25,cx,cz,ry);tree(k,1.55,-1.05,['gui','maple','plum','maple'][i%4],(a,b,d)=>W(cx,cz,ry,a,b,d));
     for(let j=0;j<5;j++)k.a(cyl(.17+.03*(j%2),.2,.05,9),0xe9dcc0,-.5+Math.sin(j*1.1+i)*.13,.21,.55+j*.42,{line:0})});
   g.add(k.done());const yd=new T.Group();loc.position.set(cx,0,cz);loc.rotation.y=ry;yd.add(loc);const Q=YARD.map((l,j)=>l[(i*(j+3)+i%5*j)%l.length]);
   put(loc,Q[0],-1.6,1.05,.4,.55);put(loc,Q[1],1.95,1.35,-.55,.6);put(loc,Q[2],.5,2.1,-.1,.55);put(loc,Q[3],-2,-.7,i,.72);if(i%2)put(loc,Q[2]==='lamp'?'stone':'lamp',-1.1,1.85,.3,.5);
@@ -264,15 +264,17 @@ const pixiu=[],gl=new T.GLTFLoader(),dr=T.DRACOLoader?new T.DRACOLoader().setDec
 const pets=[];{const[x,z,f]=spotPos[2];[['gabi',.3,.5],['kabu',1.1,2],['moka',2,.9],['xiong',-.2,-.4]].forEach(([id,u,v],j)=>gl.load(`pets3d/${id}-lite.glb`,g=>{const m=g.scene,p=W(x,z,f,u,0,v);m.scale.setScalar(id==='xiong'?.6:.8);m.rotation.y=f+j*.8;m.traverse(q=>{if(q.isMesh&&q.material.map){q.material.emissive=new T.Color(0xffffff);q.material.emissiveMap=q.material.map;q.material.emissiveIntensity=.35}});fixTex(m);sc.add(m);pets.push({m,ox:p[0],oz:p[2],ph:j*1.7})}));
   const fk=kit(.015),p=W(x,z,f,-1,.1,1.9);fk.at(0,0,0,f,1,k=>{k.a(sph(.3,14,10),0x9cc29a,0,.2,0,{s:[1.2,.7,1.1]}).a(sph(.1,8,6),0x9cc29a,-.14,.38,.16).a(sph(.1,8,6),0x9cc29a,.14,.38,.16).a(sph(.05,6,5),0x3a2a20,-.14,.42,.24,{line:0}).a(sph(.05,6,5),0x3a2a20,.14,.42,.24,{line:0}).a(new T.ConeGeometry(.05,.12,5),0x6c843a,-.16,.5,.12,{line:0}).a(new T.ConeGeometry(.05,.12,5),0x6c843a,.16,.5,.12,{line:0}).a(sph(.12,8,6),0xe2bc6e,0,.12,.22,{s:[1.4,.5,.8],line:0})});const fg=fk.done();sc.add(fg);pets.push({m:fg,ox:p[0],oz:p[2],ph:9,frog:1})}
 /* ── 外面兩圈：每一家一座小島 ── */
-const ring=[],outer=[];
+const ring=[],outer=[],rows=[];
 for(let j=0;j<15;j++){const a=j/15*PI*2+PI/5,p=[Math.sin(a)*R1,Math.cos(a)*R1];if(j%3===0)ring.push({p,r:SR,y:H});else if(HOMES[homes.length]){islet(homes.length,...p);ring.push({p,r:homes[homes.length-1].r})}}
 /* 內圈 10 家，再來一圈一圈往外：每圈放得下幾家就放幾家，家多了島就自己往外長 */
-let RX=R1;for(let R2=24.4,i=homes.length;i<HOMES.length;R2+=7.2){const n=Math.min(Math.floor(2*PI*R2/6.4),HOMES.length-i);RX=R2;for(let q=0;q<n;q++,i++){const a=(q+.5)/n*PI*2+PI/5,p=[Math.sin(a)*R2,Math.cos(a)*R2];islet(i,...p);outer.push({p,r:homes[homes.length-1].r})}}
+let RX=R1;for(let R2=24.4,i=homes.length;i<HOMES.length;R2+=7.2){const n=Math.min(Math.floor(2*PI*R2/6.4),HOMES.length-i);RX=R2;const row=[];rows.push(row);for(let q=0;q<n;q++,i++){const a=(q+.5)/n*PI*2+PI/5,p=[Math.sin(a)*R2,Math.cos(a)*R2];islet(i,...p);row.push({p,r:homes[homes.length-1].r});outer.push(row[q])}}
 /* 每蓋一座橋就記下兩邊是哪座島，藝術家照著走 */
 const br=kit(0),hubN={p:[0,0],r:HUB,y:0,kind:'hub',to:[]},join=(a,b)=>{const e=edge(a.p,b.p,a.r,b.r);bridge(br,...e,a.y||0,b.y||0);a.to.push({n:b,e});b.to.push({n:a,e:[e[2],e[3],e[0],e[1]]})};
 ring.concat(outer).forEach(o=>{o.to=[];o.kind=o.y?'spot':'home'});
 ring.forEach((o,j)=>{join(o,ring[(j+1)%ring.length]);if(j%3===1)join(hubN,o)});
 outer.forEach((o,i)=>{let best=ring[0],bd=1e9;ring.forEach(q=>{const d=Math.hypot(o.p[0]-q.p[0],o.p[1]-q.p[1]);if(d<bd){bd=d;best=q}});if(i%2===0&&bd<11)join(best,o);const q=outer[(i+1)%outer.length];if(i%3!==2&&Math.hypot(o.p[0]-q.p[0],o.p[1]-q.p[1])<9.5)join(o,q)});
+/* 第三圈以後離中間遠：每座都接到前一圈最近的那家，才走得過去 */
+rows.slice(1).forEach((row,j)=>row.forEach(o=>join(rows[j].reduce((a,b)=>Math.hypot(a.p[0]-o.p[0],a.p[1]-o.p[1])<=Math.hypot(b.p[0]-o.p[0],b.p[1]-o.p[1])?a:b),o)));
 sc.add(bake(br.done()));
 const AR=CnyArtists({T,sc,gl,nodes:[hubN,...ring,...outer]});
 /* 所有小燈籠、窗戶：一次畫完 */
@@ -368,8 +370,8 @@ function find(){card('<h2>找小屋</h2><div class="list"><div class="row"></div
 function clearYaw(h,d,top){const f=Math.atan2(h.x,h.z);let best=f,bc=1e9;for(let q=0;q<22;q++){const a=f+(q%2?1:-1)*Math.ceil(q/2)*.12,sx=Math.sin(a),sz=Math.cos(a);let c=Math.abs(a-f)*2.5;
   for(const o of hits){const p=o.position,x=p.x-h.x,z=p.z-h.z,along=x*sx+z*sz,H2=o.userData.top||5;if(along<1||along>d)continue;c+=Math.max(0,3.2-Math.abs(x*sz-z*sx))*H2*.8}if(c<bc){bc=c;best=a}}return best}
 function visit(i){const m=HOMES[i],h=homes[i],F=floorsOf(m.n),u=hits.find(x=>x.userData.i===i).userData;go(h.x,h.z,Math.max(15,u.top*2.1+9),h.r+.3);goal.y=Math.max(1,u.top*.45);goal.p=.42;sel=i;yaw=clearYaw(h,goal.d,u.top);
-  card('<h2></h2><span></span>',[['看作品',to('cny-art-sketch.html?house='+i),1],['過年小屋',to('newyear-room.html')],['回全景',home]]);const c=$('card');c.querySelector('h2').textContent=m.name+'的小島';c.querySelector('span').textContent=`作品屋 ${F} 層・${m.n} 件作品，旁邊是過年小屋`;
-  const w=(m.works||[]).filter(x=>x.img);if(w.length){const d=document.createElement('div');d.className='ws';w.forEach(x=>{const im=new Image;im.alt=x.title||'作品';im.src=x.img;d.append(im)});c.insertBefore(d,c.querySelector('.row'))}resize()}
+  card('<h2></h2><span></span>',[...(m.n?[['看作品',to('cny-art-sketch.html?house='+m.id),1]]:[]),['過年小屋',to('newyear-room.html')],['回全景',home]]);const c=$('card');c.querySelector('h2').textContent=m.name+'的小島';c.querySelector('span').textContent=m.n?`作品屋 ${F} 層・${m.n} 件作品，旁邊是過年小屋`:'還沒有作品，先住在過年小屋';
+  const w=m.works.slice(-6).reverse();/* 最新的六件 */if(w.length){const d=document.createElement('div');d.className='ws';w.forEach(x=>{const im=new Image;im.alt=x.title||'作品';im.src=`${API}/island/img/${x.id}/t`;d.append(im)});c.insertBefore(d,c.querySelector('.row'))}resize()}
 /* 藝術家：點一位，鏡頭靠過去，他停下來面向你 */
 let artO=null;
 /* 從他面前開始往兩邊、往高處找，找到中間沒東西擋的角度 */
@@ -402,7 +404,7 @@ function open(o){const u=o.userData,p=o.position;if(u.find!=null)return found(u.
   if(u.spot!=null){const o=SPOTS[u.spot];go(p.x,p.z,21,SR+.5);goal.p=.62;goal.y=2.2;yaw=clearYaw(p,21,5);card(`<h2>${o.n}</h2>${o.d}`,o.go.map(([t,u])=>[t,to(u),1]).concat([['回全景',home]]));return resize()}
   visit(u.i)}
 function resize(){const w=innerWidth,h=innerHeight,u=2*Math.tan(20*PI/180)/h*signPx;signs.forEach(m=>m.scale.set(96*u,m.userData.h*u,1));R.setSize(w,h,false);cam.aspect=w/h;const ch=$('card').offsetHeight;cam.setViewOffset(w,h,0,ch/2-20,w,h);cam.updateProjectionMatrix();if(!goal.d||goal.x===0&&goal.z===0)goal.d=fitD()}
-addEventListener('resize',resize);home();resize();dist=goal.d;{const n=/^#(\d+)$/.exec(location.hash);if(n&&homes[n[1]])visit(+n[1])}autoNight();setInterval(autoNight,60000);
+addEventListener('resize',resize);home();resize();dist=goal.d;{const n=HOMES.findIndex(m=>'#'+m.id===location.hash);if(n>=0)visit(n)}autoNight();setInterval(autoNight,60000);
 let last=performance.now(),introT=0;
 (function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(auto)yaw+=dt*.05;$('top').style.opacity=goal.x||goal.z?0:1-dimA;waterU.t.value=t/1000;waterU.d.value=dist;walkers.forEach(o=>{o.a+=o.v*dt;const w=t/170+o.ph;o.g.position.set(Math.sin(o.a)*o.q,.2+Math.abs(Math.sin(w))*.05,Math.cos(o.a)*o.q);o.g.rotation.set(0,o.a+(o.v>0?PI/2:-PI/2),Math.sin(w)*.05)});boats.forEach(o=>{o.a+=dt*.02;o.o.position.set(Math.sin(o.a)*o.r,-.88+Math.sin(t/900+o.a*9)*.05,Math.cos(o.a)*o.r);o.o.rotation.y=o.a+PI/2+PI/2});drift.forEach(o=>{o.a+=dt*.006;o.c.position.set(Math.sin(o.a)*o.r,o.y+Math.sin(t/2600+o.r)*.3,Math.cos(o.a)*o.r);o.c.rotation.y=yaw});skyG.position.y=14.5+Math.sin(t/1500)*.15;skyG.rotation.y=yaw*1;pixiu.forEach(o=>{o.g.position.y=o.y+Math.max(0,Math.sin(t/1100+o.ph)-.75)*1.4});yards.forEach(o=>{o[2].visible=Math.hypot(cam.position.x-o[0],cam.position.y,cam.position.z-o[1])<dist*.95+12});gf.tick(dt,t);runT(dt,t);AR.tick(dt,t,cam);if(drag||goal.x||goal.z)gf.hide();fwT(dt,t);tags.forEach((l,i)=>l.visible=i===sel&&dist<45);
   pets.forEach(o=>{const q=t/1000+o.ph;o.m.position.set(o.ox+Math.sin(q*.5)*.3,H+.2+(o.frog?Math.max(0,Math.sin(q*3))*.25:Math.abs(Math.sin(q*4))*.04),o.oz+Math.cos(q*.4)*.3)});
