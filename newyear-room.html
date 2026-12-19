@@ -91,12 +91,12 @@ const LOWMEM=(()=>{try{return Date.now()-(+localStorage.getItem('otto2-gl-lost')
 let st=(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}})()||{},tab='theme',side=0,houses=[],house=null,thumbs={};
 /* 舊存檔少了新格子、或有已經拿掉的擺設，就補預設的 */
 st={who:'giftelf',art:{},...THEME.red[1],...st};SLOTS.forEach(s=>{if(st[s]?!NYRoom.has(s,st[s]):SURF.includes(s))st[s]=THEME.red[1][s]});if(st.who&&!FOLK[st.who])st.who='giftelf';
-/* 花几上的花：在庭院（my-island-sketch.html）養開、搬進來的那一盆，存在小島的佈置裡（in_花名）。這裡只看不改、不用澆水；?in=orchid 試看 */
-const GA=CnyGarden,TRY=new URLSearchParams(location.search).get('in'),inOf=isle=>{const x=isle&&Array.isArray(isle.list)&&isle.list.find(x=>/^in_/.test(x[0])),k=TRY||(x?x[0].slice(3):'');return GA.PLANTS[k]?k:''};
+/* 花几上的花：在庭院（my-island-sketch.html）養開、搬進來的那一盆，存在小島的佈置裡（in_花名）。這裡不用澆水，只能搬回去；?in=orchid 試看 */
+const GA=CnyGarden;let TRY=new URLSearchParams(location.search).get('in');const inOf=isle=>{const x=isle&&Array.isArray(isle.list)&&isle.list.find(x=>/^in_/.test(x[0])),k=TRY||(x?x[0].slice(3):'');return GA.PLANTS[k]?k:''};
 let inn='';async function showFlower(isle,G){const k=inn=inOf(isle);if(tab==='grow')items();if(!k)return NYRoom.bloom(null);
   /* 家裡的花不用澆：不會黃，至少是剛開花的樣子 */
   const P=GA.PLANTS[k],M=await GA.pot(k,{n:Math.max(P.stage[P.stage.length-1][0],TRY?P.need:(G&&G[k]||{}).n||0)}).catch(()=>null);if(M&&inn===k)NYRoom.bloom(GA.flat(M).o,M.H)}
-const localIsle=()=>{try{return JSON.parse(localStorage.getItem('otto2_cny_isle'))}catch(e){return null}};
+const localIsle=(k='otto2_cny_isle')=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let cloud=null,saveT=0;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
   if(cloud){clearTimeout(saveT);saveT=setTimeout(()=>{const set={};[...SLOTS,'who'].forEach(s=>set[s]=st[s]||'none');CnyBag.call('/cny/room',{room:{set,art:st.art}}).catch(e=>console.warn('佈置沒有存到雲端',e))},1000)}},esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pic=(s,i)=>{const k=s+i;return thumbs[k]||(thumbs[k]=NYRoom.thumb(s,i))};
@@ -117,7 +117,12 @@ function fill(box){
   if(tab==='art')return arts(box);
   box.append(card('不放',!st[tab],null,()=>put(tab,null),'off'));row(box,tab,CAT.find(x=>x[0]===tab)[2])}
 function live(k){st.who=k;NYRoom.who(k);save();items()}
-function growing(box){box.innerHTML=`<div id="grow"><p>${inn?`${GA.PLANTS[inn].nm}擺在花几上，不用澆水。`:'花几還空著。庭院的花開了，就能搬一盆進來。'}</p><div class="row"><a class="go" href="my-island-sketch.html" style="display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:23px;text-decoration:none">${inn?'去庭院換一盆':'去庭院看花'}</a></div></div>`}
+function growing(box){const P=GA.PLANTS[inn];box.innerHTML=`<div id="grow"><p>${P?`${P.nm}擺在花几上，不用澆水。`:'花几還空著。庭院的花開了，就能搬一盆進來。'}</p>${P?'<div class="row"><button type="button" class="go">🪴 花搬回庭院</button></div><p role="status" style="font-size:15px;margin-top:10px"></p>':''}</div>`;
+  if(P)box.querySelector('button').onclick=e=>{e.target.disabled=true;flowerOut().catch(x=>{e.target.disabled=false;box.querySelector('[role=status]').textContent='沒有搬成功：'+x.message})}}
+/* 花搬回庭院：小島佈置裡的 in_花名 改回 f_花名，位置照舊；被別的東西佔走的話，小島會自己找最近的空地 */
+async function flowerOut(){const key='otto2_cny_isle'+(TRY?'_all':''),isle=cloud&&!TRY?cloud.isle:localIsle(key);
+  if(isle&&isle.list){const next={...isle,list:isle.list.map(x=>/^in_/.test(x[0])?['f_'+x[0].slice(3),...x.slice(1)]:x)};if(cloud&&!TRY){await CnyBag.call('/cny/isle',{isle:next});cloud.isle=next}try{localStorage.setItem(key,JSON.stringify(next))}catch(e){}}
+  TRY=null;inn='';NYRoom.bloom(null);items()}
 function lucky(){const m={};NAMES.forEach(([s,,n])=>{const k=Object.keys(n).filter(i=>i!==st[s]);m[s]=k[Math.random()*k.length|0]});all(m)}
 /* 電腦滑鼠滾輪也能左右捲 */
 $('items').addEventListener('wheel',e=>{const b=e.target.closest('#strip')||$('items');if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&b.scrollWidth>b.clientWidth){b.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
@@ -157,5 +162,7 @@ $('mood').onclick=()=>{dark=!dark;$('app').classList.toggle('dark',dark);$('mood
 })();
 </script>
 <script src="cny-nav.js?v=20261219h"></script>
+<script>/* 回小島：放在「回小鎮」右邊，樣子一樣；從試看網址來的就回那個網址 */
+{const a=document.querySelector('a[href="cny-28.html"]:not(#cnyNav a)').cloneNode();a.textContent='🏝️ 回小島';a.href=/my-island-sketch/.test(document.referrer)?document.referrer:'my-island-sketch.html';a.style.left='112px';document.body.append(a)}</script>
 </body>
 </html>
