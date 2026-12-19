@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>吉祥物島・過年版試看</title></head>
+<body style="margin:0;background:#80b9dc;color:#1d2a44;font:700 17px 'PingFang TC','Noto Sans TC',sans-serif"><p id="m" style="text-align:center;padding-top:40vh">年貨市集佈置中…</p>
+<script>
+/* 吉祥物島過年版（B 年貨市集）試看：把正式的 park.html 讀進來，只在這一頁換外觀再打開；正式頁一個字都沒動。
+   這一頁不登入，餵食不會記親密度。外觀都在 mascot-cny.js，12/26 後把那支和下面這些改法放進 park.html 就是正式版 */
+(async()=>{try{
+const q=new URLSearchParams(location.search),h=new Date().getHours(),n=q.has('night')?q.get('night'):h>=17||h<6?'1':'0';
+history.replaceState(null,'',location.pathname+'?isl=mascot&xmas=0&night='+n);
+let t=await fetch('park.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()});
+const sub=(a,b)=>{if(t.split(a).length!==2)throw Error('找不到要改的地方：'+a.slice(0,30));t=t.replace(a,()=>b)};
+sub('<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"><\/script>','<script>window.liff=undefined<\/script>');
+sub('<script src="folk3d/GLTFLoader.js?v=r128"><\/script>','<script src="folk3d/GLTFLoader.js?v=r128"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script><script src="mascot-cny.js?v=20261219d"><\/script><script src="newyear-room.js?v=20261219g"><\/script>');
+if(n!=='1'){sub('const day=(oct&&!XNIGHT())||SKYHOLD,','const day=true,')}   /* 白天：藍天、亮一點的光；晚上維持原本的夜空 */
+sub('function token(){try{if(window.liff','function token(){return"";try{if(window.liff');
+const kit='{M,lam,CYL,CON,BOX,SGf,ICO,sign,GR,rng}';
+sub("const sg=sign('天竺鼠的家');sg.position.set(-1.5,0,1.5);g.add(sg);return g}","const sg=sign('天竺鼠的家');sg.position.set(-1.5,0,1.5);return MascotCny.hut(sg)}");
+sub("H.add(M(new THREE.CylinderGeometry(XR,XR,.55,28,1,true),glass(),0,.33,0));",`MascotCny.pen(H,XR,${kit});`);
+sub("const rim=M(new THREE.TorusGeometry(XR,.035,6,36),lam('#bcdcec'),0,.6,0);rim.rotation.x=Math.PI/2;H.add(rim);",'');
+sub("function tree(kind,s){const g=new THREE.Group();",`function tree(kind,s){if(kind==='blossom')return MascotCny.tree(s);const g=new THREE.Group();`);
+sub("gpDecor(g);xiongHome(g);frogHome(g);frBuild(g);",`gpDecor(g);xiongHome(g);frogHome(g);frBuild(g);MascotCny.market(g,${kit},miRAt);`);
+sub("rails.push(q)}});g.userData.rails=rails;return g}",`rails.push(q);if(i%2===0){const k=M(new THREE.SphereGeometry(.12,10,8),lam('#e8b23c'),x0+dir*i*1.2,.56,d*.86);k.visible=false;g.add(k);rails.push(k)}}});g.userData.rails=rails;return g}`);
+sub('snow.visible=(!oct||XSC())&&!SKYHOLD','snow.visible=false');   /* 過年不下雪 */
+/* 三隻天竺鼠換成立體模型：原本的身體留著算動作，只是不畫出來 */
+sub("g.visible=false;scene.add(g);PET.g[id]=","g.visible=false;scene.add(g);MascotCny.pet(g,id);PET.g[id]=");
+sub("function petStep(p,dt,now){","function petStep(p,dt,now){petStep0(p,dt,now);MascotCny.petTick(p,dt,now)}\nfunction petStep0(p,dt,now){");
+sub('<div id="miUI" hidden>',`<a id="cnyN" href="mascot-cny-sketch.html?night=${n==='1'?0:1}">草稿・看${n==='1'?'白天':'晚上'}</a><style>#cnyN{position:fixed;left:18px;top:calc(env(safe-area-inset-top) + 76px);z-index:4;min-height:32px;padding:0 14px;border-radius:16px;background:#c4553b;color:#fff;font:700 13px "PingFang TC","Noto Sans TC",sans-serif;display:flex;align-items:center;text-decoration:none}${n==='1'?'':'#miUI .mibot{background:none!important}'}</style><div id="miUI" hidden>`);
+document.open();document.write(t);document.close();
+}catch(e){document.getElementById('m').textContent='沒有載到，請重新整理一次（'+e.message+'）'}})();
+</script></body></html>
