@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>過年版</title></head>
+<body style="margin:0;background:#80b9dc;color:#1d2a44;font:700 17px 'PingFang TC','Noto Sans TC',sans-serif"><p id="m" style="text-align:center;padding-top:40vh">佈置中…</p>
+<script>
+/* 選品館、吉祥物島、走格子的過年版：把正式的 park.html 讀進來，只在這一頁改外觀和下面那排按鈕；正式頁一個字都沒動。
+   ?isl=mascot 吉祥物島（年貨市集，造型在 mascot-cny.js；不跳登入）、?isl=oct&shop=1 選品館（功能、登入照舊，關掉就回小鎮）、?isl=walk 走格子（只換下面那排，&wd=1 直接開小衣櫥、&assets=1 以前的券；場景 12/26 後才換）。
+   12/26 後把這些改法放進 park.html 就是正式版 */
+(async()=>{try{
+const q=new URLSearchParams(location.search),shop=q.get('isl')==='oct',walk=q.get('isl')==='walk',h=new Date().getHours(),n=q.has('night')?q.get('night'):h>=17||h<6?'1':'0';
+q.set('isl',shop?'oct':walk?'walk':'mascot');q.set('xmas','0');if(shop)q.set('shop','1');else if(!walk)q.set('night',n);
+history.replaceState(null,'',location.pathname+'?'+q);
+let t=await fetch('park.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()});
+const sub=(a,b)=>{if(t.split(a).length!==2)throw Error('找不到要改的地方：'+a.slice(0,30));t=t.replace(a,()=>b)};
+const LIFF='<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"><\/script>';
+if(!(shop||walk)||/^(localhost|127\.)/.test(location.hostname))sub(LIFF,'<script>window.liff=undefined<\/script>');
+sub('snow.visible=(!oct||XSC())&&!SKYHOLD','snow.visible=false');   /* 過年不下雪 */
+let css=`.places,#miUI .places{display:none!important}body{padding-bottom:0!important}#cnyCover{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:linear-gradient(#86cdf5,#fff1d9);color:#1d2a44;font:700 17px "PingFang TC","Noto Sans TC",sans-serif}`,extra='',ready;
+if(shop){css+='#shopGate,#shopPage{bottom:var(--cnb,0px)!important}';
+ready="shopOpenNow()";extra="let z=0;setInterval(()=>{z=shopOpenNow()?0:z+1;if(z>4&&$('pop').hidden)location.href='cny-28.html'},250)"}   /* 關掉選品館＝回小鎮，不會掉進聖誕扭蛋島 */
+else if(walk){css+='.hud,#gcOv{bottom:var(--cnb,0px)!important}#gcOv{height:auto!important}#gpanel,#hud .mainbtns button[id*="sset"]{display:none!important}';ready="G&&window.__parkReady";if(q.get('wd'))extra="document.getElementById('wdBtn').click();"}
+else{
+sub('<script src="folk3d/GLTFLoader.js?v=r128"><\/script>','<script src="folk3d/GLTFLoader.js?v=r128"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script><script src="mascot-cny.js?v=20261219e"><\/script><script src="newyear-room.js?v=20261219g"><\/script>');
+if(n!=='1')sub('const day=(oct&&!XNIGHT())||SKYHOLD,','const day=true,');   /* 白天：藍天、亮一點的光；晚上維持原本的夜空 */
+const kit='{M,lam,CYL,CON,BOX,SGf,ICO,sign,GR,rng}';
+sub("const sg=sign('天竺鼠的家');sg.position.set(-1.5,0,1.5);g.add(sg);return g}","const sg=sign('天竺鼠的家');sg.position.set(-1.5,0,1.5);return MascotCny.hut(sg)}");
+sub("H.add(M(new THREE.CylinderGeometry(XR,XR,.55,28,1,true),glass(),0,.33,0));",`MascotCny.pen(H,XR,${kit});`);
+sub("const rim=M(new THREE.TorusGeometry(XR,.035,6,36),lam('#bcdcec'),0,.6,0);rim.rotation.x=Math.PI/2;H.add(rim);",'');
+sub("function tree(kind,s){const g=new THREE.Group();",`function tree(kind,s){if(kind==='blossom')return MascotCny.tree(s);const g=new THREE.Group();`);
+sub("gpDecor(g);xiongHome(g);frogHome(g);frBuild(g);",`gpDecor(g);xiongHome(g);frogHome(g);frBuild(g);MascotCny.market(g,${kit},miRAt);`);
+/* 三隻天竺鼠換成立體模型：原本的身體留著算動作，只是不畫出來 */
+sub("g.visible=false;scene.add(g);PET.g[id]=","g.visible=false;scene.add(g);MascotCny.pet(g,id);PET.g[id]=");
+sub("function petStep(p,dt,now){","function petStep(p,dt,now){petStep0(p,dt,now);MascotCny.petTick(p,dt,now)}\nfunction petStep0(p,dt,now){");
+/* 直接到島上：不演「從走格子過橋」那一段，也不畫走格子島 */
+sub("busy=true;MI.state='going';","FAST=true;busy=true;MI.state='going';");
+sub("await miWaitAll();\n  parkCam='mascot';await sleep(500);",`Object.values(PET.g).forEach(p=>{petReset(p);p.g.position.copy(A2.home[p.id]);p.arrived=true});await miWaitAll();
+  const keep=new Set([MI.g,...Object.values(PET.g).map(p=>p.g),...clouds,...Object.values(PL_SLOT).map(s=>PL[s]&&PL[s].g)]);scene.children.forEach(o=>{if(!o.isLight&&!keep.has(o))o.visible=false});
+  FAST=false;parkCam='mascot';{const c=camGoal();camera.position.copy(c.pos);look.copy(c.at)}`);
+css+=`#miAsset{display:none!important}#miUI{bottom:var(--cnb,0px)!important}#miUI .oh-t{font-family:"Noto Serif TC",serif!important;font-weight:600!important}#cnyN{position:fixed;left:132px;top:calc(env(safe-area-inset-top,0px) + 74px);z-index:4;min-height:36px;padding:0 14px;border-radius:18px;background:rgba(29,42,68,.72);color:#fff;font:700 13px "PingFang TC","Noto Sans TC",sans-serif;display:flex;align-items:center;text-decoration:none}${n==='1'?'':'#miUI .mibot{background:none!important}'}`;
+ready="MI.state==='on'"}
+sub('<div id="miUI" hidden>',`<style>${css}</style><div id="cnyCover">${shop?'選品館開門中…':walk?'走格子準備中…':'年貨市集佈置中…'}</div>${shop||walk?'':`<a id="cnyN" href="cny-park-sketch.html?isl=mascot&night=${n==='1'?0:1}">草稿・看${n==='1'?'白天':'晚上'}</a>`}<script src="cny-nav.js?v=20261219h" data-top="${walk?160:74}"${shop?' data-home="0"':''}><\/script><script>addEventListener('load',()=>{const t=setInterval(()=>{let ok;try{ok=${ready}}catch(e){}if(ok){clearInterval(t);document.getElementById('cnyCover').remove();${extra}}},100)})<\/script><div id="miUI" hidden>`);
+document.open();document.write(t);document.close();
+}catch(e){document.getElementById('m').textContent='沒有載到，請重新整理一次（'+e.message+'）'}})();
+</script></body></html>

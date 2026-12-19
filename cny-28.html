@@ -222,9 +222,9 @@ const walkers=[];for(let i=0;i<18;i++){const g=P0.person([null,'lamp','candy'][i
 /* ── 廣場旁邊五座島（比住家高一點），點了直接過去 ── */
 const R1=16.6,H=1.2,SR=4;
 const SPOTS=[
- {go:[['進選品館','park.html?isl=oct&shop=1&xmas=0']],n:'選品館',d:'用紅利換好禮。裡面還是現在的選品館，過年外觀 12/26 後換。'},
+ {go:[['進選品館','cny-park-sketch.html?isl=oct&shop=1']],n:'選品館',d:'用紅利換好禮。'},
  {go:[['去老街走格子','gacha-cny-sketch.html']],n:'過年老街',d:'走格子、<b>貔貅扭蛋</b>、點燈籠，四位老闆也在街上走。'},
- {go:[['進吉祥物島','park.html?isl=mascot&xmas=0']],n:'吉祥物島',d:'嘎逼、卡布、摩卡、小熊、蛙蛙叫住在這裡。過年外觀 12/26 後換。'},
+ {go:[['進吉祥物島','cny-park-sketch.html?isl=mascot']],n:'吉祥物島',d:'嘎逼、卡布、摩卡、小熊、蛙蛙叫住在這裡。'},
  {go:[['進萬神殿','cny-art-sketch.html?hall=1']],n:'萬神殿',d:'大師開講，跟現在一樣。'},
  {go:[['進遊戲島','gacha-cny-sketch.html'],['玩小遊戲','cny-games.html']],n:'遊戲島',d:'擲骰子走格子、小衣櫥、<b>遊戲室</b>（12 個過年小遊戲）都在這裡。'}];
 const spotPos=[],shopWin=[];
@@ -421,6 +421,6 @@ window.TOWN={gf,AR,openArt,open,visit,home,find,hits,cam,R,setNight(n){manual=tr
 Cover.to(.6);up();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Cover.seen||ld===tt)Cover.open();else setTimeout(Cover.open,12000)}));
 })();
 </script>
-<script src="cny-nav.js?v=20261219g" data-home="0"></script>
+<script src="cny-nav.js?v=20261219h" data-home="0"></script>
 </body>
 </html>

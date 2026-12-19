@@ -65,7 +65,7 @@ dialog div{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog img
 <section id="draw"><div class="sh"><h2>元宵抽獎券</h2><small id="dD"></small></div><div class="tks" id="tks"></div>
 <div class="rule"><span>付費上課 <b id="dC"></b></span><span>買方案 <b id="dP"></b></span></div><p id="dW"></p></section>
 <section id="coupon"><div class="sh"><h2>優惠券</h2></div><div id="cps"></div></section>
-<section id="bonus"><div class="sh"><h2>紅利點數</h2><small id="nB2"></small></div><p>會員可以去選品館換好禮。</p><div class="two"><a class="go" href="park.html?isl=oct&shop=1&xmas=0">去選品館</a><a class="go" href="park.html?assets=1">以前的券和圖鑑</a></div></section>
+<section id="bonus"><div class="sh"><h2>紅利點數</h2><small id="nB2"></small></div><p>會員可以去選品館換好禮。</p><div class="two"><a class="go" href="cny-park-sketch.html?isl=oct&shop=1">去選品館</a><a class="go" href="cny-park-sketch.html?isl=walk&assets=1">以前的券和圖鑑</a></div></section>
 <section id="items"><div class="sh"><h2>小島擺設</h2><small id="nI"></small></div><div id="tabs" role="tablist"></div><div id="grid"></div>
 <div class="two"><a class="go main" href="my-island-sketch.html">佈置我的小島</a><a class="go" href="gacha-cny-sketch.html">去扭蛋</a></div></section>
 </main>
@@ -104,6 +104,6 @@ CATS.forEach(([n,l],i)=>{const b=el('button','',`${n} ${i?l.filter(x=>own[x]).le
 tab(0);addEventListener('cnycloud',()=>{if(CATS[cur][1].some(i=>SKY.includes(i)))tab(cur)});
 })();
 </script>
-<script src="cny-nav.js?v=20261219g" data-home="0"></script>
+<script src="cny-nav.js?v=20261219h" data-home="0"></script>
 </body>
 </html>
