@@ -1831,8 +1831,14 @@ async function tripApi(path,body){
   const j=await (await fetch(NOTIFY_URL+path,{method:"POST",body:JSON.stringify(Object.assign({accessToken:tripTk()},body||{}))})).json();
   if(!j||!j.ok)throw new Error((j&&j.error)||"連線失敗，請稍後再試"); return j }
 function tripNeedMeal(e){ return !!e.me&&!e._demo&&e.mealOpen&&e.meals.length&&e.me.diners.some(d=>!d.meal) }
+/* 2026-12-19 晚上大熊：餐敘結束，《坐下，聊花》的按鈕改成「問卷調查」，點了直接開問卷（遊戲頁 ?sv=1，帶報名編號自動加入，不用打名字），不再進行前資訊 */
+const TRIP_SV_UNTIL="2027-01-31";
+function tripSv(e){ return !e._demo&&e.date==="2026-12-19"&&new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Taipei"})<=TRIP_SV_UNTIL }
+function tripSvUrl(e){ const id=/^[A-Za-z0-9_]{3,24}$/.test(e.id||"")?e.id:"evmv3x0tr3", d=e.me&&e.me.diners&&e.me.diners[0];
+  return `https://otto2-notify-production-7d34.up.railway.app/party/p/${id}?sv=1`+(e.me&&e.me.rid&&d?`&rid=${encodeURIComponent(e.me.rid)}&k=${encodeURIComponent(d.k)}`:"") }
 function tripBtnsHtml(){
-  return (myTrips||[]).map((e,i)=>`<button type="button" class="tp-btn" onclick="tripOpen(${i})">
+  return (myTrips||[]).map((e,i)=>tripSv(e)?`<a class="tp-btn" href="${tripSvUrl(e)}" style="text-decoration:none;color:inherit">
+      <span class="tp-ic">📝</span><span class="tp-tx"><b>坐下，聊花 問卷調查</b><small>花一分鐘，告訴我們今晚的感受・點我填寫</small></span><span class="tp-ar">›</span></a>`:`<button type="button" class="tp-btn" onclick="tripOpen(${i})">
       <span class="tp-ic">🌷</span><span class="tp-tx"><b>${esc(e.title)}</b><small>${esc(e.date.slice(5).replace("-","/"))} 行前資訊${e.staff?"・工作人員看示範":tripNeedMeal(e)?"・<em>請點選主餐</em>":"・點我查看"}</small></span><span class="tp-ar">›</span></button>`).join("") }
 async function tripFill(){
   if(tripAuto&&!document.getElementById("tripOv"))tripWait("讀取中…");
@@ -1847,6 +1853,7 @@ async function tripFill(){
       const el=document.getElementById("hmTrip"); if(el)el.innerHTML=tripBtnsHtml(); say(tripWhy);
       if(tripAuto){
         if(!myTrips)tripWait(`連線不太順，請再試一次<button type="button" class="tp-save" onclick="location.reload()">重新整理</button>`);
+        else if(myTrips.length&&tripSv(myTrips[0]))location.href=tripSvUrl(myTrips[0]);
         else if(myTrips.length)tripOpen(0); else tripWait("這個活動已經結束囉，謝謝你來！");
       }
       return }
