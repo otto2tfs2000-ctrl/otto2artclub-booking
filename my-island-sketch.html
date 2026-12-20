@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor
 #tool:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 #tool button{width:54px;min-height:50px;border:0;border-radius:13px;background:#f6efe2;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}#tool button small{font-size:11px;font-weight:700;color:#6b5a48}
 #tool button.ok{background:#c4553b}#tool button.ok,#tool button.ok small{color:#fff}
-#drop,#door{position:fixed;z-index:4;width:56px;height:56px;margin:-56px 0 0 -28px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(29,42,68,.3);display:grid;place-items:center;animation:dp 1.6s ease-in-out infinite}#drop svg,#door svg{width:30px;height:30px}@keyframes dp{50%{transform:translateY(-7px)}}@media(prefers-reduced-motion:reduce){#drop,#door{animation:none}}
+#drop,#door,.pop{position:fixed;z-index:4;width:56px;height:56px;margin:-56px 0 0 -28px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(29,42,68,.3);display:grid;place-items:center;animation:dp 1.6s ease-in-out infinite}#drop svg,#door svg{width:30px;height:30px}.pop svg{width:42px;height:42px;overflow:visible}.pop img{width:46px;height:46px}@keyframes dp{50%{transform:translateY(-7px)}}@media(prefers-reduced-motion:reduce){#drop,#door,.pop{animation:none}}
 [hidden]{display:none!important}
 #nt{position:fixed;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 54px);min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #e4d9c6;background:#fbf6ec;font-size:15px;font-weight:700;color:#1d2a44}
 body.night{background:linear-gradient(180deg,#141c44 0%,#22306a 50%,#3b4c8c 100%)}body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
@@ -180,10 +180,10 @@ const WK=CnyWorks(before=>{if(PLAY===null)applyWorks(WK.st==='err'?null:WK.n,bef
 function applyWorks(n,before){const F0=whF,L0=LV;nW=n;if(n===null){lvTxt();return}buildWH(floorsOf(n));const out=setLV(lvOf(n));lvTxt();if(mode!=='look')return;look();if(before===undefined)return;hop=1;
   if(n>before)say(`放好了，現在有 <b>${n}</b> 件作品。${F0<1?'作品屋蓋好了！':whF>F0?`作品屋長高到 <b>${whF}</b> 層了！`:''}${LV>L0?`小島也變大了，可以擺 <b>${LEVELS[LV].max}</b> 樣東西。`:''}`,LOOK_BTNS());
   else say(`刪掉了，現在有 <b>${n}</b> 件作品。${out?`島變小了，放不下的 <b>${out}</b> 樣東西先幫你收起來了。`:''}`,LOOK_BTNS())}
-function look(){mode='look';paint=0;select(null);$('lookP').hidden=false;$('editP').hidden=true;grid.visible=false;
+function look(){mode='look';popOff();paint=0;select(null);$('lookP').hidden=false;$('editP').hidden=true;grid.visible=false;
   const dry=gReady&&!wet&&thirsty().some(potAt);
   say(raining&&gReady&&!dry?'今天下雨，花自己喝飽了，<b>不用澆</b>。':nW===0?'這是你的小島。<b>上傳第一件作品</b>，空地上就會蓋好一間作品屋。'+(dry?'按<b>水滴</b>可以澆花。':''):dry?'花渴了，按一下<b>水滴</b>，整院的花一起澆。':nW&&LV<2?`點<b>作品屋</b>看自己的作品。再上傳 <b>${UP[LV]-nW}</b> 件，小島就會變大。`:'點<b>作品屋</b>看自己的作品，點<b>過年小屋</b>走進去。',LOOK_BTNS());resize()}
-function edit(){mode='edit';$('lookP').hidden=true;$('editP').hidden=false;drawGrid();palette();hint('點一樣東西，它會出現在島上，<b>拖著它</b>就能換位置。<b>兩間房子</b>也可以點起來拖。');resize()}
+function edit(){mode='edit';popOff();door=false;$('lookP').hidden=true;$('editP').hidden=false;drawGrid();palette();hint('點一樣東西，它會出現在島上，<b>拖著它</b>就能換位置。<b>兩間房子</b>也可以點起來拖。');resize()}
 /* 分類＋小圖卡（小圖是把 3D 東西拍成照片） */
 let cat=0;
 /* 擁有幾個：重複拿到就多一個，記在 cny-bag.js（正式版從伺服器讀） */
@@ -222,14 +222,24 @@ function wetTick(dt){for(let i=drips.length;i--;){const m=drips[i];m.userData.v+
   /* 門：點了過年小屋才冒在屋頂上（12-19 大熊：像水滴那樣，下面不要多出按鈕） */
   const at=(b,v)=>{v.project(cam);b.style.left=Math.max(40,Math.min(innerWidth-40,(v.x+1)/2*innerWidth))+'px';b.style.top=Math.max(150,Math.min(innerHeight-barH()-70,(1-v.y)/2*innerHeight))+'px'};
   const dr=door&&mode==='look';$('door').hidden=!dr;if(dr)at($('door'),CH.position.clone().add(new T.Vector3(0,2.5,0)));
+  if(pops)pops.els.forEach((b,i)=>{at(b,pops.v());const h=(pops.els.length-1)*33;b.style.left=Math.max(40+h,Math.min(innerWidth-40-h,parseFloat(b.style.left)))-h+i*66+'px'});
   /* 水滴：冒在第一盆口渴的花上面；門出現時先讓開 */
-  const b=$('drop'),k=!dr&&gReady&&mode==='look'&&!wet&&thirsty().find(potAt);b.hidden=!k;if(!k)return;
+  const b=$('drop'),k=!dr&&!pops&&gReady&&mode==='look'&&!wet&&thirsty().find(potAt);b.hidden=!k;if(!k)return;
   const v=potG[k].position.clone();v.y+=1.5;at(b,v)}
 $('drop').onclick=waterAll;$('door').onclick=goRoom;
 /* 點花盆 */
 function potInfo(k){const P=GA.PLANTS[k],n=(G[k]||{}).n||0,i=GA.stageOf(P,n),b=bloomed(k),sad=GA.sadOf(G[k],CnyBag.today());
-  say(`<b>${P.nm}</b>：${sad>0?'口渴太久，葉子有點黃，澆了就會恢復。':n?P.stage[i][1]+'。':'剛種下。'}${b?'可以搬進家裡擺。':`再澆 <b>${P.stage[P.stage.length-1][0]-n}</b> 天就開花。`}`,
-    [...(b?[['搬進家裡',()=>bring(k),'🏮',1]]:[]),...(b&&gard&&gard.prizes.length?[['換禮物',()=>GA.swap(gard,g=>gard=g),'🎁']]:[]),['回小島',look,'🏝️']])}
+  const gift=b&&gard&&gard.prizes.length;
+  say(`<b>${P.nm}</b>：${sad>0?'口渴太久，葉子有點黃，澆了就會恢復。':n?P.stage[i][1]+'。':'剛種下。'}${b?`按<b>紅門</b>搬進家裡${gift?'，按<b>禮物</b>換小禮物':''}。`:`再澆 <b>${P.stage[P.stage.length-1][0]-n}</b> 天就開花。`}`,
+    LOOK_BTNS());
+  if(b)popUp(()=>potG[k].position.clone().add(new T.Vector3(0,1.9,0)),[['搬進家裡',()=>bring(k),IC.pot(k)],...(gift?[['換禮物',()=>GA.swap(gard,g=>gard=g),IC.gift]]:[])])}
+/* 點了花、年獸：按鈕冒在牠上面，下面那排不動（12-20 大熊）。點別的地方就收起來 */
+const IC={pot:k=>`<img src="icon-pop/${k}.png" alt="">`,
+ gift:'<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="1.500" fill="#d9503c"/><rect x="3" y="7.500" width="18" height="4.500" rx="1.200" fill="#b8452f"/><path d="M10.700 7.500h2.600V21h-2.600z" fill="#ffd27a"/><path d="M12 7.500C9 7.500 7 6.500 7.500 4.700S11 3.500 12 7.500c1-4 4-4.600 4.500-2.800S15 7.500 12 7.500z" fill="none" stroke="#e0a83a" stroke-width="1.800" stroke-linejoin="round"/></svg>',
+ mallet:'<img src="icon-pop/nian.png" alt="">'};
+let pops=null;
+function popOff(){if(pops)pops.els.forEach(b=>b.remove());pops=null}
+function popUp(v,list){popOff();pops={v,els:list.map(([t,f,ic])=>{const b=document.createElement('button');b.type='button';b.className='pop';b.setAttribute('aria-label',t);b.innerHTML=ic;b.onclick=()=>{popOff();f()};document.body.append(b);return b})}}
 function back(){if(!IN)return'';const o=IN;IN=null;putPot(o.k,o.i,o.j,o.r);return GA.PLANTS[o.k].nm}
 function bring(k){const o=potAt(k);if(!o)return;const u=o.userData,at={k,i:u.i,j:u.j,r:Math.round(o.rotation.y/(PI/2))%4};take(o);const old=back();IN=at;save();drawPots();
   say(`<b>${GA.PLANTS[k].nm}</b>擺到家裡的花几上了。${old?`<b>${old}</b>搬回庭院。`:'家裡的花不用澆水。'}`,LOOK_BTNS());door=true}
@@ -279,13 +289,13 @@ function setLV(v){if(v===LV)return 0;const small=v<LV,end=roadTo(LV,0).pop();if(
 /* 點畫面 */
 const ray=new T.Raycaster(),floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshBasicMaterial({visible:false}));floor.rotation.x=-PI/2;floor.position.y=.2;sc.add(floor);
 const isIn=(o,root)=>{for(;o;o=o.parent)if(o===root)return true;return false};
-function tap(e){door=false;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);
+function tap(e){door=false;if(pops)mode==='look'?look():popOff();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);
   const objs=[...placed.values(),...scenes],hit=ray.intersectObjects(objs.concat(nian?[nian]:[]),true)[0];
   if(mode==='look'&&hit){const o=hit.object;
     if(isIn(o,CH)){look();door=true;return}
     {const k=PK.find(k=>isIn(o,potG[k]));if(k)return potInfo(k)}
     if(isIn(o,WH))return nW&&PLAY===null?WK.album():nW!==null&&WK_UP();
-    if(nian&&isIn(o,nian))return say('年獸跑來你家玩了！要跟牠玩<b>敲木塊</b>嗎？',[['去敲木塊',()=>location.href='nian-demo.html','🔨',1],['回小島',look,'🏝️']])}
+    if(nian&&isIn(o,nian)){say('年獸跑來你家玩了！按<b>木槌</b>，跟牠玩敲木塊。',LOOK_BTNS());return popUp(()=>nian.position.clone().add(new T.Vector3(0,2,0)),[['去敲木塊',()=>location.href='nian-demo.html',IC.mallet]])}}
   if(mode!=='edit')return;if(paint)return draw(e.clientX,e.clientY);
   const own=hit&&objs.find(x=>isIn(hit.object,x));if(own&&isSc(own)&&!HOUSES[own.userData.id]&&sel&&!isSc(sel)){const[a,b]=spot();return moveTo(sel,a,b)}   /* 手上有東西時點山＝放到那一階 */
   if(own){select(own);const h=HOUSES[own.userData.id];return hint(`選了<b>${item(own.userData.id).n}</b>，拖著它換位置，或按上面的按鈕。${h?'要有一塊空地才放得下。':isSc(own)?'山上的東西會一起走。':''}`)}
