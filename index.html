@@ -722,8 +722,8 @@ let hasPlan=false; // 是否為方案會員（第二期由會員系統寫入）
 
 /* ══ 國圖店（2026-12-11）══ 首頁共用，按「我要預約課程」才分店。
    國圖的名額、預約存在後台「國圖店預約表」（伺服器 /liff/guotu），不寫進旗艦的 bookings。
-   ★ 分店選擇大家都看得到，國圖目前只有工作人員按得動。要開放給客人時把 GUOTU_OPEN 改成 true。 */
-const GUOTU_OPEN=false;
+   ★ 2026-12-20 大熊開放：客人也按得動國圖店。要關回只有工作人員能按，把 GUOTU_OPEN 改成 false。 */
+const GUOTU_OPEN=true;
 const GT_LINK=(()=>{let q=location.search+location.hash;try{q=decodeURIComponent(q)}catch(e){}return /go=guotu/i.test(q)})();
 let store="flagship", storePick=false, gtDays={};
 const isGt=()=>store==="guotu";
