@@ -41,6 +41,13 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 .lt{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:14px;font-weight:700}.lt span:last-child{color:#8a5a2a;font-variant-numeric:tabular-nums}
 .bar{display:flex;gap:3px;margin-top:4px}.bar i{height:8px;border-radius:4px;background:#e8dcc6;overflow:hidden}.bar i:after{content:"";display:block;height:100%;width:var(--p,0%);background:linear-gradient(90deg,#f2a03c,#ffd05a);transition:width .4s}
 #toisle[hidden]{display:none!important}
+/* 12-20 大熊：下面那塊太大 → 沒有底板、五顆一排、說明有話才出現 */
+#card{background:none;box-shadow:none;padding:0 8px 8px;pointer-events:none}#card>*{pointer-events:auto}
+#msg,#card .lt{background:#fbf6ec;box-shadow:0 2px 10px rgba(29,42,68,.28)}#msg{border-radius:14px;padding:8px 12px;margin:0 auto 6px;width:fit-content;max-width:100%;box-sizing:border-box}#msg:empty{display:none}
+#card .lt{align-items:center;margin:0;padding:3px 12px;border-radius:12px;font-size:13px}#card .lt .bar{flex:1;min-width:40px;margin:0}#ltv{white-space:nowrap}
+#card .row{gap:6px;margin-top:6px}#card .row>*{flex:1 1 0;min-width:0;min-height:54px;padding:4px 0;font-size:14px;line-height:1.35;text-align:center;white-space:pre-line;box-shadow:0 2px 10px rgba(29,42,68,.28)}#card button:disabled{opacity:1;color:#8a7d6c;background:#ece3d2}
+/* 點燈：面板、按鈕全部收起來，整個螢幕看燈 */
+#card,#cnyNav{transition:transform .45s}body.show #card,body.show #cnyNav{transform:translateY(110vh)}body.show #card,body.show #cnyNav,body.show #top,body.show #nt,body.show>a[href="cny-28.html"]{visibility:hidden;transition:transform .45s,visibility 0s .45s}
 </style>
 </head>
 <body>
@@ -48,10 +55,14 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <div id="top"><h1>遊戲島</h1><p>擲骰子、扭蛋、點燈籠</p></div>
 <button type="button" id="nt">🌙 晚上</button>
 <div id="card">
-  <div id="msg"><b>點橘貔貅</b>就能扭。扭蛋會順著<b>雲帶</b>繞到後面，猜猜看是高的還是低的藍貔貅吐出來？</div>
-  <div class="lt"><span id="ltn"></span><span id="ltv"></span></div><div class="bar" id="ltb"><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="row"><button type="button" class="main" id="spin">🧧 扭一次</button><button type="button" id="lamp">🏮 點燈</button><a href="cny-sky-sketch.html" class="b">☁️ 上天宮</a></div>
-  <div class="row"><button type="button" class="main" id="roll">🎲 擲骰子</button><a href="cny-games.html" class="b">🎮 遊戲室</a></div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="lt"><span id="ltn"></span><div class="bar" id="ltb"><i></i><i></i><i></i><i></i><i></i></div><span id="ltv"></span></div>
+  <div class="row"><button type="button" class="main" id="roll">🎲
+擲骰子</button><button type="button" class="main" id="spin">🧧
+扭一次</button><button type="button" id="lamp">🏮
+點燈</button><a href="cny-sky-sketch.html" class="b">☁️
+上天宮</a><a href="cny-games.html" class="b">🎮
+遊戲室</a></div>
 </div>
 <button type="button" id="say"></button>
 <div id="env"><div class="bag" id="bag"><div class="t" id="bt">新 春 好 運</div><button type="button" class="seal" id="seal" aria-label="打開紅包">福</button>
@@ -272,16 +283,17 @@ const street=[[-5.5,3,-8.6],[5.5,3,-8.6],[-11,3,-.6],[11,3,-.6]].map(p=>{const l
 /* ── 老街點燈：規則照聖誕樹（全店累積、五段門檻），試玩一次點 75 盞、重新整理就重來。有登入就用雲端的（lampC）：真的全店總數，盞數、獎勵照過年後台 ── */
 const STEP=[150,400,700,1050,1500],LOOK=[0,.38,-.38,1.05,-1.05];let tot=75,shown=75,gyaw=null,lampC=null;
 const lvl=(v=shown)=>{const i=STEP.findIndex(s=>v<s);return i<0?5:i+(v-(STEP[i-1]||0))/(STEP[i]-(STEP[i-1]||0))};
-function ltUI(){const p=lvl(),z=Math.min(4,p|0);$('ltn').textContent=p>=5?'整條老街都亮了！':`第 ${z+1} 段・${town.ZONES[z]}`;$('lamp').disabled=p>=5;if(p>=5)$('lamp').textContent='🏮 全亮了';$('ltv').textContent=`全店 ${shown}／${STEP[z]} 盞`;if(lampC){if(p>=5)$('ltv').textContent=`全店 ${shown} 盞`;const r=lampC.ready.length;$('lamp').disabled=!r&&!lampC.left;$('lamp').textContent=r?'🎁 領燈籠禮':lampC.left?'🏮 點燈':'今天點過了'}[...$('ltb').children].forEach((b,i)=>{b.style.flex=STEP[i]-(STEP[i-1]||0);b.style.setProperty('--p',Math.max(0,Math.min(1,p-i))*100+'%')})}
+function ltUI(){const p=lvl(),z=Math.min(4,p|0);$('ltn').textContent=p>=5?'整條老街都亮了！':`第 ${z+1} 段・${town.ZONES[z]}`;$('lamp').disabled=p>=5;if(p>=5)$('lamp').textContent='🏮\n全亮了';$('ltv').textContent=`全店 ${shown}／${STEP[z]} 盞`;if(lampC){if(p>=5)$('ltv').textContent=`全店 ${shown} 盞`;const r=lampC.ready.length;$('lamp').disabled=!r&&!lampC.left;$('lamp').textContent=r?'🎁\n領燈籠禮':lampC.left?'🏮\n點燈':'🏮\n點過了'}[...$('ltb').children].forEach((b,i)=>{b.style.flex=STEP[i]-(STEP[i-1]||0);b.style.setProperty('--p',Math.max(0,Math.min(1,p-i))*100+'%')})}
 const setLamps=v=>{shown=v;town.light(lvl());ltUI();applyNight()};
 const sparks=Array.from({length:5},()=>{const s=new T.Sprite(new T.SpriteMaterial({map:dot,color:0xffdc9a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));s.visible=false;sc.add(s);return{s,a:new T.Vector3(),b:new T.Vector3(),t:9}});
-$('lamp').onclick=async()=>{if(spin||asking||shown!==tot||!town.ready)return;asking=true;await cloudOn;asking=false;if(lampC||cloud)return lampC&&lampC.ready.length?lampClaim():lampAsk();if(tot>=STEP[4])return;const z=lvl()|0;lampFly(Math.min(tot+75,STEP[z]))};
-function lampFly(to){follow=false;const from=tot,z=Math.min(4,lvl()|0);tot=to;auto=false;gyaw=LOOK[z];   /* 鏡頭轉去看正在點的那一段 */
-  sparks.forEach((k,i)=>{k.v=Math.round(from+(tot-from)*(i+1)/5);k.t=-.35-i*.14;k.from=1})}
+$('lamp').onclick=async()=>{if(spin||asking||walking||show||shown!==tot||!town.ready)return;asking=true;await cloudOn;asking=false;if(lampC||cloud)return lampC&&lampC.ready.length?lampClaim():lampAsk();if(tot>=STEP[4])return;const z=lvl()|0;lampFly(Math.min(tot+75,STEP[z]))};
+let show=false;const wide=on=>{show=on;document.body.classList.toggle('show',on);if(on){tell('');follow=false;auto=false;gyaw=LOOK[Math.min(4,lvl()|0)];gd=farD()}};
+function lampFly(to){wide(true);const from=tot,z=Math.min(4,lvl()|0);tot=to;auto=false;gyaw=LOOK[z];   /* 鏡頭轉去看正在點的那一段 */
+  sparks.forEach((k,i)=>{k.v=Math.round(from+(tot-from)*(i+1)/5);k.t=-.9-i*.14;k.from=1})}
 function fly(dt){sparks.forEach(k=>{if(k.t>1.5)return;k.t+=dt/.95;if(k.t<0)return;
     if(k.from){k.from=0;k.a.set((Math.random()-.5)*.5,-.35,.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(6).add(cam.position);k.b.set(...town.lampAt(lvl(k.v)));k.s.visible=true}
     const u=Math.min(1,k.t),e=u*u*(3-2*u);k.s.position.lerpVectors(k.a,k.b,e);k.s.position.y+=Math.sin(u*PI)*1.4;k.s.scale.setScalar(k.t<1?.35+e*.9:1.25+(k.t-1)*3);k.s.material.opacity=k.t<1?1:Math.max(0,1-(k.t-1)*2);
-    if(k.t>=1&&k.v>shown){setLamps(k.v);if(shown===tot){if(lampC){if(lampC.ready.length){town.cheer(9);setTimeout(lampClaim,3200)}}else if(STEP.includes(tot))done(STEP.indexOf(tot))}}if(k.t>1.5)k.s.visible=false})}
+    if(k.t>=1&&k.v>shown){setLamps(k.v);if(shown===tot){setTimeout(wide,3000,false);if(lampC){if(lampC.ready.length){town.cheer(9);setTimeout(lampClaim,3200)}}else if(STEP.includes(tot))done(STEP.indexOf(tot))}}if(k.t>1.5)k.s.visible=false})}
 /* 一段全亮：放煙火，有點過燈的人各拿一份（大熊：只送小島裝飾或少少紅利，不送課） */
 function done(z){town.cheer(9);const open=()=>{if(spin||gf.busy||$('env').classList.contains('on'))return setTimeout(open,800);const d=z<4?PRIZES[Math.random()*PRIZES.length|0]:null;if(d)CnyBag.gain(d);bagText(z<4?`${town.ZONES[z]}亮了`:'老 街 全 亮','謝謝你點燈',d?'已經放進小島背包，大家都有一份':'試玩不會入帳，大家都有一份',!!d);$('pname').textContent=d?ITEMS[d].n:'紅利 3 點';$('pimg').src=thumbOf(d||'coin');$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')};setTimeout(open,3200)}
 function applyNight(){const n=night;hemi.color.setHex(n?0x8aa4ff:0xffffff);hemi.groundColor.setHex(n?0x3a4a8e:0x9db27f);hemi.intensity=n?.72:.62;sun.color.setHex(n?0xb4c6ff:0xfff0d4);sun.intensity=n?.32:.62;
@@ -296,11 +308,11 @@ setTimeout(()=>thumbOf(PRIZES[0]),2500);   /* 先暖機，第一次扭才不會�
 let spin=null;
 const big=capsule(.2,0xe0483a),A=new T.Vector3(),B=new T.Vector3(),C0=new T.Vector3();big.visible=false;sc.add(big);
 /* 登入的人：先問伺服器扭到什麼；每天幾次照過年後台 */
-const spinUI=()=>{const v=cloud&&cloud.spin;$('spin').disabled=!!spin||!!v&&v.left<1&&(v.web||!v.book);$('spin').textContent=!v||v.left>9?'🧧 扭一次':v.left?`🧧 扭一次（剩 ${v.left}）`:v.web||!v.book?'今天扭完了':'約課再扭'};
+const spinUI=()=>{const v=cloud&&cloud.spin;$('spin').disabled=!!spin||!!v&&v.left<1&&(v.web||!v.book);$('spin').textContent=!v||v.left>9?'🧧\n扭一次':v.left?`🧧\n扭・剩 ${v.left}`:v.web||!v.book?'🧧\n扭完了':'🧧\n約課再扭'};
 const go=async()=>{if(spin||asking)return;asking=true;await cloudOn;asking=false;if(!cloud)return drop(PRIZES[Math.random()*PRIZES.length|0]);
   if(cloud.spin&&!cloud.spin.left){if(cloud.spin.book&&!cloud.spin.web)location.href='index.html';return}
   asking=true;$('spin').disabled=true;try{const j=await CnyBag.call('/cny/gacha');cloud.spin=j.spin;drop(j.prize.id,j)}catch(e){if(e.code==='DONE'&&cloud.spin)cloud.spin.left=0;spinUI();lampErr(e)}finally{asking=false}};
-const drop=(id,j)=>{if(spin)return;follow=false;$('spin').disabled=true;const c=CAPC[Math.random()*6|0];big.children[0].material.color.setHex(c);big.children[0].material.emissive.setHex(c);spin={t:0,k:Math.random()<.5?0:1,p:id,j};setTimeout(()=>spin&&thumbOf(spin.p),400)};$('spin').onclick=go;
+const drop=(id,j)=>{if(spin)return;tell('');follow=false;$('spin').disabled=true;const c=CAPC[Math.random()*6|0];big.children[0].material.color.setHex(c);big.children[0].material.emissive.setHex(c);spin={t:0,k:Math.random()<.5?0:1,p:id,j};setTimeout(()=>spin&&thumbOf(spin.p),400)};$('spin').onclick=go;
 const DROP=1.2,RIDE=3.3,GULP=DROP+RIDE,SPIT=GULP+.55,LAND=SPIT+.6;   /* 秒 */
 function play(dt,now,raw){const p=spin?(spin.t+=raw):-1,bump=(t0,d)=>p>t0&&p<t0+d?Math.sin((p-t0)/d*PI):0;
   tumble(dt,p>0&&p<DROP+.3?1.15:.34);const hop=bump(0,.3)+bump(DROP-.15,.4);
@@ -324,7 +336,7 @@ const at=(k,h)=>{if(k===GOD)return gf.px(h*1.22);V.copy(k.g.position);V.y+=h;V.p
 /* 看得到嗎：在畫面裡，而且沒走到中間貔貅的後面 */
 const seen=k=>{if(k===GOD)return gf.on;const[x,y]=at(k,1);if(x<30||x>innerWidth-30||y<90||y>innerHeight-$('card').offsetHeight)return false;return k.g.position.z>3||Math.abs(x-innerWidth/2)>innerWidth*.24};
 const speak=(k,txt,sec)=>{talk=k;talkT=sec;say.textContent=txt;say.classList.add('on')};
-function chat(dt){const busy=spin||$('env').classList.contains('on');
+function chat(dt){const busy=spin||show||$('env').classList.contains('on');
   if(talk){talkT-=dt;if(talkT<0||busy||!seen(talk)){talk=null;say.classList.remove('on');nextT=3.5}else{const[x,y]=at(talk,2.15),w=say.offsetWidth/2+8;say.style.transform=`translate(${Math.max(w,Math.min(innerWidth-w,x))-say.offsetWidth/2}px,${y-say.offsetHeight-8}px)`}return}
   if(!busy&&!gf.busy&&gf.mid&&!gf.talked){gf.talked=true;return speak(GOD,night||cloud&&cloud.sim?godLeft>0?'點我，發紅包囉！':'紅包發完囉，明天晚上見':'恭喜發財！晚上再來找我',4)}
   if(busy||(nextT-=dt)>0)return;nextT=1;const d=gifts().day,c=town.keepers.filter(k=>(cloud&&cloud.gift?(cloud.gift.n[k.k]||0)<cloud.gift.boss:d[k.k]!==today())&&seen(k));if(c.length){const k=c[turn++%c.length],l=WHO[k.k].say;speak(k,l[turn%l.length],4.5)}}
@@ -344,7 +356,7 @@ function showPrize(title,got,j,tail){const p=j.prize,d=p.type==='decor',amt=(p.n
   $('pname').textContent=d?ITEMS[p.id].n:p.nm;$('pimg').src=d?thumbOf(p.id):p.type==='bonus'?thumbOf('coin'):p.id==='up'?thumbOf('easel'):amt?tkt(amt[0]):thumbOf('hongbao');$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')}
 /* 點燈、領燈籠禮：失敗就把原因寫在進度條上面，3 秒後換回來 */
 const lampErr=e=>{$('ltn').textContent=e.message;setTimeout(ltUI,3000)};
-async function lampAsk(){asking=true;$('lamp').disabled=true;try{const j=await CnyBag.call('/cny/lamp');lampC=j.lamp;lampFly(lampC.total)}catch(e){if(e.code==='DONE'&&lampC)lampC.left=0;ltUI();$('lamp').disabled=!!lampC&&!lampC.left;lampErr(e)}finally{asking=false}}
+async function lampAsk(){asking=true;wide(true);$('lamp').disabled=true;try{const j=await CnyBag.call('/cny/lamp');lampC=j.lamp;lampFly(lampC.total)}catch(e){wide(false);if(e.code==='DONE'&&lampC)lampC.left=0;ltUI();$('lamp').disabled=!!lampC&&!lampC.left;lampErr(e)}finally{asking=false}}
 async function lampClaim(){if(asking||!lampC.ready.length)return;if(spin||gf.busy||$('env').classList.contains('on'))return setTimeout(lampClaim,800);asking=true;try{const j=await CnyBag.call('/cny/lamp/claim');lampC=j.lamp;ltUI();showPrize(j.zone<4?`${town.ZONES[j.zone]}亮了`:'老 街 全 亮','謝謝你點燈',j,lampC.ready.length?`還有 ${lampC.ready.length} 份可以領`:'')}catch(e){lampErr(e)}finally{asking=false}}
 /* 雲端版：先問伺服器抽到什麼，再讓財神爺丟紅包 */
 async function godAsk(){asking=true;gf.pause(6);try{const j=await CnyBag.call('/cny/god');godLeft=j.left;gf.talked=true;speak(GOD,'恭喜發財！接好囉～',2.5);
@@ -363,7 +375,7 @@ die.visible=false;sc.add(die);const UPQ={1:[0,-PI/2,0],6:[0,PI/2,0],2:[PI/2,0,0]
 me.position.copy(BOARD.pos(pos));{const a=BOARD.pos(pos),b=BOARD.pos(pos+1);me.rotation.y=Math.atan2(b.x-a.x,b.z-a.z)}
 const wait=(d,f)=>new Promise(r=>job={t:0,d,f,r}),walkTick=dt=>{if(!job)return;const j=job;j.t+=dt;const u=Math.min(1,j.t/j.d);j.f&&j.f(u);if(u>=1){if(job===j)job=null;j.r()}};
 let follow=false,fx=0;const look=()=>{follow=true;auto=false;gyaw=me.position.x*.07};   /* 鏡頭跟著貔貅走，從上面一點看，中間的大貔貅才不會擋住；自己拖曳、扭蛋就放開 */
-const tell=(h,u)=>{$('msg').innerHTML=u?`<div style="display:flex;align-items:center;gap:10px"><span style="flex:1">${h}</span><a class="b main" style="flex:none;min-height:40px;padding:0 20px" href="${u}">🎮 去玩</a></div>`:h;cam.setViewOffset(innerWidth,innerHeight,0,$('card').offsetHeight/2-10,innerWidth,innerHeight);cam.updateProjectionMatrix()};
+const tell=(h,u)=>{$('msg').innerHTML=u?`<div style="display:flex;align-items:center;gap:10px"><span style="flex:1">${h}</span><a class="b main" style="flex:none;min-height:40px;padding:0 20px" href="${u}">🎮 去玩</a></div>`:h};
 async function steps(n){for(let s=0;s<n;s++){const a=BOARD.pos(pos),b=BOARD.pos(pos+1),r0=me.rotation.y,w=Math.atan2(b.x-a.x,b.z-a.z)-r0,e=Math.atan2(Math.sin(w),Math.cos(w));
   await wait(.32,u=>{me.position.lerpVectors(a,b,u);me.position.y+=Math.sin(u*PI)*.6;me.rotation.y=r0+e*Math.min(1,u*2);look()});pos=(pos+1)%NB;try{localStorage.setItem(WK,pos)}catch(e){}}}
 async function landed2(){const r0=me.rotation.y,q=yaw-r0,e=Math.atan2(Math.sin(q),Math.cos(q));await wait(.25,u=>{me.rotation.y=r0+e*u});const k=BOARD.path[pos],t=BOARD.K[k],g={elf:'nian'}[t.mg]||t.mg,soon='現在是試走，還沒開始送獎勵。';
@@ -383,15 +395,17 @@ cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY])
 addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)gd=Math.max(6,Math.min(40,gd*pinch/d));pinch=d;return}
   if(!drag)return;yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(.02,Math.min(1.2,pitch+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});
 /* 沒有拖曳的輕點：點到橘貔貅就扭 */
-const ray=new T.Raycaster();cv.addEventListener('pointerup',e=>{if(pts.size!==1||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>10)return;if(gf.hit(e.clientX,e.clientY))return godTap();const hk=hitKeeper(e.clientX,e.clientY);if(hk)return meet(hk.k);ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);if(ray.intersectObject(orange.g,true).length)go()});
+const ray=new T.Raycaster();cv.addEventListener('pointerup',e=>{if(show||pts.size!==1||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>10)return;if(gf.hit(e.clientX,e.clientY))return godTap();const hk=hitKeeper(e.clientX,e.clientY);if(hk)return meet(hk.k);ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);if(ray.intersectObject(orange.g,true).length)go()});
 addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0}});
 cv.addEventListener('wheel',e=>{gd=Math.max(6,Math.min(40,gd*(1+e.deltaY*.001)))},{passive:true});
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.setViewOffset(w,h,0,$('card').offsetHeight/2-10,w,h);cam.updateProjectionMatrix();gd=dist=Math.max(14,20.5/Math.min(1,w/h*1.6))}
+let oy=null;const farD=()=>Math.max(14,20.5/Math.min(1,innerWidth/innerHeight*1.6));
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;oy=null;gd=dist=farD()}
 addEventListener('resize',resize);resize();autoNight();setInterval(autoNight,60000);
 let last=performance.now();const up=new T.Vector3(0,.32,0);
 (function loop(t){requestAnimationFrame(loop);const raw=Math.max(0,Math.min(.5,(t-last)/1000)),dt=Math.min(.05,raw);last=t;if(auto)yaw=Math.sin(t/4200)*.3;else if(gyaw!=null)yaw+=(gyaw-yaw)*Math.min(1,dt*2.2);
   town.step();town.tick(dt,t,yaw);walkTick(dt);slow(raw);play(dt,t,raw);fly(dt);
   lamps.forEach((l,i)=>{l.y=(l.y+dt*.16)%7;l.g.visible=i<2+lvl()*2;l.g.position.set(l.x+Math.sin(t/2600+i)*.25,l.y+3.2,l.z);l.g.rotation.z=Math.sin(t/900+i)*.06});hang.forEach((g,i)=>g.rotation.z=Math.sin(t/800+i*2)*.08);halo.material.opacity=.55+Math.sin(t/900)*.08;
+  {const o=show?0:$('card').offsetHeight/2-10;if(o!==oy){oy=oy==null||Math.abs(o-oy)<.5?o:oy+(o-oy)*Math.min(1,dt*5);cam.setViewOffset(innerWidth,innerHeight,0,oy,innerWidth,innerHeight);cam.updateProjectionMatrix()}}if(show)pitch+=(.46-pitch)*Math.min(1,dt*4);
   dist+=(gd-dist)*Math.min(1,dt*4);fx+=((follow?1:0)-fx)*Math.min(1,dt*3.5);{const P=pitch+(.88+.4*Math.max(0,Math.min(1,-me.position.z/3))-pitch)*fx,D=dist+(13-dist)*fx,x=me.position.x*fx,z=me.position.z*fx;cam.position.set(x+Math.sin(yaw)*Math.cos(P)*D,Math.sin(P)*D+2.2-1.6*fx,z+Math.cos(yaw)*Math.cos(P)*D);cam.lookAt(x,2.75-1.9*fx,z)}
   cam.updateMatrixWorld();gf.tick(dt,t);R.render(sc,cam);chat(dt)})(last);
 </script>
