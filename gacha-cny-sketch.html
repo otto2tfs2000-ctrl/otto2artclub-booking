@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
   <div id="msg"><b>點橘貔貅</b>就能扭。扭蛋會順著<b>雲帶</b>繞到後面，猜猜看是高的還是低的藍貔貅吐出來？</div>
   <div class="lt"><span id="ltn"></span><span id="ltv"></span></div><div class="bar" id="ltb"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="row"><button type="button" class="main" id="spin">🧧 扭一次</button><button type="button" id="lamp">🏮 點燈</button><a href="cny-sky-sketch.html" class="b">☁️ 上天宮</a></div>
-  <div class="row"><a href="cny-park-sketch.html?isl=walk" class="b main">🎲 擲骰子</a><a href="cny-games.html" class="b">🎮 遊戲室</a><a href="cny-park-sketch.html?isl=walk&wd=1" class="b">👕 小衣櫥</a></div>
+  <div class="row"><button type="button" class="main" id="roll">🎲 擲骰子</button><a href="cny-games.html" class="b">🎮 遊戲室</a></div>
 </div>
 <button type="button" id="say"></button>
 <div id="env"><div class="bag" id="bag"><div class="t" id="bt">新 春 好 運</div><button type="button" class="seal" id="seal" aria-label="打開紅包">福</button>
@@ -182,6 +182,7 @@ function cell(i,w=11,h=8){if(i<w)return[i,h-1];if(i<w+h-2)return[w-1,h-1-(i-w+1)
 const GAP=1.25,TILE=1.08,TH=.3;
 function slab(w,d,h,r,bv){const q=new THREE.Shape(),x=-w/2,y=-d/2;q.moveTo(x+r,y);q.lineTo(x+w-r,y);q.quadraticCurveTo(x+w,y,x+w,y+r);q.lineTo(x+w,y+d-r);q.quadraticCurveTo(x+w,y+d,x+w-r,y+d);q.lineTo(x+r,y+d);q.quadraticCurveTo(x,y+d,x,y+d-r);q.lineTo(x,y+r);q.quadraticCurveTo(x,y,x+r,y);const g=new THREE.ExtrudeGeometry(q,{depth:h,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:3,curveSegments:8});g.rotateX(-PI/2);return g}
 window.__tiles=()=>path.map(k=>tileTexture(K[k]).image);
+window.BOARD={path,K,pos:i=>{const[c,r]=cell(i%path.length);return new T.Vector3((c-5)*GAP,.45,(r-3.5)*GAP)}};
 const geo=slab(TILE,TILE,TH,.2,.05),tx={};
 path.forEach((k,i)=>{const t=K[k],[c,r]=cell(i);if(!tx[k]){const m=tx[k]=tileTexture(t);m.repeat.set(1/TILE,1/TILE);m.offset.set(.5,.5)}
   const m=new THREE.Mesh(geo,[new THREE.MeshToonMaterial({map:tx[k],color:0xcfcac0,emissive:0xffffff,emissiveMap:tx[k],emissiveIntensity:.15}),new THREE.MeshToonMaterial({color:new THREE.Color(t.c).multiplyScalar(.75)})]);m.position.set((c-5)*GAP,.1,(r-3.5)*GAP);sc.add(m)})})();
@@ -194,7 +195,8 @@ const load=(id,half,add)=>gl.load(`nian3d/gacha-${id}.glb`,o=>{fixTex(o.scene);o
 function actor(x,y,z,sz,ry,side=1){const g=new T.Group(),body=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;g.scale.set(sz*side,sz,sz);g.add(body);sc.add(g);return{g,body,y,z,side}}
 const OY=.92,OS=2.05,orange=actor(0,OY,0,OS,0);load('orange',.738,m=>orange.body.add(m));
 const blues=[actor(2.6,1.55,.95,1.15,.2,1),actor(-2.55,3.2,.2,1.05,-.15,-1)];   /* 右邊低、左邊高 */
-load('blue',0,m=>{blues[0].body.add(m);blues[1].body.add(m.clone())});
+const me=new T.Group();sc.add(me);let meOk=false;   /* 在格子上走的藍貔貅 */
+load('blue',0,m=>{blues[0].body.add(m);blues[1].body.add(m.clone());const c=m.clone(),b=new T.Box3().setFromObject(c),h=b.max.y-b.min.y;c.position.y-=b.min.y;const s=new T.Group();s.add(c);s.scale.setScalar(1.25/h);me.add(s);meOk=true});
 /* 大熊的鼓和紅包袋：也是燈籠，填橘的左右兩邊的空洞。[檔名,x,底部y,z,高,轉向] */
 [['drum',1.72,.72,-.15,1.15,-.3],['basket',-1.72,.75,-.2,1.3,.3]].forEach(([id,x,y,z,h,ry])=>load(id,0,m=>{const b=new T.Box3().setFromObject(m),k=h/(b.max.y-b.min.y),g=new T.Group();m.position.y-=b.min.y;g.add(m);g.scale.setScalar(k);g.position.set(x,y,z);g.rotation.y=ry;sc.add(g)}));
 /* 燈籠紙材質：跟零件同色發光，晚上像裡面點了燈；外框用粗墨線 */
@@ -274,7 +276,7 @@ function ltUI(){const p=lvl(),z=Math.min(4,p|0);$('ltn').textContent=p>=5?'整�
 const setLamps=v=>{shown=v;town.light(lvl());ltUI();applyNight()};
 const sparks=Array.from({length:5},()=>{const s=new T.Sprite(new T.SpriteMaterial({map:dot,color:0xffdc9a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));s.visible=false;sc.add(s);return{s,a:new T.Vector3(),b:new T.Vector3(),t:9}});
 $('lamp').onclick=async()=>{if(spin||asking||shown!==tot||!town.ready)return;asking=true;await cloudOn;asking=false;if(lampC||cloud)return lampC&&lampC.ready.length?lampClaim():lampAsk();if(tot>=STEP[4])return;const z=lvl()|0;lampFly(Math.min(tot+75,STEP[z]))};
-function lampFly(to){const from=tot,z=Math.min(4,lvl()|0);tot=to;auto=false;gyaw=LOOK[z];   /* 鏡頭轉去看正在點的那一段 */
+function lampFly(to){follow=false;const from=tot,z=Math.min(4,lvl()|0);tot=to;auto=false;gyaw=LOOK[z];   /* 鏡頭轉去看正在點的那一段 */
   sparks.forEach((k,i)=>{k.v=Math.round(from+(tot-from)*(i+1)/5);k.t=-.35-i*.14;k.from=1})}
 function fly(dt){sparks.forEach(k=>{if(k.t>1.5)return;k.t+=dt/.95;if(k.t<0)return;
     if(k.from){k.from=0;k.a.set((Math.random()-.5)*.5,-.35,.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(6).add(cam.position);k.b.set(...town.lampAt(lvl(k.v)));k.s.visible=true}
@@ -298,7 +300,7 @@ const spinUI=()=>{const v=cloud&&cloud.spin;$('spin').disabled=!!spin||!!v&&v.le
 const go=async()=>{if(spin||asking)return;asking=true;await cloudOn;asking=false;if(!cloud)return drop(PRIZES[Math.random()*PRIZES.length|0]);
   if(cloud.spin&&!cloud.spin.left){if(cloud.spin.book&&!cloud.spin.web)location.href='index.html';return}
   asking=true;$('spin').disabled=true;try{const j=await CnyBag.call('/cny/gacha');cloud.spin=j.spin;drop(j.prize.id,j)}catch(e){if(e.code==='DONE'&&cloud.spin)cloud.spin.left=0;spinUI();lampErr(e)}finally{asking=false}};
-const drop=(id,j)=>{if(spin)return;$('spin').disabled=true;const c=CAPC[Math.random()*6|0];big.children[0].material.color.setHex(c);big.children[0].material.emissive.setHex(c);spin={t:0,k:Math.random()<.5?0:1,p:id,j};setTimeout(()=>spin&&thumbOf(spin.p),400)};$('spin').onclick=go;
+const drop=(id,j)=>{if(spin)return;follow=false;$('spin').disabled=true;const c=CAPC[Math.random()*6|0];big.children[0].material.color.setHex(c);big.children[0].material.emissive.setHex(c);spin={t:0,k:Math.random()<.5?0:1,p:id,j};setTimeout(()=>spin&&thumbOf(spin.p),400)};$('spin').onclick=go;
 const DROP=1.2,RIDE=3.3,GULP=DROP+RIDE,SPIT=GULP+.55,LAND=SPIT+.6;   /* 秒 */
 function play(dt,now,raw){const p=spin?(spin.t+=raw):-1,bump=(t0,d)=>p>t0&&p<t0+d?Math.sin((p-t0)/d*PI):0;
   tumble(dt,p>0&&p<DROP+.3?1.15:.34);const hop=bump(0,.3)+bump(DROP-.15,.4);
@@ -353,9 +355,31 @@ async function godTap(){if(spin||asking||gf.busy||$('env').classList.contains('o
   gf.give(()=>{const d=p[0]?null:PRIZES[Math.random()*PRIZES.length|0];if(d)CnyBag.gain(d);bagText([...gf.name].join(' ')+' 送 你','拿到',`${d?'已經放進小島背包':'試玩不會入帳'}・${godLeft?`今晚還能再領 ${godLeft} 次`:'今晚領完囉，明天晚上再來'}`,!!d);$('pname').textContent=d?ITEMS[d].n:p[0];$('pimg').src=d?thumbOf(d):p[2]();$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')})}
 /* 手指點的位置離哪位老闆最近（放寬一點，小朋友也點得到） */
 const hitKeeper=(x,y)=>town.keepers.filter(seen).map(k=>{const[a,t]=at(k,2),[,b]=at(k,0),h=b-t;return{k,d:Math.abs(x-a),ok:Math.abs(x-a)<Math.max(26,h*.4)&&y>t-10&&y<b+10}}).filter(o=>o.ok).sort((a,b)=>a.d-b.d)[0];
+/* ── 走格子：直接在老街這一圈走，不再跳去舊的走格子頁（12-20 大熊）。
+   shortcut: 位置只記在這支手機、格子獎勵還沒發，12/26 聖誕結束後接伺服器再補 ── */
+const WK='otto2-cny-walk',NB=BOARD.path.length;let pos=0,walking=false,job=null;try{pos=(parseInt(localStorage.getItem(WK))||0)%NB}catch(e){}
+const PIP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],die=new T.Mesh(new T.BoxGeometry(.75,.75,.75),[1,6,2,5,3,4].map(n=>new T.MeshBasicMaterial({map:cvs(128,128,q=>{q.fillStyle='#fffaf0';q.fillRect(0,0,128,128);q.strokeStyle='#e0a03a';q.lineWidth=7;q.strokeRect(5,5,118,118);q.fillStyle=n===1||n===4?'#d8372b':'#3b2a20';PIP[n].forEach(p=>{q.beginPath();q.arc(32+p%3*32,32+(p/3|0)*32,n===1?20:11,0,7);q.fill()})})})));
+die.visible=false;sc.add(die);const UPQ={1:[0,-PI/2,0],6:[0,PI/2,0],2:[PI/2,0,0],5:[-PI/2,0,0],3:[0,0,0],4:[0,PI,0]},dq=new T.Quaternion(),de=new T.Euler();   /* 點數正對鏡頭停 */
+me.position.copy(BOARD.pos(pos));{const a=BOARD.pos(pos),b=BOARD.pos(pos+1);me.rotation.y=Math.atan2(b.x-a.x,b.z-a.z)}
+const wait=(d,f)=>new Promise(r=>job={t:0,d,f,r}),walkTick=dt=>{if(!job)return;const j=job;j.t+=dt;const u=Math.min(1,j.t/j.d);j.f&&j.f(u);if(u>=1){if(job===j)job=null;j.r()}};
+let follow=false,fx=0;const look=()=>{follow=true;auto=false;gyaw=me.position.x*.07};   /* 鏡頭跟著貔貅走，從上面一點看，中間的大貔貅才不會擋住；自己拖曳、扭蛋就放開 */
+const tell=(h,u)=>{$('msg').innerHTML=u?`<div style="display:flex;align-items:center;gap:10px"><span style="flex:1">${h}</span><a class="b main" style="flex:none;min-height:40px;padding:0 20px" href="${u}">🎮 去玩</a></div>`:h;cam.setViewOffset(innerWidth,innerHeight,0,$('card').offsetHeight/2-10,innerWidth,innerHeight);cam.updateProjectionMatrix()};
+async function steps(n){for(let s=0;s<n;s++){const a=BOARD.pos(pos),b=BOARD.pos(pos+1),r0=me.rotation.y,w=Math.atan2(b.x-a.x,b.z-a.z)-r0,e=Math.atan2(Math.sin(w),Math.cos(w));
+  await wait(.32,u=>{me.position.lerpVectors(a,b,u);me.position.y+=Math.sin(u*PI)*.6;me.rotation.y=r0+e*Math.min(1,u*2);look()});pos=(pos+1)%NB;try{localStorage.setItem(WK,pos)}catch(e){}}}
+async function landed2(){const r0=me.rotation.y,q=yaw-r0,e=Math.atan2(Math.sin(q),Math.cos(q));await wait(.25,u=>{me.rotation.y=r0+e*u});const k=BOARD.path[pos],t=BOARD.K[k],g={elf:'nian'}[t.mg]||t.mg,soon='現在是試走，還沒開始送獎勵。';
+  if(g)return tell(`踩到<b>${CnyBag.GAME[g][1]}</b>！`,`cny-games.html?g=${g}`);
+  if(k==='fwd'){tell('踩到<b>沖天炮</b>，咻～往前 3 格！');await wait(.7);await steps(3);return landed2()}
+  if(k==='again')return tell('踩到<b>再擲</b>，再擲一次骰子吧！');
+  if(k==='gacha'){const ok=!cloud||cloud.spin&&cloud.spin.left>0;tell(ok?'踩到<b>扭蛋機</b>，馬上扭一顆！':'踩到<b>扭蛋機</b>，今天的已經扭完了。');if(ok)setTimeout(go,500);return}
+  if(k==='start')return tell('回到<b>起點</b>，走完一圈了！');
+  tell(`踩到<b>${t.lbl}</b>。${soon}`)}
+$('roll').onclick=async()=>{if(walking||!meOk||spin||asking||$('env').classList.contains('on'))return;walking=true;$('roll').disabled=true;look();
+  const n=1+(Math.random()*6|0),[x,y,z]=UPQ[n],E=new T.Vector3(),F=new T.Vector3();die.visible=true;
+  await wait(.95,u=>{const e=1-Math.pow(1-u,3);E.copy(cam.position).lerp(F.set(me.position.x,1,me.position.z),.45);die.position.copy(E);die.position.y+=Math.abs(Math.cos(u*PI*2.5))*(1-u)*2.4;die.quaternion.copy(cam.quaternion).multiply(dq.setFromEuler(de.set(.2+(1-e)*11,-.22+(1-e)*9,(1-e)*5))).multiply(dq.setFromEuler(de.set(x,y,z)))});
+  tell(`擲出 <b>${n}</b>！`);await wait(.55);die.visible=false;await steps(n);await landed2();walking=false;$('roll').disabled=false};
 /* ── 鏡頭：拖曳轉、兩指縮放 ── */
 let yaw=0,pitch=.46,dist=15,gd=15,auto=true,drag=null,down=null;const pts=new Map();let pinch=0;
-cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};down=[e.clientX,e.clientY];auto=false;gyaw=null;if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};down=[e.clientX,e.clientY];auto=false;follow=walking;gyaw=null;if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)gd=Math.max(6,Math.min(40,gd*pinch/d));pinch=d;return}
   if(!drag)return;yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(.02,Math.min(1.2,pitch+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});
 /* 沒有拖曳的輕點：點到橘貔貅就扭 */
@@ -366,11 +390,11 @@ function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspe
 addEventListener('resize',resize);resize();autoNight();setInterval(autoNight,60000);
 let last=performance.now();const up=new T.Vector3(0,.32,0);
 (function loop(t){requestAnimationFrame(loop);const raw=Math.max(0,Math.min(.5,(t-last)/1000)),dt=Math.min(.05,raw);last=t;if(auto)yaw=Math.sin(t/4200)*.3;else if(gyaw!=null)yaw+=(gyaw-yaw)*Math.min(1,dt*2.2);
-  town.step();town.tick(dt,t,yaw);slow(raw);play(dt,t,raw);fly(dt);
+  town.step();town.tick(dt,t,yaw);walkTick(dt);slow(raw);play(dt,t,raw);fly(dt);
   lamps.forEach((l,i)=>{l.y=(l.y+dt*.16)%7;l.g.visible=i<2+lvl()*2;l.g.position.set(l.x+Math.sin(t/2600+i)*.25,l.y+3.2,l.z);l.g.rotation.z=Math.sin(t/900+i)*.06});hang.forEach((g,i)=>g.rotation.z=Math.sin(t/800+i*2)*.08);halo.material.opacity=.55+Math.sin(t/900)*.08;
-  dist+=(gd-dist)*Math.min(1,dt*4);cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist+2.2,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,2.75,0);
+  dist+=(gd-dist)*Math.min(1,dt*4);fx+=((follow?1:0)-fx)*Math.min(1,dt*3.5);{const P=pitch+(.88+.4*Math.max(0,Math.min(1,-me.position.z/3))-pitch)*fx,D=dist+(13-dist)*fx,x=me.position.x*fx,z=me.position.z*fx;cam.position.set(x+Math.sin(yaw)*Math.cos(P)*D,Math.sin(P)*D+2.2-1.6*fx,z+Math.cos(yaw)*Math.cos(P)*D);cam.lookAt(x,2.75-1.9*fx,z)}
   cam.updateMatrixWorld();gf.tick(dt,t);R.render(sc,cam);chat(dt)})(last);
 </script>
-<script src="cny-nav.js?v=20261219h"></script>
+<script src="cny-nav.js?v=20261220a"></script>
 </body>
 </html>

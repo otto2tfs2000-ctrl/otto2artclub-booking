@@ -23,6 +23,7 @@ body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 #card .main{background:#c4553b;color:#fff}
 #card .row{flex-wrap:wrap}#card button{min-height:44px;padding:0 10px;white-space:nowrap}#card .ws{display:flex;gap:8px;margin-top:8px;overflow-x:auto}#card .ws img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:#eadcbc}
 #card .ar{display:flex;gap:12px;align-items:center;margin-bottom:6px}#card .ar i{flex:none;width:64px;height:64px;border-radius:12px;background:url(artists3d/paint.webp?v=20261219a) 0 0/400%}#card .ar small{display:block;font-size:13px;line-height:1.45;color:#6b5446}
+#card.mini{background:none;box-shadow:none;padding:0 12px 8px;pointer-events:none}#card.mini .row{margin:0}#card.mini button{min-height:40px;pointer-events:auto;box-shadow:0 2px 10px rgba(29,42,68,.28)}
 #card .list{max-height:38vh;overflow-y:auto}#card .list button{flex:1 0 28%}
 #nwB{position:fixed;z-index:1;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 50px);min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #e4d9c6;background:#fbf6ec;font-weight:700;font-size:15px;font-family:inherit;color:#1d2a44}
 #card .gd{display:flex;align-items:center;gap:12px;min-height:44px;padding:2px 14px 2px 10px;border-radius:14px;background:linear-gradient(135deg,#fde4d8,#fdf1cf);box-shadow:0 2px 8px rgba(60,40,10,.12);color:#3b2a20;text-decoration:none}
@@ -226,7 +227,7 @@ const SPOTS=[
  {go:[['去老街走格子','gacha-cny-sketch.html']],n:'過年老街',d:'走格子、<b>貔貅扭蛋</b>、點燈籠，四位老闆也在街上走。'},
  {go:[['進吉祥物島','cny-park-sketch.html?isl=mascot']],n:'吉祥物島',d:'嘎逼、卡布、摩卡、小熊、蛙蛙叫住在這裡。'},
  {go:[['進萬神殿','cny-art-sketch.html?hall=1']],n:'萬神殿',d:'大師開講，跟現在一樣。'},
- {go:[['進遊戲島','gacha-cny-sketch.html'],['玩小遊戲','cny-games.html']],n:'遊戲島',d:'擲骰子走格子、小衣櫥、<b>遊戲室</b>（12 個過年小遊戲）都在這裡。'}];
+ {go:[['進遊戲島','gacha-cny-sketch.html'],['玩小遊戲','cny-games.html']],n:'遊戲島',d:'擲骰子走格子、<b>遊戲室</b>（12 個過年小遊戲）都在這裡。'}];
 const spotPos=[],shopWin=[];
 const beads=(g,x,z,r,n=9)=>{for(let j=0;j<n;j++){const a=j/n*PI*2+.3;const q=kit(0),u=Math.sin(a)*r,v=Math.cos(a)*r;q.a(cyl(.04,.05,1.9,6),0xb8392b,u,1.1,v).a(sph(.08,6,5),0xf0b94a,u,2.1,v);g.add(q.done())}};
 SPOTS.forEach((o,i)=>{const a=i/5*PI*2+PI/5,x=Math.sin(a)*R1,z=Math.cos(a)*R1,face=a,k=kit(0),b=kit(0),G=new T.Group(),loc=new T.Group();spotPos.push([x,z,face]);
@@ -350,14 +351,14 @@ const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6
 const homeL=new T.PointLight(0xffb066,0,11,1.4);sc.add(homeL);   /* 晚上照亮正在看的那座島 */
 let dimA=0,dimR=HUB+.4,sel=-1,ty=1,yaw=.3,pitch=.72,dist=60,goal={x:0,z:0,d:0,p:.8},tx=0,tz=0,auto=true,drag=null,moved=0;const pts2=new Map();let pinch=0;
 function fitD(){const a=innerWidth/innerHeight;return Math.min(170,.95*(R1*2+1)/(2*Math.tan(20*PI/180)*Math.min(a,1.2)))}
-function card(h,btns=[]){const c=$('card');c.innerHTML=h+(btns.length?'<div class="row"></div>':'');const r=c.querySelector('.row');btns.forEach(([t,f,main])=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(main)b.className='main';b.onclick=f;r.appendChild(b)})}
+function card(h,btns=[]){const c=$('card');c.classList.remove('mini');c.innerHTML=h+(btns.length?'<div class="row"></div>':'');const r=c.querySelector('.row');btns.forEach(([t,f,main])=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(main)b.className='main';b.onclick=f;r.appendChild(b)})}
 if(/[?&]login=1/.test(location.search))CnyBag.sync();   /* 試玩連結：在小鎮就先登入，之後每一頁都是同一個人 */
 const to=u=>()=>location.href=u,say=t=>{const o=$('toast');o.textContent=t;o.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>o.classList.remove('on'),2600)};
 /* 名字在後台「過年活動 → 活動設定」改；先用上次記得的，再問伺服器 */
 let TOWN='過年小鎮';const setTown=n=>{if(typeof n!=='string'||!n||n.length>10)return;TOWN=n.replace(/[<>&]/g,'');document.title='OTTO2 '+TOWN;document.querySelector('#top h1').textContent=TOWN};
 try{setTown(localStorage.getItem('otto2-town'))}catch(e){}
 Cover.town.then(n=>{if(!n||n===TOWN)return;setTown(n);try{localStorage.setItem('otto2-town',TOWN)}catch(e){}if($('nw').open&&!nwI)nwShow()});
-function home(){AR.hold(artO=null);sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card(!CnyBag.GARDEN?'':'<a class="gd" href="garden.html"><img src="cny-art/narc-s.webp" alt=""><span><b>花信深處</b><small>每天澆水，過年就開花</small></span><i aria-hidden="true">›</i></a>',[['我的小島',to('my-island-sketch.html'),1],['遊戲島',to('gacha-cny-sketch.html')],['大樹相簿',to('cny-art-sketch.html?album=1')]]);resize()}
+function home(){AR.hold(artO=null);sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card(!CnyBag.GARDEN?'':'<a class="gd" href="garden.html"><img src="cny-art/narc-s.webp" alt=""><span><b>花信深處</b><small>每天澆水，過年就開花</small></span><i aria-hidden="true">›</i></a>',[['我的小島',to('my-island-sketch.html'),1],['遊戲島',to('gacha-cny-sketch.html')],['大樹相簿',to('cny-art-sketch.html?album=1')]]);$('card').classList.toggle('mini',!CnyBag.GARDEN);resize()}
 /* 公告兩則、分開講（12-19 大熊）：歡迎介紹只在第一次來自動跳；找小虎爺每天第一次進來跳一次。右上「公告」從介紹開始看 */
 const NW=[()=>['歡迎來'+TOWN,'','每一家都有<b>自己的小島</b>。<br>點一座島，就能過去逛逛。'],
  ()=>{const n=3-fnd.got.length,im=['t2','tiger','t1'].map(f=>`<img src="cny-art/${f}.webp" alt="">`).join('');return n>0?['今天的捉迷藏',im,`還有 <b>${n}</b> 隻小虎爺、小貔貅，<br>躲在別人家的小島邊。<br>把地圖放大，找找看！`]:['今天都找到了',im,'小虎爺、小貔貅都被你找到了，<br>明天再來！']}];
@@ -422,6 +423,6 @@ window.TOWN={gf,AR,openArt,open,visit,home,find,hits,cam,R,setNight(n){manual=tr
 Cover.to(.6);up();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Cover.seen||ld===tt)Cover.open();else setTimeout(Cover.open,12000)}));
 })();
 </script>
-<script src="cny-nav.js?v=20261219h" data-home="0"></script>
+<script src="cny-nav.js?v=20261220a" data-home="0"></script>
 </body>
 </html>

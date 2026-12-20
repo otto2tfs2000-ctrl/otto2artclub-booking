@@ -15,7 +15,7 @@ T=[['小鎮地圖','cny-28.html',/cny-28/,`<path d="M3 10l8-3 10 3 8-3v18l-8 3-1
 ['我的資產','cny-assets.html',/cny-assets/,`<rect x="7" y="4" width="18" height="24" rx="3" ${A}/><path d="M7 11q9 6 18 0" fill="none" stroke="${B}" stroke-width="1.5"/><circle cx="16" cy="14.5" r="3.6" fill="#f4e4b8" stroke="${B}" stroke-width="1.3"/>`]],
 n=document.createElement('nav');n.id='cnyNav';
 n.innerHTML=T.map(([t,h,r,s])=>`<a href="${h}"${r.test(P)?' class="on" aria-current="page"':''}><svg viewBox="0 0 32 32" aria-hidden="true">${s}</svg>${t}</a>`).join('');
-S.textContent=`#cnyNav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:1px;padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));background:linear-gradient(160deg,#1a2547,#263a6b);border-top:2px solid #c9a24f;box-shadow:0 -4px 14px rgba(29,42,68,.22);font:700 13px "PingFang TC","Noto Sans TC",sans-serif}
+S.textContent=`:root{color-scheme:only light}#cnyNav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:1px;padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));background:linear-gradient(160deg,#1a2547,#263a6b);border-top:2px solid #c9a24f;box-shadow:0 -4px 14px rgba(29,42,68,.22);font:700 13px "PingFang TC","Noto Sans TC",sans-serif}
 #cnyNav a{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;color:#f4e4b8;text-decoration:none;white-space:nowrap;position:relative}
 #cnyNav svg{width:25px;height:25px}#cnyNav a:focus-visible{outline:2px solid #f4e4b8;outline-offset:-2px}
 #cnyNav a.on{background:rgba(244,228,184,.17)}#cnyNav a.on:after{content:"";position:absolute;left:22%;right:22%;top:-5px;height:3px;border-radius:0 0 2px 2px;background:#e2b24a}
