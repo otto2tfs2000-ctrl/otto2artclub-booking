@@ -929,7 +929,9 @@ let catLive=false, catPayload=null;
 const CAT_CACHE_KEY="otto2_liff_catalog_v2";
 function catStatus(){
   const member=!!(hasPlan||(myMember&&(myMember.points>0||myMember.sessions>0)));
-  if(member||!lineUser)return {member,first:false,vg:null};
+  /* 2026-12-20：沒用 LINE 登入的（從臉書／IG 廣告點進來，在臉書的瀏覽器裡開）以前一律原價，
+     廣告寫體驗價 900、點進來變 1200。改成先當新客，填了電話再照那支電話上過的課重算（phoneVg）。 */
+  if(member)return {member,first:false,vg:null};
   if(!visitGroups)return {member,first:visitCount===0&&!myMember,vg:null};   /* 伺服器還是舊版：照舊規則 */
   const hist=visitGroups.paint+visitGroups.mixed;
   if(myMember&&hist===0)return {member,first:false,vg:null};
