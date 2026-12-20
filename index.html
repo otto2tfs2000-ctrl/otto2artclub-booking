@@ -643,6 +643,9 @@ let DEMO_BOOKINGS = [];
 const AD_Q=(()=>{let q=location.search+location.hash;try{q=decodeURIComponent(q)}catch(e){}return q})();
 const AD=/[?&]go=ad(?![\w-])/i.test(AD_Q);
 const AD_LINK=AD?((AD_Q.match(/[?&]c=([^&#<>"'\s]{1,40})/)||[])[1]||"ad"):"";
+/* 2026-12-20：記下客人是從哪個 App 打開預約頁的（via），後台卡片會標出來，看廣告到底帶來幾筆預約。
+   臉書／IG 的內建瀏覽器 User-Agent 會帶 FBAN、FBAV、Instagram；網址有 fbclid 也是從臉書點來的。 */
+const VIA=(()=>{const u=navigator.userAgent||"";if(/Instagram/i.test(u))return "ig";if(/FBAN|FBAV|FB_IAB|FBIOS/i.test(u)||/[?&]fbclid=/.test(location.search))return "fb";if(/\bLine\//i.test(u))return "line";return ""})();
 const AD_LEAD_DAYS=1;   /* 2026-12-14 大熊：不是當天都可以約（原本 4 天：叫料 3 天＋下單 1 天）。主打材料不夠時由後台下架 */
 const adMinDay=()=>{const d=new Date();d.setDate(d.getDate()+AD_LEAD_DAYS);return dstr(d.getFullYear(),d.getMonth()+1,d.getDate())};
 const adFeat=g=>/主打/.test(g.cat)||g.variants.some(v=>v._row&&v._row.feat);
@@ -2830,6 +2833,7 @@ async function submitBooking(){
       const o=pays()[+deposit]||{};return{method:o.type||"other",name:o.name||"",amount:o.amount||0,status:"pending"}})(),
     line:lineUser?{userId:lineUser.userId,displayName:lineUser.displayName}:null,
     ...(AD?{adLink:AD_LINK}:{}),
+    ...(VIA?{via:VIA}:{}),
     source:"web", ts:new Date().toISOString()
   };
   if(isGt()){
