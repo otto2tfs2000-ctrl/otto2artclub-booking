@@ -718,6 +718,15 @@ let kidAges=[];   // 每位兒童的年齡
 let lineUser=null; // {userId, displayName}
 let visitCount=0;  // 此 LINE 帳號在本系統的預約次數
 let visitGroups=null; // {paint,mixed}：繪畫／多媒材各上過幾次（伺服器 /liff/me 算，舊伺服器沒有就是 null）
+/* 2026-12-20：客人填的電話也要算（/liff/member 回的 vg）。以前只認 LINE 帳號：
+   小編先用電話幫他登記過，客人第一次用自己的 LINE 開頁面，LINE 還沒跟電話連起來，
+   就被當成沒上過課、又拿到體驗價。兩邊各記一份，取比較多的那個。 */
+let meVg=null, phoneVg=null;
+const phoneVgOf={};
+const toVg=v=>v&&typeof v==="object"?{paint:+v.paint||0,mixed:+v.mixed||0}:null;
+function mergeVg(){
+  visitGroups=meVg&&phoneVg?{paint:Math.max(meVg.paint,phoneVg.paint),mixed:Math.max(meVg.mixed,phoneVg.mixed)}:(meVg||phoneVg||null);
+}
 let hasPlan=false; // 是否為方案會員（第二期由會員系統寫入）
 
 /* ══ 國圖店（2026-12-11）══ 首頁共用，按「我要預約課程」才分店。
@@ -818,7 +827,7 @@ async function initLiff(){
         customer.name  = customer.name  || me.name  || "";
         customer.phone = customer.phone || me.phone || "";
         visitCount = me.visits || 0;
-        if(me.vg&&typeof me.vg==="object") visitGroups={paint:+me.vg.paint||0,mixed:+me.vg.mixed||0};
+        if(me.vg&&typeof me.vg==="object"){ meVg=toVg(me.vg); mergeVg() }
         if(me.hasPlan) hasPlan = true;
         statusChanged();
         if(me.phone){ if(mcP&&normTW(me.phone)===mc.phone)await mcP; else await lookupMemberByPhone(me.phone) }
@@ -1219,6 +1228,7 @@ async function fetchMember(phone){
     /* userId 有帶，伺服器那邊就會順手把「這支電話對應這個 LINE 帳號」記起來，
        下次同一支手機開頁面電話才會自動帶出來（細節見 server.js /liff/member）。 */
     const j=await api("/liff/member",{phone:phone,userId:lineUser?lineUser.userId:undefined});
+    phoneVgOf[phone]=toVg(j.vg);       /* 查不到會員也有：小編只用電話登記過的預約一樣算 */
     if(!j.found)return null;
     return { name:j.name||"", store:j.store||"flagship", lineUserId:j.lineUserId||"", gifts:Array.isArray(j.gifts)?j.gifts:[],
       cache:{ points:j.points||0, sessions:j.sessions||0,
@@ -1271,6 +1281,7 @@ async function lookupMemberByPhone(raw){
   loadHold(phone);
   if(!isPhoneKey(phone)){
     if(mySeq!==lookupMemberSeq)return "stale";
+    phoneVg=null;mergeVg();
     myMember=null;renderBalance();statusChanged();return "notfound"}
   if(myMember&&myMember.phone===phone&&!myMember.cached)return "found";
   /* 電話跟 LINE 帳號的對應，交給 fetchMember 裡帶的 userId 讓伺服器順手記住
@@ -1279,6 +1290,7 @@ async function lookupMemberByPhone(raw){
   const m=await fetchMember(phone);
   if(mySeq!==lookupMemberSeq)return "stale"; /* 打字打到後面去了，這次結果已經過期 */
   if(m&&m.error)return "error";      /* 連線失敗不代表不是會員，已認到的別清掉 */
+  phoneVg=phoneVgOf[phone]||null;mergeVg();
   if(!m){myMember=null;memCacheSet("",null);renderBalance();statusChanged();memberDone();if(step===0)renderHome();return "notfound"}
   setMember(phone,m);
   memberDone();
