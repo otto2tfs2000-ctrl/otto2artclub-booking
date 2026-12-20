@@ -1483,7 +1483,7 @@ function przHTML(F){
   if(!F||!F.closed)return'<h3 id="przT">🏆 小鎮排行榜獎品</h3><ul>'+PRZ.map(x=>'<li><i>'+x[0]+'</i><b>'+x[1]+'</b><span>'+x[2]+'</span></li>').join('')+'</ul><p>看「全部排行」，<b>12/19 當天結束時結算</b><br>要綁電話的會員才能領・實體獎品到畫室領取</p>';
   const L=F.top||[];
   return'<h3 id="przT">🏆 得獎名單（12/19 已結算）</h3>'+(L.length?'<ul>'+L.map((x,i)=>'<li'+(x.me?' style="background:#e7a95633;border-radius:8px"':'')+'><i>'+PRZ_IC(i+1)+'</i><b>'+(i+1)+'. '+xEsc(x.n)+'</b><span>'+xEsc(x.p)+'・'+x.s+' 分</span></li>').join('')+'</ul>':'<p>沒有人上榜</p>')+
-    '<p>'+(F.prize?'🎉 恭喜你第 '+F.me+' 名，得到<b>'+xEsc(F.prize)+'</b>！小編會跟你聯絡<br>':F.me?'你 12/19 結算時是第 '+F.me+' 名，謝謝參加！<br>':'')+'之後再玩一樣會記分，但得獎名單不會變</p>'}
+    '<p>'+(F.prize?'🎉 恭喜你第 '+F.me+' 名，得到<b>'+xEsc(F.prize)+'</b>！<br>請在 <b>12/31 前</b>到畫室領取<br>':F.me?'你 12/19 結算時是第 '+F.me+' 名，謝謝參加！<br>':'')+'之後再玩一樣會記分，但得獎名單不會變</p>'}
 function przFill(F){document.querySelectorAll('[data-prz]').forEach(e=>{const k=e.querySelector('#btnPrzOk');e.innerHTML=przHTML(F);if(k)e.appendChild(k)})}
 (function(){przFill(null);
   if(xtClosed()){$('#btnPrz').textContent='🏆 排行榜已結算・看得獎名單 ▸';const h=document.querySelector('#howPop .howL li span');if(h)h.innerHTML='排行榜 <b>12/19 已結算</b>，之後再玩一樣記分，但得獎名單不會變'}
