@@ -351,6 +351,7 @@ const homeL=new T.PointLight(0xffb066,0,11,1.4);sc.add(homeL);   /* 晚上照亮
 let dimA=0,dimR=HUB+.4,sel=-1,ty=1,yaw=.3,pitch=.72,dist=60,goal={x:0,z:0,d:0,p:.8},tx=0,tz=0,auto=true,drag=null,moved=0;const pts2=new Map();let pinch=0;
 function fitD(){const a=innerWidth/innerHeight;return Math.min(170,.95*(R1*2+1)/(2*Math.tan(20*PI/180)*Math.min(a,1.2)))}
 function card(h,btns=[]){const c=$('card');c.innerHTML=h+(btns.length?'<div class="row"></div>':'');const r=c.querySelector('.row');btns.forEach(([t,f,main])=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(main)b.className='main';b.onclick=f;r.appendChild(b)})}
+if(/[?&]login=1/.test(location.search))CnyBag.sync();   /* 試玩連結：在小鎮就先登入，之後每一頁都是同一個人 */
 const to=u=>()=>location.href=u,say=t=>{const o=$('toast');o.textContent=t;o.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>o.classList.remove('on'),2600)};
 /* 名字在後台「過年活動 → 活動設定」改；先用上次記得的，再問伺服器 */
 let TOWN='過年小鎮';const setTown=n=>{if(typeof n!=='string'||!n||n.length>10)return;TOWN=n.replace(/[<>&]/g,'');document.title='OTTO2 '+TOWN;document.querySelector('#top h1').textContent=TOWN};
