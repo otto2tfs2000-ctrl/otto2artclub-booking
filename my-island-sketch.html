@@ -135,8 +135,8 @@ function plot(){const g=new T.Group(),m=pic(cvs(256,256,(q,W,H)=>{q.fillStyle='r
 const WH=new T.Group(),CH=new T.Group();let whF=-1,hop=0;{const h=cnyHouse();h.position.z=-.3;CH.add(h)}
 function buildWH(F){if(F===whF)return;whF=F;const h=F?workHouse(F):plot();h.rotation.y=F?.25:0;WH.clear();WH.add(h)}
 const no=n=>Array(n).fill(null),HOUSES={h_cny:{n:'過年小屋',w:4,hs:[...no(12),0,0,0,0],make:()=>CH,at:[0,-4]},h_art:{n:'作品屋',w:3,hs:no(9),make:()=>WH,at:[-4,-4]}},item=id=>ITEMS[id]||HOUSES[id]||POTS[id];
-/* ── 花盆：四種花，到了開種的日子自己出現在庭院，能拖、不能收。IN＝搬進過年小屋的那一盆（記得原本的位置） ── */
-const GA=CnyGarden,PK=Object.keys(GA.PLANTS),QS=new URLSearchParams(location.search),GROW=QS.get('grow'),SPOT={narc:[4,1],orchid:[-5,1],baosui:[3,3],gui:[-4,3]},potG={},POTS={},potN={},saved={};
+/* ── 花盆：四種花，到了開種的日子自己出現在庭院，能拖、能收（12-20 大熊）。IN＝搬進過年小屋的那一盆，OFF＝收起來的（都記得原本的位置） ── */
+const GA=CnyGarden,PK=Object.keys(GA.PLANTS),QS=new URLSearchParams(location.search),GROW=QS.get('grow'),SPOT={narc:[4,1],orchid:[-5,1],baosui:[3,3],gui:[-4,3]},potG={},POTS={},potN={},saved={},OFF={};
 let G=GA.local(),cg=null,gard=null,gReady=false,gErr='',wet=false,IN=null;if(GROW!==null){G={};PK.forEach(k=>G[k]={n:GROW|0,last:''})}
 PK.forEach(k=>{potG[k]=new T.Group();POTS['f_'+k]={n:GA.PLANTS[k].nm,make:()=>potG[k]}});
 const isPot=o=>!!POTS[o.userData.id],potAt=k=>placed.get([...placed.keys()].find(c=>placed.get(c)===potG[k])),isOpen=k=>GROW!==null||GA.open(cg,k),
@@ -146,7 +146,7 @@ ITEMS.bush={n:'灌木叢',free:6,make(){const k=kit(.02);[[0,0,.36],[.27,.1,.27]
 const grid=new T.Group();sc.add(grid);const gMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}),gGeo=new T.PlaneGeometry(.9,.9);
 function drawGrid(){save();grid.clear();const n=Math.ceil(LEVELS[LV].r);for(let i=-n;i<n;i++)for(let j=-n;j<n;j++){if(!inIsle(i,j)||placed.has(key(i,j))||hAt(i,j)===null)continue;const m=new T.Mesh(gGeo,gMat);m.rotation.x=-PI/2;const[x,z]=cen(i,j);m.position.set(x,.23+hAt(i,j),z);grid.add(m)}grid.visible=mode==='edit';ground()}
 /* ── 石頭路：一格一格，用手指畫。東西可以擺在路上；房子和山壓到的先不畫，移開就回來 ── */
-const paths=new Set(),MAXL=80,total=()=>scenes.length+placed.size+paths.size+(IN?1:0);   /* 伺服器一座島最多存 80 筆 */
+const paths=new Set(),MAXL=80,total=()=>scenes.length+placed.size+paths.size+(IN?1:0)+Object.keys(OFF).length;   /* 伺服器一座島最多存 80 筆 */
 const pathOk=(i,j)=>{const[x,z]=cen(i,j);return Math.hypot(x,z)<LEVELS[LV].r-.4&&hAt(i,j)===0};
 let pathM=null,gSig='';
 function ground(){if(!land)return;const on=[...paths].filter(k=>pathOk(...k.split(',').map(Number))),under=scenes.flatMap(o=>cellsOf(o.userData.w,o.userData.i,o.userData.j)).filter(c=>hAt(...c)===null).map(c=>key(...c)),sig=on+'|'+under;if(sig===gSig)return;gSig=sig;mow(new Set([...on,...under]));
@@ -181,7 +181,7 @@ function applyWorks(n,before){const F0=whF,L0=LV;nW=n;if(n===null){lvTxt();retur
   if(n>before)say(`放好了，現在有 <b>${n}</b> 件作品。${F0<1?'作品屋蓋好了！':whF>F0?`作品屋長高到 <b>${whF}</b> 層了！`:''}${LV>L0?`小島也變大了，可以擺 <b>${LEVELS[LV].max}</b> 樣東西。`:''}`,LOOK_BTNS());
   else say(`刪掉了，現在有 <b>${n}</b> 件作品。${out?`島變小了，放不下的 <b>${out}</b> 樣東西先幫你收起來了。`:''}`,LOOK_BTNS())}
 function look(){mode='look';paint=0;select(null);$('lookP').hidden=false;$('editP').hidden=true;grid.visible=false;
-  const dry=gReady&&!wet&&thirsty().length;
+  const dry=gReady&&!wet&&thirsty().some(potAt);
   say(raining&&gReady&&!dry?'今天下雨，花自己喝飽了，<b>不用澆</b>。':nW===0?'這是你的小島。<b>上傳第一件作品</b>，空地上就會蓋好一間作品屋。'+(dry?'按<b>水滴</b>可以澆花。':''):dry?'花渴了，按一下<b>水滴</b>，整院的花一起澆。':nW&&LV<2?`點<b>作品屋</b>看自己的作品。再上傳 <b>${UP[LV]-nW}</b> 件，小島就會變大。`:'點<b>作品屋</b>看自己的作品，點<b>過年小屋</b>走進去。',LOOK_BTNS());resize()}
 function edit(){mode='edit';$('lookP').hidden=true;$('editP').hidden=false;drawGrid();palette();hint('點一樣東西，它會出現在島上，<b>拖著它</b>就能換位置。<b>兩間房子</b>也可以點起來拖。');resize()}
 /* 分類＋小圖卡（小圖是把 3D 東西拍成照片） */
@@ -196,16 +196,16 @@ const howTo=id=>{const h=CnyBag.how(id),n=`還沒有<b>${ITEMS[id].n}</b>。`;re
 const onIsle=id=>[...placed.values(),...scenes].filter(o=>o.userData.id===id).length,left=id=>own[id]-onIsle(id);
 /* 佈置：登入的人存雲端（停手 1 秒才送），手機也留一份 */
 const DRY=ALL||PLAY!==null||GROW!==null,SK='otto2_cny_isle'+(DRY?'_all':'');let ready=false,cloud=null,saveT=0;
-function save(){if(!ready)return;const isle={lv:LV,list:(IN?[['in_'+IN.k,IN.i,IN.j,IN.r]]:[]).concat([...scenes,...placed.values()].map(o=>[o.userData.id,o.userData.i,o.userData.j,Math.round(o.rotation.y/(PI/2))%4]),[...paths].map(k=>['path',...k.split(',').map(Number),0]))};try{localStorage.setItem(SK,JSON.stringify(isle))}catch(e){}
+function save(){if(!ready)return;const isle={lv:LV,list:(IN?[['in_'+IN.k,IN.i,IN.j,IN.r]]:[]).concat(Object.keys(OFF).map(k=>['off_'+k,...OFF[k]]),[...scenes,...placed.values()].map(o=>[o.userData.id,o.userData.i,o.userData.j,Math.round(o.rotation.y/(PI/2))%4]),[...paths].map(k=>['path',...k.split(',').map(Number),0]))};try{localStorage.setItem(SK,JSON.stringify(isle))}catch(e){}
   if(cloud&&!DRY){clearTimeout(saveT);push=()=>{clearTimeout(saveT);push=null;return CnyBag.call('/cny/isle',{isle}).catch(e=>say('佈置沒有存到：'+e.message,LOOK_BTNS()))};saveT=setTimeout(push,1000)}}
 let push=null;
 /* 進過年小屋：還沒送出的佈置先送完，小屋才看得到剛搬進去的花 */
 async function goRoom(){if(push)await push();location.href='newyear-room.html'+(DRY&&IN?'?in='+IN.k:'')}
 /* 花盆擺回庭院：原本的位置有東西就找最近的空地 */
 function putPot(k,i,j,r=0){if(!freeCell(i,j)){let bd=1e9,b=null;const n=Math.ceil(LEVELS[LV].r);for(let a=-n;a<n;a++)for(let c=-n;c<n;c++){const d=Math.hypot(a-i,c-j);if(d<bd&&freeCell(a,c)){bd=d;b=[a,c]}}if(!b)return;[i,j]=b}place('f_'+k,i,j,(r|0)*PI/2)}
-function syncPots(){if(IN&&!isOpen(IN.k))IN=null;PK.forEach(k=>{const o=potAt(k),ok=isOpen(k)&&!(IN&&IN.k===k);if(o&&!ok)take(o);if(!o&&ok)putPot(k,...(saved[k]||SPOT[k]))});drawPots()}
-async function drawPots(){for(const k of PK){if(!potAt(k))continue;const s=G[k],tag=potN[k]=JSON.stringify(s||0);
-  try{const M=GA.flat(await GA.pot(k,s));if(potN[k]!==tag)continue;potG[k].clear();potG[k].add(M.o);potG[k].scale.setScalar(1.05)}catch(e){console.warn('花沒讀到',k,e)}}}
+function syncPots(){if(IN&&!isOpen(IN.k))IN=null;PK.forEach(k=>{const o=potAt(k),ok=isOpen(k)&&!OFF[k]&&!(IN&&IN.k===k);if(o&&!ok)take(o);if(!o&&ok)putPot(k,...(saved[k]||SPOT[k]))});drawPots()}
+async function drawPots(){for(const k of PK){if(!potAt(k)&&!OFF[k])continue;const s=G[k],tag=potN[k]=JSON.stringify(s||0);
+  try{const M=GA.flat(await GA.pot(k,s));if(potN[k]!==tag)continue;potG[k].clear();potG[k].add(M.o);potG[k].scale.setScalar(1.05);if(OFF[k]&&mode==='edit'&&cat===0)palette()}catch(e){console.warn('花沒讀到',k,e)}}}
 /* 澆花：一次把每一盆都澆（搬進家裡的那盆也算），一天一次 */
 async function waterAll(){if(wet)return;if(gErr)return say('現在連不上，花還沒澆到。'+gErr,LOOK_BTNS());wet=true;let ok=0,er='';
   for(const k of thirsty())try{const s=GROW!==null?{n:(G[k].n||0)+1,last:CnyBag.today()}:await GA.water(cg,k).then(j=>{if(j.gard)gard=j.gard;return j.s});G[k]=s;ok++;if(!raining&&potAt(k))pour(potG[k])}catch(e){er=e.message}
@@ -236,16 +236,20 @@ function bring(k){const o=potAt(k);if(!o)return;const u=o.userData,at={k,i:u.i,j
 /* 放房子：想放的地方不行就找最近的空地；整座島都滿了就把原本位置的東西收起來 */
 function putHouse(id,i,j,r){const{w,at}=HOUSES[id];if(!freeScene(w,i,j)){let bd=1e9,b=null;const n=Math.ceil(LEVELS[LV].r);for(let a=-n;a<n;a++)for(let c=-n;c<n;c++){const d=Math.hypot(a-at[0],c-at[1]);if(d<bd&&freeScene(w,a,c)){bd=d;b=[a,c]}}
     if(!b){b=at;const cs=cellsOf(w,...at);new Set(cs.flatMap(c=>[placed.get(key(...c)),scAt(...c)]).filter(o=>o&&!HOUSES[o.userData.id])).forEach(take)}[i,j]=b}place(id,i,j,(r|0)*PI/2)}
-function restore(){let d;try{d=JSON.parse(localStorage.getItem(SK))}catch(e){}const list=d&&Array.isArray(d.list)?d.list:[];if(d)LV=Math.max(0,Math.min(2,d.lv|0));paths.clear();IN=null;PK.forEach(k=>delete saved[k]);
+function restore(){let d;try{d=JSON.parse(localStorage.getItem(SK))}catch(e){}const list=d&&Array.isArray(d.list)?d.list:[];if(d)LV=Math.max(0,Math.min(2,d.lv|0));paths.clear();IN=null;PK.forEach(k=>{delete saved[k];delete OFF[k]});
   const old=!list.some(x=>x[0]==='h_cny');Object.keys(HOUSES).forEach(id=>{const x=list.find(x=>x[0]===id);x?putHouse(...x):putHouse(id,...HOUSES[id].at,0)});
   if(old)[[1,-1],[2,-1]].concat(roadTo(LV,-1)).forEach(c=>paths.add(key(...c)));   /* 第一次來、或以前存的：照原本的樣子鋪一條路到橋頭 */
-  list.forEach(([id,i,j,r])=>{if(id==='path')return paths.add(key(i,j));if(/^(f|in)_/.test(id)){const k=id.split('_')[1];if(!GA.PLANTS[k])return;saved[k]=[i,j,r];if(id[0]==='i')IN={k,i,j,r};return}const t=ITEMS[id];if(t&&left(id)>0&&total()<MAXL&&(t.w?freeScene(t.w,i,j):freeCell(i,j)))place(id,i,j,(r|0)*PI/2)});syncPots();ready=true}
+  list.forEach(([id,i,j,r])=>{if(id==='path')return paths.add(key(i,j));if(/^(f|in|off)_/.test(id)){const k=id.split('_')[1];if(!GA.PLANTS[k])return;saved[k]=[i,j,r];if(id[0]==='i')IN={k,i,j,r};if(id[0]==='o')OFF[k]=[i,j,r];return}const t=ITEMS[id];if(t&&left(id)>0&&total()<MAXL&&(t.w?freeScene(t.w,i,j):freeCell(i,j)))place(id,i,j,(r|0)*PI/2)});syncPots();ready=true}
 const roadTo=(lv,from)=>{const a=[];for(let j=from;Math.hypot(.5,j+.5)<LEVELS[lv].r-.4;j++)a.push([0,j]);return a};
 addEventListener('cnycloud',()=>$('pal').firstChild&&palette());   /* 祥雲載到了，重拍小圖 */
 function palette(){const keep=$('pal').dataset.cat===''+cat?$('pal').scrollLeft:0;const cs=$('cats');cs.innerHTML='';CATS.forEach(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;if(i===cat)b.className='on';b.onclick=()=>{cat=i;palette()};cs.appendChild(b)});
   const p=$('pal');p.innerHTML='';if(CATS[cat][0]===ROAD){if(!paint)paint=1;const tell=()=>hint(paint>0?'用手指在草地上<b>畫</b>，石頭就會鋪上去。':paint<0?'用手指<b>劃過</b>石頭，就會擦掉。':'現在可以轉畫面，轉好再按「畫路」。');select(null);
     [['🪨','畫路',1],['🧽','擦掉',-1],['✋','轉畫面',0]].forEach(([ic,t,v])=>{const b=document.createElement('button');b.type='button';b.className='card'+(paint===v?' sel':'');b.setAttribute('aria-pressed',paint===v);b.innerHTML=`<b aria-hidden="true">${ic}</b><span>${t}</span>`;b.onclick=()=>{paint=v;[...p.children].forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b)});tell()};p.appendChild(b)});p.dataset.cat=cat;return tell()}paint=0;
-  [...CATS[cat][1]].sort((a,b)=>!own[a]-!own[b]||(left(a)<1)-(left(b)<1)).forEach(id=>{const b=document.createElement('button'),n=left(id);b.type='button';b.className='card'+(!own[id]?' none':n<1?' out':'');b.innerHTML=`<img alt="" src="${thumbOf(id)}"><em>${!own[id]?HOWT[CnyBag.how(id).t]:n<1?'擺完了':'×'+n}</em><span>${ITEMS[id].n}</span>`;b.onclick=()=>addItem(id);p.appendChild(b)});p.dataset.cat=cat;p.scrollLeft=keep}
+  [...CATS[cat][1]].sort((a,b)=>!own[a]-!own[b]||(left(a)<1)-(left(b)<1)).forEach(id=>{const b=document.createElement('button'),n=left(id);b.type='button';b.className='card'+(!own[id]?' none':n<1?' out':'');b.innerHTML=`<img alt="" src="${thumbOf(id)}"><em>${!own[id]?HOWT[CnyBag.how(id).t]:n<1?'擺完了':'×'+n}</em><span>${ITEMS[id].n}</span>`;b.onclick=()=>addItem(id);p.appendChild(b)});
+  if(cat===0)PK.filter(k=>OFF[k]&&isOpen(k)).reverse().forEach(k=>{const b=document.createElement('button');b.type='button';b.className='card';b.innerHTML=`${potG[k].children.length?`<img alt="" src="${potThumb(k)}">`:'<b aria-hidden="true">🪴</b>'}<em>×1</em><span>${GA.PLANTS[k].nm}</span>`;b.onclick=()=>potOut(k);p.prepend(b)});p.dataset.cat=cat;p.scrollLeft=keep}
+/* 收起來的花：拍小圖（拍照用的是另一個畫布，拍完把花瓣變黃的設定還給原本的）、再擺出來 */
+function potThumb(k){const id='f_'+k,sh=[];potG[k].traverse(m=>m.isMesh&&sh.push([m,m.userData.sh]));ITEMS[id]=POTS[id];try{return thumbOf(id)}finally{delete ITEMS[id];sh.forEach(([m,s])=>m.userData.sh=s)}}
+function potOut(k){const nm=GA.PLANTS[k].nm;putPot(k,...OFF[k]);const o=potAt(k);if(!o)return hint('島上沒有空位了，先收起一些東西吧。');delete OFF[k];if(night)applyNight();drawGrid();select(o);palette();hint(`<b>${nm}</b>擺出來了！用手指拖著它換位置。`)}
 $('tLook').onclick=look;
 /* 放東西：點小圖卡 → 直接出現在島上（選好的狀態）→ 拖著移動 → 按「好了」 */
 /* 山可以放這裡嗎：整塊都要空；自己山上的東西會跟著走，不算擋路 */
@@ -261,11 +265,11 @@ function addItem(id){const nm=ITEMS[id].n;const w=ITEMS[id].w;if(!own[id])return
 function moveTo(o,i,j){if(isSc(o)){const u=o.userData,di=i-u.i,dj=j-u.j;if((!di&&!dj)||!freeScene(u.w,i,j,o))return;const rs=ridersOf(o);rs.forEach(p=>placed.delete(key(p.userData.i,p.userData.j)));u.i=i;u.j=j;o.position.x+=di;o.position.z+=dj;
     rs.forEach(p=>{p.userData.i+=di;p.userData.j+=dj;p.position.x+=di;p.position.z+=dj;placed.set(key(p.userData.i,p.userData.j),p)});offNian();if(night)applyNight();return drawGrid()}
   if(!freeCell(i,j,o)||(i===o.userData.i&&j===o.userData.j))return;placed.delete(key(o.userData.i,o.userData.j));o.userData.i=i;o.userData.j=j;placed.set(key(i,j),o);const[x,z]=cen(i,j);o.position.x=x;o.position.z=z;o.position.y=baseY(o);if(night)applyNight();drawGrid()}
-function select(o){if(sel&&sel!==o)sel.position.y=baseY(sel);sel=o;$('tool').hidden=!o;$('bDel').hidden=!!(o&&(HOUSES[o.userData.id]||isPot(o)))}
+function select(o){if(sel&&sel!==o)sel.position.y=baseY(sel);sel=o;$('tool').hidden=!o;$('bDel').hidden=!!(o&&HOUSES[o.userData.id])}
 $('bRot').onclick=()=>{if(!sel)return;sel.rotation.y+=PI/2;if(isSc(sel)){const u=sel.userData,rs=ridersOf(sel);u.hs=turnHs(u.hs,u.w);rs.forEach(p=>placed.delete(key(p.userData.i,p.userData.j)));
   rs.forEach(p=>{const v=p.userData,a=v.i-u.i,b=v.j-u.j;v.i=u.i+b;v.j=u.j+u.w-1-a;const[x,z]=cen(v.i,v.j);p.position.x=x;p.position.z=z;p.rotation.y+=PI/2;placed.set(key(v.i,v.j),p)});settle();if(night)applyNight()}drawGrid()};
 const take=o=>{sc.remove(o);if(isSc(o)){scenes.splice(scenes.indexOf(o),1);settle()}else placed.delete(key(o.userData.i,o.userData.j))};
-$('bDel').onclick=()=>{if(!sel)return;const n=ITEMS[sel.userData.id].n;const o=sel;select(null);take(o);if(night)applyNight();drawGrid();lvTxt();palette();hint(`<b>${n}</b>收起來了，隨時可以再擺。`)};
+$('bDel').onclick=()=>{if(!sel)return;const n=item(sel.userData.id).n,o=sel,u=o.userData;select(null);take(o);if(isPot(o)){OFF[u.id.slice(2)]=[u.i,u.j,Math.round(o.rotation.y/(PI/2))%4];cat=0;$('pal').scrollLeft=0}if(night)applyNight();drawGrid();lvTxt();palette();hint(`<b>${n}</b>收起來了${isPot(o)?'，放在「我有的」，點一下就能再擺出來。':'，隨時可以再擺。'}`)};
 $('bOk').onclick=()=>{select(null);hint('擺好了！再點下面的東西可以繼續放。')};
 function newLand(){if(land)sc.remove(land);land=landMesh(LEVELS[LV].r);sc.add(land);gSig='';gate.position.z=LEVELS[LV].r-.45;drawGrid()}
 function resizeIsle(){newLand();if(night)applyNight();lvTxt();goalD=fitD()}
