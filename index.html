@@ -530,7 +530,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.15</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.16</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -670,8 +670,8 @@ let step=AD?1:0, groups=[], cats=[], activeCat="", picks={}, coursesLoaded=false
 let aiHistory=[], aiBusy=false, aiUnmatched=[];
 /* picks: gid -> {variantIdx, qty, addons:{addonIdx:true}} */
 let payOptions=[
-  {name:"LINE Pay 訂金",desc:"送出後線上付款",amount:600,type:"linepay",info:"https://reurl.cc/O5Qe23"},
-  {name:"銀行匯款",desc:"轉帳後請將末五碼回傳 LINE",amount:600,type:"transfer",info:""},
+  {name:"LINE Pay 訂金",desc:"送出後線上付款",amount:900,type:"linepay",info:"https://reurl.cc/O5Qe23"},
+  {name:"銀行匯款",desc:"轉帳後請將末五碼回傳 LINE",amount:900,type:"transfer",info:""},
   {name:"現場刷卡",desc:"上課當日於櫃檯刷卡，訂金不預收",amount:0,type:"card",info:""},
   {name:"儲值金扣點",desc:"預扣點數，上課當日核銷",amount:600,type:"points",info:""}
 ];
@@ -679,15 +679,15 @@ let notices={
   key:[
     {title:"",body:"體驗價僅限首次上課使用，之後為會員價或單次原價"},
     {title:"",body:"當日課程無法線上預約，想確認今天是否有位置請私訊小編"},
-    {title:"",body:"送出後請完成訂金 NT$600，確認收到才算保留位置"}
+    {title:"",body:"送出後請完成訂金 NT$900，確認收到才算保留位置"}
   ],
   detail:[
     {title:"關於人數與課程",body:"每位（含孩子）都會完成一件自己的作品，因此有幾位就選幾份課程。同行的人可以做不同課程，也可以做同一種課程，在課程頁調整份數即可。"},
     {title:"關於價格",body:"體驗價僅限首次上課使用；已購買方案的會員請選會員價，現場核對。部分課程有不同尺寸，價格會依尺寸調整。"},
     {title:"關於時間",body:"週一至週六 10:00-12:00、13:30-15:30、16:00-18:00，週日公休。部分日期加開晚上 18:30-21:00，日曆上點進去看得到的就是有開，沒顯示就是那天晚上沒排課。當日課程無法線上預約，想確認今天是否有位置請私訊小編。想加時多畫一輪的學員，請在課程頁選「加時延長」，系統會保留連續兩個時段（費用 ×2）。創作時間較長的課程，選時段時會提示提早到館；若超過該時段結束時間仍未完成，需另計加時費用。"},
     {title:"關於年齡",body:"每門課程的年齡限制不同，填寫孩子年齡後系統會自動標示適合的課程。孩子與大人一樣各自完成一件作品，並非陪同旁觀。"},
-    {title:"關於訂金",body:"新客請以 LINE Pay 支付訂金 NT$600。方案會員可選擇點數預扣，上課當日核銷。訂金確認後預約才算保留成功。"},
-    {title:"上課當天",body:"請提前 10-15 分鐘到櫃檯報到。工作室提供畫衣，建議不要穿寬袖衣物。流動系列的學員如留長髮請綁起來。部分作品需三天待乾，無法當天帶回。座位有限，每人低消一件作品，請勿攜伴出席。"}
+    {title:"關於訂金",body:"訂金 NT$900，可抵課程費用，可以用 LINE Pay 或匯款支付。方案會員可選擇點數預扣，上課當日核銷。訂金確認後預約才算保留成功。"},
+    {title:"上課當天",body:"請提前 10-15 分鐘到櫃檯報到。工作室提供畫衣，建議不要穿寬袖衣物。流動系列的學員如留長髮請綁起來。有灌膠的作品需要乾燥兩天，當天無法帶回，兩天後來拿，也可以寄送。座位有限，每人低消一件作品，請勿攜伴出席。"}
   ]
 };
 /* ══ 可在試算表「文案」分頁修改的文字 ══
