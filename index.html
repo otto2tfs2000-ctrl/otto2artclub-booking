@@ -515,7 +515,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
 .ht-xl.lock:active{transform:none}
 .ht-xl.shake{animation:xlShake .4s}
 @keyframes xlShake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
-/* 2026-12-22 過年小鎮格子：客人看到整格灰階＋白字「尚未開放 即將開啟」；工作人員看到彩色、點得進去 */
+/* 2026-12-22 過年活動格子：客人看到整格灰階＋白字「尚未開放 即將開啟」；工作人員看到彩色、點得進去 */
 .ht-ny{background:#1d1238 url(cny-art/home-card.webp?v=20261222a) 60% 45%/cover;color:#fff;border-color:#e2a54a}
 .ht-ny.wide{height:132px}
 .ht-ny::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(29,14,40,.88) 0%,rgba(29,14,40,.55) 42%,rgba(29,14,40,0) 75%);z-index:0}
@@ -1847,10 +1847,17 @@ const XL_OPEN=false;
 /* 2026-11-30 大熊：第一關 12/7 開放（台灣時間 0 點自動解鎖，不用再改 XL_OPEN） */
 const XL_FROM='2026-12-07';
 function xlOpen(){ return XL_OPEN||new Date(Date.now()+8*3600e3).toISOString().slice(0,10)>=XL_FROM||/[?&]xl(=|%3D)1/i.test(location.href) }
-/* 2026-12-22 大熊：過年小鎮（cny-28.html）放首頁最上面。客人看灰的「尚未開放 即將開啟」、點不進去；工作人員先玩完整版（伺服器把員工記在測試區，不碰真的獎品）。
+/* 2026-12-22 大熊：過年活動「百島春燈。丹青渡」（cny-28.html）放首頁最上面。客人看灰的「尚未開放 即將開啟」、點不進去；工作人員先玩完整版（伺服器把員工記在測試區，不碰真的獎品）。
    ★ 開放給客人：把 NY_OPEN 改成 true，12/28 00:00（台灣時間）起才會真的解鎖；cny-switch.js 的 OPEN 要一起改。 */
 const NY_OPEN=false, NY_AT=Date.parse("2026-12-28T00:00:00+08:00");
 function nyOpen(){ return NY_OPEN&&Date.now()>=NY_AT }
+/* 名字跟小鎮同一個來源：後台「過年活動 → 活動設定」（伺服器 /cny/town）。先用上次記得的，問到不一樣再換；「大標。小標」中間改成・ */
+let nyName="百島春燈。丹青渡", nyAsked=false; try{ nyName=localStorage.getItem("otto2-town")||nyName }catch(e){}
+function nyTitle(){ return nyName.split(/[。．・·，、|｜\s]+/).filter(Boolean).slice(0,2).join("・")||nyName }
+async function nyAsk(){ if(nyAsked)return; nyAsked=true;
+  try{ const j=await fetch(NOTIFY_URL+"/cny/town").then(r=>r.json());
+    if(j&&j.ok&&typeof j.name==="string"&&j.name&&j.name.length<=10){ nyName=j.name; const e=document.getElementById("hmNyT"); if(e)e.textContent=nyTitle(); try{ localStorage.setItem("otto2-town",nyName) }catch(x){} }
+  }catch(e){ nyAsked=false } }
 /* 2026-12-01 大熊：工作人員（後台員工名單裡的 LINE 帳號）可以先點小鎮格子測試，連第二關都能玩；客人照開放日期 */
 let isStaff=false;
 /* 工作人員用 ?go=lptest 實付 1 元，確認付款後系統收得到通知 */
@@ -1869,8 +1876,8 @@ async function staffCheck(){ try{ if(!(window.liff&&liff.isLoggedIn&&liff.isLogg
 function hmTilesHtml(g){
   const T=[], bonus=myMember&&myMember.bonus>0&&!g.jp?myMember.bonus:0;
   T.push(nyOpen()||isStaff
-    ? `<button type="button" class="ht ht-ny" id="hmNy"><b class="ht-t">過年小鎮</b><span class="ht-p">${nyOpen()?"新年限定":"工作人員專屬・客人還進不去"}</span><span class="ht-go">${nyOpen()?"🏮 去逛逛":"🔑 打開完整版"}</span></button>`
-    : `<button type="button" class="ht ht-ny lock" id="hmNy" aria-disabled="true"><b class="ht-t">過年小鎮</b><span class="ny-soon">尚未開放　即將開啟</span></button>`);
+    ? `<button type="button" class="ht ht-ny" id="hmNy"><b class="ht-t" id="hmNyT">${esc(nyTitle())}</b><span class="ht-p">${nyOpen()?"新年限定":"工作人員專屬・客人還進不去"}</span><span class="ht-go">${nyOpen()?"🏮 去逛逛":"🔑 打開完整版"}</span></button>`
+    : `<button type="button" class="ht ht-ny lock" id="hmNy" aria-disabled="true"><b class="ht-t" id="hmNyT">${esc(nyTitle())}</b><span class="ny-soon">尚未開放　即將開啟</span></button>`);
   if(tgOn())T.push(`<button type="button" class="ht ht-tg" id="hmTg"><b class="ht-t">幫梵谷接火雞</b><span class="ht-p" id="tgPct">${tgLast}</span><small id="tgMe">收藏 0 / 4 款</small><span class="ht-go">🦃 去接火雞</span><img src="catch-video/vg/v4.webp?v=20261115b" alt=""></button>`);
   T.push(`<button type="button" class="ht ht-gm" id="hmGacha"><b class="ht-t">${esc(g.t)}</b><span class="ht-p">${bonus?"紅利累積 "+bonus+" 點":esc(g.tag)}</span><small>${bonus?esc(hmBonusTip()):g.jp||g.hw?esc(g.s):"走格子・轉扭蛋<br>賺紅利換好禮"}</small><span class="ht-go">${g.hw?"🎃 點南瓜":g.jp?"🐻 去跳跳":"🎄 去玩"}</span><img src="mascot-elf-still.webp" alt=""></button>`);
   T.push(xlOpen()||isStaff
@@ -2153,6 +2160,7 @@ function renderHome(){
   hx.onclick=xlOpen()||isStaff
     ? ()=>{ parkToken(); location.href="xmas-town/?v="+Date.now()+(isStaff?"&l2=1":"") }
     : ()=>{ hx.classList.remove("shake"); void hx.offsetWidth; hx.classList.add("shake") };
+  nyAsk();
   const hn=document.getElementById("hmNy");
   hn.onclick=nyOpen()||isStaff
     ? ()=>{ parkToken(); location.href="cny-28.html?v="+Date.now() }
