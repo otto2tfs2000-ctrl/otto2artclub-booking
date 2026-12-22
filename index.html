@@ -761,7 +761,18 @@ const GT_NOTES={
     {title:"上課當天",body:"請提前 10-15 分鐘到櫃檯報到。座位有限，每人低消一件作品。"}
   ]
 };
-const pays=()=>isGt()?GT_PAY:payOptions;
+/* 堂數會員才看得到的選項（2026-12-22）；加在最後面，原本的編號才不會跑掉 */
+const PAY_SES={name:"堂數扣抵",desc:"上課當日核銷時扣堂數",amount:0,type:"sessions",info:""};
+const pays=()=>isGt()?GT_PAY:memDep("sessions")?[...payOptions,PAY_SES]:payOptions;
+/* 會員剩的點數／堂數夠不夠代替訂金：點數要夠付訂金，堂數要夠這次的人數；不夠回 0。
+   跟 otto2-notify 的 depMember 同一條規則。廣告頁只給 LINE Pay／匯款，國圖照舊 */
+function memDep(k){
+  if(AD||isGt()||!myMember)return 0;
+  const n=+myMember[k]||0;
+  if(k==="sessions")return n>0&&n>=totalPeople()?n:0;
+  const o=payOptions.find(x=>x.type==="points");
+  return o&&n>0&&n>=(+o.amount||0)?n:0;
+}
 const notes=()=>isGt()?GT_NOTES:notices;
 const hold=()=>isGt()?null:myHold;   /* 預收訂金是旗艦的，國圖不能拿來扣 */
 function useStore(k){
@@ -2705,7 +2716,7 @@ function renderForm(){
   };
   drawRefs();
   if(hold())deposit="hold";
-  else if(AD)deposit=String(Math.max(0,pays().findIndex(o=>o.type==="linepay")));   /* 廣告版不用選付款方式，送出後再付 */
+  else if(AD&&!["linepay","transfer"].includes((deposit!==""&&pays()[+deposit]||{}).type))deposit=String(Math.max(0,pays().findIndex(o=>o.type==="linepay")));   /* 廣告版先選好 LINE Pay，可改匯款 */
   drawDep();
   ["fName","fPhone","fNote","fChildName"].forEach(id=>{
     const el=v.querySelector("#"+id); if(!el)return;
@@ -2718,19 +2729,18 @@ function renderForm(){
     };
   });
 }
-/* 會員點數夠付訂金時，「扣點」排第一個並先選好（2026-12-22 大熊：會員不該先看到 LINE Pay）。
-   點數規則跟 otto2-notify 的 depPoints 一樣；回傳扣點在 pays() 的第幾個，不適用回 -1 */
+/* 會員點數、堂數夠用時排最前面並先選好（2026-12-22 大熊：會員不該先看到 LINE Pay）。
+   回傳它們在 pays() 的第幾個 */
 let depAuto=false;   /* 是系統幫忙選的，不是客人自己點的 */
-function ptIdx(){
-  if(AD||isGt()||!myMember)return -1;
-  const i=pays().findIndex(o=>o.type==="points");
-  return i>=0&&myMember.points>0&&myMember.points>=(+pays()[i].amount||0)?i:-1;
+function memIdx(){
+  return pays().map((o,i)=>(o.type==="points"||o.type==="sessions")&&memDep(o.type)?i:-1).filter(i=>i>=0);
 }
 function autoDep(){
   if(deposit==="hold")return;
-  const i=ptIdx();
-  if(i>=0&&(deposit===""||depAuto)){ deposit=String(i); depAuto=true }
-  else if(i<0&&depAuto){ deposit=""; depAuto=false }   /* 改填別支電話，不是會員了 */
+  if(deposit!==""&&!pays()[+deposit])deposit="";   /* 選了堂數，後來改填別支電話 */
+  const i=memIdx();
+  if(i.length&&(deposit===""||depAuto)){ deposit=String(i[0]); depAuto=true }
+  else if(!i.length&&depAuto){ deposit=""; depAuto=false }   /* 改填別支電話，不是會員了 */
 }
 /* 訂金那一格單獨畫：打電話途中查到預付訂金時只換這塊，不重畫整個表單（不然輸入框會跳掉） */
 function drawDep(){
@@ -2742,15 +2752,21 @@ function drawDep(){
     return;
   }
   if(AD){
-    box.innerHTML=`<div class="holdnote">訂金 <b>NT$${(pays()[+deposit]||{}).amount||0}</b>，可抵學費。<b>送出後再付</b>，這一步不用付錢。</div>`;
+    /* 廣告頁只有 LINE Pay、匯款兩種（2026-12-22 大熊） */
+    box.innerHTML=`<label>訂金怎麼付？</label><div class="dep">${pays().map((o,i)=>({o,i})).filter(({o})=>o.type==="linepay"||o.type==="transfer").map(({o,i})=>`
+      <button class="dopt ${deposit===String(i)?'on':''}" data-dep="${i}">
+        <span><b>${o.type==="linepay"?"LINE Pay":"銀行匯款"}</b><div class="dsub">${o.type==="linepay"?"送出後線上付款，系統自動確認":"送出後給你帳號，匯完把末五碼傳到官方 LINE"}</div></span>
+        <span class="dtag">NT$${(+o.amount||0).toLocaleString()}</span></button>`).join("")}</div>
+      <div class="holdnote" style="margin-top:10px">訂金可抵學費。<b>送出後再付</b>，這一步不用付錢。</div>`;
+    box.querySelectorAll(".dopt").forEach(b=>b.onclick=()=>{deposit=b.dataset.dep;drawDep();updateBar()});
     return;
   }
-  const pt=ptIdx();
+  const mi=memIdx();
   box.innerHTML=`<label>訂金方式 *</label><div class="dep">
-      ${pays().map((o,i)=>({o,i})).sort((a,b)=>(b.i===pt)-(a.i===pt)).map(({o,i})=>`
+      ${pays().map((o,i)=>({o,i})).sort((a,b)=>mi.includes(b.i)-mi.includes(a.i)).map(({o,i})=>`
       <button class="dopt ${deposit===String(i)?'on':''}" data-dep="${i}">
-        <span><b>${o.name}</b><div class="dsub">${i===pt?`你目前有 <b>${myMember.points.toLocaleString()} 點</b>，不用另外付訂金<br>`:""}${o.desc}</div></span>
-        <span class="dtag">${o.amount?(o.type==="points"?o.amount+" 點":"NT$"+o.amount.toLocaleString()):"現場"}</span></button>`).join("")}
+        <span><b>${o.name}</b><div class="dsub">${mi.includes(i)?`你目前有 <b>${memDep(o.type).toLocaleString()} ${o.type==="points"?"點":"堂"}</b>，不用另外付訂金<br>`:""}${o.desc}</div></span>
+        <span class="dtag">${o.amount?(o.type==="points"?o.amount+" 點":"NT$"+o.amount.toLocaleString()):o.type==="sessions"?"扣堂數":"現場"}</span></button>`).join("")}
     </div>`;
   box.querySelectorAll(".dopt").forEach(b=>b.onclick=()=>{deposit=b.dataset.dep;depAuto=false;render()});
 }
@@ -2771,11 +2787,13 @@ function renderDone(id,payUrl){
   else if(o.type==="transfer")
     payHtml=`<div class="acct">${(o.info||"匯款資訊請洽小編").replace(/\n/g,"<br>")}</div>
       <p style="margin-top:12px">請轉帳 <b>NT$${o.amount}</b>，完成後將<b>帳號末五碼回傳 LINE</b>，<br>小編確認後預約才算保留成功。</p>`;
+  else if(o.type==="sessions")
+    payHtml=`<p style="margin-top:12px">不用另外付訂金，<br>上課當天核銷時<b>扣堂數</b>，當天見！</p>`;
   else if(o.type==="points")
     payHtml=`<p style="margin-top:12px">我們將為你<b>預扣 ${o.amount} 點</b>作為訂金，<br>小編確認點數後會透過 LINE 回覆你。</p>`;
   else
     payHtml=`<p style="margin-top:12px">${o.desc||"小編會透過 LINE 與你確認付款方式。"}</p>`;
-  const onSite=o.type==="card"||deposit==="hold";
+  const onSite=o.type==="card"||o.type==="sessions"||deposit==="hold";
   const head=onSite
     ? `<h2>預約完成！</h2>`
     : AD?`<h2>登記完成！</h2><div class="pendtag">付好訂金，位子才會正式保留</div>`
@@ -2785,8 +2803,10 @@ function renderDone(id,payUrl){
     <p><b>${selDate}　${timeLabel()}</b><br>共 ${totalPeople()} 位・NT$${totalPrice().toLocaleString()}<br>
     ${FIREBASE_URL?'':'（示範模式，未實際寫入）'}編號：${id}</p>
     ${payHtml}
-    ${AD?`<p style="margin-top:22px">想改用匯款，或有任何問題，<br>加官方 LINE，把編號 <b>${id}</b> 傳給我們。</p>
-    <a class="paybtn" style="background:#fff;color:#06A94A;border:1.5px solid #06C755" href="${LINE_OA_URL}" target="_blank">加入官方 LINE</a>`:""}</div>`;
+    ${AD?`<div style="margin-top:26px;padding:18px 14px;border:1.5px solid #06C755;border-radius:14px;background:#F3FBF5">
+      <b style="font-size:17px">最後一步：加入官方 LINE</b>
+      <p style="margin-top:8px">${o.type==="transfer"?`匯款後，把<b>帳號末五碼</b>和編號 <b>${id}</b> 傳給我們，位子才會正式保留。`:`把編號 <b>${id}</b> 傳給我們，<br>要改時間、付款有問題，都在這裡問。`}</p>
+      <a class="paybtn" style="margin-top:12px" href="${LINE_OA_URL}" target="_blank">加入官方 LINE</a></div>`:""}</div>`;
 }
 function planNow(){
   const list=curSlots();
@@ -2851,7 +2871,7 @@ async function submitBooking(){
       return ts.includes("first")?"new":(lineUser?"regular":"guest")})()}:{}),
     deposit:(()=>{
       if(deposit==="hold"&&myHold)return{method:"hold",name:"已預付訂金",amount:myHold.amount,status:"pending",hold:true};
-      const o=pays()[+deposit]||{};return{method:o.type||"other",name:o.name||"",amount:o.amount||0,status:"pending"}})(),
+      const o=pays()[+deposit]||{};return{method:o.type==="sessions"?"points":o.type||"other",/* 後台看到 points 就不列待收，堂數靠名稱分辨 */name:o.name||"",amount:o.amount||0,status:"pending"}})(),
     line:lineUser?{userId:lineUser.userId,displayName:lineUser.displayName}:null,
     ...(AD?{adLink:AD_LINK}:{}),
     ...(VIA?{via:VIA}:{}),
