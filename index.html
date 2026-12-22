@@ -530,7 +530,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.16</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.17</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -561,7 +561,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
 const SHEET_ID     = "1QjiDwmPcwbmdhmNv9cz1A6veC_BbC75m1VJG85P3Q6M";
 const FIREBASE_URL = "https://otto2-booking-f9ef7-default-rtdb.asia-southeast1.firebasedatabase.app";
 const MAX_PEOPLE   = 6;          // 單筆預約人數上限
-const DEPOSIT_AMOUNT = 600;      // 訂金／點數預扣金額
+const DEPOSIT_AMOUNT = 900;      // 訂金／點數預扣金額
 const LINEPAY_URL  = "https://reurl.cc/O5Qe23";
 const LIFF_ID      = "2010906803-FMDYktUN";
 const LINE_OA_URL  = "https://line.me/R/ti/p/@otto2artclub";  // ← 換成你的官方帳號 ID
@@ -673,7 +673,7 @@ let payOptions=[
   {name:"LINE Pay 訂金",desc:"送出後線上付款",amount:900,type:"linepay",info:"https://reurl.cc/O5Qe23"},
   {name:"銀行匯款",desc:"轉帳後請將末五碼回傳 LINE",amount:900,type:"transfer",info:""},
   {name:"現場刷卡",desc:"上課當日於櫃檯刷卡，訂金不預收",amount:0,type:"card",info:""},
-  {name:"儲值金扣點",desc:"預扣點數，上課當日核銷",amount:600,type:"points",info:""}
+  {name:"儲值金扣點",desc:"預扣點數，上課當日核銷",amount:900,type:"points",info:""}
 ];
 let notices={
   key:[
