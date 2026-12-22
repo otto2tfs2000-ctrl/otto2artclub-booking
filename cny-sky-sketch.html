@@ -38,9 +38,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #1f5fa8;outline-offset:2p
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
 <script src="cny-bag.js?v=20261219h"></script>
-<script src="island-items.js?v=20261218a"></script>
+<script src="island-items.js?v=20261222b"></script>
 <script src="cny-props.js?v=20261219g"></script>
-<script src="cny-folk.js?v=20261219g"></script>
+<script src="cny-folk.js?v=20261222b"></script>
 <script>
 /* 草稿頁：走格子第二層的過年版。格子順序照 park.html 第二層（16 格、6×4），雪地→雲朵、金色天使→龍珠、雪橇→乘祥雲前進 3 格。
    登入的人：點數、龍珠、獎品都由伺服器決定（/cny/sky），次數照過年後台；沒登入是試玩，不限次數、不入帳。 */
@@ -76,9 +76,9 @@ const tg=(()=>{const g=rbox(1.16,1.16,.2,.09);g.rotateX(-PI/2);return g})(),topG
 path.forEach((k,i)=>{const g=new T.Group(),[lbl,c]=KIND[k];mats[k]=mats[k]||[new T.MeshToonMaterial({color:new T.Color(c).multiplyScalar(.86)}),(m=>new T.MeshToonMaterial({map:m,emissive:0xffffff,emissiveMap:m,emissiveIntensity:.16}))(face(KIND[k]))];
   const s=new T.Mesh(tg,mats[k][0]),t=new T.Mesh(topG,mats[k][1]);t.position.y=.102;const cl=CnyCloud({s:.8,lite:true});cl.position.set(0,-.4,.5);if(i%2)cl.scale.x=-1;g.add(s,t,cl);const p=pos(i);g.position.copy(p);sc.add(g);tiles.push({g,y:p.y,ph:i*.8})});
 /* ── 藍貔貅（大熊的模型）和財神爺 ── */
-const gl=new T.GLTFLoader();gl.setDRACOLoader(new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'));
+const gl=new T.GLTFLoader();gl.setDRACOLoader((T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'))));
 const me=new T.Group(),body=new T.Group();me.add(body);sc.add(me);let at=0,ready=false;me.position.copy(pos(0));me.rotation.y=.5;
-gl.load('nian3d/gacha-blue.glb',o=>{const m=o.scene;m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.emissive=new T.Color(0xffd9a8);n.material.emissiveMap=n.material.map;n.material.emissiveIntensity=.16;n.material.needsUpdate=true}});const b=new T.Box3().setFromObject(m),h=b.max.y-b.min.y,c=b.getCenter(new T.Vector3());m.position.set(-c.x,-b.min.y,-c.z);body.add(m);body.scale.setScalar(1.25/h);ready=true;cloudOn.then(rollUI)},undefined,()=>{$('msg').textContent='貔貅沒有載到，請重新整理一次。'});
+gl.load('nian3d/gacha-blue.glb?v=20261222b',o=>{const m=o.scene;m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.emissive=new T.Color(0xffd9a8);n.material.emissiveMap=n.material.map;n.material.emissiveIntensity=.16;n.material.needsUpdate=true}});const b=new T.Box3().setFromObject(m),h=b.max.y-b.min.y,c=b.getCenter(new T.Vector3());m.position.set(-c.x,-b.min.y,-c.z);body.add(m);body.scale.setScalar(1.25/h);ready=true;cloudOn.then(rollUI)},undefined,()=>{$('msg').textContent='貔貅沒有載到，請重新整理一次。'});
 let god=null,gs=0,show=0;if(window.CnyFolk)CnyFolk.load(T,'god').then(g=>{CnyFolk.flat(T,g,{R});g.scale.setScalar(.82);g.position.set(0,.16,.1);sc.add(g);god=g}).catch(e=>console.warn('財神爺沒載到',e));
 /* ── 骰子 ── */
 const PIP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],dieM=[1,6,2,5,3,4].map(n=>new T.MeshToonMaterial({map:cvs(128,128,q=>{q.fillStyle='#fffaf0';q.fillRect(0,0,128,128);q.strokeStyle='#e0a03a';q.lineWidth=7;q.strokeRect(5,5,118,118);q.fillStyle=n===1||n===4?'#d8372b':'#3b2a20';PIP[n].forEach(p=>{q.beginPath();q.arc(32+p%3*32,32+(p/3|0)*32,n===1?20:11,0,7);q.fill()})}),emissive:0xffffff,emissiveIntensity:.12}));

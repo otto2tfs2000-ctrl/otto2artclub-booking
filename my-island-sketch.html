@@ -59,9 +59,9 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
 <script src="cny-bag.js?v=20261219h"></script>
-<script src="cny-garden.js?v=20261219b"></script>
+<script src="cny-garden.js?v=20261222b"></script>
 <script src="cny-works.js?v=20261219a"></script>
-<script src="island-items.js?v=20261218a"></script>
+<script src="island-items.js?v=20261222b"></script>
 <script>
 /* 我的小島：一家一座（12-19 大熊定）。作品屋要上傳作品才有，島的大小看作品件數；房子、石頭路都能自己擺。
    花（12-19 大熊定）：只種在自己庭院；渴了冒一顆水滴，按一下全部澆完；雨天自己喝飽；開了可以搬一盆進春燈小屋，家裡的不用澆。規則和模型在 cny-garden.js。
@@ -169,7 +169,7 @@ function place(id,i,j,ry=0){const o=item(id).make(),w=item(id).w,[x,z]=w?[i+w/2,
   if(w){let hs=item(id).hs;for(let n=Math.round(ry/(PI/2))%4;n>0;n--)hs=turnHs(hs,w);Object.assign(o.userData,{w,hs});scenes.push(o);offNian();settle()}else{placed.set(key(i,j),o);o.position.y=baseY(o)}return o}
 /* 年獸：在島上走來走去 */
 var nian=null,walk=null;let mix=null,acts={},cur=null,wait=2;
-new T.GLTFLoader().load('nian3d/nian.glb?v=20261215a',gl=>{nian=gl.scene;nian.scale.setScalar(1.6);nian.position.set(-1,.2,2);nian.traverse(n=>{if(n.isMesh){n.frustumCulled=false;n.castShadow=true;if(n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}}});sc.add(nian);
+new T.GLTFLoader().setDRACOLoader((T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/')))).load('nian3d/nian.glb?v=20261222b',gl=>{nian=gl.scene;nian.scale.setScalar(1.6);nian.position.set(-1,.2,2);nian.traverse(n=>{if(n.isMesh){n.frustumCulled=false;n.castShadow=true;if(n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}}});sc.add(nian);
   mix=new T.AnimationMixer(nian);gl.animations.forEach(a=>acts[a.name]=mix.clipAction(a));act('dog_idle')});
 function act(n){const a=acts[n];if(!a||a===cur)return;if(cur)cur.fadeOut(.25);a.reset().fadeIn(.25).play();cur=a}
 /* ── 介面 ── */

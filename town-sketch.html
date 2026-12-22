@@ -115,8 +115,8 @@ SPOTS.forEach((o,i)=>{const a=i/5*PI*2+PI/5,x=Math.sin(a)*R1,z=Math.cos(a)*R1,fa
 /* 扭蛋機的透明圓頂 */
 domes.forEach(([p,s2])=>{const g=new T.Mesh(new T.SphereGeometry(.55,20,14),new T.MeshToonMaterial({color:0xdff3f6,transparent:true,opacity:.35}));g.scale.setScalar(s2);g.position.set(p[0],p[1]+H,p[2]);sc.add(g)});
 /* 年獸坐在疊疊樂上面 */
-const mixers=[],gl=new T.GLTFLoader(),dr=T.DRACOLoader?new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'):null,_d=dr&&gl.setDRACOLoader(dr),fixTex=m=>m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}});
-gl.load('nian3d/nian.glb?v=20261215a',g=>{const m=g.scene,[x,z,f]=spotPos[4];m.scale.setScalar(2.2);m.position.set(x,3.25+H,z);m.rotation.y=f-PI/2;fixTex(m);sc.add(m);
+const mixers=[],gl=new T.GLTFLoader(),dr=T.DRACOLoader?(T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'))):null,_d=dr&&gl.setDRACOLoader(dr),fixTex=m=>m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}});
+gl.load('nian3d/nian.glb?v=20261222b',g=>{const m=g.scene,[x,z,f]=spotPos[4];m.scale.setScalar(2.2);m.position.set(x,3.25+H,z);m.rotation.y=f-PI/2;fixTex(m);sc.add(m);
   const mx=new T.AnimationMixer(m),c=g.animations.find(x=>x.name==='dog_idle');if(c)mx.clipAction(c).play();mixers.push(mx)});
 /* 吉祥物：四隻有 3D 模型，蛙蛙叫用程式畫 */
 const pets=[];{const[x,z,f]=spotPos[2];[['gabi',-.6,.7],['kabu',.4,1.3],['moka',.9,.1],['xiong',-.3,-.2]].forEach(([id,u,v],j)=>gl.load(`pets3d/${id}-lite.glb`,g=>{const m=g.scene,p=W(x,z,f,u,0,v);m.scale.setScalar(id==='xiong'?.6:.8);m.rotation.y=f+j*.8;fixTex(m);sc.add(m);pets.push({m,ox:p[0],oz:p[2],ph:j*1.7})}));

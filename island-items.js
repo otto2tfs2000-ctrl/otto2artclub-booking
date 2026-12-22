@@ -3,7 +3,7 @@
 /* 祥雲：大熊用 Meshy 做的模型（cny-folk/cloud.glb，寬約 1.9、正面朝 +Z、背面是平的）。先回傳空的，載到才長出來。
    s 大小、two 前後各一朵（四面都好看）、gap 兩朵的距離、lite 輕量版（很多朵時用）、own 自己一份材質（要單獨調亮度時用） */
 window.CnyCloud=({s=1,two=false,gap=0,lite=false,own=false}={})=>{const T=THREE,S=CnyCloud,mk=()=>{const m=new T.MeshPhongMaterial({color:0xffffff,shininess:18,specular:0x2a1c10,emissive:0xffe2cc,emissiveIntensity:.34});S.mats.push(m);return m};
-  if(!S.geo){S.geo=[new T.BufferGeometry(),new T.BufferGeometry()];S.mats=[];S.mat=mk();const get=u=>new Promise((ok,no)=>new T.GLTFLoader().load(`cny-folk/${u}.glb?v=20261217a`,g=>g.scene.traverse(o=>o.isMesh&&ok(o)),undefined,no));
+  if(!S.geo){S.geo=[new T.BufferGeometry(),new T.BufferGeometry()];S.mats=[];S.mat=mk();const get=u=>new Promise((ok,no)=>new T.GLTFLoader().setDRACOLoader((T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/')))).load(`cny-folk/${u}.glb?v=20261222b`,g=>g.scene.traverse(o=>o.isMesh&&ok(o)),undefined,no));
     Promise.all([get('cloud'),get('cloud-lite')]).then(ms=>{ms.forEach((m,i)=>S.geo[i].copy(m.geometry));const{map,normalMap,normalScale}=ms[0].material;map.encoding=T.LinearEncoding;S.mats.forEach(m=>{m.map=m.emissiveMap=map;m.normalMap=normalMap;m.normalScale.copy(normalScale);m.needsUpdate=true});S.ok=true;dispatchEvent(new Event('cnycloud'))}).catch(e=>console.warn('祥雲沒載到',e))}
   const g=new T.Group(),mat=own?mk():S.mat;(two?[1,-1]:[1]).forEach(d=>{const m=new T.Mesh(S.geo[lite?1:0],mat);m.scale.set(s,s,s*1.9);m.position.z=d*gap/2;if(d<0)m.rotation.y=Math.PI;g.add(m)});g.mat=mat;return g};
 window.IslandItems=(L,px=124)=>{const T=THREE,PI=Math.PI,{kit,C,cyl,sph,tor,rbox,cvs,KAI,oneLamp}=L;

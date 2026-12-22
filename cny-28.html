@@ -83,13 +83,13 @@ window.Cover=(()=>{const q=s=>document.querySelector('#cov '+s),c=document.getEl
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="island-items.js?v=20261218a"></script>
+<script src="island-items.js?v=20261222b"></script>
 <script src="cny-props.js?v=20261219g"></script>
-<script src="cny-folk.js?v=20261219g"></script>
+<script src="cny-folk.js?v=20261222b"></script>
 <script src="cny-bag.js?v=20261219h"></script>
-<script src="cny-godfly.js?v=20261218d"></script>
+<script src="cny-godfly.js?v=20261222b"></script>
 <script src="cny-town.js?v=20261217f"></script>
-<script src="cny-art.js?v=20261219g"></script>
+<script src="cny-art.js?v=20261222b"></script>
 <script src="cny-artists.js?v=20261219a"></script>
 <script src="cny-wall.js?v=20261222a"></script>
 <script>
@@ -265,8 +265,8 @@ SPOTS.forEach((o,i)=>{const a=i/5*PI*2+PI/5,x=Math.sin(a)*R1,z=Math.cos(a)*R1,fa
 /* 扭蛋機的透明圓頂 */
 domes.forEach(([p,s2])=>{const g=new T.Mesh(new T.SphereGeometry(.55,20,14),new T.MeshToonMaterial({color:0xdff3f6,transparent:true,opacity:.35}));g.scale.setScalar(s2);g.position.set(p[0],p[1]+H,p[2]);sc.add(g)});
 /* 貔貅：遊戲島的坐在疊疊樂上面，老街的站在走格子中間 */
-const pixiu=[],gl=new T.GLTFLoader(),dr=T.DRACOLoader?new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'):null,_d=dr&&gl.setDRACOLoader(dr),fixTex=m=>m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}});
-[['orange',4,3.05+H,2.5,1.55,.5],['blue',1,.25+H,2,0,.95]].forEach(([id,at,y,h,lx,lz],n)=>gl.load(`nian3d/gacha-${id}.glb`,o=>{const m=o.scene,[x,z,f]=spotPos[at],b=new T.Box3().setFromObject(m),s=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),g=new T.Group();m.traverse(q=>{if(q.isMesh&&q.material.map){q.material.emissive=new T.Color(0xffd9a8);q.material.emissiveMap=q.material.map;q.material.emissiveIntensity=.2}});fixTex(m);m.position.set(-c.x,-b.min.y,-c.z);g.add(m);g.scale.setScalar(s);{const q=W(x,z,f,lx,y,lz);g.position.set(...q)}g.rotation.y=f;sc.add(g);pixiu.push({g,y,ph:n*2})}));
+const pixiu=[],gl=new T.GLTFLoader(),dr=T.DRACOLoader?(T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'))):null,_d=dr&&gl.setDRACOLoader(dr),fixTex=m=>m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}});
+[['orange',4,3.05+H,2.5,1.55,.5],['blue',1,.25+H,2,0,.95]].forEach(([id,at,y,h,lx,lz],n)=>gl.load(`nian3d/gacha-${id}.glb?v=20261222b`,o=>{const m=o.scene,[x,z,f]=spotPos[at],b=new T.Box3().setFromObject(m),s=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),g=new T.Group();m.traverse(q=>{if(q.isMesh&&q.material.map){q.material.emissive=new T.Color(0xffd9a8);q.material.emissiveMap=q.material.map;q.material.emissiveIntensity=.2}});fixTex(m);m.position.set(-c.x,-b.min.y,-c.z);g.add(m);g.scale.setScalar(s);{const q=W(x,z,f,lx,y,lz);g.position.set(...q)}g.rotation.y=f;sc.add(g);pixiu.push({g,y,ph:n*2})}));
 /* 吉祥物：四隻有 3D 模型，蛙蛙叫用程式畫 */
 const pets=[];{const[x,z,f]=spotPos[2];[['gabi',.3,.5],['kabu',1.1,2],['moka',2,.9],['xiong',-.2,-.4]].forEach(([id,u,v],j)=>gl.load(`pets3d/${id}-lite.glb`,g=>{const m=g.scene,p=W(x,z,f,u,0,v);m.scale.setScalar(id==='xiong'?.6:.8);m.rotation.y=f+j*.8;m.traverse(q=>{if(q.isMesh&&q.material.map){q.material.emissive=new T.Color(0xffffff);q.material.emissiveMap=q.material.map;q.material.emissiveIntensity=.35}});fixTex(m);sc.add(m);pets.push({m,ox:p[0],oz:p[2],ph:j*1.7})}));
   const fk=kit(.015),p=W(x,z,f,-1,.1,1.9);fk.at(0,0,0,f,1,k=>{k.a(sph(.3,14,10),0x9cc29a,0,.2,0,{s:[1.2,.7,1.1]}).a(sph(.1,8,6),0x9cc29a,-.14,.38,.16).a(sph(.1,8,6),0x9cc29a,.14,.38,.16).a(sph(.05,6,5),0x3a2a20,-.14,.42,.24,{line:0}).a(sph(.05,6,5),0x3a2a20,.14,.42,.24,{line:0}).a(new T.ConeGeometry(.05,.12,5),0x6c843a,-.16,.5,.12,{line:0}).a(new T.ConeGeometry(.05,.12,5),0x6c843a,.16,.5,.12,{line:0}).a(sph(.12,8,6),0xe2bc6e,0,.12,.22,{s:[1.4,.5,.8],line:0})});const fg=fk.done();sc.add(fg);pets.push({m:fg,ox:p[0],oz:p[2],ph:9,frog:1})}
@@ -321,7 +321,7 @@ const runners=[],hides=[],FK='otto2-cny-find',TODAY=new Date().toLocaleDateStrin
  fnd=(()=>{try{const j=JSON.parse(localStorage.getItem(FK));if(j&&j.d===TODAY)return j}catch(e){}return{d:TODAY,got:[]}})(),
  RY=o=>o.y?o.y+.42:.15,HIDE_N=['小藍貔貅','小橘貔貅','小虎爺'];
 {let sd=[...TODAY].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);const pick=[];while(homes.length&&pick.length<Math.min(3,homes.length)){sd=sd*1103515245+12345>>>0;const i=sd%homes.length;if(!pick.includes(i))pick.push(i)}
- [['gacha-blue',.62],['gacha-orange',.62],['tiger',.58]].forEach(([f,h],n)=>gl.load(`nian3d/${f}.glb`,o=>{const m=o.scene,b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3()),s=1/(b.max.y-b.min.y);m.position.set(-c.x,-b.min.y,-c.z);fixTex(m);m.traverse(q=>{if(q.isMesh&&q.material.map){q.material.emissive=new T.Color(0xffd9a8);q.material.emissiveMap=q.material.map;q.material.emissiveIntensity=.2}});
+ [['gacha-blue',.62],['gacha-orange',.62],['tiger',.58]].forEach(([f,h],n)=>gl.load(`nian3d/${f}.glb?v=20261222b`,o=>{const m=o.scene,b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3()),s=1/(b.max.y-b.min.y);m.position.set(-c.x,-b.min.y,-c.z);fixTex(m);m.traverse(q=>{if(q.isMesh&&q.material.map){q.material.emissive=new T.Color(0xffd9a8);q.material.emissiveMap=q.material.map;q.material.emissiveIntensity=.2}});
   const mk=k=>{const g=new T.Group();g.add(m.clone());g.scale.setScalar(k*s);sc.add(g);return g};
   for(let j=0;j<2;j++){const a=(n*2+j)*Math.max(1,Math.floor(ring.length/6))%ring.length;runners.push({g:mk(h),a,b:a,th:Math.random()*6,stay:2+Math.random()*5,ph:Math.random()*9})}
   const hi=pick[n];if(hi==null||fnd.got.includes(n))return;const H=homes[hi],q=sd%628/100+n*2.1,x=H.x+Math.cos(q)*H.r*.6,z=H.z+Math.sin(q)*H.r*.6,g=mk(.42);g.position.set(x,.14,z);g.rotation.y=Math.atan2(x-H.x,z-H.z);hides[n]={g,y:.14};hitCyl(.5,.8,x,.5,z,{find:n})}))}

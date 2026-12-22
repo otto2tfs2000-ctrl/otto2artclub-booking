@@ -5,7 +5,7 @@
 #b{display:flex;flex-wrap:wrap;gap:6px;padding:8px}#b button{padding:8px 10px;border:0;border-radius:8px;background:#b5302a;color:#fff;font-size:14px}</style></head>
 <body><canvas id="c"></canvas><div id="b"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="folk3d/GLTFLoader.js?v=r128"></script>
+<script src="folk3d/GLTFLoader.js?v=r128"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script>
 const NAMES={dog_idle:'站著',dog_walk:'走路',dog_run:'跑',fawn_run02:'蹦跳跑',dog_dog_squat:'坐下',dog_dog_over:'翻滾',leopard_jump_end:'跳落地',leopard_dead:'倒下'};
 const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(devicePixelRatio);R.outputEncoding=THREE.sRGBEncoding;
@@ -14,7 +14,7 @@ const C=new THREE.PerspectiveCamera(35,1,.1,50);C.position.set(0,.6,2.6);C.lookA
 S.add(new THREE.HemisphereLight(0xffffff,0xb59b7a,1.1));const d=new THREE.DirectionalLight(0xffffff,.8);d.position.set(1,2,2);S.add(d);
 const g=new THREE.Mesh(new THREE.CircleGeometry(.6,40),new THREE.MeshBasicMaterial({color:0xe2d3b5}));g.rotation.x=-Math.PI/2;S.add(g);
 let mix,root,acts={},cur,spin=true;
-new THREE.GLTFLoader().load('nian3d/nian.glb',gl=>{root=gl.scene;root.rotation.y=-Math.PI/2;S.add(root);mix=new THREE.AnimationMixer(root);
+new THREE.GLTFLoader().setDRACOLoader((THREE._dr||(THREE._dr=new THREE.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/')))).load('nian3d/nian.glb?v=20261222b',gl=>{root=gl.scene;root.rotation.y=-Math.PI/2;S.add(root);mix=new THREE.AnimationMixer(root);
  const b=document.getElementById('b');
  gl.animations.forEach(a=>{acts[a.name]=mix.clipAction(a);const k=document.createElement('button');k.textContent=NAMES[a.name]||a.name;k.onclick=()=>play(a.name);b.appendChild(k)});
  const t=document.createElement('button');t.textContent='轉圈 開/關';t.style.background='#555';t.onclick=()=>spin=!spin;b.appendChild(t);

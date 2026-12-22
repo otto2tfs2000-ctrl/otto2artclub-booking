@@ -1,7 +1,7 @@
 /* 吉祥物島過年外觀「年貨市集」：只有造型，動物的位置和動作都在 park.html，這裡不碰。
    立體模型（mascot-cny/*.glb）用 Meshy 做的；燈籠串、圍欄要配合動物的動線，用程式做 */
-window.MascotCny=(()=>{const T=THREE,V='20261219a',C={};let L;
-  const load=u=>C[u]||(C[u]=new Promise((ok,no)=>{if(!L){L=new T.GLTFLoader();L.setDRACOLoader(new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'))}
+window.MascotCny=(()=>{const T=THREE,V='20261222b',C={};let L;
+  const load=u=>C[u]||(C[u]=new Promise((ok,no)=>{if(!L){L=new T.GLTFLoader();L.setDRACOLoader((T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'))))}
     L.load(u+'?v='+V,g=>{const b=new T.Box3().setFromObject(g.scene),c=b.getCenter(new T.Vector3());let m;g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isMesh)m=o});
       const geo=m.geometry.clone().applyMatrix4(m.matrixWorld);geo.translate(-c.x,-b.min.y,-c.z);const map=m.material.map;map.encoding=T.LinearEncoding;
       ok({geo,h:b.max.y-b.min.y,mat:new T.MeshLambertMaterial({map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.22})})},undefined,no)}));

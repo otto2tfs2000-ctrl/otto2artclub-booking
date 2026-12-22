@@ -74,11 +74,11 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
 <script src="cny-bag.js?v=20261219h"></script>
-<script src="island-items.js?v=20261218a"></script>
+<script src="island-items.js?v=20261222b"></script>
 <script src="cny-props.js?v=20261219g"></script>
-<script src="cny-folk.js?v=20261219g"></script>
+<script src="cny-folk.js?v=20261222b"></script>
 <script src="cny-town.js?v=20261217f"></script>
-<script src="cny-godfly.js?v=20261218d"></script>
+<script src="cny-godfly.js?v=20261222b"></script>
 <script>
 /* 草稿頁：只給大熊看「走格子島中間的扭蛋台」長什麼樣子，不登入、不扣紅利、不碰現在的走格子。 */
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,cyl,sph,rbox,tube,tor,cvs,KAI,glowMat}=L,$=id=>document.getElementById(id);
@@ -199,10 +199,10 @@ path.forEach((k,i)=>{const t=K[k],[c,r]=cell(i);if(!tx[k]){const m=tx[k]=tileTex
   const m=new THREE.Mesh(geo,[new THREE.MeshToonMaterial({map:tx[k],color:0xcfcac0,emissive:0xffffff,emissiveMap:tx[k],emissiveIntensity:.15}),new THREE.MeshToonMaterial({color:new THREE.Color(t.c).multiplyScalar(.75)})]);m.position.set((c-5)*GAP,.1,(r-3.5)*GAP);sc.add(m)})})();
 /* ── 中間：睡魔風大燈籠（大熊的貔貅模型；橘的坐中間，兩隻藍的一高一低從雲裡跳出來，雲帶＝扭蛋滑道） ── */
 let night=true,manual=true;                /* 草稿一打開先看晚上，燈籠才看得出來 */
-const lit=[],gl=new T.GLTFLoader();gl.setDRACOLoader(new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'));
+const lit=[],gl=new T.GLTFLoader();gl.setDRACOLoader((T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'))));
 const fixTex=m=>m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}});
 const E_=.42,lantern=m=>{m.emissive=new T.Color(0xffd9a8);m.emissiveMap=m.map;m.emissiveIntensity=night?E_:.16;m.userData.e=E_;lit.push(m)};
-const load=(id,half,add)=>gl.load(`nian3d/gacha-${id}.glb`,o=>{fixTex(o.scene);o.scene.position.y=half;o.scene.traverse(n=>{if(n.isMesh)lantern(n.material)});add(o.scene)},undefined,()=>{$('msg').textContent='模型沒有載到，請重新整理一次。'});
+const load=(id,half,add)=>gl.load(`nian3d/gacha-${id}.glb?v=20261222b`,o=>{fixTex(o.scene);o.scene.position.y=half;o.scene.traverse(n=>{if(n.isMesh)lantern(n.material)});add(o.scene)},undefined,()=>{$('msg').textContent='模型沒有載到，請重新整理一次。'});
 function actor(x,y,z,sz,ry,side=1){const g=new T.Group(),body=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;g.scale.set(sz*side,sz,sz);g.add(body);sc.add(g);return{g,body,y,z,side}}
 const OY=.92,OS=2.05,orange=actor(0,OY,0,OS,0);load('orange',.738,m=>orange.body.add(m));
 const blues=[actor(2.6,1.55,.95,1.15,.2,1),actor(-2.55,3.2,.2,1.05,-.15,-1)];   /* 右邊低、左邊高 */

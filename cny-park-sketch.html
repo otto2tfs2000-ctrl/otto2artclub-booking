@@ -19,7 +19,7 @@ if(shop){css+='#shopGate,#shopPage{bottom:var(--cnb,0px)!important}';
 ready="shopOpenNow()";extra="let z=0;setInterval(()=>{z=shopOpenNow()?0:z+1;if(z>4&&$('pop').hidden)location.href='cny-28.html'},250)"}   /* 關掉選品館＝回小鎮，不會掉進聖誕扭蛋島 */
 else if(walk){css+='.hud,#gcOv{bottom:var(--cnb,0px)!important}#gcOv{height:auto!important}#gpanel,#hud .mainbtns button[id*="sset"]{display:none!important}';ready="G&&window.__parkReady";if(q.get('wd'))extra="document.getElementById('wdBtn').click();"}
 else{
-sub('<script src="folk3d/GLTFLoader.js?v=r128"><\/script>','<script src="folk3d/GLTFLoader.js?v=r128"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script><script src="mascot-cny.js?v=20261219e"><\/script><script src="newyear-room.js?v=20261219h"><\/script>');
+sub('<script src="folk3d/GLTFLoader.js?v=r128"><\/script>','<script src="folk3d/GLTFLoader.js?v=r128"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script><script src="mascot-cny.js?v=20261222b"><\/script><script src="newyear-room.js?v=20261219h"><\/script>');
 if(n!=='1')sub('const day=(oct&&!XNIGHT())||SKYHOLD,','const day=true,');   /* 白天：藍天、亮一點的光；晚上維持原本的夜空 */
 const kit='{M,lam,CYL,CON,BOX,SGf,ICO,sign,GR,rng}';
 sub("const sg=sign('天竺鼠的家');sg.position.set(-1.5,0,1.5);g.add(sg);return g}","const sg=sign('天竺鼠的家');sg.position.set(-1.5,0,1.5);return MascotCny.hut(sg)}");

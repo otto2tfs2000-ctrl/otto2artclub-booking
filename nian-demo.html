@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
   <div id="panel"></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="folk3d/GLTFLoader.js?v=r128"></script>
+<script src="folk3d/GLTFLoader.js?v=r128"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
 <script>
@@ -66,7 +66,7 @@ function yard(){const g=new T.Group(),t=L.hexFloor();t.wrapS=t.wrapT=T.RepeatWra
 
 /* 年獸：Meshy 做的立體模型（nian3d/nian.glb），外層 face 管位置，裡面 q 管跳起來的高度 */
 const face=new T.Group(),fq=new T.Group();face.add(fq);let mix=null,acts={},cur=null;
-new T.GLTFLoader().load('nian3d/nian.glb?v=20261215a',gl=>{const m=gl.scene;m.scale.setScalar(2.7);m.rotation.y=-PI/2+.35;
+new T.GLTFLoader().setDRACOLoader((T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/')))).load('nian3d/nian.glb?v=20261222b',gl=>{const m=gl.scene;m.scale.setScalar(2.7);m.rotation.y=-PI/2+.35;
   m.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;if(n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}}});
   fq.add(m);mix=new T.AnimationMixer(m);gl.animations.forEach(a=>acts[a.name]=mix.clipAction(a));act('dog_idle')});
 function act(n,once){const a=acts[n];if(!a||(a===cur&&!once))return;if(cur&&cur!==a)cur.fadeOut(.2);a.reset().setLoop(once?T.LoopOnce:T.LoopRepeat).fadeIn(.2).play();a.clampWhenFinished=!!once;cur=a}

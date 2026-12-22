@@ -28,7 +28,7 @@ async function water(cloud,k){if(cloud)return CnyBag.call('/cny/garden',{plant:k
   const t=today(),o=local(),s=o[k]||{n:0};if(s.last===t)throw Error('今天澆過了，明天再來');
   o[k]={...s,n:(s.n||0)+1,last:t,gap:s.last?Math.max(0,daysOff(s,t)-1):0};localStorage.setItem(KEY,JSON.stringify(o));return{s:o[k]}}
 let L=null;const cache={};
-function loader(){if(!L){L=new THREE.GLTFLoader();const dr=new THREE.DRACOLoader();dr.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/');L.setDRACOLoader(dr)}return L}
+function loader(){if(!L){L=new THREE.GLTFLoader();L.setDRACOLoader(THREE._dr||(THREE._dr=new THREE.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/')))}return L}
 /* 讀進來的模型：量好高度，記下每個點原本的位置；盆子以上（rim）的點才會被拉高、彎下 */
 function load(url,sz=1){return cache[url]||(cache[url]=new Promise((ok,no)=>loader().load(url,g=>{const o=g.scene;o.updateMatrixWorld(true);
   /* 每個階段的模型大小不一樣：用盆底的寬度對齊，盆子才會一樣大 */
@@ -53,7 +53,7 @@ function shape(M,k,sad){if(M.rim==null)M.rim=rimOf(M);M.parts.forEach(({m,p,o})=
     a[i+1]=rim+h*(1-.22*sad*f);a[i]=o[i]*(1+.35*sad*f*f);a[i+2]=o[i+2]*(1+.35*sad*f*f)}
   p.needsUpdate=true;m.geometry.computeBoundingSphere();m.userData.sad=sad;m.userData.rimY=rim;if(m.userData.sh){m.userData.sh.uniforms.sad.value=sad;m.userData.sh.uniforms.rimY.value=rim}})}
 /* 這盆今天的樣子（已經長高、變黃好的模型） */
-async function pot(k,s){const P=PLANTS[k],n=s&&s.n||0,sz=P.sz||1,M=await load(P.glb+(stageOf(P,n)+1)+'.glb',sz);if(P.rim)M.rim=P.rim*sz;shape(M,.72+.28*growOf(P,n),sadOf(s,today()));return M}
+async function pot(k,s){const P=PLANTS[k],n=s&&s.n||0,sz=P.sz||1,M=await load(P.glb+(stageOf(P,n)+1)+'.glb?v=20261222b',sz);if(P.rim)M.rim=P.rim*sz;shape(M,.72+.28*growOf(P,n),sadOf(s,today()));return M}
 /* 小島、過年小屋用的：顏色照貼圖原色（那兩頁沒有做色彩轉換）、會投影 */
 const flat=M=>{M.parts.forEach(({m})=>{m.castShadow=true;m.frustumCulled=false;const t=m.material.map;if(t&&t.encoding!==THREE.LinearEncoding){t.encoding=THREE.LinearEncoding;m.material.needsUpdate=true}});return M};
 /* 換禮物：禮物、要幾朵花都在後台「花園」分頁。done(新的 gard) */
