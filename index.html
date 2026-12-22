@@ -704,7 +704,7 @@ let copyText={
 };
 /* 兒童年齡級距。value 會拿去和課程的最小年齡比對 */
 const AGE_BANDS=[{v:5,label:"5-7 歲"},{v:8,label:"8-12 歲"},{v:13,label:"13-15 歲"}];
-if(AD)AGE_BANDS.splice(1,1,{v:8,label:"8-9 歲"},{v:10,label:"10-12 歲"});   /* 主打課有 10 歲以上的，8-12 併一格會把 10-12 歲也擋掉 */
+if(AD)AGE_BANDS.splice(1,1,{v:8,label:"8-9 歲"},{v:10,label:"10 歲"},{v:11,label:"11-12 歲"});   /* 主打課有 10 歲以上的，8-12 併一格會把 10-12 歲也擋掉；水晶漾花小六（11 歲）以上，再拆一格（2026-12-22） */
 const bandLabel=v=>(AGE_BANDS.find(b=>b.v===+v)||{}).label||"";
 const T=(k,n)=>String(copyText[k]??"").replace(/\{n\}/g,n).replace(/\n/g,"<br>");
 
