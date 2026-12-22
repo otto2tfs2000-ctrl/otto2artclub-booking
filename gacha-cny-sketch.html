@@ -409,6 +409,6 @@ let last=performance.now();const up=new T.Vector3(0,.32,0);
   dist+=(gd-dist)*Math.min(1,dt*4);fx+=((follow?1:0)-fx)*Math.min(1,dt*3.5);{const P=pitch+(.88+.4*Math.max(0,Math.min(1,-me.position.z/3))-pitch)*fx,D=dist+(13-dist)*fx,x=me.position.x*fx,z=me.position.z*fx;cam.position.set(x+Math.sin(yaw)*Math.cos(P)*D,Math.sin(P)*D+2.2-1.6*fx,z+Math.cos(yaw)*Math.cos(P)*D);cam.lookAt(x,2.75-1.9*fx,z)}
   cam.updateMatrixWorld();gf.tick(dt,t);R.render(sc,cam);chat(dt)})(last);
 </script>
-<script src="cny-nav.js?v=20261220a"></script>
+<script src="cny-nav.js?v=20261222a"></script>
 </body>
 </html>

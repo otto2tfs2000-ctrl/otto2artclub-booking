@@ -5,6 +5,7 @@ if(d.home!=='0'){const a=document.createElement('a');a.href='cny-28.html';a.text
 a.style.cssText=`position:fixed;left:${d.left||14}px;top:calc(env(safe-area-inset-top,0px) + ${d.top||74}px);z-index:4;display:flex;align-items:center;min-height:36px;padding:0 14px;border-radius:18px;background:#c4553b;color:#fff;font:700 14px "PingFang TC","Noto Sans TC",sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(40,20,10,.25)`;
 document.body.append(a)}
 if(d.bar==='0')return;
+/* 12-22 大熊嫌下面太高：這排壓矮；上面那塊（#card、#bar）已經墊在這排上面，不用再留一次手機底部的空白 */
 /* 五顆：下面只放「去哪裡」，遊戲島、我的小島、大樹相簿從小鎮裡的卡片進去（12-18 大熊）。全部深藍底金字，跟 Logo 同色 */
 const A='fill="#c9a24f" stroke="#f4e4b8" stroke-width="1.4" stroke-linejoin="round"',O='fill="none" stroke="#f4e4b8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"',B='#1e2b4f',
 P=location.pathname+location.search,
@@ -15,11 +16,11 @@ T=[['小鎮地圖','cny-28.html',/cny-28/,`<path d="M3 10l8-3 10 3 8-3v18l-8 3-1
 ['我的資產','cny-assets.html',/cny-assets/,`<rect x="7" y="4" width="18" height="24" rx="3" ${A}/><path d="M7 11q9 6 18 0" fill="none" stroke="${B}" stroke-width="1.5"/><circle cx="16" cy="14.5" r="3.6" fill="#f4e4b8" stroke="${B}" stroke-width="1.3"/>`]],
 n=document.createElement('nav');n.id='cnyNav';
 n.innerHTML=T.map(([t,h,r,s])=>`<a href="${h}"${r.test(P)?' class="on" aria-current="page"':''}><svg viewBox="0 0 32 32" aria-hidden="true">${s}</svg>${t}</a>`).join('');
-S.textContent=`:root{color-scheme:only light}#cnyNav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:1px;padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));background:linear-gradient(160deg,#1a2547,#263a6b);border-top:2px solid #c9a24f;box-shadow:0 -4px 14px rgba(29,42,68,.22);font:700 13px "PingFang TC","Noto Sans TC",sans-serif}
-#cnyNav a{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;color:#f4e4b8;text-decoration:none;white-space:nowrap;position:relative}
-#cnyNav svg{width:25px;height:25px}#cnyNav a:focus-visible{outline:2px solid #f4e4b8;outline-offset:-2px}
-#cnyNav a.on{background:rgba(244,228,184,.17)}#cnyNav a.on:after{content:"";position:absolute;left:22%;right:22%;top:-5px;height:3px;border-radius:0 0 2px 2px;background:#e2b24a}
-#card,#bar{bottom:var(--cnb,0px)!important}.hnav{bottom:calc(46px + var(--cnb,0px))!important}.hh{bottom:calc(18px + var(--cnb,0px))!important}body{padding-bottom:var(--cnb,0px)}
+S.textContent=`:root{color-scheme:only light}#cnyNav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:1px;padding:3px 4px max(4px,calc(env(safe-area-inset-bottom,0px) - 16px));background:linear-gradient(160deg,#1a2547,#263a6b);border-top:2px solid #c9a24f;box-shadow:0 -4px 14px rgba(29,42,68,.22);font:700 13px "PingFang TC","Noto Sans TC",sans-serif}
+#cnyNav a{flex:1 1 0;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:12px;color:#f4e4b8;text-decoration:none;white-space:nowrap;position:relative}
+#cnyNav svg{width:23px;height:23px}#cnyNav a:focus-visible{outline:2px solid #f4e4b8;outline-offset:-2px}
+#cnyNav a.on{background:rgba(244,228,184,.17)}#cnyNav a.on:after{content:"";position:absolute;left:22%;right:22%;top:-3px;height:3px;border-radius:0 0 2px 2px;background:#e2b24a}
+#card,#bar{bottom:var(--cnb,0px)!important;padding-bottom:8px!important}.hnav{bottom:calc(46px + var(--cnb,0px))!important}.hh{bottom:calc(18px + var(--cnb,0px))!important}body{padding-bottom:var(--cnb,0px)}
 #x:not([hidden])~#cnyNav{display:none}`;
 document.head.append(S);document.body.append(n);
 const fit=()=>document.documentElement.style.setProperty('--cnb',n.offsetHeight+'px');fit();addEventListener('resize',fit)})();

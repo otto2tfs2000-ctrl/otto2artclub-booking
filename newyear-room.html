@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>我家過年・OTTO2</title>
+<title>春燈小屋・OTTO2</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&family=LXGW+WenKai+TC:wght@700&display=swap">
 <style>
@@ -61,7 +61,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #1f5fa8;outline-offs
     <canvas id="sky"></canvas>
     <div id="three"></div>
     <canvas id="grain" width="10" height="10"></canvas>
-    <div id="top"><h1>我家過年</h1><button id="mood" type="button">看除夕夜</button></div>
+    <div id="top"><h1>春燈小屋</h1><button id="mood" type="button">看除夕夜</button></div>
   </div>
   <div id="panel"><div id="tabs" role="tablist"></div><div id="items"></div></div>
 </div>
@@ -161,7 +161,7 @@ $('mood').onclick=()=>{dark=!dark;$('app').classList.toggle('dark',dark);$('mood
     if(house)[0,1].forEach(i=>{if(!st.art[i]){const w=house.works[[0,5][i]]||house.works[i];if(w){st.art[i]=w.img;NYRoom.setArt(i,w.img)}}});if(tab==='art')items()}catch(e){}
 })();
 </script>
-<script src="cny-nav.js?v=20261220a"></script>
+<script src="cny-nav.js?v=20261222a"></script>
 <script>/* 回小島：放在「回小鎮」右邊，樣子一樣；從試看網址來的就回那個網址 */
 {const a=document.querySelector('a[href="cny-28.html"]:not(#cnyNav a)').cloneNode();a.textContent='🏝️ 回小島';a.href=/my-island-sketch/.test(document.referrer)?document.referrer:'my-island-sketch.html';a.style.left='112px';document.body.append(a)}</script>
 </body>
