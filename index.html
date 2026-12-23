@@ -1644,7 +1644,11 @@ function upgradeHtml(g,p,ads){
     }).join("");
     return h?`<div class="upgrp">${title}</div>${h}`:"";
   }).join("");
-  return `<div class="upbox"><div class="uphead">想${names.join("、")}嗎？<small>這門課可以加購，需要的打勾就好，不選也可以。</small></div>${sec}</div>`;
+  /* 有些加購只有某個尺寸才有：換了尺寸就不見，要講清楚 */
+  const gone=[...new Set((addonsByCourse[g.name]||[]).filter(a=>!ads.some(b=>b.name===a.name)).map(a=>a.name))]
+    .map(n=>`「${esc(n)}」只有 ${[...new Set(addonsByCourse[g.name].filter(a=>a.name===n&&a.spec).map(a=>esc(a.spec)))].join("、")} 可以加購`);
+  const miss=gone.length?`<div style="font-size:12.5px;color:var(--ink-soft);margin-top:6px">${gone.join("<br>")}</div>`:"";
+  return `<div class="upbox"><div class="uphead">想${names.join("、")}嗎？<small>這門課可以加購，需要的打勾就好，不選也可以。</small></div>${sec}${miss}</div>`;
 }
 function addonCost(g,p,a,qty,id){ return (a.price||0)*(a.unit==="hour"?(g.hourly>0?pickHours(id||g.id):1):1)*qty }
 function pickPrice(id){
