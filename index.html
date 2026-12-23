@@ -1032,7 +1032,7 @@ function applyCatalog(j){
   if(catNoteOn){const key=[],detail=[];j.notices.forEach(n=>(n.type==="key"?key:detail).push({title:n.title,body:n.body,sort:n.sort}));notices={key,detail}}
   groups=catalogToGroups(j);
   addonsByCourse={};
-  for(const a of j.addons||[])(addonsByCourse[a.course]=addonsByCourse[a.course]||[]).push({name:a.name,desc:a.desc||"",price:a.price,sort:a.sort,spec:a.spec||"",unit:a.unit||"fixed",maxQty:a.maxQty||1,kind:a.kind||"extra"});
+  for(const a of j.addons||[])(addonsByCourse[a.course]=addonsByCourse[a.course]||[]).push({name:a.name,desc:a.desc||"",price:a.price,sort:a.sort,spec:a.spec||"",unit:a.unit||"fixed",maxQty:a.kind==="rush"?Math.max(99,a.maxQty||1):(a.maxQty||1)/* 急件一律照件算，不看後台的「只能 1 個」 */,kind:a.kind||"extra"});
   for(const k in addonsByCourse)addonsByCourse[k].sort((a,b)=>a.sort-b.sort);
   catRefresh();
 }
@@ -1635,7 +1635,7 @@ function upgradeHtml(g,p,ads){
   const names=UP_KIND.filter(k=>has(k[0])).map(k=>k[2]);
   const sec=UP_KIND.map(([k,title])=>{
     let h="";
-    if(k==="size")h+=ups.map(i=>`<button class="aopt ${p.variantIdx===i?'on':''}" data-up="${i}"><span class="aname"><span class="abox">✓</span><span>加大到 ${esc(g.variants[i].spec)}<span class="adesc">${base.spec?`標準是 ${esc(base.spec)}，`:""}加大後每位 ${pLabel(g.variants[i].priceRaw)}</span></span></span><span class="ap">${upPriceTxt(g,i)}${upDiff(g,i)>0?'／位':''}</span></button>`).join("");
+    if(k==="size")h+=ups.map(i=>`<button class="aopt ${p.variantIdx===i?'on':''}" data-up="${i}"><span class="aname"><span class="abox">✓</span><span>加大到 ${esc(g.variants[i].spec)}<span class="adesc">${base.spec?`標準是 ${esc(base.spec)}，`:""}加大後每件 ${pLabel(g.variants[i].priceRaw)}</span></span></span><span class="ap">${upPriceTxt(g,i)}${upDiff(g,i)>0?'／件':''}</span></button>`).join("");
     h+=ads.map((a,i)=>{
       if((a.kind||"extra")!==k)return "";
       const q=addonQty(p,i),mx=addonMax(a,p),u=k==="rush"?'件':'個';
