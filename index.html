@@ -1005,7 +1005,7 @@ function catalogToGroups(j){
     const g=map.get(k);
     if(r.seats>g.seats)g.seats=r.seats;
     if(r.hourly>g.hourly)g.hourly=r.hourly;
-    g.variants.push({spec:r.spec,priceRaw:"",pair:0,_row:r});
+    g.variants.push({spec:r.spec,dur:r.dur||"",priceRaw:"",pair:0,_row:r});
   }
   /* 加大款排到後面，預設選到的一定是標準款 */
   for(const g of map.values())g.variants.sort((a,b)=>(a._row.up?1:0)-(b._row.up?1:0));
@@ -1548,7 +1548,7 @@ function hasLongCourse(){
     const g=groups.find(x=>x.id===id);
     if(!g)continue;
     if(g.hourly>0&&pickHours(id)*60>SLOT_MINUTES)return true;
-    if(durMinutes(g.dur)>SLOT_MINUTES)return true;
+    if(durMinutes(durOf(g,picks[id]))>SLOT_MINUTES)return true;
   }
   return false;
 }
@@ -1564,16 +1564,22 @@ function durMinutes(txt){
   let mins=0;
   if(h)mins+=parseFloat(h[1])*60;
   if(m)mins+=parseInt(m[1]);
+  if(!mins&&/^\s*\d+(\.\d+)?\s*$/.test(t))mins=parseFloat(t)*60;   /* 後台只填「2.5」＝2.5 小時 */
   if(!mins){const r=t.match(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)/);if(r)mins=parseFloat(r[2])*60}
   return mins;
 }
 /* 時長只填數字（2.5、2-2.5）的，顯示時補上「小時」（2026-12-22） */
 const durTxt=d=>/^[\d.\s~～-]+$/.test(String(d||"").trim())&&String(d).trim()?String(d).trim()+" 小時":String(d||"");
+/* 每個尺寸有自己的製作時間（2026-12-23 大熊）：選了哪個尺寸就用哪個的；沒填就用這門課的 */
+const vDur=(g,v)=>(v&&v.dur)||g.dur;
+const durOf=(g,p)=>vDur(g,g.variants[p?p.variantIdx:0]);
+/* 尺寸之間時間不一樣才標在按鈕上，都一樣就不重複寫 */
+const durMix=g=>!(g.hourly>0)&&new Set(g.variants.map(v=>vDur(g,v)||"")).size>1;
 const nl=t=>esc(t).replace(/\n/g,"<br>");
 /* 上課前要先知道的事（2026-12-22 大熊）：後台課程管理填的超時費、備註，直接顯示在課程卡片和最後確認 */
-function courseInfo(g){
+function courseInfo(g,p){
   const L=[];
-  if(g.over){ const d=g.hourly>0?"":durTxt(g.dur); L.push((d?`⏱ <b>製作時間</b>約 ${esc(d)}<br>`:"")+`⌛ <b>超時費</b>　${nl(g.over)}`) }
+  if(g.over){ const d=g.hourly>0?"":durTxt(durOf(g,p||picks[g.id])); L.push((d?`⏱ <b>製作時間</b>約 ${esc(d)}<br>`:"")+`⌛ <b>超時費</b>　${nl(g.over)}`) }
   if(g.note)L.push(`📌 ${nl(g.note)}`);
   return L.join("<br>");
 }
@@ -1583,7 +1589,7 @@ function totalMinutes(){
     const g=groups.find(x=>x.id===id);
     if(!g)continue;
     /* 計時課的時數是客人選的，不看課表上的時長 */
-    max=Math.max(max, g.hourly>0 ? pickHours(id)*60 : durMinutes(g.dur));
+    max=Math.max(max, g.hourly>0 ? pickHours(id)*60 : durMinutes(durOf(g,picks[id])));
   }
   return max;
 }
@@ -1611,6 +1617,7 @@ function upPriceTxt(g,i){ const d=upDiff(g,i); return d>0?`＋NT$${d.toLocaleStr
 /* 換規格：加購是用索引記的，換了要照名稱對回去，新規格沒有的那項才拿掉 */
 function setVariant(g,p,vi){
   const old=addonsFor(g,p),keep={}; for(const i in p.addons||{})if(old[i]&&addonQty(p,i))keep[old[i].name]=addonQty(p,i);
+  if(durMinutes(durOf(g,p))!==durMinutes(vDur(g,g.variants[vi])))selSlot="";   /* 時間不一樣，選好的時段可能塞不下，要重選 */
   p.variantIdx=vi;p.addons={};
   addonsFor(g,p).forEach((a,i)=>{if(keep[a.name])p.addons[i]=Math.min(keep[a.name],a.maxQty||1)});
 }
@@ -1635,7 +1642,7 @@ function upgradeHtml(g,p,ads){
   const names=UP_KIND.filter(k=>has(k[0])).map(k=>k[2]);
   const sec=UP_KIND.map(([k,title])=>{
     let h="";
-    if(k==="size")h+=ups.map(i=>`<button class="aopt ${p.variantIdx===i?'on':''}" data-up="${i}"><span class="aname"><span class="abox">✓</span><span>加大到 ${esc(g.variants[i].spec)}<span class="adesc">${base.spec?`標準是 ${esc(base.spec)}，`:""}加大後每件 ${pLabel(g.variants[i].priceRaw)}</span></span></span><span class="ap">${upPriceTxt(g,i)}${upDiff(g,i)>0?'／件':''}</span></button>`).join("");
+    if(k==="size")h+=ups.map(i=>`<button class="aopt ${p.variantIdx===i?'on':''}" data-up="${i}"><span class="aname"><span class="abox">✓</span><span>加大到 ${esc(g.variants[i].spec)}<span class="adesc">${base.spec?`標準是 ${esc(base.spec)}，`:""}加大後每件 ${pLabel(g.variants[i].priceRaw)}${durMix(g)&&vDur(g,g.variants[i])?`，⏱ 約 ${durTxt(vDur(g,g.variants[i]))}`:''}</span></span></span><span class="ap">${upPriceTxt(g,i)}${upDiff(g,i)>0?'／件':''}</span></button>`).join("");
     h+=ads.map((a,i)=>{
       if((a.kind||"extra")!==k)return "";
       const q=addonQty(p,i),mx=addonMax(a,p),u=k==="rush"?'件':'個';
@@ -2594,20 +2601,20 @@ function renderCourses(){
         ${locked?`<div class="desc" style="color:var(--warn)">這次同行的人都未達這門課的年齡限制</div>`:''}
         ${capped?`<div class="desc" style="color:var(--warn)">這次只有 ${elig} 位符合年齡，最多選 ${elig} 份</div>`:''}
         ${g.desc?`<div class="desc">${g.desc}</div>`:''}
-        <div class="meta">${g.hourly>0?`<span class="chip">⏱ ${HOUR_MIN}-${HOUR_MAX} 小時</span>`:(g.dur?`<span class="chip">⏱ ${durTxt(g.dur)}</span>`:'')}<span class="chip price">${g.hourly>0?`每小時 NT$${g.hourly.toLocaleString()}`:priceChip(g)}</span>${catTierChips(g)}${(!(g.hourly>0)&&g.variants.some(vv=>vv.early))?`<span class="chip price" style="background:#FFF3D6;border-color:#E8C874;color:#8A5A00">🐦 早鳥價${(()=>{const d=g.variants.find(vv=>vv.early).earlyUntil;return d?` 至 ${+d.slice(5,7)}/${+d.slice(8,10)}`:''})()}</span>`:''}${(!(g.hourly>0)&&g.variants.some(vv=>vv.pair>0))?`<span class="chip price">${g.variants.length===1?`兩人同行 NT$${g.variants[0].pair.toLocaleString()}`:"兩人同行優惠"}</span>`:''}${g.seats>0?`<span class="chip">佔 ${g.seats} 個位子</span>`:''}</div>
+        <div class="meta">${g.hourly>0?`<span class="chip">⏱ ${HOUR_MIN}-${HOUR_MAX} 小時</span>`:(durOf(g,p)?`<span class="chip">⏱ ${durTxt(durOf(g,p))}</span>`:'')}<span class="chip price">${g.hourly>0?`每小時 NT$${g.hourly.toLocaleString()}`:priceChip(g)}</span>${catTierChips(g)}${(!(g.hourly>0)&&g.variants.some(vv=>vv.early))?`<span class="chip price" style="background:#FFF3D6;border-color:#E8C874;color:#8A5A00">🐦 早鳥價${(()=>{const d=g.variants.find(vv=>vv.early).earlyUntil;return d?` 至 ${+d.slice(5,7)}/${+d.slice(8,10)}`:''})()}</span>`:''}${(!(g.hourly>0)&&g.variants.some(vv=>vv.pair>0))?`<span class="chip price">${g.variants.length===1?`兩人同行 NT$${g.variants[0].pair.toLocaleString()}`:"兩人同行優惠"}</span>`:''}${g.seats>0?`<span class="chip">佔 ${g.seats} 個位子</span>`:''}</div>
         ${courseInfo(g)?`<div class="cinfo">${courseInfo(g)}</div>`:''}
         ${!AD&&!locked?upgradeChips(g):''}
-        <div class="cardfoot"><span class="cf-dur">${g.hourly>0?`${HOUR_MIN}-${HOUR_MAX} 小時`:durTxt(g.dur)}</span><span class="cf-cta">${p?'已加入清單 ✓':'點選加入 →'}</span></div>
+        <div class="cardfoot"><span class="cf-dur">${g.hourly>0?`${HOUR_MIN}-${HOUR_MAX} 小時`:durTxt(durOf(g,p))}</span><span class="cf-cta">${p?'已加入清單 ✓':'點選加入 →'}</span></div>
         ${multi?`<div class="vars"><div class="vtitle">選擇規格</div><div class="vrow">${g.variants.map((vv,i)=>{
           if(isUp(g,i))return "";
-          return `<button class="vopt ${p&&p.variantIdx===i?'on':''}" data-v="${i}">${vv.spec||('款式'+(i+1))}　${vv.early&&pNum(vv.origRaw)?`<s style="opacity:.55;font-weight:400">${pNum(vv.origRaw).toLocaleString()}</s> `:(vv.tier&&vv.tier!=="orig"&&pNum(vv.origRaw)>pNum(vv.priceRaw)?`<s style="opacity:.55;font-weight:400">${pNum(vv.origRaw).toLocaleString()}</s> `:'')}${pLabel(vv.priceRaw)}${vv.early?' 🐦早鳥':((vv.tier==="member"||vv.tier==="first"||vv.tier==="feat")?(catStatus().member?' 會員價':vv.tier==="feat"?' 主打價':' 新客優惠'):'')}${vv.pair>0?`・兩人 NT$${vv.pair.toLocaleString()}`:''}</button>`;
+          return `<button class="vopt ${p&&p.variantIdx===i?'on':''}" data-v="${i}">${vv.spec||('款式'+(i+1))}　${vv.early&&pNum(vv.origRaw)?`<s style="opacity:.55;font-weight:400">${pNum(vv.origRaw).toLocaleString()}</s> `:(vv.tier&&vv.tier!=="orig"&&pNum(vv.origRaw)>pNum(vv.priceRaw)?`<s style="opacity:.55;font-weight:400">${pNum(vv.origRaw).toLocaleString()}</s> `:'')}${pLabel(vv.priceRaw)}${vv.early?' 🐦早鳥':((vv.tier==="member"||vv.tier==="first"||vv.tier==="feat")?(catStatus().member?' 會員價':vv.tier==="feat"?' 主打價':' 新客優惠'):'')}${vv.pair>0?`・兩人 NT$${vv.pair.toLocaleString()}`:''}${durMix(g)&&vDur(g,vv)?`<small style="display:block;margin-top:2px;font-weight:400;opacity:.85">⏱ 約 ${durTxt(vDur(g,vv))}</small>`:''}</button>`;
         }).join("")}</div>${g.variants.some(vv=>/體驗/.test(vv.spec))?`<div class="vnote">體驗價每人限用一次</div>`:''}</div>`:''}
         ${g.hourly>0?`<div class="qty"><span>要上幾小時？</span><div class="stepper">
           <button data-act="hminus">−</button><b>${p?pickHours(g.id):HOUR_MIN} 小時</b><button data-act="hplus">＋</button></div></div>
           <div class="longnote">${HOUR_MIN} 小時起跳，最多 ${HOUR_MAX} 小時。金額＝每小時 NT$${g.hourly.toLocaleString()} × 時數。</div>`:''}
         <div class="qty"><span>這門課幾位？</span><div class="stepper"><button data-act="minus">−</button><b>${p?p.qty:1}</b><button data-act="plus">＋</button></div></div>
         ${g.seats>0?`<div class="longnote">這門課要用到專用設備，不管幾位都佔 ${g.seats} 個位子。</div>`:''}
-        ${durMinutes(g.dur)>SLOT_MINUTES?`<div class="longnote">此課程創作時間約 ${Math.round(durMinutes(g.dur)/60*10)/10} 小時，選時段時會顯示實際上課時間，請預留完整時間。</div>`:''}
+        ${durMinutes(durOf(g,p))>SLOT_MINUTES?`<div class="longnote">此課程創作時間約 ${Math.round(durMinutes(durOf(g,p))/60*10)/10} 小時，選時段時會顯示實際上課時間，請預留完整時間。</div>`:''}
         ${(!AD&&p&&g.multiSession)?`<details class="more" ${p.sessions===2?'open':''}><summary>更多選項（加時）</summary><div class="morebox"><div class="sess"><span>這堂課要畫多久？</span><div class="srow">
               <button class="sopt ${p.sessions!==2?'on':''}" data-s="1">一般時段<small>約 2 小時・一件作品</small></button>
               <button class="sopt ${p.sessions===2?'on':''}" data-s="2">加時延長<small>約 4 小時，連續兩個時段・費用 ×2</small></button>
@@ -2806,7 +2813,7 @@ function renderForm(){
     <div class="field"><label>手機 *</label><input id="fPhone" value="${customer.phone}" inputmode="tel" placeholder="09xx-xxx-xxx"></div>
     ${!AD&&kids>0?`<div class="field"><label>小朋友姓名（選填）</label><input id="fChildName" value="${customer.childName||""}" placeholder="方便老師點名、稱呼小朋友"></div>`:''}
     <div class="field"><label>備註</label><textarea id="fNote" rows="3" placeholder="特殊需求、想做的圖案等">${customer.note}</textarea></div>
-    ${!AD&&!isGt()&&hasPaint()?`<div class="field"><label for="fRef">想畫的圖（選填，最多 3 張）</label>
+    ${!AD&&hasPaint()?`<div class="field"><label for="fRef">想畫的圖（選填，最多 3 張）</label>
       <div style="font-size:13px;color:var(--ink-soft);margin-bottom:6px">已經選好圖片可以先傳給老師，還沒決定也沒關係。</div>
       <input type="file" id="fRef" accept="image/*" multiple>
       <div id="refList" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px"></div></div>`:''}
@@ -2988,10 +2995,18 @@ async function submitBooking(){
     try{
       const j=await api("/liff/guotu",{op:"book",date:rec.date,slot:rec.slot,slot2:rec.slot2,name:rec.customer.name,phone:rec.customer.phone,
         people:rec.people,seats:rec.seats,total:rec.total,deposit:rec.deposit.name,userId:lineUser?lineUser.userId:"",
-        course:rec.items.map(i=>i.name+(i.spec?"（"+i.spec+"）":"")+"×"+i.qty+(i.addons.length?"＋"+i.addons.map(a=>a.name).join("、"):"")).join("、"),
+        course:rec.items.map(i=>i.name+(i.spec?"（"+i.spec+"）":"")+"×"+i.qty+(i.addons.length?"＋"+i.addons.map(a=>a.name).join("＋"):"")).join("、"),items:rec.items,
         note:[rec.earlyArrival?"提早 "+rec.earlyArrival+" 到":"",rec.customer.childName?"小朋友："+rec.customer.childName:"",rec.customer.note].filter(Boolean).join("；")});
+      let bad=false;
+      if(refPics.length&&hasPaint()){
+        document.getElementById("btnNext").textContent="圖片上傳中…";
+        try{ await api("/liff/refimg",{bookingId:"guotu:"+rec.date.replace(/\//g,"-")+":"+j.id,images:refPics}) }catch(e){ bad=true }
+        refPics=[];
+      }
       myBookings=null;
       renderDone(j.id.slice(-6).toUpperCase());
+      if(bad)document.querySelector("#view .done").insertAdjacentHTML("beforeend",
+        '<p style="margin-top:12px;color:#C0392B">預約已送出，但圖片沒有傳成功，麻煩直接用 LINE 傳給小編。</p>');
     }catch(e){ alert("預約沒有送出："+e.message); selSlot=""; await loadBookings(); setStep(3) }
     return;
   }
