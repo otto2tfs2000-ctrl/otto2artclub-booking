@@ -1625,8 +1625,8 @@ function addonQty(p,i){ const q=p&&p.addons&&p.addons[i]; return q?(typeof q==="
    後台 salary-system catalog.js 的 sizeGroups／szIs／szCm 是同一條規則，改這裡要一起改。 */
 const SZ_NM={2:["小","大"],3:["小","中","大"],4:["小","中","大","特大"]};
 const SZ_CM={A6:"10×15",A5:"15×21",A4:"21×30",A3:"30×42","3F":"22×27","4F":"24×33","5F":"27×35","6F":"32×41","8F":"38×46","10F":"46×53"};
-const szIs=s=>/^(A[2-6](?!\d)|\d+(\.\d+)?\s*(F|cm|公分|[x×*]\s*\d))/i.test(String(s||"").trim());
-function szCm(s){ s=String(s||"").trim(); if(/\d\s*([x×*]\s*\d|cm|公分)/i.test(s))return""; const m=s.match(/^(A[3-6]|\d+F)/i),c=m&&SZ_CM[m[1].toUpperCase()]; return c?`約 ${c} 公分`:"" }
+const szIs=s=>/^(A[2-6](?!\d)|\d+(\.\d+)?\s*([FPM](?![a-z])|號|cm|公分|[x×*]\s*\d))/i.test(String(s||"").trim());
+function szCm(s){ s=String(s||"").trim(); if(/\d\s*([x×*]\s*\d|cm|公分)/i.test(s))return""; const m=s.match(/^(A[3-6]|\d+[F號])/i),c=m&&SZ_CM[m[1].toUpperCase().replace('號','F')]; return c?`約 ${c} 公分`:"" }
 function szNums(v){ const r=v._row; return r?[r.pOrig||r.price||0,r.pMember||0,r.pFirst||0,r.early||0,r.early?r.earlyUntil:"",r.pair||0]:[pNum(v.priceRaw),v.pair||0,0] }
 function sizeGroups(g){
   const by={},l=[];
