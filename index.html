@@ -564,7 +564,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.18</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.19</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -2749,7 +2749,7 @@ function renderCalendar(){
 
     /* 當日／週六提示 */
     let noticeHtml="";
-    if(isToday||isSat){
+    if((isToday||isSat)&&!AD){   /* 簡易版本來就不能約當天，不要又叫人去私訊（2026-12-23 大熊：要一次約完）*/
       noticeHtml=`<div class="notice">
         <b>${isToday?"當日預約":"週六與寒暑假"}提醒</b><br>
         ${isToday
