@@ -52,6 +52,20 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
 .vrow{display:flex;gap:8px;flex-wrap:wrap}
 .vopt{padding:7px 13px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;font-family:inherit}
 .vopt.on{border-color:var(--navy);background:var(--navy);color:#fff;font-weight:700}
+.vopt small{display:block;margin-top:2px;font-size:12px;font-weight:400;opacity:.85;line-height:1.4}
+.card .vars{margin-left:-88px;position:relative;cursor:default}
+.vars .vtitle{font-size:15px;font-weight:700;color:var(--navy)}
+.szg{border:1.5px solid var(--line);border-radius:12px;background:#fff;margin-bottom:9px;overflow:hidden}
+.szg.on{border-color:var(--navy)}
+.szb{display:flex;align-items:center;gap:10px;width:100%;padding:12px;border:0;background:none;font-family:inherit;text-align:left;color:inherit}
+.szg.on .szb{background:var(--sel)}
+.szb i{width:20px;height:20px;border-radius:50%;border:1.5px solid #B9BDC9;box-sizing:border-box;flex:none;background:#fff}
+.szg.on .szb i{border:6px solid var(--navy)}
+.szn{flex:1;min-width:0}.szn b{font-size:16px;color:var(--navy)}
+.szn small{display:block;font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin-top:1px}
+.szp{flex:none;text-align:right;font-size:16px;font-weight:700;color:var(--navy);line-height:1.4}
+.szp s,.szp small{display:block;font-size:12px;font-weight:400;color:var(--ink-soft)}
+.szs{padding:10px 12px 12px}.szs>div:first-child{font-size:13px;color:var(--ink-soft);margin-bottom:8px}
 .vopt.blocked{opacity:.45;background:var(--paper)}
 .vnote{font-size:11.5px;color:#8A6400;background:#FDF7E8;border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.6}
 .aopt{display:flex;justify-content:space-between;align-items:center;width:100%;padding:9px 12px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;font-family:inherit;margin-bottom:7px;text-align:left}
@@ -78,6 +92,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
 .adprev{margin-top:8px;font-size:13px;color:var(--ink-soft);line-height:1.6}
 .card.sel .adprev{display:none}
 .adprev .upc{display:inline-block;margin:0 6px 5px 0;padding:3px 10px;border-radius:99px;background:#FFF3D6;border:1px solid #E8C874;color:#7A4E00;font-weight:700;font-size:12.5px}
+.adprev .szc{background:#EEF1FA;border-color:#CFD6E8;color:var(--navy)}
 .upbox{margin:13px 0 0 -88px;position:relative;padding:13px 12px 6px;border-radius:12px;border:1.5px solid #E8C874;background:#FFFBF0;cursor:default}
 .uphead{font-size:15px;font-weight:700;color:var(--navy);line-height:1.45}
 .uphead small{display:block;font-size:12.5px;font-weight:400;color:var(--ink-soft);margin-top:2px}
@@ -1007,8 +1022,8 @@ function catalogToGroups(j){
     if(r.hourly>g.hourly)g.hourly=r.hourly;
     g.variants.push({spec:r.spec,dur:r.dur||"",priceRaw:"",pair:0,_row:r});
   }
-  /* 加大款排到後面，預設選到的一定是標準款 */
-  for(const g of map.values())g.variants.sort((a,b)=>(a._row.up?1:0)-(b._row.up?1:0));
+  /* 由便宜到貴排，預設選到的一定是最小、最便宜的 */
+  for(const g of map.values())g.variants.sort((a,b)=>szNums(a)[0]-szNums(b)[0]||szNums(a)[1]-szNums(b)[1]||szNums(a)[2]-szNums(b)[2]);
   return [...map.values()].sort((a,b)=>a.sort-b.sort);
 }
 /* 依目前的客人身分重算每個規格的價格／規格名／兩人價（身分是非同步認到的，認到就要再算一次） */
@@ -1604,16 +1619,49 @@ function pairTotal(unit,pair,qty){
 }
 /* 加購：每個的價 ×（每小時計價的再乘上課的小時數）× 客人選的數量。p.addons[i] 存數量（舊的 true 當 1） */
 function addonQty(p,i){ const q=p&&p.addons&&p.addons[i]; return q?(typeof q==="number"?q:1):0 }
-/* ══ 加購升級（2026-12-23）══
-   三種放在同一個框：加大尺寸／加內容／急件當天帶走。
-   加大款（row.up）在資料裡還是獨立的規格（用料、價格、核銷照舊），只是畫面上顯示成「加大到 4F ＋200」，
-   勾了＝換成那個規格，取消＝換回標準款，所以兩位一起加大也會算兩份差價。
-   廣告簡易版（AD）不顯示這個框，加大款照舊當一般規格列。後台手動登記 booking.js 的 mUpgradeHtml 是同一套。 */
+/* ══ 大小（2026-12-23 大熊）══
+   先選大小（＝一個價錢，直接寫總價），同價有好幾種尺寸／材質的，選了大小才展開讓客人挑。
+   資料還是一個尺寸一個規格（用料、核銷照舊），價格一樣的自動歸一組，由便宜到貴叫小／中／大。
+   後台 salary-system catalog.js 的 sizeGroups／szIs／szCm 是同一條規則，改這裡要一起改。 */
+const SZ_NM={2:["小","大"],3:["小","中","大"],4:["小","中","大","特大"]};
+const SZ_CM={A6:"10×15",A5:"15×21",A4:"21×30",A3:"30×42","3F":"22×27","4F":"24×33","5F":"27×35","6F":"32×41","8F":"38×46","10F":"46×53"};
+const szIs=s=>/^(A[2-6](?!\d)|\d+(\.\d+)?\s*(F|cm|公分|[x×*]\s*\d))/i.test(String(s||"").trim());
+function szCm(s){ s=String(s||"").trim(); if(/\d\s*([x×*]\s*\d|cm|公分)/i.test(s))return""; const m=s.match(/^(A[3-6]|\d+F)/i),c=m&&SZ_CM[m[1].toUpperCase()]; return c?`約 ${c} 公分`:"" }
+function szNums(v){ const r=v._row; return r?[r.pOrig||r.price||0,r.pMember||0,r.pFirst||0,r.early||0,r.early?r.earlyUntil:"",r.pair||0]:[pNum(v.priceRaw),v.pair||0,0] }
+function sizeGroups(g){
+  const by={},l=[];
+  g.variants.forEach((v,i)=>{const k=szNums(v).join("|");if(!by[k])l.push(by[k]={v,idx:[],name:""});by[k].idx.push(i)});
+  const nm=!(g.hourly>0)&&g.variants.every(v=>szIs(v.spec))&&SZ_NM[l.length];
+  if(nm)l.sort((a,b)=>szNums(a.v)[0]-szNums(b.v)[0]||szNums(a.v)[1]-szNums(b.v)[1]||szNums(a.v)[2]-szNums(b.v)[2]).forEach((x,i)=>x.name=nm[i]);
+  return l;
+}
+/* 這位客人的價（原價有劃掉的一起） */
+function szPrice(v){
+  const cut=(v.early||(v.tier&&v.tier!=="orig"))&&pNum(v.origRaw)>pNum(v.priceRaw);
+  const tag=v.early?"🐦早鳥":v.tier==="member"||v.tier==="first"||v.tier==="feat"?(catStatus().member?"會員價":v.tier==="feat"?"主打價":"新客優惠"):"";
+  return `<span class="szp">${pLabel(v.priceRaw)}${cut?`<s>原價 ${pNum(v.origRaw).toLocaleString()}</s>`:""}${tag?`<small>${tag}</small>`:""}${v.pair>0?`<small>兩人 NT$${v.pair.toLocaleString()}</small>`:""}</span>`;
+}
+function szPreview(g){
+  const l=sizeGroups(g); if(l.length<2||!l[0].name)return "";
+  return `<div class="adprev">有 ${l.length} 種大小<br>${l.map(x=>`<span class="upc szc">${x.name}　${pLabel(x.v.priceRaw)}</span>`).join("")}</div>`;
+}
+function sizeHtml(g,p){
+  if(g.variants.length<2)return "";
+  const l=sizeGroups(g),cur=p?p.variantIdx:-1,mix=durMix(g),V=g.variants;
+  const nm=i=>esc(V[i].spec||("款式"+(i+1))),dur=i=>mix&&vDur(g,V[i])?`<span style="white-space:nowrap">⏱ 約 ${durTxt(vDur(g,V[i]))}</span>`:"";
+  const sameD=x=>x.idx.every(i=>dur(i)===dur(x.idx[0]));   /* 整組時間一樣就寫在大小那行，按鈕不重複 */
+  const chips=(x)=>`<div class="vrow">${x.idx.map(i=>{const s=[szCm(V[i].spec),l.length>1&&sameD(x)?"":dur(i)].filter(Boolean).join("<br>");return `<button class="vopt ${cur===i?'on':''}" data-v="${i}">${nm(i)}${s?`<small>${s}</small>`:''}</button>`}).join("")}</div>`;
+  let h;
+  if(l.length===1)h=`<div class="vtitle">想做哪一種？價格都一樣</div>${chips(l[0])}`;
+  else h=`<div class="vtitle">${l[0].name?'想做多大的？':'選一種'}</div>`+l.map(x=>{
+    const on=x.idx.includes(cur),many=x.idx.length>1,a=x.idx[0];
+    const sub=many?`${x.idx.map(nm).join("、")}<br>${x.idx.length} 種選 1 種，價格一樣${sameD(x)&&dur(a)?'<br>'+dur(a):''}`:[x.name?nm(a):"",szCm(V[a].spec),dur(a)].filter(Boolean).join("・");
+    return `<div class="szg ${on?'on':''}"><button class="szb" data-v="${on?cur:a}"><i></i><span class="szn"><b>${x.name||x.idx.map(nm).join("／")}</b>${sub?`<small>${sub}</small>`:''}</span>${szPrice(x.v)}</button>${on&&many?`<div class="szs"><div>想做在哪一種上面？</div>${chips(x)}</div>`:''}</div>`}).join("");
+  return `<div class="vars">${h}${V.some(vv=>/體驗/.test(vv.spec))?`<div class="vnote">體驗價每人限用一次</div>`:''}</div>`;
+}
+/* ══ 加購（2026-12-23）══ 加內容／急件當天帶走，放在同一個框；廣告簡易版（AD）不顯示。
+   後台手動登記 booking.js 的 mUpgradeHtml 是同一套。 */
 const UP_KIND=[["size","⬆ 加大尺寸","加大尺寸"],["extra","➕ 加內容","多加內容"],["rush","⚡ 急件","當天帶走"]];
-function isUp(g,i){ const v=g.variants[i]; return !AD&&!!(v&&v._row&&v._row.up)&&g.variants.some(x=>!(x._row&&x._row.up)) }
-function upBaseIdx(g){ return Math.max(0,g.variants.findIndex((v,i)=>!isUp(g,i))) }
-function upDiff(g,i){ return pNum(g.variants[i].priceRaw)-pNum(g.variants[upBaseIdx(g)].priceRaw) }
-function upPriceTxt(g,i){ const d=upDiff(g,i); return d>0?`＋NT$${d.toLocaleString()}`:`NT$${pNum(g.variants[i].priceRaw).toLocaleString()}` }
 /* 換規格：加購是用索引記的，換了要照名稱對回去，新規格沒有的那項才拿掉 */
 function setVariant(g,p,vi){
   const old=addonsFor(g,p),keep={}; for(const i in p.addons||{})if(old[i]&&addonQty(p,i))keep[old[i].name]=addonQty(p,i);
@@ -1629,20 +1677,18 @@ function setQty(g,p,q){
   addonsFor(g,p).forEach((a,i)=>{ const n=addonQty(p,i); if(n&&a.kind==="rush")p.addons[i]=n>=was?addonMax(a,p):Math.min(n,addonMax(a,p)) });
 }
 function upgradeChips(g){
-  const out=g.variants.map((v,i)=>isUp(g,i)?`⬆ 加大到 ${esc(v.spec)} ${upPriceTxt(g,i)}`:"").filter(Boolean),by={};
+  const out=[],by={};
   (addonsByCourse[g.name]||[]).forEach(a=>{(by[a.name]=by[a.name]||[]).push(a)});
   for(const n in by){ const ps=by[n].map(a=>a.price),lo=Math.min(...ps),a=by[n][0];
     out.push(`${UP_KIND.find(k=>k[0]===a.kind)?.[1].slice(0,1)||"➕"} ${esc(n)} ＋NT$${lo.toLocaleString()}${Math.max(...ps)>lo?"起":""}`) }
   return out.length?`<div class="adprev">可以加購<br>${out.map(t=>`<span class="upc">${t}</span>`).join("")}</div>`:"";
 }
 function upgradeHtml(g,p,ads){
-  const ups=g.variants.map((v,i)=>i).filter(i=>isUp(g,i));
-  if(!ups.length&&!ads.length)return "";
-  const base=g.variants[upBaseIdx(g)],has=k=>(k==="size"&&ups.length)||ads.some(a=>(a.kind||"extra")===k);
+  if(!ads.length)return "";
+  const has=k=>ads.some(a=>(a.kind||"extra")===k);
   const names=UP_KIND.filter(k=>has(k[0])).map(k=>k[2]);
   const sec=UP_KIND.map(([k,title])=>{
     let h="";
-    if(k==="size")h+=ups.map(i=>`<button class="aopt ${p.variantIdx===i?'on':''}" data-up="${i}"><span class="aname"><span class="abox">✓</span><span>加大到 ${esc(g.variants[i].spec)}<span class="adesc">${base.spec?`標準是 ${esc(base.spec)}，`:""}加大後每件 ${pLabel(g.variants[i].priceRaw)}${durMix(g)&&vDur(g,g.variants[i])?`，⏱ 約 ${durTxt(vDur(g,g.variants[i]))}`:''}</span></span></span><span class="ap">${upPriceTxt(g,i)}${upDiff(g,i)>0?'／件':''}</span></button>`).join("");
     h+=ads.map((a,i)=>{
       if((a.kind||"extra")!==k)return "";
       const q=addonQty(p,i),mx=addonMax(a,p),u=k==="rush"?'件':'個';
@@ -2590,7 +2636,7 @@ function renderCourses(){
   const list=v.querySelector("#list");
   const show=AD?adGroups().filter(g=>eligibleFor(g.minAge)>0):groups.filter(g=>g.cat===activeCat);
   list.innerHTML=show.map(g=>{
-    const p=picks[g.id],multi=g.variants.filter((vv,i)=>!isUp(g,i)).length>1,ads=addonsFor(g,p);
+    const p=picks[g.id],ads=addonsFor(g,p);
     const elig=eligibleFor(g.minAge);
     const locked = !!g.minAge && elig===0;
     const capped = !!g.minAge && elig>0 && elig<partyNeed();
@@ -2603,12 +2649,9 @@ function renderCourses(){
         ${g.desc?`<div class="desc">${g.desc}</div>`:''}
         <div class="meta">${g.hourly>0?`<span class="chip">⏱ ${HOUR_MIN}-${HOUR_MAX} 小時</span>`:(durOf(g,p)?`<span class="chip">⏱ ${durTxt(durOf(g,p))}</span>`:'')}<span class="chip price">${g.hourly>0?`每小時 NT$${g.hourly.toLocaleString()}`:priceChip(g)}</span>${catTierChips(g)}${(!(g.hourly>0)&&g.variants.some(vv=>vv.early))?`<span class="chip price" style="background:#FFF3D6;border-color:#E8C874;color:#8A5A00">🐦 早鳥價${(()=>{const d=g.variants.find(vv=>vv.early).earlyUntil;return d?` 至 ${+d.slice(5,7)}/${+d.slice(8,10)}`:''})()}</span>`:''}${(!(g.hourly>0)&&g.variants.some(vv=>vv.pair>0))?`<span class="chip price">${g.variants.length===1?`兩人同行 NT$${g.variants[0].pair.toLocaleString()}`:"兩人同行優惠"}</span>`:''}${g.seats>0?`<span class="chip">佔 ${g.seats} 個位子</span>`:''}</div>
         ${courseInfo(g)?`<div class="cinfo">${courseInfo(g)}</div>`:''}
-        ${!AD&&!locked?upgradeChips(g):''}
+        ${!locked?szPreview(g):''}${!AD&&!locked?upgradeChips(g):''}
         <div class="cardfoot"><span class="cf-dur">${g.hourly>0?`${HOUR_MIN}-${HOUR_MAX} 小時`:durTxt(durOf(g,p))}</span><span class="cf-cta">${p?'已加入清單 ✓':'點選加入 →'}</span></div>
-        ${multi?`<div class="vars"><div class="vtitle">選擇規格</div><div class="vrow">${g.variants.map((vv,i)=>{
-          if(isUp(g,i))return "";
-          return `<button class="vopt ${p&&p.variantIdx===i?'on':''}" data-v="${i}">${vv.spec||('款式'+(i+1))}　${vv.early&&pNum(vv.origRaw)?`<s style="opacity:.55;font-weight:400">${pNum(vv.origRaw).toLocaleString()}</s> `:(vv.tier&&vv.tier!=="orig"&&pNum(vv.origRaw)>pNum(vv.priceRaw)?`<s style="opacity:.55;font-weight:400">${pNum(vv.origRaw).toLocaleString()}</s> `:'')}${pLabel(vv.priceRaw)}${vv.early?' 🐦早鳥':((vv.tier==="member"||vv.tier==="first"||vv.tier==="feat")?(catStatus().member?' 會員價':vv.tier==="feat"?' 主打價':' 新客優惠'):'')}${vv.pair>0?`・兩人 NT$${vv.pair.toLocaleString()}`:''}${durMix(g)&&vDur(g,vv)?`<small style="display:block;margin-top:2px;font-weight:400;opacity:.85">⏱ 約 ${durTxt(vDur(g,vv))}</small>`:''}</button>`;
-        }).join("")}</div>${g.variants.some(vv=>/體驗/.test(vv.spec))?`<div class="vnote">體驗價每人限用一次</div>`:''}</div>`:''}
+        ${sizeHtml(g,p)}
         ${g.hourly>0?`<div class="qty"><span>要上幾小時？</span><div class="stepper">
           <button data-act="hminus">−</button><b>${p?pickHours(g.id):HOUR_MIN} 小時</b><button data-act="hplus">＋</button></div></div>
           <div class="longnote">${HOUR_MIN} 小時起跳，最多 ${HOUR_MAX} 小時。金額＝每小時 NT$${g.hourly.toLocaleString()} × 時數。</div>`:''}
@@ -2630,14 +2673,10 @@ function renderCourses(){
       if(e.target.closest("summary"))return; /* 「更多選項」展開/收合交給原生 <details>，不要連帶切換課程選取 */
       if(el.dataset.locked){alert("這門課有年齡限制，這次同行的人都還沒達到。可以看看其他分類的課程。");return}
       let t=e.target;
-      while(t&&t!==el&&t.dataset.v===undefined&&t.dataset.up===undefined&&t.dataset.a===undefined&&t.dataset.aq===undefined&&t.dataset.s===undefined&&!t.dataset.act)t=t.parentElement;
+      while(t&&t!==el&&t.dataset.v===undefined&&t.dataset.a===undefined&&t.dataset.aq===undefined&&t.dataset.s===undefined&&!t.dataset.act)t=t.parentElement;
       if(t&&t.dataset.v!==undefined){
         if(!picks[id])picks[id]={variantIdx:+t.dataset.v,qty:1,addons:{},sessions:1};
         else setVariant(groups.find(x=>x.id===id),picks[id],+t.dataset.v);
-        render();return}
-      if(t&&t.dataset.up!==undefined){
-        const gu=groups.find(x=>x.id===id),pu=picks[id];if(!pu)return;
-        setVariant(gu,pu,pu.variantIdx===+t.dataset.up?upBaseIdx(gu):+t.dataset.up);   /* 再點一次＝取消加大，回標準款 */
         render();return}
       if(t&&t.dataset.s!==undefined){
         if(!picks[id])picks[id]={variantIdx:0,qty:1,addons:{},sessions:+t.dataset.s};
@@ -2670,7 +2709,7 @@ function renderCourses(){
           p.hours=Math.max(HOUR_MIN,(p.hours||HOUR_MIN)-1); selSlot="";
         }
         render();return}
-      if(e.target.closest(".upbox"))return; /* 點到加購框的空白處，不要把整門課取消 */
+      if(e.target.closest(".upbox,.vars"))return; /* 點到選大小、加購框的空白處，不要把整門課取消 */
       if(picks[id])delete picks[id];
       else if(totalPeople()<partyNeed()){
         const gg=groups.find(x=>x.id===id);
@@ -2768,7 +2807,7 @@ function pickSummary(id){
   const g=groups.find(x=>x.id===id),p=picks[id],vv=g.variants[p.variantIdx];
   const ads=addonsFor(g,p);
   const chosen=Object.keys(p.addons||{}).filter(i=>addonQty(p,i)&&ads[i]).map(i=>ads[i].name+(addonQty(p,i)>1?"×"+addonQty(p,i):""));
-  return `${g.name}${vv.spec?'（'+vv.spec+(isUp(g,p.variantIdx)?'・加大':'')+'）':''} × ${p.qty}位${(vv.pair>0&&p.qty>=2&&!(g.hourly>0))?'（兩人同行價）':''}${chosen.length?'<br><span style="font-size:12.5px;color:var(--ink-soft)">加購：'+chosen.join("、")+'</span>':''}`;
+  return `${g.name}${vv.spec?'（'+vv.spec+'）':''} × ${p.qty}位${(vv.pair>0&&p.qty>=2&&!(g.hourly>0))?'（兩人同行價）':''}${chosen.length?'<br><span style="font-size:12.5px;color:var(--ink-soft)">加購：'+chosen.join("、")+'</span>':''}`;
 }
 function recapHtml(){
   const items=Object.keys(picks).map(pickSummary).join("<br>");
