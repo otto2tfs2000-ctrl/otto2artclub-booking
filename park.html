@@ -788,7 +788,7 @@ body:not(.oct) #evPill{display:none}
 #shopPage{--spw:min(100vw,520px); --sph:calc(min(100vw,520px)*.853)}
 #shopPage .sp-img{flex:none; position:relative; width:100%; height:calc((var(--spw) - 40px)/2); background:#ece4d2 center/cover no-repeat}
 #shopPage .sp-img i{position:absolute; inset:0; display:grid; place-items:center; font-size:44px; font-style:normal}
-#shopPage .sp-tag{position:absolute; top:8px; left:8px; background:#d6453b; color:#fff; font-size:11.5px; font-weight:800; border-radius:99px; padding:2px 9px}
+#shopPage .sp-tag{position:absolute; z-index:1; top:8px; left:8px; background:#d6453b; color:#fff; font-size:11.5px; font-weight:800; border-radius:99px; padding:2px 9px}
 #shopPage .sp-body{padding:10px 12px 12px; display:flex; flex-direction:column; gap:6px; flex:1}
 #shopPage .sp-nm{font-size:16px; font-weight:800; color:#14214a; line-height:1.25}
 #shopPage .sp-meta{font-size:11.5px; color:#8a8f9c; min-height:14px}
@@ -2341,7 +2341,7 @@ $('sgIn').addEventListener('click',async()=>{sfx('tap');
   if(SHOP.cfg.pending){toast('選品館還沒開幕喔');return}
   voiceStop();_shopTok++;  /* 進商品頁之前先把門口店員的聲音和還沒跑完的動畫流程停掉 */
   const g=$('shopGate');g.classList.remove('show');setTimeout(()=>{g.hidden=true;showShopPage()},300)});
-function shopPrice(p){return p.onSale?`<s>${p.orig}</s><i class="sp-coin"></i>${p.price}`:`<i class="sp-coin"></i>${p.price}`}
+function shopPrice(p){return p.onSale||p.first?`<s>${p.orig}</s><i class="sp-coin"></i>${p.price}`:`<i class="sp-coin"></i>${p.price}`}
 let _girlT=0,_girlTok=0;
 function showShopPage(){const pg=$('shopPage');pg.hidden=false;void pg.offsetWidth;pg.classList.add('show');pg.classList.remove('compact');SHOPCAT='all';renderShop();shopNavBuild();shopGirlHi()}
 /* 進商品頁：另一位店員出來說「你好啊！好久不見」並揮手，播完淡出（大熊給的綠幕影片去背成透明動畫＋聲音） */
@@ -2368,13 +2368,15 @@ function renderShop(){const d=SHOP;if(!d)return;
   $('spCount').textContent=`${cn}選品・${list.length} 件`;
   /* 2026-12-24 大熊：會員才能點。非會員、還沒認出是誰的人，商品一律灰階不能點（伺服器 /shop/redeem 本來就會擋）；店內平板照舊 */
   const me=d.me,lock=!window.KIOSK&&!(me&&me.member===true);
-  const note=!lock?'':me&&me.member===false?'<div class="sp-lock"><b>🔒 會員專屬兌換</b>歡迎先逛逛！購買方案成為會員，就能用紅利換好禮。</div>'
+  /* 2026-12-24 大熊：每位會員有一次最優惠兌換（後台「選品館」開關） */
+  const fo=d.cfg.firstOn;
+  const note=!lock?(!fo||!me||!me.member?'':me.firstUsed?'<div class="sp-lock">最優惠兌換已經用過囉，現在是一般點數。</div>':'<div class="sp-lock"><b>🎁 你有一次最優惠的點數兌換</b>挑一樣最想要的，用掉之後就會回到一般點數。</div>'):me&&me.member===false?'<div class="sp-lock"><b>🔒 會員專屬兌換</b>歡迎先逛逛！成為會員，你累積的紅利就能用'+(fo?'，還有<b style="display:inline;font-size:inherit">一次最優惠的點數兌換</b>。':'來換好禮。')+'</div>'
     :me&&me.needPhone?'<div class="sp-lock"><b>🔒 會員專屬兌換</b>已經是會員的話，輸入手機號碼就能兌換。<br><button type="button" id="spPhone">輸入手機號碼</button></div>'
     :'<div class="sp-lock"><b>🔒 會員專屬兌換</b>已經是會員的話，請從 LINE 重新打開預約頁再進來。</div>';
   $('spGrid').innerHTML=list.length?note+list.map(p=>{
     const meta=[p.onSale?`限時優惠到 ${+p.saleTo.slice(5,7)}/${+p.saleTo.slice(8)}`:'',p.limit?`每人限兌 ${p.limit} 次`:'',p.left!=null&&p.left>0&&p.left<=5?`只剩 ${p.left} 件`:''].filter(Boolean).join('・');
     const out=p.soldOut||(p.limit&&p.mine>=p.limit);
-    return `<div class="sp-card${lock?' locked':''}">${p.onSale?'<span class="sp-tag">限時優惠</span>':''}<div class="sp-img" ${p.img?`style="background-image:url('${esc(p.img)}')"`:''}>${p.img?'':'<i>🎁</i>'}</div>
+    return `<div class="sp-card${lock?' locked':''}">${p.onSale?'<span class="sp-tag">限時優惠</span>':p.first?'<span class="sp-tag">首次最優惠</span>':''}<div class="sp-img" ${p.img?`style="background-image:url('${esc(p.img)}')"`:''}>${p.img?'':'<i>🎁</i>'}</div>
       <div class="sp-body"><div class="sp-nm">${esc(p.nm)}</div><div class="sp-meta">${esc(meta)||'&nbsp;'}</div>
       <div class="sp-row"><div class="sp-price">${shopPrice(p)}<span style="font-size:12px;font-weight:400">點</span></div><button type="button" class="sp-go" data-id="${esc(p.id)}" ${out||lock?'disabled':''}>${lock?'會員專屬':p.soldOut?'換完了':(p.limit&&p.mine>=p.limit)?'已兌換':'兌換'}</button></div></div></div>`}).join('')
     :`<div class="sp-empty">${d.products.length?'這個分類還沒有商品':'選品館的商品還在準備中，<br>很快就會上架！'}</div>`;
@@ -2390,11 +2392,12 @@ async function shopAsk(id){const p=SHOP.products.find(x=>x.id===id);if(!p)return
   /* 2026-11-17 大熊：紅利限會員兌換 */
   if(me.member===false){await spModal(`<h3>紅利限會員兌換</h3><p>你目前有 <b>${me.bonus.toLocaleString()}</b> 點紅利。<br>購買方案成為會員，就能用紅利換好禮 🎁</p>`,[{t:'知道了',cls:'pri',v:1}]);return}
   const enough=me.bonus>=p.price,img=p.img?`<div class="sp-mimg" style="background-image:url('${esc(p.img)}')"></div>`:'';
-  const ok=await spModal(`${img}<h3>${esc(p.nm)}</h3><p>${enough?`要用 <b>${p.price}</b> 點紅利兌換嗎？<br>你目前有 ${me.bonus.toLocaleString()} 點，兌換後剩 ${(me.bonus-p.price).toLocaleString()} 點。<br><small>兌換後會產生一張兌換券，來店出示就能領取。</small>${cvTip(p.nm)}`:`紅利還不夠喔：需要 <b>${p.price}</b> 點，<br>你目前有 ${me.bonus.toLocaleString()} 點。`}</p>`,
+  const ok=await spModal(`${img}<h3>${esc(p.nm)}</h3><p>${enough?`要用 <b>${p.price}</b> 點紅利兌換嗎？<br>你目前有 ${me.bonus.toLocaleString()} 點，兌換後剩 ${(me.bonus-p.price).toLocaleString()} 點。<br><small>${p.first?`這會用掉你唯一一次最優惠兌換，之後是 ${p.orig} 點。<br>`:''}兌換後會產生一張兌換券，來店出示就能領取。</small>${cvTip(p.nm)}`:`紅利還不夠喔：需要 <b>${p.price}</b> 點，<br>你目前有 ${me.bonus.toLocaleString()} 點。`}</p>`,
     enough?[{t:'確定兌換',cls:'pri',v:1},{t:'再想想',cls:'ghost',v:0}]:[{t:'好的',cls:'pri',v:0}]);
   if(!ok)return;
-  try{const r=await gcall('/shop/redeem',{id});
+  try{const r=await gcall('/shop/redeem',{id,price:p.price});
     SHOP.me.bonus=r.bonus;const q=SHOP.products.find(x=>x.id===id);if(q){q.mine=r.mine;q.left=r.left;q.soldOut=r.left===0}
+    if(p.first)await shopLoad(true).catch(()=>{});
     renderShop();sfx('chime');
     await spModal(`<h3>🎉 兌換成功！</h3><p>「${esc(p.nm)}」的兌換券已經放進你的帳戶。<br>請在 <b>${r.ticket.expiry}</b> 前來店出示，老師會幫你領取。<br><small>目前紅利剩 ${r.bonus.toLocaleString()} 點</small>${cvTip(p.nm,r.ticket.expiry)}</p>`,[{t:'太好了',cls:'pri',v:1}])
   }catch(e){shopLoad(true).then(()=>renderShop()).catch(()=>{});await spModal(`<h3>沒有兌換成功</h3><p>${esc(e.message||'請稍後再試')}</p>`,[{t:'好的',cls:'pri',v:1}])}}
