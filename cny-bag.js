@@ -34,5 +34,23 @@ const SKY=['sky1','sky2','sky3','sky4'],sky=()=>{const h=get().have;return gain(
 const game=k=>GAME[k]?gain(GAME[k][0],'game_'+k):null;
 /* 怎麼拿到：start 一開始就有｜game 玩遊戲｜boss 老闆送｜gacha 扭蛋｜sky 天宮走一圈 */
 const how=id=>{if(START.includes(id))return{t:'start'};if(SKY.includes(id))return{t:'sky'};const g=Object.keys(GAME).find(k=>GAME[k][0]===id);return g?{t:'game',k:g,n:GAME[g][1]}:Object.values(BOSS).some(a=>a.includes(id))?{t:'boss'}:{t:'gacha'}};
+/* 小島保存（2026-12-24 大熊）：不是會員的人，小島上掛「體驗小島」木牌；第一次進來說明一次，2/10 起每天提醒一次；
+   2/28 過後先收起來（資料留著，非會員半年、點數用完的老會員一年），買方案就恢復。身分和日期都由伺服器給（/cny/state 的 life、home）。
+   回 true＝收起來了，頁面不要再往下做。sign：木牌要不要掛（只有小島頁掛）。看樣子用 ?life=new｜rest｜shut｜shut2｜late，只換畫面 */
+const md=d=>{const[y,m,a]=d.split('-');return`${+m} 月 ${+a} 日`},ymd=d=>`${d.slice(0,4)} 年 ${md(d)}`;
+function life(j,sign){const q=(location.search.match(/[?&]life=(\w+)/)||[])[1],F=q&&{tier:/rest|shut2/.test(q)?'rest':'new',end:'2027-02-28',keep:/rest|shut2/.test(q)?'2028-02-28':'2027-08-28',remind:q==='late',left:q==='late'?5:60},f=F||j&&j.life,shut=F?/^shut/.test(q):!!(j&&j.home===false&&f&&f.open===false);
+  if(!f||f.tier==='mem')return false;
+  const rest=f.tier==='rest',ask='<a href="https://line.me/R/ti/p/@otto2artclub" style="display:block;min-height:48px;line-height:48px;border-radius:14px;background:#c4553b;color:#fff;font-weight:700;font-size:17px;text-decoration:none">問小編怎麼成為會員</a>';
+  const box=(h,p,btn,lock)=>{const d=document.createElement('dialog');d.className='cnylife';d.setAttribute('aria-label',h);d.style.cssText='border:0;border-radius:20px;padding:22px 20px 16px;width:min(330px,88vw);box-sizing:border-box;background:#fbf6ec;color:#3b2a20;font:16px/1.6 "PingFang TC","Noto Sans TC",sans-serif;text-align:center';
+    d.innerHTML=`<b style="font-size:21px;color:#1d2a44">${h}</b><p style="margin:8px 0 14px">${p}</p>${ask}${btn}`;if(lock)d.oncancel=e=>e.preventDefault();const b=d.querySelector('button');if(b)b.onclick=()=>{d.close();d.remove()};document.body.append(d);d.showModal()};
+  const ok='<button type="button" style="width:100%;min-height:44px;margin-top:4px;border:0;background:none;color:#6b5a48;font:16px sans-serif">知道了</button>',back='<a href="cny-28.html" style="display:block;min-height:44px;line-height:44px;margin-top:4px;color:#6b5a48;text-decoration:none">回小鎮</a>';
+  if(shut){box('你的小島先收起來了',f.over?'保存的時間已經過了。想找回小島，請問問小編。':`佈置都還在，我們幫你保存到<br><b style="color:#c4553b">${ymd(f.keep)}</b>。<br>${rest?'這之前再儲值，小島馬上回來。':'這之前成為會員，小島馬上回來。'}`,back,true);return true}
+  if(!sign)return false;
+  const why=()=>box(f.remind?f.left?`小島還剩 ${f.left} 天`:'小島今天最後一天':'這是你的體驗小島',`可以盡情佈置到 <b style="color:#c4553b">${md(f.end)}</b>。<br>${rest?'你的點數用完了，再儲值就能一直保留。':'成為會員，小島就能一直保留。'}<br>時間到了會先收起來，幫你保存${rest?'一年':'半年'}。`,ok);
+  const b=document.createElement('button');b.type='button';b.id='cnySign';b.setAttribute('aria-label',`體驗小島，開放到 ${md(f.end)}，按一下看說明`);
+  b.style.cssText='position:fixed;z-index:3;left:14px;top:calc(max(12px,env(safe-area-inset-top)) + 44px);padding:9px 14px 8px;border:2px solid #5a3219;border-radius:9px;background:repeating-linear-gradient(2deg,#b98250 0 9px,#ad7545 9px 11px);color:#fff8e6;font:700 15px/1.3 "PingFang TC","Noto Sans TC",sans-serif;text-align:center;text-shadow:0 1px 2px #4a2812;box-shadow:0 3px 0 #5a3219,0 6px 14px rgba(29,42,68,.3);transform:rotate(-2deg)';
+  b.innerHTML=`體驗小島<br><span style="font-size:13px">${f.remind?f.left?`還剩 ${f.left} 天`:'今天最後一天':`開放到 ${f.end.slice(5).split('-').map(Number).join('/')}`}</span>`;b.onclick=why;document.body.append(b);
+  let seen='';try{seen=localStorage.getItem('otto2_cny_life')||''}catch(e){}const now=f.remind?today():'first';if(F||(f.remind?seen!==now:!seen)){try{F||localStorage.setItem('otto2_cny_life',now)}catch(e){}why()}
+  return false}
 const GARDEN=false;   /* 花信深處先收起來（12-19 大熊要再想想）：改 true，小鎮入口、小遊戲捷徑、肥料訊息就全部回來 */
-return{GARDEN,fert,tryFert,get,gain,call,sync,tok,boss,game,sky,SKY,how,today,BOSS,GAME,START}})();
+return{life,GARDEN,fert,tryFert,get,gain,call,sync,tok,boss,game,sky,SKY,how,today,BOSS,GAME,START}})();

@@ -70,7 +70,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #1f5fa8;outline-offs
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261224a"></script>
+<script src="cny-bag.js?v=20261224b"></script>
 <script src="cny-garden.js?v=20261222b"></script>
 <script>
 /* 過年老屋佈置試玩：登入的人擺設存雲端（/cny/room），沒登入只存這支手機。點房間裡的東西或下面的分類都能換。 */
@@ -153,7 +153,7 @@ $('mood').onclick=()=>{dark=!dark;$('app').classList.toggle('dark',dark);$('mood
     A.style.setProperty('--cw',Math.round(cw(w))+'px');A.style.setProperty('--th',t+Math.max(0,Math.min(12,spare/6))+'px');A.style.setProperty('--ih',Math.round(Math.max(short?112:134,card(w)+Math.min(0,spare)))+'px')};
   room();if(window.ResizeObserver){const o=new ResizeObserver(room);o.observe($('app'));o.observe($('stage'))}
   SLOTS.forEach(s=>NYRoom.set(s,st[s]));[0,1].forEach(i=>NYRoom.setArt(i,st.art[i]));NYRoom.set('grow','stand');showFlower(localIsle(),GA.local());NYRoom.who(st.who);items();
-  CnyBag.sync().then(j=>{if(!j||j.err||j.status!=='on'&&j.status!=='test')return;showFlower(j.isle,j.garden);const r=j.room;if(r){const s=r.set||{};SLOTS.forEach(k=>{if(s[k]==='none'){if(!SURF.includes(k))st[k]=null}else if(s[k]&&NYRoom.has(k,s[k]))st[k]=s[k]});if(s.who)st.who=FOLK[s.who]?s.who:null;
+  CnyBag.sync().then(j=>{if(CnyBag.life(j)||!j||j.err||!(j.home??(j.status==='on'||j.status==='test')))return;showFlower(j.isle,j.garden);const r=j.room;if(r){const s=r.set||{};SLOTS.forEach(k=>{if(s[k]==='none'){if(!SURF.includes(k))st[k]=null}else if(s[k]&&NYRoom.has(k,s[k]))st[k]=s[k]});if(s.who)st.who=FOLK[s.who]?s.who:null;
       [0,1].forEach(i=>{const u=(r.art||{})['a'+i];if(u){st.art[i]=u;NYRoom.setArt(i,u)}});save();SLOTS.forEach(k=>NYRoom.set(k,st[k]));NYRoom.who(st.who);items()}cloud=j});
   /* 大羊串門子：過一陣子從門口進來，換不同裝扮，待 15 秒就走。shortcut: 只在自己的房間，要串到別人家再做 */
   let n=0;const call=()=>{NYRoom.visit(['scarf','hat','hood'][n++%3]);setTimeout(()=>{NYRoom.bye();setTimeout(call,30000)},15000)};setTimeout(call,6000);

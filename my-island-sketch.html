@@ -58,7 +58,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261224a"></script>
+<script src="cny-bag.js?v=20261224b"></script>
 <script src="cny-garden.js?v=20261222b"></script>
 <script src="cny-works.js?v=20261219a"></script>
 <script src="island-items.js?v=20261222b"></script>
@@ -361,9 +361,9 @@ const moonH=new T.Sprite(new T.SpriteMaterial({map:haloTex,color:0xfff3d6,depthW
 function nightExtra(n){strM.emissiveIntensity=n?.85:0;strHalo.forEach(h=>h.material.opacity=n?.4:0);shim.material.uniforms.op.value=n?1:0;mtM.color.setHex(n?0x31407e:0x8fb0b4);mtM2.color.setHex(n?0x26346c:0x7a9ea6);moon.visible=moonH.visible=n}
 $('nt').onclick=()=>{manual=true;night=!night;applyNight();nightExtra(night)};
 /* 登入的人：雲端的擺設和佈置到了就換上去；雲端還沒有佈置就沿用手機這份 */
-CnyBag.sync().then(j=>{if(j&&j.err)gErr=j.err;else if(j&&GROW===null){cg=j;G=j.garden||{};gard=j.gard||null}if(!j||j.err||!j.have||DRY)return j;select(null);ready=false;[...scenes,...placed.values()].forEach(take);const h=CnyBag.get().have;Object.keys(ITEMS).forEach(i=>own[i]=ITEMS[i].free||h[i]||0);CATS[0][1]=Object.keys(ITEMS).filter(i=>own[i]).sort((a,b)=>!!ITEMS[b].w-!!ITEMS[a].w);
+CnyBag.sync().then(j=>{if(CnyBag.life(j,true))return new Promise(()=>{});if(j&&j.err)gErr=j.err;else if(j&&GROW===null){cg=j;G=j.garden||{};gard=j.gard||null}if(!j||j.err||!j.have||DRY)return j;select(null);ready=false;[...scenes,...placed.values()].forEach(take);const h=CnyBag.get().have;Object.keys(ITEMS).forEach(i=>own[i]=ITEMS[i].free||h[i]||0);CATS[0][1]=Object.keys(ITEMS).filter(i=>own[i]).sort((a,b)=>!!ITEMS[b].w-!!ITEMS[a].w);
   if(j.isle)try{localStorage.setItem(SK,JSON.stringify({...j.isle,list:j.isle.list||[]}))}catch(e){}
-  LV=0;const on=j.status==='on'||j.status==='test';restore();if(on&&!j.isle)cloud=j;resizeIsle();cloud=on?j:null;if(mode==='edit')palette();return j}).then(j=>{syncPots();gReady=true;if(raining&&!gErr&&thirsty().length)waterAll();else if(mode==='look')look();return j}).then(j=>PLAY===null?WK.load(j&&j.err):applyWorks(Math.max(0,PLAY|0)));
+  LV=0;const on=j.home??(j.status==='on'||j.status==='test');restore();if(on&&!j.isle)cloud=j;resizeIsle();cloud=on?j:null;if(mode==='edit')palette();return j}).then(j=>{syncPots();gReady=true;if(raining&&!gErr&&thirsty().length)waterAll();else if(mode==='look')look();return j}).then(j=>PLAY===null?WK.load(j&&j.err):applyWorks(Math.max(0,PLAY|0)));
 restore();newLand();look();lvTxt();resize();dist=goalD;
 /* 照手機的時間：晚上 6 點到早上 6 點是晚上；之後每分鐘看一次，手動切過就不再自動換 */
 let manual=false;const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6;if(n!==night){night=n;applyNight();nightExtra(n)}};autoNight();setInterval(autoNight,60000);
