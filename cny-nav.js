@@ -6,10 +6,11 @@ a.style.cssText=`position:fixed;left:${d.left||14}px;top:calc(env(safe-area-inse
 document.body.append(a)}
 if(d.bar==='0')return;
 /* 12-22 大熊嫌下面太高：這排壓矮；上面那塊（#card、#bar）已經墊在這排上面，不用再留一次手機底部的空白 */
-/* 五顆：下面只放「去哪裡」，遊戲島、我的小島、大樹相簿從小鎮裡的卡片進去（12-18 大熊）。全部深藍底金字，跟 Logo 同色 */
+/* 六顆（12-24 大熊：找不到遊戲島的按鈕 → 加一顆）：下面只放「去哪裡」，過年老街、我的小島、大樹相簿從小鎮裡的卡片進去（12-18 大熊）。全部深藍底金字，跟 Logo 同色 */
 const A='fill="#c9a24f" stroke="#f4e4b8" stroke-width="1.4" stroke-linejoin="round"',O='fill="none" stroke="#f4e4b8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"',B='#1e2b4f',
 P=location.pathname+location.search,
 T=[['小鎮地圖','cny-28.html',/cny-28/,`<path d="M3 10l8-3 10 3 8-3v18l-8 3-10-3-8 3z" ${O}/><path d="M11 7v18M21 20v8" ${O}/><path d="M21 3a6 6 0 0 1 6 6c0 4-6 10-6 10s-6-6-6-10a6 6 0 0 1 6-6z" ${A}/><circle cx="21" cy="9" r="2.2" fill="${B}"/>`],
+['遊戲島','cny-games.html',/cny-games/,`<rect x="3" y="10" width="26" height="15" rx="7.5" ${A}/><path d="M10.500 14v7M7 17.500h7" stroke="${B}" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="19.500" r="1.7" fill="${B}"/><circle cx="24" cy="15.500" r="1.7" fill="${B}"/>`],
 ['選品館','cny-park-sketch.html?isl=oct&shop=1',/isl=oct/,`<path d="M6 14v14h20V14" ${O}/><path d="M13 28v-8h6v8" ${O}/><path d="M7 5h18l4 9H3z" ${A}/><path d="M11.5 5l-1.7 9M20.5 5l1.7 9M16 5v9" stroke="${B}" stroke-width="1.3"/>`],
 ['吉祥物島','cny-park-sketch.html?isl=mascot',/isl=mascot/,`<circle cx="8.5" cy="9" r="4" ${A}/><circle cx="23.5" cy="9" r="4" ${A}/><circle cx="16" cy="17" r="10.5" ${A}/><circle cx="12.2" cy="15.5" r="1.5" fill="${B}"/><circle cx="19.8" cy="15.5" r="1.5" fill="${B}"/><ellipse cx="16" cy="21" rx="3.4" ry="2.4" fill="#f4e4b8"/><circle cx="16" cy="20.2" r="1" fill="${B}"/>`],
 ['萬神殿','cny-art-sketch.html?hall=1',/hall=1/,`<path d="M16 4l12 7H4z" ${A}/><path d="M8 13v10M13 13v10M19 13v10M24 13v10" stroke="#f4e4b8" stroke-width="2.4"/><path d="M4 25h24v3H4z" ${A}/>`],
