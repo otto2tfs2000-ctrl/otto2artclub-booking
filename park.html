@@ -5941,6 +5941,7 @@ async function load(extra){
     if (j.needPhone) { st = j; return renderPhone(j.guess) }
     st = j; render(false); try { cvCheck(j) } catch(e){}
   } catch(e) {
+    if (e.code === "PHONE_CHECK" && extra) return renderCheck(extra);
     if (e.code === "PHONE_TAKEN" || e.code === "BAD_PHONE" || e.code === "FAMILY_FULL" || e.code === "FAMILY_SENT") { renderPhone(extra && extra.phone, e.message, e.code === "FAMILY_SENT"); return }
     ov.innerHTML = shell('<div class="gc-msg">' + esc(e.message) + '<br><br><button class="gc-btn sec" id="gcRe" style="max-width:200px;margin:0 auto">再試一次</button></div>');
     bindShell(); $("gcRe").onclick = function(){ load() };
@@ -5952,6 +5953,18 @@ function renderNoLine(){
     (canLogin ? '<br><br><button class="gc-btn pri" id="gcLogin" style="max-width:220px;margin:0 auto">用 LINE 登入</button>' : '') + '</div>');
   bindShell();
   if (canLogin) $("gcLogin").onclick = function(){ try { liff.login({ redirectUri: location.href }) } catch(e){} };
+}
+/* 會員名單和預約單都對不到這支電話 → 把號碼放大給客人看，確認過才綁（2026-12-24） */
+function renderCheck(x){
+  ov.innerHTML = shell('<div class="gc-form"><h3>這支號碼還不是會員，再看一眼 👀</h3>' +
+    '<div style="font-size:30px;font-weight:800;color:#1E2B4F;text-align:center;letter-spacing:1px;padding:14px 0;margin:4px 0 12px;background:#FBF4E3;border-radius:12px">' + esc(x.phone.replace(/^(\d{4})(\d{3})(\d{3})$/, "$1 $2 $3")) + '</div>' +
+    '<p>我們的會員和預約紀錄裡都找不到這支號碼。上過課的話，可能是打錯了；第一次來的新朋友，確認號碼沒錯就可以開始玩。</p>' +
+    '<p>獎品會存進這支號碼，綁好之後不能自己更改喔。</p>' +
+    '<button class="gc-btn pri" id="gcChkNo">回去改號碼</button>' +
+    '<button class="gc-btn sec" id="gcChkOk" style="margin-top:8px">號碼沒錯，開始玩</button></div>');
+  bindShell(); ov.scrollTop = 0;
+  $("gcChkNo").onclick = function(){ renderPhone(x.phone); $("gcName").value = x.name; $("gcPhone").focus() };
+  $("gcChkOk").onclick = function(){ $("gcChkOk").disabled = $("gcChkNo").disabled = true; $("gcChkOk").textContent = "確認中…"; load({ phone: x.phone, name: x.name, ask: 1, phoneOk: x.phone }) };
 }
 function renderPhone(guess, err, sent){
   var c = window.customer || {};
@@ -5970,7 +5983,7 @@ function renderPhone(guess, err, sent){
     if (!/^09\d{8}$/.test(ph)) { $("gcErr").style.color = ""; $("gcErr").textContent = "手機號碼格式不對，請輸入 09 開頭的 10 碼"; return }
     if (!nm) { $("gcErr").style.color = ""; $("gcErr").textContent = "請填姓名，小編才知道是誰中獎"; return }
     $("gcBind").disabled = true; $("gcBind").textContent = "確認中…";
-    load({ phone: ph, name: nm });
+    load({ phone: ph, name: nm, ask: 1 });
   };
 }
 
