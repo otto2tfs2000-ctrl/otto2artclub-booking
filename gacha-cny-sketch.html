@@ -350,10 +350,13 @@ const art=f=>{const c=document.createElement('canvas');c.width=c.height=300;cons
 const tkt=(s='$100')=>art(q=>{q.translate(150,150);q.rotate(-.12);q.fillStyle='#f2c14e';q.beginPath();q.roundRect(-120,-66,240,132,16);q.fill();q.stroke();q.fillStyle='#c4553b';q.beginPath();q.roundRect(-98,-46,196,92,10);q.fill();q.fillStyle='#ffe9b0';q.font='600 54px "Noto Serif TC",serif';q.textAlign='center';q.textBaseline='middle';q.fillText(s,0,4)});
 /* 大熊 12-17：不送課、不送要出老師耗材的；小島裝飾最常中（真的放進背包），其他都是有付錢才用得到。這張表只有沒登入的試玩在用；登入的由伺服器照過年後台抽 */
 const GODP=[[null,68],['紅利 1 點',18,()=>thumbOf('coin')],['紅利 2 點',7,()=>thumbOf('coin')],['紅利 3 點',3,()=>thumbOf('coin')],['帶新朋友來，新朋友折 $100',3,tkt],['畫布升級券（限選圖繪畫）',1,()=>thumbOf('easel')]];
-let godLeft=2,cloud=null,asking=false;const cloudOn=CnyBag.sync().then(j=>{cloud=j;if(j&&!j.err)godLeft=j.god&&j.god.on?j.god.left:0;spinUI();if(j&&j.lamp){lampC=j.lamp;STEP.splice(0,5,...lampC.steps);tot=lampC.total;setLamps(tot)}});
+let godLeft=2,cloud=null,asking=false;const cloudOn=CnyBag.sync().then(j=>{cloud=j;if(j&&!j.err)godLeft=j.god&&j.god.on?j.god.left:0;spinUI();if(j&&j.bag)bagBtn();if(j&&j.lamp){lampC=j.lamp;STEP.splice(0,5,...lampC.steps);tot=lampC.total;setLamps(tot)}});
 /* 伺服器發的獎放進紅包給他拆 */
 function showPrize(title,got,j,tail){const p=j.prize,d=p.type==='decor',amt=(p.nm||'').match(/\$\d+/);bagText(title,got,[j.sim?'測試紅包，不會真的入帳':d?'已經放進小島背包':p.type==='bonus'?'已經存進你的紅利':`可以用到 ${p.exp.replace(/-/g,'/')}`,tail].filter(Boolean).join('・'),d);
   $('pname').textContent=d?ITEMS[p.id].n:p.nm;$('pimg').src=d?thumbOf(p.id):p.type==='bonus'?thumbOf('coin'):p.id==='up'?thumbOf('easel'):amt?tkt(amt[0]):thumbOf('hongbao');$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')}
+/* 過年紅包（會員一人一次）：後台「過年活動→過年紅包」打開才會出現；員工隨時看得到，算測試 */
+function bagBtn(){const b=document.createElement('button');b.type='button';b.id='nyBag';b.innerHTML='🧧<br>領紅包';b.style.cssText='position:fixed;z-index:3;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 56px);width:72px;height:72px;padding:0;border:3px solid #f2c14e;border-radius:50%;background:#c4362b;color:#fff3d6;font:700 14px/1.35 "PingFang TC","Noto Sans TC",sans-serif;box-shadow:0 6px 16px rgba(10,16,48,.45)';
+  b.onclick=async()=>{if(spin||asking||walking||$('env').classList.contains('on'))return;asking=true;b.disabled=true;try{const j=await CnyBag.call('/cny/bag');b.remove();showPrize('新 年 快 樂','拿到',j,'')}catch(e){b.disabled=false;if(e.code==='OFF')b.remove();lampErr(e)}finally{asking=false}};document.body.append(b)}
 /* 點燈、領燈籠禮：失敗就把原因寫在進度條上面，3 秒後換回來 */
 const lampErr=e=>{$('ltn').textContent=e.message;setTimeout(ltUI,3000)};
 async function lampAsk(){asking=true;wide(true);$('lamp').disabled=true;try{const j=await CnyBag.call('/cny/lamp');lampC=j.lamp;lampFly(lampC.total)}catch(e){wide(false);if(e.code==='DONE'&&lampC)lampC.left=0;ltUI();$('lamp').disabled=!!lampC&&!lampC.left;lampErr(e)}finally{asking=false}}
@@ -378,13 +381,13 @@ let follow=false,fx=0;const look=()=>{follow=true;auto=false;gyaw=me.position.x*
 const tell=(h,u)=>{$('msg').innerHTML=u?`<div style="display:flex;align-items:center;gap:10px"><span style="flex:1">${h}</span><a class="b main" style="flex:none;min-height:40px;padding:0 20px" href="${u}">🎮 去玩</a></div>`:h};
 async function steps(n){for(let s=0;s<n;s++){const a=BOARD.pos(pos),b=BOARD.pos(pos+1),r0=me.rotation.y,w=Math.atan2(b.x-a.x,b.z-a.z)-r0,e=Math.atan2(Math.sin(w),Math.cos(w));
   await wait(.32,u=>{me.position.lerpVectors(a,b,u);me.position.y+=Math.sin(u*PI)*.6;me.rotation.y=r0+e*Math.min(1,u*2);look()});pos=(pos+1)%NB;try{localStorage.setItem(WK,pos)}catch(e){}}}
-async function landed2(){const r0=me.rotation.y,q=yaw-r0,e=Math.atan2(Math.sin(q),Math.cos(q));await wait(.25,u=>{me.rotation.y=r0+e*u});const k=BOARD.path[pos],t=BOARD.K[k],g={elf:'nian'}[t.mg]||t.mg,soon='現在是試走，還沒開始送獎勵。';
+async function landed2(){const r0=me.rotation.y,q=yaw-r0,e=Math.atan2(Math.sin(q),Math.cos(q));await wait(.25,u=>{me.rotation.y=r0+e*u});const k=BOARD.path[pos],t=BOARD.K[k],g={elf:'nian'}[t.mg]||t.mg;   /* 12-24 大熊：走格子不送禮物，踩到就告訴他哪裡拿得到紅利 */
   if(g)return tell(`踩到<b>${CnyBag.GAME[g][1]}</b>！`,`cny-games.html?g=${g}`);
   if(k==='fwd'){tell('踩到<b>沖天炮</b>，咻～往前 3 格！');await wait(.7);await steps(3);return landed2()}
   if(k==='again')return tell('踩到<b>再擲</b>，再擲一次骰子吧！');
   if(k==='gacha'){const ok=!cloud||cloud.spin&&cloud.spin.left>0;tell(ok?'踩到<b>扭蛋機</b>，馬上扭一顆！':'踩到<b>扭蛋機</b>，今天的已經扭完了。');if(ok)setTimeout(go,500);return}
   if(k==='start')return tell('回到<b>起點</b>，走完一圈了！');
-  tell(`踩到<b>${t.lbl}</b>。${soon}`)}
+  tell(/^(big|bell|star|sock|santa)$/.test(k)?`踩到<b>${t.lbl}</b>！${cloud&&cloud.god&&cloud.god.night&&godLeft>0?'財神爺正在發紅包，<b>點天上的他</b>。':'<b>晚上 5 點後</b>來點財神爺，有機會拿紅利。'}`:`踩到<b>${t.lbl}</b>，歇一下，再擲一次吧。`)}
 $('roll').onclick=async()=>{if(walking||!meOk||spin||asking||$('env').classList.contains('on'))return;walking=true;$('roll').disabled=true;look();
   const n=1+(Math.random()*6|0),[x,y,z]=UPQ[n],E=new T.Vector3(),F=new T.Vector3();die.visible=true;
   await wait(.95,u=>{const e=1-Math.pow(1-u,3);E.copy(cam.position).lerp(F.set(me.position.x,1,me.position.z),.45);die.position.copy(E);die.position.y+=Math.abs(Math.cos(u*PI*2.5))*(1-u)*2.4;die.quaternion.copy(cam.quaternion).multiply(dq.setFromEuler(de.set(.2+(1-e)*11,-.22+(1-e)*9,(1-e)*5))).multiply(dq.setFromEuler(de.set(x,y,z)))});
