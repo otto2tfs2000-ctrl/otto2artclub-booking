@@ -564,7 +564,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.19</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.20</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -3051,9 +3051,15 @@ async function submitBooking(){
   }
   let id="DEMO-"+Math.random().toString(36).slice(2,7).toUpperCase();
   if(FIREBASE_URL){
-    const res=await fetch(FIREBASE_URL.replace(/\/$/,"")+"/bookings.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)});
-    const j=await res.json();
-    if(j.name){ rec.id=j.name; id=j.name.slice(-6).toUpperCase() } /* 完整 key 才能讓後端查到這筆預約、產生付款連結 */
+    /* 2026-12-25：資料庫真的收下（有回 name）才往下走。以前沒檢查，被拒收也會顯示「登記完成」，客人以為約好了 */
+    let j=null;
+    try{ const res=await fetch(FIREBASE_URL.replace(/\/$/,"")+"/bookings.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)});
+      if(res.ok)j=await res.json() }catch(e){}
+    if(!j||!j.name){
+      alert("還沒約好喔！剛剛連線不穩，預約沒有送出成功。\n請再按一次「完成預約」，還是不行的話，請加官方 LINE @otto2artclub 找小編幫你約。");
+      updateBar();return;
+    }
+    rec.id=j.name; id=j.name.slice(-6).toUpperCase(); /* 完整 key 才能讓後端查到這筆預約、產生付款連結 */
   }else DEMO_BOOKINGS.push(rec);
   /* 用預付訂金：預約存好後請伺服器把那筆訂金掛上來（標成已收、後台待約清單自動消失）。
      失敗不擋客人——後台待約清單還在，行政看得到可以手動補。 */

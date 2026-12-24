@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""Otto2 預約頁「上線前驗收」：用手機尺寸真的走一遍 index.html。
+所有連線都被攔下來用假資料回，不會寫進正式預約表、不會傳 LINE、不會開付款單。
+用法：python3 .claude/skills/verify/verify_booking.py [截圖資料夾]
+需要：pip install playwright && playwright install chromium
+結束碼 0＝全過，1＝有沒過的。"""
+import json, mimetypes, pathlib, re, sys, tempfile
+from datetime import datetime
+from urllib.parse import urlparse, unquote
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+SHOTS = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(prefix="otto2-verify-"))
+SHOTS.mkdir(parents=True, exist_ok=True)
+HOST = "https://booking.test/"
+NOW = datetime.fromisoformat("2027-03-10T10:00:00+08:00")       # 固定成週三早上，結果才不會每天不一樣
+DAY, TODAY, FULLDAY, MON = "2027/03/12", "2027/03/10", "2027/03/16", "2027/03/15"
+SLOT = "13:30-15:30"
+FB_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 [FBAN/FBIOS;FBAV/480.0]"
+
+def row(name, cat, **k):
+    r = dict(cat=cat, name=name, desc="測試用", spec="", dur="2小時", img="", sort=1, minAge=0, multi=False, seats=0,
+             hourly=0, tier="", grp="mixed", store="both", price=1800, pOrig=1800, pFirst=1400, pMember=1400,
+             pair=0, early=0, earlyUntil="", feat=True, ad=True, over="", note="")
+    r.update(k); return r
+BANK = "測試銀行 000\n帳號 000-TEST-000"
+CATALOG = dict(ok=True, live=True, today="2027-03-10", addons=[], notices=[], rows=[
+    row("測試主打課", "每月主打"), row("測試大孩子課", "每月主打", minAge=12, sort=2)],
+    deposit=[dict(name="LINE Pay 訂金", desc="", amount=900, type="linepay", info="", sort=1),
+             dict(name="銀行匯款", desc="", amount=900, type="transfer", info=BANK, sort=2)])
+
+class Run:
+    """一個全新的客人。opt 用來模擬各種狀況。"""
+    def __init__(self, browser, query="?go=ad&c=fb", **opt):
+        self.opt, self.writes, self.leaks, self.alerts, self.errors, self.fresh = opt, [], [], [], [], False
+        self.ctx = browser.new_context(viewport=dict(width=375, height=740), device_scale_factor=2, is_mobile=True,
+                                       has_touch=True, locale="zh-TW", timezone_id="Asia/Taipei", user_agent=FB_UA,
+                                       service_workers="block")
+        p = self.p = self.ctx.new_page(); p.set_default_timeout(8000)
+        p.clock.set_fixed_time(NOW)
+        p.on("dialog", lambda d: (self.alerts.append(d.message), d.accept()))
+        p.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.ctx.route("**/*", self.net)
+        p.goto(HOST + "index.html" + query)
+    def net(self, r):
+        q = r.request; u = urlparse(q.url); path = unquote(u.path); H = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
+        J = lambda o, s=200: r.fulfill(status=s, content_type="application/json", headers=H, body=json.dumps(o))
+        if q.url.startswith(HOST):
+            f = (ROOT / path.lstrip("/")).resolve()
+            if f.is_file() and ROOT in f.parents:
+                return r.fulfill(body=f.read_bytes(), content_type=mimetypes.guess_type(f.name)[0] or "application/octet-stream")
+            return r.fulfill(status=404, body="")
+        if q.method == "OPTIONS": return r.fulfill(status=204, headers=H)
+        if "firebasedatabase.app" in u.netloc:
+            if path == "/bookings.json" and q.method == "POST":
+                self.writes.append(json.loads(q.post_data))
+                mode = self.opt.get("save", "ok")
+                if mode == "denied": return J({"error": "Permission denied"}, 401)
+                if mode == "offline": return r.abort()
+                return J({"name": "-TESTabcdef"})
+            if path == "/schedule.json": return J({})
+            if q.method != "GET": self.leaks.append(q.method + " " + path)
+            return J(None)
+        if "otto2-notify" in u.netloc:
+            b = json.loads(q.post_data or "{}") if q.method == "POST" else {}
+            if path == "/liff/catalog": return J(CATALOG)
+            if path == "/liff/slots":
+                if b.get("fresh"):
+                    if self.opt.get("slots_down"): return J({"ok": False}, 500)
+                    if self.opt.get("snatched"): return J({"ok": True, "used": {DAY: {SLOT: 17}}})
+                return J({"ok": True, "used": {FULLDAY: {SLOT: 17}}})
+            if path == "/liff/guotu":
+                if b.get("op") == "book": self.writes.append(b); return J({"ok": True, "id": "gt-TESTabcdef"})
+                return J({"ok": True, "days": {}})
+            if path == "/liff/member": return J({"ok": True, "found": False})
+            if path == "/liff/hold": return J({"ok": True, "holds": []})
+            if path == "/payment/create":
+                if self.opt.get("pay_down"): return J({"ok": False}, 500)
+                return J({"ok": True, "paymentUrl": "line://pay/TEST", "paymentUrlWeb": "https://pay.test/web"})
+            return J({"ok": False}, 404)
+        return r.abort()                         # LINE SDK、字型、試算表…一律不連
+    def next(self): self.p.locator("#btnNext").click()
+    def step(self, t): self.p.wait_for_function("t=>document.getElementById('stepname').textContent.includes(t)", arg=t)
+    def shot(self, n): self.p.screenshot(path=str(SHOTS / (n + ".png")), full_page=True)
+    def text(self): return self.p.locator("#view").inner_text()
+    def course(self, name="測試主打課"): self.p.locator(".card", has_text=name).first.click(position=dict(x=120, y=25))
+    def to_calendar(self): self.next(); self.course(); self.next(); self.p.wait_for_selector(".calwrap")
+    def day(self, d): return self.p.locator(f'.day[data-d="{d}"]')
+    def slot(self, s=SLOT): return self.p.locator(f'.slot[data-s="{s}"]')
+    def to_form(self): self.to_calendar(); self.day(DAY).click(); self.slot().click(); self.next(); self.p.wait_for_selector("#fName")
+    def fill(self, phone="0912345678"): self.p.fill("#fName", "驗收測試"); self.p.fill("#fPhone", phone)
+    def book(self, dep=None):
+        self.to_form(); self.fill()
+        if dep: self.p.locator(".dopt", has_text=dep).click()
+        self.next()
+    def settle(self):                            # 等到完成頁、警告，或 4 秒都沒反應
+        for _ in range(40):
+            if self.alerts or self.p.locator(".done").count(): return
+            self.p.wait_for_timeout(100)
+    def wide(self): return self.p.evaluate("document.documentElement.scrollWidth-innerWidth")
+
+CHECKS = []
+def check(title, warn=False):
+    return lambda f: CHECKS.append((title, warn, f))
+def must(ok, why):
+    if not ok: raise AssertionError(why)
+
+@check("改對檔案：客人開的是 index.html，沒有另一份 liff-index.html")
+def _(b):
+    must((ROOT / "index.html").is_file(), "找不到 index.html")
+    must(not (ROOT / "liff-index.html").exists(), "又出現 liff-index.html，改到這份客人看不到")
+
+@check("臉書廣告 → LINE Pay：一次約完，有付款按鈕")
+def _(b):
+    r = Run(b); r.shot("1-人數"); must(r.wide() <= 0, "人數頁左右超出手機畫面")
+    r.next(); r.shot("2-課程"); must(r.wide() <= 0, "課程頁左右超出手機畫面")
+    r.course(); r.next(); r.p.wait_for_selector(".calwrap"); r.day(DAY).click(); r.shot("3-時段")
+    must(r.wide() <= 0, "時段頁左右超出手機畫面")
+    r.slot().click(); r.next(); r.fill(); r.shot("4-資料"); must(r.wide() <= 0, "資料頁左右超出手機畫面")
+    must({"LINE Pay", "銀行匯款"} == {x.strip() for x in r.p.locator(".dopt b").all_inner_texts()}, "付款方式不是剛好 LINE Pay＋匯款")
+    r.next(); r.p.wait_for_selector(".done"); r.shot("5-完成-LINEPay")
+    must(len(r.writes) == 1, f"寫了 {len(r.writes)} 筆預約"); w = r.writes[0]
+    must((w["date"], w["slot"], w["customer"]["phone"], w["status"]) == (DAY, SLOT, "0912345678", "unpaid"), "存進去的日期／時段／電話／狀態不對")
+    must(w.get("adLink") == "fb" and w.get("via") == "fb", "沒記到是臉書廣告來的")
+    must(w["total"] == 1400, f"新客體驗價應為 1400，實際 {w['total']}")
+    must(r.p.locator('.paybtn[href="https://pay.test/web"]').count() == 1, "沒有網頁版 LINE Pay 按鈕")
+    must("付好訂金，位子才會正式保留" in r.text(), "沒說清楚付訂金才保留")
+    must(not r.errors, "網頁程式錯誤：" + "；".join(r.errors)); must(not r.leaks, "意外寫入：" + str(r.leaks))
+
+@check("臉書廣告 → 銀行匯款：完成頁看得到帳號和末五碼說明")
+def _(b):
+    r = Run(b); r.book("銀行匯款"); r.p.wait_for_selector(".done"); r.shot("6-完成-匯款")
+    must("000-TEST-000" in r.text(), "沒出現匯款帳號"); must("末五碼" in r.text(), "沒叫客人回傳末五碼")
+    must(r.writes[0]["deposit"]["method"] == "transfer", "付款方式存錯")
+
+@check("約滿的時段、當天：都按不下去")
+def _(b):
+    r = Run(b); r.to_calendar(); must(r.day(TODAY).is_disabled(), "廣告頁可以約當天")
+    r.day(FULLDAY).click(); must(r.slot().is_disabled() and "額滿" in r.slot().inner_text(), "約滿的時段還能選"); r.shot("7-額滿")
+
+@check("沒填電話、電話打錯：不能送出")
+def _(b):
+    r = Run(b); r.to_form(); n = r.p.locator("#btnNext"); r.p.fill("#fName", "驗收測試"); must(n.is_disabled(), "沒電話也能送")
+    for bad in ("091234567", "12345678", "09123456789"):
+        r.p.fill("#fPhone", bad); must(n.is_disabled(), f"電話 {bad} 也能送")
+
+@check("孩子沒選年齡不能往下；年紀不到的課不會出現")
+def _(b):
+    r = Run(b); r.p.locator('[data-p="k+"]').click(); must(r.p.locator("#btnNext").is_disabled(), "沒選年齡也能往下")
+    r.p.locator('[data-p="a-"]').click(); r.p.select_option('[data-age="0"]', "5"); r.next(); r.p.wait_for_selector(".card")
+    must(r.p.locator(".card", has_text="測試大孩子課").count() == 0, "5 歲看得到 12 歲的課")
+
+@check("填資料時位子被別人約走：不送出，請客人重選")
+def _(b):
+    r = Run(b, snatched=True); r.book(); r.settle()
+    must(not r.writes, "超收了一筆"); must(r.alerts and "約走" in r.alerts[0], "沒告訴客人位子沒了")
+
+@check("連按兩下「完成預約」：只會有一筆")
+def _(b):
+    r = Run(b); r.to_form(); r.fill(); r.p.evaluate("()=>{const b=document.getElementById('btnNext');b.click();b.click()}")
+    r.p.wait_for_selector(".done"); must(len(r.writes) == 1, f"寫了 {len(r.writes)} 筆")
+
+@check("LINE Pay 開不了：預約還在，並請客人找小編")
+def _(b):
+    r = Run(b, pay_down=True); r.book(); r.p.wait_for_selector(".done"); must("私訊小編" in r.text(), "付款壞掉時沒說怎麼辦")
+
+for mode, name in (("denied", "資料庫拒收"), ("offline", "送出時斷線")):
+    @check(f"{name}：不能顯示「登記完成」，要請客人再送一次")
+    def _(b, mode=mode):
+        r = Run(b, save=mode); r.book(); r.settle(); r.shot("8-存失敗-" + mode)
+        must(r.p.locator(".done").count() == 0, "沒存進去卻顯示「登記完成」，客人會白跑一趟")
+        must(r.alerts, "沒存進去，畫面卻沒有任何說明")
+        must(r.p.locator("#btnNext").is_enabled(), "客人不能再送一次")
+        must(r.p.input_value("#fPhone") == "0912345678", "客人填好的資料不見了")
+
+@check("送出前查不到名額（伺服器沒回）：不該當成有位", warn=True)
+def _(b):
+    r = Run(b, slots_down=True); r.book(); r.settle(); must(not r.writes, "查不到名額時照樣收下預約，可能超收")
+
+@check("官方 LINE 一般預約 → 旗艦店：走得完")
+def _(b):
+    r = Run(b, "?go=book"); r.p.locator('[data-store="flagship"]').click(); r.book("銀行匯款"); r.p.wait_for_selector(".done")
+    must(len(r.writes) == 1 and "adLink" not in r.writes[0], "一般預約被記成廣告來的或沒存到")
+
+@check("國圖店：走得完，週一不能約，不會存到旗艦店")
+def _(b):
+    r = Run(b, "?go=book"); r.p.locator('[data-store="guotu"]').click(); r.to_calendar(); must(r.day(MON).is_disabled(), "國圖店週一可以約")
+    r.day(DAY).click(); r.slot().click(); r.next(); r.p.wait_for_selector("#fName"); r.fill(); r.p.locator(".dopt", has_text="銀行匯款").click(); r.next()
+    r.p.wait_for_selector(".done"); must(len(r.writes) == 1 and r.writes[0].get("op") == "book", "國圖預約沒存到國圖預約表")
+
+def main():
+    bad = 0
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        for title, warn, f in CHECKS:
+            try: f(b); print("✅", title)
+            except Exception as e:
+                why = str(e).split("\n")[0]
+                print("⚠️ " if warn else "❌", title, "→", why); bad += not warn
+            finally:
+                for c in b.contexts: c.close()
+        b.close()
+    print(f"\n{'全部通過' if not bad else f'{bad} 項沒過，不要上線'}　截圖：{SHOTS}")
+    return 1 if bad else 0
+if __name__ == "__main__": sys.exit(main())
