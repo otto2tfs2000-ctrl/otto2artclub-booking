@@ -73,7 +73,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261224b"></script>
+<script src="cny-bag.js?v=20261224c"></script>
 <script src="island-items.js?v=20261222b"></script>
 <script src="cny-props.js?v=20261219g"></script>
 <script src="cny-folk.js?v=20261222b"></script>
@@ -124,12 +124,15 @@ function star5(c,r1,r2){c.beginPath();for(let k=0;k<10;k++){const r=k%2?r2:r1,a=
 function giftBox(c,col,dark){c.fillStyle=col;c.fillRect(-34,-12,68,48);c.strokeRect(-34,-12,68,48);c.fillStyle=dark;c.fillRect(-38,-26,76,16);c.strokeRect(-38,-26,76,16);c.fillStyle='#f2c14e';c.fillRect(-7,-26,14,62);c.beginPath();c.ellipse(-14,-34,14,8,-.5,0,7);c.fill();c.stroke();c.beginPath();c.ellipse(14,-34,14,8,.5,0,7);c.fill();c.stroke()}
 /* 過年版：只換名字、圖案、底色，位置和作用跟原本的格子一一對應（12/28 搬進 park.html 用） */
 Object.entries({start:['起點','nyStart','#d63a2f'],big:['大紅包','nyBig','#f2c14e'],bell:['金元寶','nyGold','#f7d774'],star:['錢幣','nyCoin','#ffd9b0'],ginger:['年糕','nyCake','#f0c9a0'],sock:['紅包','nyRed','#ffd3c8'],fwd:['沖天炮','nyRocket','#ff9d7a'],santa:['財神','nyGod','#d63a2f'],
- stack:['疊紅包','nyStack','#b7e4a8'],catch:['接紅包','nyCatch','#9fd8f5'],simon:['記燈籠','nyLamps','#c7d2ff'],plant:['種梅花','nyPlum','#ffd0dc'],elf:['抓年獸','nyNian','#a8dfe6'],jump:['小熊跳跳','nyBear','#bfe3ff']}).forEach(([k,[lbl,ic,c]])=>Object.assign(K[k],{lbl,ic,c}));
+ stack:['疊紅包','nyStack','#b7e4a8'],catch:['接紅包','nyCatch','#9fd8f5'],simon:['記燈籠','nyLamps','#c7d2ff'],plant:['種梅花','nyPlum','#ffd0dc'],elf:['抓年獸','nyNian','#a8dfe6'],jump:['貔貅跳跳','nyBear','#bfe3ff'],mix:['打磚頭','nyBrick','#ffb3c7'],hue:['麻將','nyTile','#ffe08a'],stairs:['開運籤','nyLot','#ffc59e']}).forEach(([k,[lbl,ic,c]])=>Object.assign(K[k],{lbl,ic,c}));K.mix.mg='brick';K.hue.mg='mj';K.stairs.mg='lot';   /* 調色、辨色、下樓梯 12-24 拿掉，格子換成這三款 */
 const NY=(c,circ,ink)=>{const R='#d63a2f',RD='#a92a20',G='#f2c14e',P=(f,d)=>{const q=new Path2D(d);if(f){c.fillStyle=f;c.fill(q)}c.stroke(q)},box=(f,x,y,w,h,r)=>{c.fillStyle=f;rr(x,y,w,h,r,c);c.fill();c.stroke()};
   const env=(x,y,k,a=0)=>{c.save();c.translate(x,y);c.rotate(a);c.scale(k,k);box(R,-26,-38,52,76,8);P(RD,'M-26-30Q-26-38-18-38L18-38Q26-38 26-30Q0-2-26-30Z');circ(0,-10,11,G);c.restore()};
   const lamp=(x,y,k,f)=>{c.save();c.translate(x,y);c.scale(k,k);P(0,'M0-40V-26M0 26V46');c.fillStyle=f;c.beginPath();c.ellipse(0,0,30,25,0,0,7);c.fill();c.stroke();c.lineWidth=3.5;c.beginPath();c.ellipse(0,0,12,25,0,0,7);c.stroke();c.lineWidth=6;box(G,-14,-31,28,9,3);box(G,-14,22,28,9,3);c.restore()};
   return{nyStart(){box('#fff4e2',-30,-10,60,48,3);box(R,-13,6,26,32,2);c.fillStyle=G;c.fillRect(-3,20,6,6);P(R,'M-46-10Q-30-16-24-38H24Q30-16 46-10Z');lamp(-36,12,.42,G);lamp(36,12,.42,G)},
    nyRed(){env(0,0,1.1)},
+   nyBrick(){[[-46,-40,28,'#e58a4f'],[-14,-40,28,G],[18,-40,28,'#cc6536'],[-46,-18,28,'#cc6536'],[-14,-18,28,'#e58a4f']].forEach(([x,y,w,f])=>box(f,x,y,w,18,3));circ(30,2,9,'#fff6d0');P(G,'M-38 22Q0 34 38 22Q34 44 14 44H-14Q-34 44-38 22Z')},
+   nyTile(){[[-32,-6,-.12,'#2c9a41'],[0,-14,0,R],[32,-6,.12,'#2f6fd6']].forEach(([x,y,a,f])=>{c.save();c.translate(x,y);c.rotate(a);box('#35a84a',-15,-20,32,50,6);box('#fffdf8',-17,-26,32,50,6);c.fillStyle=f;c.fillRect(-9,-15,16,5);c.fillRect(-9,-4,16,5);c.fillRect(-9,7,16,5);c.restore()})},
+   nyLot(){[[-14,-.22],[0,0],[14,.22]].forEach(([x,a])=>{c.save();c.translate(x,0);c.rotate(a);box('#f3d2a0',-5,-48,10,56,3);c.restore()});box(R,-28,-6,56,50,8);circ(0,18,11,G)},
    nyBig(){env(-22,6,.85,-.28);env(22,6,.85,.28);env(0,0,1.08)},
    nyGold(){P('#e0a52e','M-48-14Q-40 36 0 36Q40 36 48-14Q28 6 0 6Q-28 6-48-14Z');c.fillStyle=G;c.beginPath();c.ellipse(0,-6,25,21,0,0,7);c.fill();c.stroke();P(G,'M-48-14Q-28 10 0 10Q28 10 48-14Q44 18 0 20Q-44 18-48-14Z');c.strokeStyle='#fff6d0';P(0,'M-10-16Q-4-20 4-19')},
    nyCoin(){circ(0,0,42,G);circ(0,0,32,R);c.fillStyle=G;c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,r=i%2?10:29;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();c.lineWidth=4;c.stroke()},

@@ -86,7 +86,7 @@ window.Cover=(()=>{const q=s=>document.querySelector('#cov '+s),c=document.getEl
 <script src="island-items.js?v=20261222b"></script>
 <script src="cny-props.js?v=20261219g"></script>
 <script src="cny-folk.js?v=20261222b"></script>
-<script src="cny-bag.js?v=20261224b"></script>
+<script src="cny-bag.js?v=20261224c"></script>
 <script src="cny-godfly.js?v=20261222b"></script>
 <script src="cny-town.js?v=20261217f"></script>
 <script src="cny-art.js?v=20261222b"></script>
@@ -233,7 +233,7 @@ const SPOTS=[
  {go:[['去老街走格子','gacha-cny-sketch.html']],n:'過年老街',d:'走格子、<b>貔貅扭蛋</b>、點燈籠，四位老闆也在街上走。'},
  {go:[['進吉祥物島','cny-park-sketch.html?isl=mascot']],n:'吉祥物島',d:'嘎逼、卡布、摩卡、小熊、蛙蛙叫住在這裡。'},
  {go:[['進萬神殿','cny-art-sketch.html?hall=1']],n:'萬神殿',d:'大師開講，跟現在一樣。'},
- {go:[['進遊戲島','cny-games.html']],n:'遊戲島',d:'<b>加碼遊戲</b>和 11 款小遊戲都在這裡。'}];
+ {go:[['進遊戲島','cny-games.html']],n:'遊戲島',d:'<b>主題遊戲</b>和 8 款小遊戲都在這裡。'}];
 const spotPos=[],shopWin=[];
 const beads=(g,x,z,r,n=9)=>{for(let j=0;j<n;j++){const a=j/n*PI*2+.3;const q=kit(0),u=Math.sin(a)*r,v=Math.cos(a)*r;q.a(cyl(.04,.05,1.9,6),0xb8392b,u,1.1,v).a(sph(.08,6,5),0xf0b94a,u,2.1,v);g.add(q.done())}};
 SPOTS.forEach((o,i)=>{const a=i/5*PI*2+PI/5,x=Math.sin(a)*R1,z=Math.cos(a)*R1,face=a,k=kit(0),b=kit(0),G=new T.Group(),loc=new T.Group();spotPos.push([x,z,face]);
@@ -367,7 +367,7 @@ Cover.town.then(n=>{if(!n||n===TOWN)return;setTown(n);try{localStorage.setItem('
 function home(){AR.hold(artO=null);sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card(!CnyBag.GARDEN?'':'<a class="gd" href="garden.html"><img src="cny-art/narc-s.webp" alt=""><span><b>花信深處</b><small>每天澆水，過年就開花</small></span><i aria-hidden="true">›</i></a>',[['我的小島',to('my-island-sketch.html'),1],['遊戲島',to('cny-games.html')],['過年老街',to('gacha-cny-sketch.html')],['大樹相簿',()=>CnyWall.album(ALBUM)]]);$('card').classList.toggle('mini',!CnyBag.GARDEN);resize()}
 /* 公告四則、分開講：歡迎介紹、紅利怎麼拿、最優惠兌換只在第一次來自動跳；找小虎爺每天第一次進來跳一次。右上「公告」從介紹開始看 */
 const NW=[()=>['歡迎來'+TOWN,'','每一家都有<b>自己的小島</b>。<br>點一座島，就能過去逛逛。'],
- ()=>['紅利怎麼拿','','晚上 5 點後<b>點財神爺</b>，白天玩<b>貔貅跳跳</b>，<br>都有機會拿到紅利。<br><br>紅利是<b>會員</b>用來換好禮的。<br>還不是會員也能先存，<br>購買 <b>15,000 元以上的方案</b>成為會員，<br>存的紅利就全部能用。'],
+ ()=>['紅利怎麼拿','','晚上 5 點後<b>點財神爺</b>，白天玩<b>主題遊戲</b>，<br>都有機會拿到紅利。<br><br>紅利是<b>會員</b>用來換好禮的。<br>還不是會員也能先存，<br>購買 <b>15,000 元以上的方案</b>成為會員，<br>存的紅利就全部能用。'],
  ()=>['選品館最優惠兌換','','每位會員都有<b>一次最優惠兌換</b>，<br>用最低的點數，換一樣最想要的。<br>用過之後，就回到一般點數。'],   /* 12-24 大熊：會員、非會員怎麼用紅利，講清楚 */
  ()=>{const n=3-fnd.got.length,im=['t2','tiger','t1'].map(f=>`<img src="cny-art/${f}.webp" alt="">`).join('');return n>0?['今天的捉迷藏',im,`還有 <b>${n}</b> 隻小虎爺、小貔貅，<br>躲在別人家的小島邊。<br>把地圖放大，找找看！`]:['今天都找到了',im,'小虎爺、小貔貅都被你找到了，<br>明天再來！']}];
 let nwI=0;
