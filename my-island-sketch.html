@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
   <div id="lookP"><div id="msg"></div><div id="acts"></div></div>
   <div id="editP" hidden><div id="edh"><span>佈置庭院</span><button type="button" id="tLook">佈置好了</button></div><div id="cats"></div><div id="pal"></div><div id="hint"></div></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="petlife.js?v=20261030g"></script><script src="cny-pets.js?v=20261225b"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="petlife.js?v=20261030g"></script><script src="cny-pets.js?v=20261225c"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
@@ -184,8 +184,8 @@ const WK=CnyWorks(before=>{if(PLAY===null)applyWorks(WK.st==='err'?null:WK.n,bef
 const palG=[];let palN=null,palC=0;
 /* 窩的位置：找門前左邊的空地；之後在那裡擺了東西，窩會自己換地方 */
 const nestFree=([i,j])=>[[0,0],[1,0],[-1,0]].every(([a,b])=>!placed.has(key(i+a,j+b))&&!scAt(i+a,j+b)),NEST=[[-2,1],[-3,2],[-4,1],[-3,3],[-4,3],[2,3],[3,3],[2,4],[-2,4]];
-function nestFix(){if(!palN)return;const r=LEVELS[LV].r-1.6;if(!palN.at||!nestFree(palN.at)){palN.at=NEST.find(c=>Math.hypot(c[0]+.5,c[1]+.5)<r&&nestFree(c))||null;palN.g.visible=!!palN.at;if(palN.at)palN.g.position.set(palN.at[0]+.5,.2,palN.at[1]+.5)}palN.g.material.color.setHex(night?0xa9b2dc:0xffffff)}
-let palOn=false;function putPals(){if(palOn||!WK.pals)return;palOn=true;const PT=CnyPets(T),[m,all]=WK.pals,a=PT.at(m,all);if(m.pet){const g=PT.nest(m,all.indexOf(m),2);sc.add(g);palN={g,at:null};nestFix()}[...a.home,...a.guest].forEach(([k,p],n)=>{const g=PT.make(k,p);g.scale.setScalar(k==='pet'?.72:.64);g.position.set([.9,-.6,1.6,-1.4][n]||0,.2,[2.2,2.6,2.9,3][n]||2.4);sc.add(g);palG.push({g,k,to:null,w:1+n,ph:n*2})})}
+function nestFix(){if(!palN)return;const r=LEVELS[LV].r-1.6;if(!palN.at||!nestFree(palN.at)){palN.at=NEST.find(c=>Math.hypot(c[0]+.5,c[1]+.5)<r&&nestFree(c))||null;palN.g.visible=!!palN.at;if(palN.at)palN.g.position.set(palN.at[0]+.5,.2,palN.at[1]+.5)}}
+let palOn=false;function putPals(){if(palOn||!WK.pals)return;palOn=true;const PT=CnyPets(T,L),[m,all]=WK.pals,a=PT.at(m,all);if(m.pet){const g=PT.nest(m,all.indexOf(m),2.1);g.rotation.y=.25;sc.add(g);palN={g,at:null};nestFix()}[...a.home,...a.guest].forEach(([k,p],n)=>{const g=PT.make(k,p);g.scale.setScalar(k==='pet'?.72:.64);g.position.set([.9,-.6,1.6,-1.4][n]||0,.2,[2.2,2.6,2.9,3][n]||2.4);sc.add(g);palG.push({g,k,to:null,w:1+n,ph:n*2})})}
 function palT(dt,t){if((palC-=dt)<0){palC=.5;nestFix()}palG.forEach(o=>{const g=o.g;if(o.to){const dx=o.to[0]-g.position.x,dz=o.to[1]-g.position.z,d=Math.hypot(dx,dz);if(d<.06){o.to=null;o.w=2+Math.random()*4;g.position.y=.2}else{const s=Math.min(d,dt*(o.k==='pet'?.55:.7));g.position.x+=dx/d*s;g.position.z+=dz/d*s;g.position.y=.2+Math.abs(Math.sin(t/(o.k==='pet'?110:190)+o.ph))*(o.k==='pet'?.05:.28);const q=Math.atan2(dx,dz)-g.rotation.y;g.rotation.y+=Math.atan2(Math.sin(q),Math.cos(q))*Math.min(1,dt*7)}}
   else if((o.w-=dt)<0){const r=LEVELS[LV].r-1.3;for(let n=0;n<14;n++){const a=Math.random()*PI*2,l=.8+Math.random()*1.4,x=g.position.x+Math.cos(a)*l,z=g.position.z+Math.sin(a)*l;if(Math.hypot(x,z)<r&&z>-.5&&[.35,.7,1].every(k=>{const i=Math.floor(g.position.x+(x-g.position.x)*k),j=Math.floor(g.position.z+(z-g.position.z)*k);return!placed.has(key(i,j))&&!scAt(i,j)&&!(palN&&palN.at&&palN.at[0]===i&&palN.at[1]===j)})){o.to=[x,z];break}}o.w=1}})}
 function applyWorks(n,before){putPals();const F0=whF,L0=LV;nW=n;if(n===null){lvTxt();return}buildWH(floorsOf(n));const out=setLV(lvOf(n));lvTxt();if(mode!=='look')return;look();if(before===undefined)return;hop=1;
