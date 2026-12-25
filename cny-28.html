@@ -371,7 +371,7 @@ let TOWN='過年小鎮';const setTown=n=>{if(typeof n!=='string'||!n||n.length>1
 try{setTown(localStorage.getItem('otto2-town'))}catch(e){}
 Cover.town.then(n=>{if(!n||n===TOWN)return;setTown(n);try{localStorage.setItem('otto2-town',TOWN)}catch(e){}if($('nw').open&&!nwI)nwShow()});
 /* 加碼遊戲：要多一款就多一行 */
-const BNS=[['cny-art/run.webp','貔貅跳跳','帶著貔貅跳，撿元寶','cny-games.html?g=jump'],['cny-art/brick.webp','打磚頭','牠一跳起來就敲','cny-games.html?g=brick'],['cny-art/race.webp?v=2','畫框大賽車','開哪台跑完送哪台','cny-games.html?g=race'],['cny-art/loto.webp?v=2','貔貅開好運','選三色，禮拜天開獎','cny-lotto.html']];
+const BNS=[['cny-art/run.webp?v=3','貔貅跳跳','帶著貔貅跳，撿元寶','cny-games.html?g=jump'],['cny-art/brick.webp?v=3','打磚頭','牠一跳起來就敲','cny-games.html?g=brick'],['cny-art/race.webp?v=3','畫框大賽車','開哪台跑完送哪台','cny-games.html?g=race'],['cny-art/loto.webp?v=3','貔貅開好運','選三色，禮拜天開獎','cny-lotto.html']];
 $('bg').querySelector('.bd').innerHTML=BNS.map(([i,n,t,u])=>`<a href="${u}"><img src="${i}" alt=""><span><b>${n}</b><small>${t}</small></span></a>`).join('');$('bg').onclick=e=>{if(e.target===$('bg')||e.target.tagName==='BUTTON')$('bg').close()};
 /* 外面那一排：要改就改這裡 */
 const DK=[['b_isle','我的小島',()=>location.href='my-island-sketch.html'],['b_game','加碼遊戲',()=>$('bg').showModal()],['b_street','老街走走',()=>location.href='gacha-cny-sketch.html'],['b_tree','大樹相簿',()=>CnyWall.album(ALBUM)]],
