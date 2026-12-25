@@ -26,12 +26,12 @@ body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 #card.mini{background:none;box-shadow:none;padding:0 12px 8px;pointer-events:none}#card.mini .row{margin:0}#card.mini .row button,#card.mini .gd{min-height:40px;pointer-events:auto;box-shadow:0 2px 10px rgba(29,42,68,.28)}
 #card .list{max-height:38vh;overflow-y:auto}#card .list button{flex:1 0 28%}
 #nwB{position:fixed;z-index:1;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 50px);min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #e4d9c6;background:#fbf6ec;font-weight:700;font-size:15px;font-family:inherit;color:#1d2a44}
-/* 小鎮主頁那組按鈕（12-25 大熊：不要像廟、不要大）：一條兩端微翹的細樑＋半透明的加碼遊戲＋同一個底色的我的小島那排 */
-#card.gate{padding:0 12px 8px}#card .pf{max-width:440px;margin:auto}#card .pf svg{display:block;width:calc(100% + 12px);margin:0 -6px -1px;height:11px}
-#card .pf a,#card .pf button{pointer-events:auto;-webkit-tap-highlight-color:transparent}
-#card .pfg{display:flex;background:rgba(251,246,236,.58);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}#card .pfg a{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;height:46px;color:#2b2030;font-weight:700;font-size:15px;white-space:nowrap;text-decoration:none}#card .pfg img{height:34px;max-width:44px;object-fit:contain;flex:none}#card .pfg a:active{background:rgba(255,255,255,.5)}
-body.night #card .pfg{background:rgba(251,246,236,.74)}
-#card .pfb{display:flex;background:#c4553b;border-radius:0 0 14px 14px;box-shadow:0 4px 10px rgba(29,42,68,.2)}#card .pf .pfb button{flex:1;min-width:0;min-height:44px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-size:15px}#card .pf .pfb button:active{background:rgba(0,0,0,.14)}
+/* 小鎮主頁那組按鈕（12-25 大熊：不要像廟、不要大、要輕）：一整片半透明，只有「我的小島」有底色；晚上換深藍 */
+#card.gate{padding:0 12px 8px}#card .pf{max-width:440px;margin:auto;padding:5px;border-radius:20px;background:rgba(251,246,236,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(29,42,68,.16);color:#2b2030}
+#card .pf a,#card .pf button{pointer-events:auto;-webkit-tap-highlight-color:transparent;flex:1 1 0;min-width:0;min-height:44px;padding:0;border:0;border-radius:15px;background:none;box-shadow:none;color:inherit;font-weight:700;font-size:15px;white-space:nowrap}
+#card .pfg,#card .pfb{display:flex;gap:4px}#card .pfg a{display:flex;align-items:center;justify-content:center;gap:5px;text-decoration:none}#card .pfg img{height:34px;max-width:42px;object-fit:contain;flex:none}
+#card .pf a:active,#card .pf button:active{background:rgba(255,255,255,.45)}#card .pf .pfb button:first-child{background:#c4553b;color:#fff}#card .pf .pfb button:first-child:active{background:#a8432c}
+body.night #card .pf{background:rgba(24,34,78,.6);color:#fdf0d2;box-shadow:0 0 0 1px rgba(253,240,210,.16)}body.night #card .pf a:active,body.night #card .pf .pfb button:not(:first-child):active{background:rgba(255,255,255,.12)}
 #card .gd{display:flex;align-items:center;gap:12px;min-height:44px;padding:2px 14px 2px 10px;border-radius:14px;background:linear-gradient(135deg,#fde4d8,#fdf1cf);box-shadow:0 2px 8px rgba(60,40,10,.12);color:#3b2a20;text-decoration:none}
 #card .gd img{width:38px;height:38px;object-fit:contain;flex:none}#card .gd span{flex:1;display:flex;align-items:baseline;gap:10px;white-space:nowrap}#card .gd b{font:600 18px/1.4 "Noto Serif TC",serif;letter-spacing:.08em;color:#1d2a44}#card .gd small{font-size:14px;color:#6b5446}#card .gd i{font:22px/1 sans-serif;color:#c4553b}
 #nw{width:min(340px,calc(100vw - 40px));border:0;border-radius:22px;padding:22px 20px 18px;background:#fbf6ec;color:#3b2a20;box-shadow:0 12px 40px rgba(10,16,48,.45);font-size:16px;line-height:1.65}#nw::backdrop{background:rgba(10,16,48,.5)}
@@ -372,8 +372,7 @@ try{setTown(localStorage.getItem('otto2-town'))}catch(e){}
 Cover.town.then(n=>{if(!n||n===TOWN)return;setTown(n);try{localStorage.setItem('otto2-town',TOWN)}catch(e){}if($('nw').open&&!nwI)nwShow()});
 /* 加碼遊戲：要多一款就多一行 */
 const BNS=[['cny-art/run.webp','貔貅跳跳','cny-games.html?g=jump'],['cny-art/brick.webp','打磚頭','cny-games.html?g=brick'],['cny-art/race.webp','大賽車','cny-games.html?g=race']];
-const PAI='<svg viewBox="0 0 372 11" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0C7 5 15 6 28 6H344C357 6 365 5 372 0C371 7 367 11 360 11H12C5 11 1 7 0 0z" fill="#c4553b"/></svg>',
- gateH=()=>'<div class="pf">'+PAI+'<div class="pfg">'+BNS.map(([i,n,u])=>`<a href="${u}"><img src="${i}" alt="">${n}</a>`).join('')+'</div><div class="pfb"><button type="button">我的小島</button><button type="button">老街走走</button><button type="button">大樹相簿</button></div></div>';
+const gateH=()=>'<div class="pf"><div class="pfg">'+BNS.map(([i,n,u])=>`<a href="${u}"><img src="${i}" alt="">${n}</a>`).join('')+'</div><div class="pfb"><button type="button">我的小島</button><button type="button">老街走走</button><button type="button">大樹相簿</button></div></div>';
 function home(){AR.hold(artO=null);sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card((!CnyBag.GARDEN?'':'<a class="gd" href="garden.html"><img src="cny-art/narc-s.webp" alt=""><span><b>花信深處</b><small>每天澆水，過年就開花</small></span><i aria-hidden="true">›</i></a>')+gateH());const c=$('card'),b=c.querySelectorAll('.pfb button');[to('my-island-sketch.html'),to('gacha-cny-sketch.html'),()=>CnyWall.album(ALBUM)].forEach((f,n)=>b[n].onclick=f);c.classList.add('mini','gate');resize()}
 /* 公告四則、分開講：歡迎介紹、紅利怎麼拿、最優惠兌換只在第一次來自動跳；找小虎爺每天第一次進來跳一次。右上「公告」從介紹開始看 */
 const NW=[()=>['歡迎來'+TOWN,'','每一家都有<b>自己的小島</b>。<br>點一座島，就能過去逛逛。'],
