@@ -90,12 +90,12 @@ window.Cover=(()=>{const q=s=>document.querySelector('#cov '+s),c=document.getEl
 <div id="toast" role="status"></div>
 <button type="button" id="nt">🌙 晚上</button>
 <div id="card"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="petlife.js?v=20261030g"></script><script src="cny-pets.js?v=20261225d"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="petlife.js?v=20261030g"></script><script src="cny-pets.js?v=20261225e"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="island-items.js?v=20261225c"></script>
+<script src="island-items.js?v=20261225d"></script>
 <script src="cny-props.js?v=20261219g"></script>
 <script src="cny-folk.js?v=20261222b"></script>
 <script src="cny-bag.js?v=20261225b"></script>
@@ -364,8 +364,8 @@ function applyNight(){const n=night;hemi.color.setHex(n?0x8aa4ff:0xffffff);hemi.
   gf.night(n);waterU.n.value=n?1:0;refl.visible=halo.visible=n;foamM[0].color.setHex(n?0x2f4a86:0xbfe8e4);foamM[1].color.setHex(n?0x7d93c8:0xf4fffb);foamM[1].opacity=n?.35:.6;shopWin.forEach(m=>m.emissiveIntensity=n?1:.1);glows.forEach(m=>{const u=m.userData;if(u.glow){if(u.base==null)u.base=m.emissiveIntensity;m.emissiveIntensity=n?(u.gi||1.1):u.base}if(u.lotus){m.emissive.setHex(0xff7a2a);m.color.setHex(n?0xb84a3a:0xf6d8e2);m.emissiveIntensity=n?.75:0}});cpM.forEach(m=>m.color.setHex(n?0xd8c8c0:0xffffff));lampMat.emissiveIntensity=n?1.1:.35;winM.emissiveIntensity=n?1:0;lotusM.emissiveIntensity=n?.75:0;lotusM.color.setHex(n?0xb84a3a:0xf6d8e2);sky.visible=n;hubL.forEach(l=>l.intensity=n?.75:0);
   wxLight();document.body.classList.toggle('night',n);$('nt').textContent=n?'☀️ 白天':'🌙 晚上'}
 /* 大家養的天竺鼠、青蛙：在自己家門口；去作客的在別人家。一隻一隻慢慢放，不卡開場 */
-const PT=CnyPets(T,L),hp=[],SPOT=[[.18,1.4,-.2],[-.3,2.15,.3],[1.75,1.3,-.7],[-1.45,1.75,.8]]/* 藝術家來逛會站在門口兩側，寵物站中間和最旁邊 */;{const q=[];HOMES.forEach((m,i)=>{const a=PT.at(m,HOMES);m.pets=a.txt;if(m.pet)q.push([i,'nest',m]);a.home.forEach(([k,p])=>q.push([i,k,p,k==='pet'?0:1]));a.guest.forEach(([k,p])=>q.push([i,k,p,k==='pet'?2:3]))});
- const next=()=>{const e=q.shift();if(!e)return;try{const[i,k,p,n]=e,h=homes[i],ry=Math.atan2(h.x,h.z);if(k==='nest'){const g=PT.nest(p,i,1.42,()=>{R.shadowMap.needsUpdate=true}),w=W(h.x,h.z,ry,1.1,.2,1.72);g.position.set(w[0],.2,w[2]);g.rotation.y=ry+.12;sc.add(g);hp.push({g,i,nest:1});return setTimeout(next,60)}const[u,v,f]=SPOT[n],g=PT.make(k,p),w=W(h.x,h.z,ry,u,.2,v);g.position.set(w[0],.2,w[2]);g.rotation.y=ry+f;g.scale.setScalar(k==='pet'?.62:.56);sc.add(g);R.shadowMap.needsUpdate=true;hp.push({g,y:.2,f:ry+f,s:g.scale.x,ph:i*1.7+n*2.3,k,i})}catch(x){console.warn('寵物沒放上去',x)}setTimeout(next,60)};setTimeout(next,2500)}
+const PT=CnyPets(T,L),hp=[],SPOT=[[.18,1.4,-.2],[-.3,2.15,.3],[1.75,1.3,-.7],[1.15,1.95,-.4]]/* 藝術家來逛會站在門口兩側，寵物站中間和最旁邊 */;{const q=[];HOMES.forEach((m,i)=>{const a=PT.at(m,HOMES);m.pets=a.txt;if(m.pet)q.push([i,'nest',m]);a.home.forEach(([k,p])=>q.push([i,k,p,k==='pet'?0:1]));a.guest.forEach(([k,p])=>q.push([i,k,p,k==='pet'?2:3]))});
+ const next=()=>{const e=q.shift();if(!e)return;try{const[i,k,p,n]=e,h=homes[i],ry=Math.atan2(h.x,h.z);if(k==='nest'){const g=PT.nest(p,i,1.5,()=>{R.shadowMap.needsUpdate=true}),w=W(h.x,h.z,ry,-1.25,.2,1.68);g.position.set(w[0],.2,w[2]);g.rotation.y=ry-.05;sc.add(g);hp.push({g,i,nest:1});return setTimeout(next,60)}const[u,v,f]=SPOT[n],g=PT.make(k,p),w=W(h.x,h.z,ry,u,.2,v);g.position.set(w[0],.2,w[2]);g.rotation.y=ry+f;g.scale.setScalar(k==='pet'?.62:.56);sc.add(g);R.shadowMap.needsUpdate=true;hp.push({g,y:.2,f:ry+f,s:g.scale.x,ph:i*1.7+n*2.3,k,i})}catch(x){console.warn('寵物沒放上去',x)}setTimeout(next,60)};setTimeout(next,2500)}
 const hpT=t=>hp.forEach(o=>{if(!(o.g.visible=dist<50&&(!yards[o.i]||yards[o.i][2].visible)))return;if(o.nest)return;const q=t/1000+o.ph,c=q%5,j=c<.9?Math.abs(Math.sin(c/.9*PI*2)):0;o.g.position.y=o.y+j*(o.k==='pet'?.12:.3);o.g.rotation.y=o.f+Math.sin(q*.5)*.35;o.g.scale.set(o.s*(1-j*.04),o.s*(1+Math.sin(q*3)*.015+j*.06),o.s)});
 /* 陰天、下雨：太陽收起來，顏色偏灰藍；下雨時天燈不飛 */
 let wxLight=()=>{const k=document.body.dataset.wx||'sun';if(k==='sun')return;const g=k==='heavy'?1:k==='rain'?.75:k==='fog'?.45:.5;sun.intensity*=1-.5*g;hemi.intensity*=1+.12*g;if(!night){hemi.color.lerp(new T.Color(0xb4c6d8),g);lampMat.emissiveIntensity=.35+.7*g;winM.emissiveIntensity=.8*g}if(k==='rain'||k==='heavy')sky.visible=false};
