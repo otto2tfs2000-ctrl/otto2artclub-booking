@@ -19,18 +19,14 @@ const NN=['梵谷','莫內','達利','克林姆','米羅','卡蘿','達文西','
 let gl=null;const load=k=>nc[k]||(nc[k]=new Promise((ok,no)=>{if(!gl){gl=new T.GLTFLoader();gl.setDRACOLoader((T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'))))}
   gl.load(`houses3d/nest${k}.glb?v=20261225a`,o=>{let g,t;o.scene.updateMatrixWorld(true);o.scene.traverse(m=>{if(m.isMesh){g=m.geometry;g.applyMatrix4(m.matrixWorld);t=m.material.map}});g.computeBoundingBox();const b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.computeBoundingBox();t.encoding=T.LinearEncoding;t.needsUpdate=true;
    ok({g,b:g.boundingBox,m:new T.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.1})})},undefined,e=>{delete nc[k];no(e)})}));
-/* 過年佈置：門口兩根竹竿掛燈籠，中間一串紅金彩球和吉祥結，地上紅毯；旁邊的小東西四種輪流 */
-function decor(b,k){const{kit,cyl,sph,tor,rbox}=L,q=kit(.012),N={line:0},R=0xd8362b,Y=0xf5c04a,G=0x4f8f45,x=b.max.x+.1,z0=b.max.z+.16,H=b.max.y+.42,z=0;
- for(const s of[-1,1]){q.a(cyl(.024,.032,H,8),0x9a6a35,s*x,H/2,z).a(sph(.05,10,8),Y,s*x,H+.03,z,N).a(cyl(.02,.02,.2,6),0x9a6a35,s*(x+.08),H-.05,z,{r:[0,0,PI/2],line:0}).a(sph(.15,16,12),R,s*(x+.17),H-.3,z,{s:[1,.86,1]}).a(cyl(.06,.06,.04,12),Y,s*(x+.17),H-.185,z,N).a(cyl(.06,.06,.04,12),Y,s*(x+.17),H-.415,z,N).a(cyl(.014,.03,.13,6),R,s*(x+.17),H-.5,z,N)}
- const n=13;for(let i=1;i<n;i++){const u=i/n*2-1,y=H-.05-(1-u*u)*.13;if(Math.abs(u)<.1)continue;q.a(sph(i%2?.045:.055,10,8),i%2?Y:R,u*x,y,z,N)}
- q.at(0,H-.27,z+.02,0,1,p=>{p.a(rbox(.2,.2,.05,.02),R,0,0,0,{r:[0,0,PI/4]}).a(rbox(.1,.1,.06,.01),Y,0,0,0,{r:[0,0,PI/4],line:0}).a(cyl(.012,.03,.2,6),R,0,-.23,0,N)});
- q.a(rbox(.62,.025,.42,.01),0xc4352b,0,.012,z0+.02,N).a(rbox(.68,.018,.48,.01),Y,0,.006,z0+.02,N);
- const X=x-.1,Z=z0+.3;
- if(k%4===0)for(const[a,y,c]of[[-.1,.09,0],[.1,.09,0],[0,.09,.15],[0,.23,.05]])q.a(sph(.1,14,10),0xf39a2b,X+a,y,Z+c-.05).a(sph(.025,6,5),G,X+a,y+.1,Z+c-.05,N);
- if(k%4===1)q.a(sph(.2,18,10),Y,X,.1,Z,{s:[1.25,.5,.75]}).a(sph(.12,14,10),0xffdc74,X,.17,Z,{s:[1,.75,.9],line:0});
- if(k%4===2)for(let i=0;i<8;i++)q.a(cyl(.035,.035,.14,8),R,X+(i%2?.05:-.05),.72-i*.08,Z-.1,{r:[0,0,i%2?.6:-.6]});
- if(k%4===2)q.a(cyl(.02,.026,.86,7),0x9a6a35,X,.43,Z-.14).a(sph(.045,8,6),Y,X,.88,Z-.14,N);
- if(k%4===3)q.a(rbox(.24,.32,.03,.01),R,X,.17,Z,{r:[-.25,.3,0]}).a(sph(.05,12,8),Y,X+.01,.2,Z+.03,{s:[1,1,.3],line:0}).a(rbox(.2,.28,.03,.01),0xe8574a,X-.2,.15,Z+.06,{r:[-.25,-.25,.12]});
+/* 過年佈置：都放在地上、比窩小很多。窩前兩盞小燈籠，旁邊一樣小東西四種輪流（年桔盆栽／元寶／梅花瓶／紅包） */
+function decor(b,k){const{kit,cyl,sph,tor,rbox}=L,q=kit(.006),N={line:0},R=0xd63a2c,D=0xa8261d,Y=0xf0bd4e,W=0x8a5a30,G=0x4f8f45,z0=b.max.z,X=b.max.x,Z=z0+.02;
+ for(const s of[-1,1])q.at(s*X*.62,0,z0+.07,0,1.15,p=>{p.a(cyl(.04,.046,.022,14),W,0,.011,0,N).a(sph(.062,18,12),0xee5138,0,.078,0,{s:[1,.88,1]}).a(cyl(.03,.034,.014,12),Y,0,.026,0,N).a(cyl(.034,.03,.014,12),Y,0,.132,0,N).a(tor(.024,.004,6,14),W,0,.152,0,N);for(let i=0;i<4;i++)p.a(tor(.0625,.0022,5,28),D,0,.078,0,{r:[0,i*PI/4,0],s:[1,.88,1],line:0})});
+ const x=(k%2?-1:1)*X;
+ if(k%4===0)q.at(x,0,Z,0,1,p=>{p.a(cyl(.062,.046,.08,14),0x3f7fc4,0,.04,0).a(cyl(.068,.068,.014,14),0xf4ead6,0,.082,0,N).a(sph(.085,14,10),G,0,.17,0,{s:[1,1.05,1]}).a(sph(.055,12,8),0x5fa552,0,.265,0);for(let i=0;i<11;i++){const a=i*2.4,h=.115+i*.0165,r=.088*Math.sqrt(Math.max(.12,1-((h-.17)/.13)**2));p.a(sph(.017,8,6),0xf39a2b,Math.cos(a)*r,h,Math.sin(a)*r,N)}});
+ if(k%4===1)q.at(x,0,Z,0,1,p=>{for(const[u,y,v]of[[-.055,.03,0],[.055,.03,0],[0,.08,0]])p.a(sph(.055,14,8),Y,u,y,v,{s:[1.2,.45,.7]}).a(sph(.03,10,8),0xffdf80,u,y+.02,v,{s:[1,.8,.85],line:0})});
+ if(k%4===2)q.at(x,0,Z,0,1,p=>{p.a(sph(.052,14,10),0xf3ede0,0,.05,0).a(cyl(.02,.028,.05,12),0xf3ede0,0,.11,0,N).a(tor(.021,.005,6,14),0x3f7fc4,0,.135,0,{r:[PI/2,0,0],line:0});for(const[r,h]of[[-.5,.2],[.12,.27],[.6,.17]]){p.a(cyl(.004,.007,h,5),0x5b3a24,-Math.sin(r)*h/2,.13+Math.cos(r)*h/2,0,{r:[0,0,r],line:0});for(let i=1;i<5;i++){const u=h*(.3+i*.18);p.a(sph(.016,8,6),i%2?0xf07f9c:0xf9b9c6,-Math.sin(r)*u+(i%2?.012:-.012),.13+Math.cos(r)*u,.012,N)}}});
+ if(k%4===3)q.at(x,0,Z,0,1,p=>{for(const[u,a,c]of[[-.05,.16,0xe4574a],[.045,-.12,R]])p.a(rbox(.09,.14,.012,.004),c,u,.072,0,{r:[-.2,a,-a*.5]}).a(sph(.018,10,8),Y,u,.078,.012,{s:[1,1,.3],line:0})});
  return q.done()}
 /* 先回空的，載好才長出來，載好會呼叫 done */
 function nest(m,i,s=1,done){const k=nestNo(m,i),n=(m.works||[]).length,h=(.5+(n<8?0:Math.min(6,1+Math.floor((n-8)/4)))*.05)*s,o=new T.Group();o.scale.setScalar(h*.74);load(k).then(({g,b,m})=>{const e=new T.Mesh(g,m);e.castShadow=e.receiveShadow=true;o.add(e);if(L&&NY_DECOR)o.add(decor(b,k));if(done)done()}).catch(e=>console.warn('寵物窩沒載到',e));return o}
