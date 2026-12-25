@@ -393,12 +393,12 @@ function home(){AR.hold(artO=null);sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true
 const NW=[()=>['歡迎來'+TOWN,'','每一家都有<b>自己的小島</b>。<br>點一座島，就能過去逛逛。'],
  ()=>['紅利怎麼拿','','晚上 5 點後<b>點財神爺</b>，白天玩<b>主題遊戲</b>，<br>都有機會拿到紅利。<br><br>紅利是<b>會員</b>用來換好禮的。<br>還不是會員也能先存，<br>購買 <b>15,000 元以上的方案</b>成為會員，<br>存的紅利就全部能用。'],
  ()=>['選品館最優惠兌換','','每位會員都有<b>一次最優惠兌換</b>，<br>用最低的點數，換一樣最想要的。<br>用過之後，就回到一般點數。'],   /* 12-24 大熊：會員、非會員怎麼用紅利，講清楚 */
- ()=>{const n=3-fnd.got.length,im=['t2','tiger','t1'].map(f=>`<img src="cny-art/${f}.webp" alt="">`).join('');return n>0?['今天的捉迷藏',im,`還有 <b>${n}</b> 隻小虎爺、小貔貅，<br>躲在別人家的小島邊。<br>把地圖放大，找找看！`]:['今天都找到了',im,'小虎爺、小貔貅都被你找到了，<br>明天再來！']}];
+ ()=>{const n=3-fnd.got.length,im=['t2','tiger','t1'].map(f=>`<img src="cny-art/${f}.webp" alt="">`).join('');return n>0?['今天的捉迷藏',im,`還有 <b>${n}</b> 隻小虎爺、小貔貅，<br>躲在別人家的小島邊。<br>把地圖放大，看到就點牠。${n===3?'<br>找到第一隻，送一樣小島擺設！':''}`]:['今天都找到了',im,'小虎爺、小貔貅都被你找到了，<br>明天再來！']}];
 let nwI=0;
 function nwShow(){const d=$('nw'),[h,im,t]=NW[nwI]();d.querySelector('h2').textContent=h;d.querySelector('.pic').innerHTML=im;d.querySelector('p').innerHTML=t;d.querySelector('button').textContent=nwI===NW.length-1?'去逛逛':'下一則';if(d.showModal&&!d.open)d.showModal()}
 function news(i){nwI=i;nwShow()}
 $('nwB').onclick=()=>news(0);$('nw').onclick=e=>{if(e.target===$('nw'))$('nw').close();else if(e.target.tagName==='BUTTON'){if(nwI===NW.length-1)$('nw').close();else news(nwI+1)}};
-function newsOnce(){if(goal.x||goal.z)return;let i=NW.length-1;try{if(localStorage.getItem('otto2-news')===TODAY)return;localStorage.setItem('otto2-news',TODAY);if(!localStorage.getItem('otto2-hi')){localStorage.setItem('otto2-hi',1);i=0}}catch(e){return}news(i)}
+function newsOnce(){if(/[?&]find=1/.test(location.search)){try{localStorage.setItem('otto2-news',TODAY)}catch(e){}return news(NW.length-1)}if(goal.x||goal.z)return;let i=NW.length-1;try{if(localStorage.getItem('otto2-news')===TODAY)return;localStorage.setItem('otto2-news',TODAY);if(!localStorage.getItem('otto2-hi')){localStorage.setItem('otto2-hi',1);i=0}}catch(e){return}news(i)}
 function find(){card('<h2>找小屋</h2><div class="list"><div class="row"></div></div>');const r=$('card').querySelector('.row');HOMES.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=m.name;b.onclick=()=>visit(i);r.append(b)});const b=document.createElement('button');b.type='button';b.textContent='回全景';b.onclick=home;b.style.cssText='width:100%;margin-top:8px';$('card').append(b);resize()}
 /* 站在哪個方向看才不會被鄰居的高樓擋住：從正面開始往兩邊找 */
 function clearYaw(h,d,top){const f=Math.atan2(h.x,h.z);let best=f,bc=1e9;for(let q=0;q<22;q++){const a=f+(q%2?1:-1)*Math.ceil(q/2)*.12,sx=Math.sin(a),sz=Math.cos(a);let c=Math.abs(a-f)*2.5;
