@@ -53,14 +53,14 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
   <div id="lookP"><div id="msg"></div><div id="acts"></div></div>
   <div id="editP" hidden><div id="edh"><span>佈置庭院</span><button type="button" id="tLook">佈置好了</button></div><div id="cats"></div><div id="pal"></div><div id="hint"></div></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="petlife.js?v=20261030g"></script><script src="cny-pets.js?v=20261225a"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
 <script src="cny-bag.js?v=20261225b"></script>
 <script src="cny-garden.js?v=20261222b"></script>
-<script src="cny-works.js?v=20261219a"></script>
+<script src="cny-works.js?v=20261225a"></script>
 <script src="island-items.js?v=20261225b"></script>
 <script>
 /* 我的小島：一家一座（12-19 大熊定）。作品屋要上傳作品才有，島的大小看作品件數；房子、石頭路都能自己擺。
@@ -180,7 +180,11 @@ const PLAY=new URLSearchParams(location.search).get('works'),count=()=>[...place
 const LOOK_BTNS=()=>[['佈置庭院',edit,'🪴'],['佈置房間',goRoom,'🏮'],['上傳作品',WK_UP,'🖼️',nW===0]];
 const WK=CnyWorks(before=>{if(PLAY===null)applyWorks(WK.st==='err'?null:WK.n,before)}),WK_UP=()=>PLAY===null?WK.upload():say('這是試擺用的網址，不能上傳。',LOOK_BTNS());
 /* 作品件數變了：蓋作品屋、換島的大小 */
-function applyWorks(n,before){const F0=whF,L0=LV;nW=n;if(n===null){lvTxt();return}buildWH(floorsOf(n));const out=setLV(lvOf(n));lvTxt();if(mode!=='look')return;look();if(before===undefined)return;hop=1;
+/* 自己養的天竺鼠、青蛙（和今天來作客的）在島上散步，跟年獸一樣會繞開擺設 */
+const palG=[];let palOn=false;function putPals(){if(palOn||!WK.pals)return;palOn=true;const PT=CnyPets(T),[m,all]=WK.pals,a=PT.at(m,all);[...a.home,...a.guest].forEach(([k,p],n)=>{const g=PT.make(k,p);g.scale.setScalar(k==='pet'?.72:.64);g.position.set([.9,-.6,1.6,-1.4][n]||0,.2,[2.2,2.6,2.9,3][n]||2.4);sc.add(g);palG.push({g,k,to:null,w:1+n,ph:n*2})})}
+function palT(dt,t){palG.forEach(o=>{const g=o.g;if(o.to){const dx=o.to[0]-g.position.x,dz=o.to[1]-g.position.z,d=Math.hypot(dx,dz);if(d<.06){o.to=null;o.w=2+Math.random()*4;g.position.y=.2}else{const s=Math.min(d,dt*(o.k==='pet'?.55:.7));g.position.x+=dx/d*s;g.position.z+=dz/d*s;g.position.y=.2+Math.abs(Math.sin(t/(o.k==='pet'?110:190)+o.ph))*(o.k==='pet'?.05:.28);const q=Math.atan2(dx,dz)-g.rotation.y;g.rotation.y+=Math.atan2(Math.sin(q),Math.cos(q))*Math.min(1,dt*7)}}
+  else if((o.w-=dt)<0){const r=LEVELS[LV].r-1.3;for(let n=0;n<14;n++){const a=Math.random()*PI*2,l=.8+Math.random()*1.4,x=g.position.x+Math.cos(a)*l,z=g.position.z+Math.sin(a)*l;if(Math.hypot(x,z)<r&&z>-.5&&[.35,.7,1].every(k=>{const i=Math.floor(g.position.x+(x-g.position.x)*k),j=Math.floor(g.position.z+(z-g.position.z)*k);return!placed.has(key(i,j))&&!scAt(i,j)})){o.to=[x,z];break}}o.w=1}})}
+function applyWorks(n,before){putPals();const F0=whF,L0=LV;nW=n;if(n===null){lvTxt();return}buildWH(floorsOf(n));const out=setLV(lvOf(n));lvTxt();if(mode!=='look')return;look();if(before===undefined)return;hop=1;
   if(n>before)say(`放好了，現在有 <b>${n}</b> 件作品。${F0<1?'作品屋蓋好了！':whF>F0?`作品屋長高到 <b>${whF}</b> 層了！`:''}${LV>L0?`小島也變大了，可以擺 <b>${LEVELS[LV].max}</b> 樣東西。`:''}`,LOOK_BTNS());
   else say(`刪掉了，現在有 <b>${n}</b> 件作品。${out?`島變小了，放不下的 <b>${out}</b> 樣東西先幫你收起來了。`:''}`,LOOK_BTNS())}
 function look(){mode='look';popOff();paint=0;select(null);$('lookP').hidden=false;$('editP').hidden=true;grid.visible=false;
@@ -370,7 +374,7 @@ let manual=false;const autoNight=()=>{if(manual)return;const h=new Date().getHou
 let last=performance.now();
 (function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;shim.material.uniforms.t.value=t/1000;if(auto)yaw+=dt*.08;dist+=(goalD-dist)*(1-Math.exp(-dt*4));
   if(hop>0){hop=Math.max(0,hop-dt*1.2);WH.scale.setScalar(1+Math.sin(hop*PI*3)*hop*.12)}
-  if(nian&&mix){mix.update(dt);if(walk){const dx=walk[0]-nian.position.x,dz=walk[1]-nian.position.z,d=Math.hypot(dx,dz);if(d<.1){walk=null;wait=2+Math.random()*3;act('dog_idle')}else{const sp=Math.min(d,dt*1.1);nian.position.x+=dx/d*sp;nian.position.z+=dz/d*sp;nian.rotation.y=Math.atan2(-dz,dx)}}
+  palT(dt,t);if(nian&&mix){mix.update(dt);if(walk){const dx=walk[0]-nian.position.x,dz=walk[1]-nian.position.z,d=Math.hypot(dx,dz);if(d<.1){walk=null;wait=2+Math.random()*3;act('dog_idle')}else{const sp=Math.min(d,dt*1.1);nian.position.x+=dx/d*sp;nian.position.z+=dz/d*sp;nian.rotation.y=Math.atan2(-dz,dx)}}
     else if((wait-=dt)<0){const r=LEVELS[LV].r-1.6;for(let n=0;n<20;n++){const a=Math.random()*PI*2,q=Math.random()*r,x=Math.cos(a)*q,z=Math.sin(a)*q;if(!placed.has(key(Math.floor(x),Math.floor(z)))&&z>-1&&![...Array(13)].some((_,k)=>scAt(Math.floor(nian.position.x+(x-nian.position.x)*k/12),Math.floor(nian.position.z+(z-nian.position.z)*k/12)))){walk=[x,z];act('dog_walk');break}}wait=1}}
   cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,.6,0);mts.forEach(m=>m.visible=m.position.x*cam.position.x+m.position.z*cam.position.z<0);   /* 鏡頭這一側的山會擋住畫面 */
   wetTick(dt);flowT.offset.y=t/1600%1;if(sel){if(!isSc(sel))sel.position.y=baseY(sel)+.12+Math.sin(t/220)*.06;const v=sel.position.clone();v.y+=isSc(sel)?2.9:2.1;v.project(cam);const tl=$('tool').style;tl.left=Math.max(100,Math.min(innerWidth-100,(v.x+1)/2*innerWidth))+'px';tl.top=Math.max(130,(1-v.y)/2*innerHeight)+'px'}sc.fog.near=dist+10;sc.fog.far=dist+90;R.setRenderTarget(rt);R.render(sc,cam);R.setRenderTarget(null);R.render(ps,pc)})(last);

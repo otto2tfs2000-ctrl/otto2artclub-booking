@@ -3,7 +3,7 @@
 window.CnyWorks=onChange=>{
 const URL0='https://otto2-notify-production.up.railway.app',KEY='otto2_try_works',MAX=4,TRY_MAX=30,call=CnyBag.call;
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
-let st='load',err='',me=null,list=[];   /* st：load 讀取中｜try 試玩｜on 登入｜err 連不上 */
+let st='load',err='',me=null,list=[],pals=null;   /* st：load 讀取中｜try 試玩｜on 登入｜err 連不上 */
 document.head.insertAdjacentHTML('beforeend',`<style>
 #wk{border:0;border-radius:22px;padding:18px 16px;width:min(380px,92vw);max-height:86vh;overflow:auto;background:#fbf6ec;color:#3b2a20;font-size:15px;line-height:1.55}#wk::backdrop{background:rgba(29,42,68,.55)}
 #wk h2{margin:0 0 4px;font:600 22px "Noto Serif TC",serif;color:#1d2a44}#wk p{margin:0 0 12px}#wk .er{color:#b3261e;margin:8px 0 0;min-height:1.5em}#wk .er:empty{display:none}
@@ -18,7 +18,7 @@ const show=h=>{d.innerHTML=h;const x=q('.x');if(x)x.onclick=()=>d.close();if(!d.
 const note=(h,t)=>show(`<h2>${h}</h2><p>${t}</p><div class="b"><button type="button" class="m x">知道了</button></div>`);
 const tried=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
 async function fetchList(){const j=await fetch(URL0+'/island/data?t='+Date.now()).then(r=>r.json());if(!j.ok)throw Error(j.error||'讀不到作品');
-  const h=me.house&&j.houses.find(h=>h.id===me.house);list=(h?h.works:[]).map(w=>({id:w.id,title:w.title,date:w.date,img:`${URL0}/island/img/${w.id}/t`,full:`${URL0}/island/img/${w.id}/f`}))}
+  const h=me.house&&j.houses.find(h=>h.id===me.house);pals=h?[h,j.houses]:null;list=(h?h.works:[]).map(w=>({id:w.id,title:w.title,date:w.date,img:`${URL0}/island/img/${w.id}/t`,full:`${URL0}/island/img/${w.id}/f`}))}
 async function load(e){try{if(e)throw Error(e);if(!CnyBag.tok()){st='try';list=tried()}else{me=await call('/island/me');await fetchList();st='on'}err=''}catch(x){st='err';err=x.message}onChange();return st}
 /* 每張只解碼一次：大圖最長 1280，縮圖 360；太大張就降一點畫質（伺服器上限 90 萬字） */
 const prep=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image(),draw=(s,m)=>{const k=Math.min(1,m/Math.max(s.width,s.height)),c=document.createElement('canvas');c.width=Math.round(s.width*k);c.height=Math.round(s.height*k);c.getContext('2d').drawImage(s,0,0,c.width,c.height);return c};
@@ -51,4 +51,4 @@ function album(){if(!list.length)return upload();show(`<h2>我的作品屋</h2><
 function big(i){const w=list[i];show(`<h2>${E(w.title||'作品')}</h2><p>${E(w.date)}</p><img class="big" alt="${E(w.title||'作品')}" src="${E(w.full||w.img)}"><div class="er" role="alert"></div><div class="b"><button type="button" id="wb">回作品屋</button><button type="button" id="wd">刪除</button></div>`);q('#wb').onclick=album;
   q('#wd').onclick=async()=>{const b=q('#wd');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='確定刪除？';return q('.er').textContent='刪掉就找不回來了。'}
     busy=b.disabled=true;const before=list.length;try{if(st==='try'){list=list.filter(x=>x!==w);localStorage.setItem(KEY,JSON.stringify(list))}else{await call('/island/delete',{id:w.id,house:me.house});list=list.filter(x=>x!==w)}busy=false;onChange(before);list.length?album():d.close()}catch(x){busy=b.disabled=false;q('.er').textContent=x.message}}}
-return{load,upload,album,get n(){return list.length},get st(){return st}}};
+return{load,upload,album,get n(){return list.length},get st(){return st},get pals(){return pals}}};
