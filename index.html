@@ -617,7 +617,7 @@ const NOTIFY_URL   = "https://otto2-notify-production.up.railway.app";
    時段只吐人數、餘額只吐數字、明細一概不給。
    這樣 bookings 和 members 的 .read 就能關掉了。
 
-   寫入維持直寫——寫入不會外洩既有資料，那是 .write 規則的事。 */
+   2026-12-25 起送出預約也改走伺服器（/liff/book），bookings 的 .write 才能關。 */
 async function api(path, body){
   const r = await fetch(NOTIFY_URL.replace(/\/$/,"")+path,{
     method:"POST",headers:{"Content-Type":"application/json"},
@@ -2972,6 +2972,7 @@ function timeLabel(){
   return p?`${fmt(p.start)}-${fmt(p.end)}`:selSlot;
 }
 function pairSlot(){const o=occupiedNow();return o.length>1?o[1]:null}
+let bookReq={};   /* 這次送出的編號，見 /liff/book */
 async function submitBooking(){
   if(slotPassed(selDate,selSlot)){
     alert("這個時段已經開始了，請重新選擇時間。");setStep(3);selSlot="";return;
@@ -2982,13 +2983,14 @@ async function submitBooking(){
      還是舊的、還沒關閉那份 schedule，這一關就攔不住，等於白做了
      這個「最後再確認一次」的檢查。兩個都要重抓，才會用到當下
      真正的班表跟容量，不是客人打開頁面那一刻的舊資料。 */
-  await Promise.all([loadSchedule(),loadBookings(true)]);
+  await Promise.all([loadSchedule(),loadBookings()]);   /* 先擋明顯滿的，真正算數的是伺服器收的時候再算那一次 */
   const occ=occupiedNow(), p2=pairSlot();
   if(occ.some(x=>leftOf(selDate,x)<totalSeats())){
     alert("這個時段名額剛被約走，請重新選時段。");setStep(3);return;
   }
   const rec={
     date:selDate, slot:selSlot, slot2:p2||null,
+    ...(occ.length>2?{slots:occ}:{}),   /* 佔三格的，第三格以前沒記到，名額會少算 */
     sessions:hasTwoSessions()?2:1,
     spanSlots:occ.length,
     actualTime:timeLabel(),
@@ -3051,15 +3053,25 @@ async function submitBooking(){
   }
   let id="DEMO-"+Math.random().toString(36).slice(2,7).toUpperCase();
   if(FIREBASE_URL){
-    /* 2026-12-25：資料庫真的收下（有回 name）才往下走。以前沒檢查，被拒收也會顯示「登記完成」，客人以為約好了 */
+    /* 2026-12-25：改由伺服器收（/liff/book），不再直接寫資料庫。名額由伺服器用最新的再算一次，回 ok 才算約好。
+       同一份內容再按一次帶同一個 reqId，第一次其實有送到也不會變兩筆。 */
+    const {ts,...same}=rec, sig=JSON.stringify(same);
+    if(bookReq.sig!==sig)bookReq={sig,id:"w"+Date.now().toString(36)+Math.random().toString(36).slice(2,12)};
     let j=null;
-    try{ const res=await fetch(FIREBASE_URL.replace(/\/$/,"")+"/bookings.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)});
-      if(res.ok)j=await res.json() }catch(e){}
-    if(!j||!j.name){
-      alert("還沒約好喔！剛剛連線不穩，預約沒有送出成功。\n請再按一次「完成預約」，還是不行的話，請加官方 LINE @otto2artclub 找小編幫你約。");
+    for(let i=0;i<2&&!j;i++){
+      if(i)await new Promise(r=>setTimeout(r,1500));
+      try{ const res=await fetch(NOTIFY_URL.replace(/\/$/,"")+"/liff/book",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rec,reqId:bookReq.id})});
+        if(res.ok)j=await res.json() }catch(e){}
+    }
+    if(j&&!j.ok&&["full","closed","passed"].includes(j.code)){
+      alert(j.error);selSlot="";await Promise.all([loadSchedule(),loadBookings()]);setStep(3);return;
+    }
+    if(!j||!j.ok||!j.id){
+      alert("還沒約好喔！"+((j&&j.error)||"剛剛連線不穩，預約沒有送出成功。\n請再按一次「完成預約」。")+"\n還是不行的話，請加官方 LINE @otto2artclub 找小編幫你約。");
       updateBar();return;
     }
-    rec.id=j.name; id=j.name.slice(-6).toUpperCase(); /* 完整 key 才能讓後端查到這筆預約、產生付款連結 */
+    bookReq={};
+    rec.id=j.id; id=j.id.slice(-6).toUpperCase(); /* 完整 key 才能讓後端查到這筆預約、產生付款連結 */
   }else DEMO_BOOKINGS.push(rec);
   /* 用預付訂金：預約存好後請伺服器把那筆訂金掛上來（標成已收、後台待約清單自動消失）。
      失敗不擋客人——後台待約清單還在，行政看得到可以手動補。 */
