@@ -32,7 +32,7 @@ CATALOG = dict(ok=True, live=True, today="2027-03-10", addons=[], notices=[], ro
 class Run:
     """一個全新的客人。opt 用來模擬各種狀況。"""
     def __init__(self, browser, query="?go=ad&c=fb", **opt):
-        self.opt, self.writes, self.leaks, self.alerts, self.errors, self.fresh = opt, [], [], [], [], False
+        self.reqs = []; self.opt, self.writes, self.leaks, self.alerts, self.errors, self.fresh = opt, [], [], [], [], False
         self.ctx = browser.new_context(viewport=dict(width=375, height=740), device_scale_factor=2, is_mobile=True,
                                        has_touch=True, locale="zh-TW", timezone_id="Asia/Taipei", user_agent=FB_UA,
                                        service_workers="block")
@@ -52,12 +52,6 @@ class Run:
             return r.fulfill(status=404, body="")
         if q.method == "OPTIONS": return r.fulfill(status=204, headers=H)
         if "firebasedatabase.app" in u.netloc:
-            if path == "/bookings.json" and q.method == "POST":
-                self.writes.append(json.loads(q.post_data))
-                mode = self.opt.get("save", "ok")
-                if mode == "denied": return J({"error": "Permission denied"}, 401)
-                if mode == "offline": return r.abort()
-                return J({"name": "-TESTabcdef"})
             if path == "/schedule.json": return J({})
             if q.method != "GET": self.leaks.append(q.method + " " + path)
             return J(None)
@@ -65,10 +59,17 @@ class Run:
             b = json.loads(q.post_data or "{}") if q.method == "POST" else {}
             if path == "/liff/catalog": return J(CATALOG)
             if path == "/liff/slots":
-                if b.get("fresh"):
-                    if self.opt.get("slots_down"): return J({"ok": False}, 500)
-                    if self.opt.get("snatched"): return J({"ok": True, "used": {DAY: {SLOT: 17}}})
+                if self.opt.get("slots_down"): return J({"ok": False}, 500)
                 return J({"ok": True, "used": {FULLDAY: {SLOT: 17}}})
+            if path == "/liff/book":             # 預約由伺服器收。reqs＝每次送的編號，writes＝真的存進去的（同編號不重複存）
+                self.reqs.append(b["reqId"]); mode = self.opt.get("save", "ok")
+                if self.opt.get("snatched"): return J({"ok": False, "code": "full", "error": "這個時段名額剛被約走，請重新選時段。"})
+                if self.opt.get("slots_down"): return J({"ok": False, "code": "busy", "error": "現在查不到名額，預約還沒送出，請再按一次。"})
+                if mode == "denied": return J({"ok": False, "code": "busy", "error": "預約沒有存進去，請再按一次。"})
+                if mode == "offline": return r.abort()
+                if self.reqs.count(b["reqId"]) == 1: self.writes.append(b["rec"])
+                if mode == "lost" and len(self.reqs) <= 2: return r.abort()      # 其實存進去了，但客人沒收到回應
+                return J({"ok": True, "id": "-TESTabcdef"})
             if path == "/liff/guotu":
                 if b.get("op") == "book": self.writes.append(b); return J({"ok": True, "id": "gt-TESTabcdef"})
                 return J({"ok": True, "days": {}})
@@ -93,8 +94,8 @@ class Run:
         self.to_form(); self.fill()
         if dep: self.p.locator(".dopt", has_text=dep).click()
         self.next()
-    def settle(self):                            # 等到完成頁、警告，或 4 秒都沒反應
-        for _ in range(40):
+    def settle(self):                            # 等到完成頁、警告，或 6 秒都沒反應
+        for _ in range(60):
             if self.alerts or self.p.locator(".done").count(): return
             self.p.wait_for_timeout(100)
     def wide(self): return self.p.evaluate("document.documentElement.scrollWidth-innerWidth")
@@ -154,11 +155,17 @@ def _(b):
 def _(b):
     r = Run(b, snatched=True); r.book(); r.settle()
     must(not r.writes, "超收了一筆"); must(r.alerts and "約走" in r.alerts[0], "沒告訴客人位子沒了")
+    r.p.wait_for_selector(".calwrap"); must(r.p.locator(".done").count() == 0, "位子沒了卻顯示登記完成")
 
 @check("連按兩下「完成預約」：只會有一筆")
 def _(b):
     r = Run(b); r.to_form(); r.fill(); r.p.evaluate("()=>{const b=document.getElementById('btnNext');b.click();b.click()}")
     r.p.wait_for_selector(".done"); must(len(r.writes) == 1, f"寫了 {len(r.writes)} 筆")
+
+@check("送出後斷線、再按一次：不會變兩筆")
+def _(b):
+    r = Run(b, save="lost"); r.book(); r.settle(); must(r.alerts and "還沒約好" in r.alerts[0], "斷線時沒說明")
+    r.next(); r.p.wait_for_selector(".done"); must(len(set(r.reqs)) == 1 and len(r.writes) == 1, f"變成 {len(r.writes)} 筆")
 
 @check("LINE Pay 開不了：預約還在，並請客人找小編")
 def _(b):
@@ -173,9 +180,9 @@ for mode, name in (("denied", "資料庫拒收"), ("offline", "送出時斷線")
         must(r.p.locator("#btnNext").is_enabled(), "客人不能再送一次")
         must(r.p.input_value("#fPhone") == "0912345678", "客人填好的資料不見了")
 
-@check("送出前查不到名額（伺服器沒回）：不該當成有位", warn=True)
+@check("送出前查不到名額（伺服器沒回）：不該當成有位")
 def _(b):
-    r = Run(b, slots_down=True); r.book(); r.settle(); must(not r.writes, "查不到名額時照樣收下預約，可能超收")
+    r = Run(b, slots_down=True); r.book(); r.settle(); must(not r.writes, "查不到名額時照樣收下預約，可能超收"); must(r.alerts and r.p.locator(".done").count() == 0, "沒約好卻沒說明")
 
 @check("官方 LINE 一般預約 → 旗艦店：走得完")
 def _(b):

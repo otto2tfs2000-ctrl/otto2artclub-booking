@@ -74,8 +74,8 @@ dialog div{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog img
 <script src="folk3d/GLTFLoader.js?v=r128"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261224c"></script>
-<script src="island-items.js?v=20261222b"></script>
+<script src="cny-bag.js?v=20261225a"></script>
+<script src="island-items.js?v=20261225a"></script>
 <script>
 /* 我的資產：登入的人讀伺服器（/cny/assets）；沒登入顯示示範數字，畫面上會寫明 */
 (async()=>{const FREE={date:'2027-02-20',winners:1,perClass:1,perPlan:3,weekday:true},SAMPLE={bonus:12,tickets:4,balls:1,need:3,free:FREE,coupons:[{nm:'帶新朋友來，新朋友折 $100',exp:'2027-03-31',qty:1},{nm:'畫布升級券（限選圖繪畫）',exp:'2027-03-31',qty:1}]};
@@ -86,13 +86,13 @@ $('nB').textContent=DEMO.bonus;$('nB2').textContent=DEMO.bonus+' 點';$('nT').te
 if(!st||bad||A.sim){$('demo').hidden=false;$('demo').textContent=bad||(st?'員工測試：擺設和龍珠是測試紀錄，紅利和券是真的。':'這是示範數字，從 LINE 打開就會看到你自己的。')}
 if(D.free){const f=D.free,[,m,d]=f.date.split('-');$('dD').textContent=`${+m} 月 ${+d} 日開獎`;$('dC').textContent=`＋${f.perClass} 張`;$('dP').textContent=`＋${f.perPlan} 張`;$('dW').innerHTML=`抽 ${f.winners} 位，送<b>一堂免費課</b>${f.courses?`（${E(f.courses)}${f.weekday?'，限平日':''}）`:f.weekday?'（指定課程、限平日）':''}。券越多，機會越大。`}else $('draw').hidden=true;
 for(let i=1;i<=Math.min(30,DEMO.tickets);i++)$('tks').append(el('div','tk',`<img src="cny-art/${i%2?'t2':'t1'}.webp" alt=""><b>元宵抽獎</b><i></i><span>第 ${i} 張</span>`));
-const IT=IslandItems(NYRoom.lab(),200),{ITEMS,CATS,GIFTS,SKY,thumbOf}=IT,own=CnyBag.get().have,ids=Object.keys(ITEMS);
+const IT=IslandItems(NYRoom.lab(),200),{ITEMS,CATS,GIFTS,SKY,TRIO,thumbOf}=IT,own=CnyBag.get().have,ids=Object.keys(ITEMS);
 DEMO.coupons.forEach(([v,t,d,ic])=>$('cps').append(el('div','cp',`<div class="v">${v||`<img alt="" src="${thumbOf(ic)}">`}</div><div><b>${t}</b><small>${d}</small></div>`)));
 $('cps').append(el('div','cp',`<div class="v"><div class="balls" role="img" aria-label="龍珠 ${DEMO.ball} 顆，共需 ${DEMO.need} 顆">${[...Array(DEMO.need).keys()].map(i=>`<i class="${i<DEMO.ball?'on':''}"></i>`).join('')}</div></div><div><b>天宮龍珠 ${DEMO.ball}／${DEMO.need}</b><small>集滿 ${DEMO.need} 顆，換一張畫布升級券</small></div>`));
 $('nI').textContent=`收集 ${ids.filter(i=>own[i]).length}／${ids.length} 款`;
-CATS.unshift(['我有的',ids.filter(i=>own[i])]);CATS.push(['老闆送的',Object.values(GIFTS).flat()],['天宮限定',SKY]);
+CATS.unshift(['我有的',ids.filter(i=>own[i])]);CATS.push(['遊戲限定',TRIO],['老闆送的',Object.values(GIFTS).flat()],['天宮限定',SKY]);
 /* 怎麼拿：還沒有的點了告訴他去哪裡 */
-const HOW={start:()=>['一開始就送你的，扭蛋也會再扭到。','去扭蛋','gacha-cny-sketch.html'],gacha:()=>['去過年扭蛋台扭扭看。','去扭蛋','gacha-cny-sketch.html'],boss:()=>['去過年老街點老闆，他會送你。','去老街','gacha-cny-sketch.html'],sky:()=>['來上課就能上天宮，走完一圈送你。','上天宮','cny-sky-sketch.html'],game:h=>[`玩「${h.n}」拿到紅包，就會送你。`,'去玩','cny-games.html?g='+h.k]};
+const HOW={start:()=>['一開始就送你的，扭蛋也會再扭到。','去扭蛋','gacha-cny-sketch.html'],gacha:()=>['去過年扭蛋台扭扭看。','去扭蛋','gacha-cny-sketch.html'],boss:()=>['去過年老街點老闆，他會送你。','去老街','gacha-cny-sketch.html'],sky:()=>['來上課就能上天宮，走完一圈送你。','上天宮','cny-sky-sketch.html'],trio:h=>[`過年限定，扭蛋沒有。玩「${h.n}」，${h.how}就送你。`,'去玩','cny-games.html?g='+h.k],game:h=>[`玩「${h.n}」拿到紅包，就會送你。`,'去玩','cny-games.html?g='+h.k]};
 function show(id){const n=own[id]||0,h=CnyBag.how(id),[t,b,u]=n?[`你有 ${n} 個，可以擺在小島上。`,'拿去佈置','my-island-sketch.html']:HOW[h.t](h);$('dI').src=thumbOf(id);$('dN').textContent=ITEMS[id].n;$('dT').textContent=t;$('dG').textContent=b;$('dG').href=u;$('dlg').showModal()}
 $('dX').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 /* 小圖是現場把 3D 東西拍成照片，一格一格拍，畫面才不會卡住 */
@@ -101,7 +101,7 @@ function tab(i){cur=i;const me=++turn,g=$('grid');[...$('tabs').children].forEac
   const q=CATS[i][1].map(id=>{const n=own[id]||0,b=el('button','it'+(n?'':' no'),`<span class="ph"></span>${ITEMS[id].n}${n>1?`<em>×${n}</em>`:''}`);b.type='button';b.setAttribute('aria-label',ITEMS[id].n+(n?`，有 ${n} 個`:'，還沒有'));b.onclick=()=>show(id);g.append(b);return[b,id]});
   (function next(){if(me!==turn||!q.length)return;const[b,id]=q.shift(),m=new Image;m.alt='';m.src=thumbOf(id);b.querySelector('.ph').replaceWith(m);requestAnimationFrame(next)})()}
 CATS.forEach(([n,l],i)=>{const b=el('button','',`${n} ${i?l.filter(x=>own[x]).length+'／':''}${l.length}`);b.type='button';b.setAttribute('role','tab');b.onclick=()=>{tab(i);b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})};$('tabs').append(b)});
-tab(0);addEventListener('cnycloud',()=>{if(CATS[cur][1].some(i=>SKY.includes(i)))tab(cur)});
+tab(0);addEventListener('cnycloud',()=>{if(CATS[cur][1].some(i=>SKY.includes(i)||/^gx_/.test(i)))tab(cur)});
 })();
 </script>
 <script src="cny-nav.js?v=20261224a" data-home="0"></script>
