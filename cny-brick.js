@@ -40,5 +40,5 @@ return new Promise(res=>{const{x,W,H,cv,$}=S,TOP=74,C=7,GX=3,BW=(W-16-GX*(C-1))/
     for(const d of drops)d.k==='env'?packet(d.x,d.y,1):d.k==='coin'?coin(d.x,d.y,12):d.k==='ball'?ball(d.x,d.y):(rr(x,d.x-18,d.y-9,36,18,9,'#ffc93c'),text(x,'變長',d.x,d.y+1,12,K));
     ingot();balls.forEach(o=>ball(o.x,o.y));fx.draw(x,dt);
     const left=Math.max(0,SEC-el);$('t').textContent=Math.ceil(left);
-    if(hp<=0||left<=0)return off({s:score,b,lbl:`${score} 分`,g:score>=50?3:score>=25?2:score>=10?1:0,msg:`敲到 ${score} 分${lv?`，換了 ${lv} 面牆`:''}。${hp<=0?'龍珠用完了。':'時間到！'}${score<10?'敲到 10 分就有獎勵。':''}`});requestAnimationFrame(frame)}
+    if(hp<=0||left<=0)return off({s:score,b,ace:lv>0,lbl:`${score} 分`,g:score>=50?3:score>=25?2:score>=10?1:0,msg:`敲到 ${score} 分${lv?`，換了 ${lv} 面牆`:''}。${hp<=0?'龍珠用完了。':'時間到！'}${score<10?'敲到 10 分就有獎勵。':''}`});requestAnimationFrame(frame)}
   requestAnimationFrame(frame)})};

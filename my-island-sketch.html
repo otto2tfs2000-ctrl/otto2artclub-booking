@@ -58,15 +58,15 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261224c"></script>
+<script src="cny-bag.js?v=20261225a"></script>
 <script src="cny-garden.js?v=20261222b"></script>
 <script src="cny-works.js?v=20261219a"></script>
-<script src="island-items.js?v=20261222b"></script>
+<script src="island-items.js?v=20261225a"></script>
 <script>
 /* 我的小島：一家一座（12-19 大熊定）。作品屋要上傳作品才有，島的大小看作品件數；房子、石頭路都能自己擺。
    花（12-19 大熊定）：只種在自己庭院；渴了冒一顆水滴，按一下全部澆完；雨天自己喝飽；開了可以搬一盆進春燈小屋，家裡的不用澆。規則和模型在 cny-garden.js。
    試擺用：?all=1 全部擺設都有；?works=13 假裝有 13 件作品；?grow=36 假裝每盆都澆了 36 天；?rain=1 假裝下雨（都不會存到雲端） */
-const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,C,cyl,sph,tor,rbox,cvs,KAI,oneLamp}=L,{ITEMS,CATS,GIFTS,SKY,flowT,thumbOf,paperTex,pic}=IslandItems(L),$=id=>document.getElementById(id);
+const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,C,cyl,sph,tor,rbox,cvs,KAI,oneLamp}=L,{ITEMS,CATS,GIFTS,SKY,TRIO,flowT,thumbOf,paperTex,pic}=IslandItems(L),$=id=>document.getElementById(id);
 const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.3,300);sc.background=null;sc.fog=new T.Fog(0xa9d3e4,30,70);
 const hemi=new T.HemisphereLight(0xffffff,0x9db27f,.62);sc.add(hemi);const sun=new T.DirectionalLight(0xfff0d4,.62);sun.position.set(-12,20,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:60});sun.shadow.bias=-.0015;sun.shadow.normalBias=.03;sc.add(sun);
@@ -190,12 +190,12 @@ function edit(){mode='edit';popOff();door=false;$('lookP').hidden=true;$('editP'
 /* 分類＋小圖卡（小圖是把 3D 東西拍成照片） */
 let cat=0;
 /* 擁有幾個：重複拿到就多一個，記在 cny-bag.js（正式版從伺服器讀） */
-const own={},ALL=/[?&]all=1/.test(location.search);CATS.push(['老闆送的',Object.values(GIFTS).flat()],['天宮限定',SKY]);{const h=CnyBag.get();CnyBag.gain&&Object.keys(ITEMS).forEach(id=>own[id]=ALL?3:ITEMS[id].free||h.have[id]||0)}
+const own={},ALL=/[?&]all=1/.test(location.search);CATS.push(['遊戲限定',TRIO],['老闆送的',Object.values(GIFTS).flat()],['天宮限定',SKY]);{const h=CnyBag.get();CnyBag.gain&&Object.keys(ITEMS).forEach(id=>own[id]=ALL?3:ITEMS[id].free||h.have[id]||0)}
 CATS.unshift(['我有的',Object.keys(ITEMS).filter(id=>own[id]).sort((a,b)=>!!ITEMS[b].w-!!ITEMS[a].w)]);
 const ROAD='石頭路';CATS.splice(1,0,[ROAD,[]]);let paint=0;   /* paint：1 畫路、-1 擦掉、0 轉畫面 */
 /* 還沒有的：圖卡上寫怎麼拿，點了告訴他去哪裡 */
-const HOWT={game:'玩遊戲拿',boss:'老闆送',sky:'天宮拿',gacha:'扭蛋可得',start:'扭蛋可得'};
-const howTo=id=>{const h=CnyBag.how(id),n=`還沒有<b>${ITEMS[id].n}</b>。`;return h.t==='game'?`${n}玩<b>${h.n}</b>拿到紅包，就會送你。<a href="cny-games.html?g=${h.k}">去玩</a>`:h.t==='boss'?`${n}去<b>過年小鎮</b>點老闆，他會送你。<a href="gacha-cny-sketch.html">去小鎮</a>`:h.t==='sky'?`${n}來上課就能上<b>天宮</b>，走完一圈送你。<a href="cny-sky-sketch.html">上天宮</a>`:`${n}去<b>過年扭蛋台</b>扭扭看。<a href="gacha-cny-sketch.html">去扭蛋</a>`};
+const HOWT={game:'玩遊戲拿',trio:'遊戲限定',boss:'老闆送',sky:'天宮拿',gacha:'扭蛋可得',start:'扭蛋可得'};
+const howTo=id=>{const h=CnyBag.how(id),n=`還沒有<b>${ITEMS[id].n}</b>。`;return h.t==='trio'?`${n}這是過年限定，扭蛋沒有。玩<b>${h.n}</b>，${h.how}就送你。<a href="cny-games.html?g=${h.k}">去玩</a>`:h.t==='game'?`${n}玩<b>${h.n}</b>拿到紅包，就會送你。<a href="cny-games.html?g=${h.k}">去玩</a>`:h.t==='boss'?`${n}去<b>過年小鎮</b>點老闆，他會送你。<a href="gacha-cny-sketch.html">去小鎮</a>`:h.t==='sky'?`${n}來上課就能上<b>天宮</b>，走完一圈送你。<a href="cny-sky-sketch.html">上天宮</a>`:`${n}去<b>過年扭蛋台</b>扭扭看。<a href="gacha-cny-sketch.html">去扭蛋</a>`};
 const onIsle=id=>[...placed.values(),...scenes].filter(o=>o.userData.id===id).length,left=id=>own[id]-onIsle(id);
 /* 佈置：登入的人存雲端（停手 1 秒才送），手機也留一份 */
 const DRY=ALL||PLAY!==null||GROW!==null,SK='otto2_cny_isle'+(DRY?'_all':'');let ready=false,cloud=null,saveT=0;
