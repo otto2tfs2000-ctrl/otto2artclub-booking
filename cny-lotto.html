@@ -36,7 +36,7 @@ details summary{cursor:pointer;font-size:18px;min-height:32px;list-style-positio
 #rs{padding:16px 14px 18px}#rs h2{margin-bottom:12px;font-size:23px;text-wrap:balance}#rs .tk{text-align:left}
 @media(prefers-reduced-motion:reduce){.st.go img{animation:none}.st.go .ball{animation-duration:.01s;animation-delay:0s}}
 </style></head><body><div id="bk"></div><main>
-<header><img src="cny-art/loto.webp?v=1" alt=""><div><h1>貔貅開好運</h1><p id="cd">載入中…</p></div></header>
+<header><img src="cny-art/loto.webp?v=2" alt=""><div><h1>貔貅開好運</h1><p id="cd">載入中…</p></div></header>
 <div id="app"></div></main><dialog id="dw" aria-label="開獎"><div class="st"></div><div id="rs" aria-live="polite"></div></dialog>
 <script src="cny-bag.js?v=20261225b"></script><script src="cny-nian.js?v=20261219f"></script>
 <script>
@@ -69,7 +69,7 @@ ${L.past.some(r=>r.done||!r.mine.length)?`<section><h2>開獎紀錄</h2>${L.past
 function mark(){document.querySelectorAll('[data-n]').forEach(b=>{const o=pick.includes(+b.dataset.n);b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});const k=$('ok');if(!k)return;const can=L.game+L.cls>0;k.disabled=busy||!can||pick.length!==3;k.textContent=busy?'送出中…':pick.length===3?'就選這三色':`再選 ${3-pick.length} 色`;$('msg').textContent=msg}
 async function go(act,b){if(busy)return false;busy=true;msg='';mark();let ok=false;try{L=await api(act,b);ok=true;if(act==='pick'){pick=[];msg='選好了，開獎見！'}}catch(e){msg=e.message}busy=false;paint();return ok}
 /* 先跟伺服器兌好獎，再演開獎 */
-async function show(r){if(busy)return;const D=$('dw'),S=D.querySelector('.st'),R=$('rs');S.className='st';S.innerHTML='<img src="cny-art/lot-h.webp?v=2" alt="">';R.innerHTML='<p>貔貅準備中…</p>';if(!D.open)D.showModal();busy=true;let e=null;try{L=await api('claim',{round:r})}catch(x){e=x}busy=false;
+async function show(r){if(busy)return;const D=$('dw'),S=D.querySelector('.st'),R=$('rs');S.className='st';S.innerHTML='<img src="cny-art/lot-c.webp?v=1" alt="">';R.innerHTML='<p>貔貅準備中…</p>';if(!D.open)D.showModal();busy=true;let e=null;try{L=await api('claim',{round:r})}catch(x){e=x}busy=false;
  if(e){R.innerHTML=`<p>${E(e.message)}</p><button class="b r full">再試一次</button>`;R.querySelector('button').onclick=()=>show(r);return}
  const x=L.past.find(q=>q.round===r);S.innerHTML+=x.w.map((n,i)=>`<i class="ball" style="--c:${COL[n-1][1]};--i:${i}"></i>`).join('');void S.offsetWidth;S.classList.add('go');R.innerHTML='<p>搖一搖…</p>';paint();
  const best=Math.max(...x.mine.map(t=>t.h));setTimeout(()=>{if(!D.open)return;R.innerHTML=`<h2>${best===3?'三色全中！':best===2?'中兩色！':best?'中一色！':'這次沒中，下期再來'}</h2><p class="mut" style="margin-bottom:12px">開出 ${nm(x.w)}</p>${x.mine.map(t=>`<div class="tk${t.h?' hit':''}"><span class="d">${t.c.map(n=>dot(n,x.w.includes(n)?'':'miss')).join('')}</span><em>${won(t)}</em></div>`).join('')}${best===3?`<p style="margin-top:12px">${L.sim?'這是測試，不會真的發。':'體驗課的票券已經在「我的資產」，先預約再來上課。'}</p>`:x.mine.some(t=>t.p&&t.p.type==='decor')?'<p style="margin-top:12px"><a href="my-island-sketch.html" style="color:var(--red)">把擺設放到我的小島</a></p>':''}<button class="b r full">好</button>`;R.querySelector('button').onclick=()=>D.close()},matchMedia('(prefers-reduced-motion:reduce)').matches?300:3700)}
