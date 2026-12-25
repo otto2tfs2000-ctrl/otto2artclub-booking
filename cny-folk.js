@@ -11,7 +11,7 @@ var CFG={
   candy:{prop:'candy',s:.19,hold:[.0,-.16,.22],at:[0,.07,.1],one:.75,leg:.4},
   lantern:{prop:'lantern',s:.2,hold:[.02,-.12,.24],leg:.42}};
 var V='20261222b';
-function load(T,k){return new Promise(function(ok,no){new T.GLTFLoader().setDRACOLoader((T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/')))).load('cny-folk/'+k+'.glb?v='+V,function(gl){try{ok(build(T,k,gl.scene))}catch(e){no(e)}},undefined,no)})}
+function load(T,k,lite){return new Promise(function(ok,no){new T.GLTFLoader().setDRACOLoader((T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/')))).load('cny-folk/'+k+(lite||'')+'.glb?v='+V,function(gl){try{ok(build(T,k,gl.scene))}catch(e){no(e)}},undefined,no)})}
 function build(T,k,root){var c=CFG[k],B={},bind={},skin,tips=null,v3=function(x,y,z){return new T.Vector3(x,y,z)};
   root.traverse(function(o){if(o.isBone)B[o.name]=o;if(o.isSkinnedMesh){skin=o;o.frustumCulled=false;o.castShadow=o.receiveShadow=true}if(o.userData.tip)tips=o.userData.tip});
   root.updateMatrixWorld(true);for(var n in B)bind[n]=B[n].getWorldPosition(v3());var base=bind.Spine2,hipY=B.Hips.position.y;

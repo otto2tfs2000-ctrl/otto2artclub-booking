@@ -42,7 +42,7 @@ const ppl=LIST.map((d,i)=>{const home=SPOT[i],o={d,i,home,n:hub,pos:at(hub,...ho
  /* 一半的人一開始就在別人家的島上 */
  if(i%2&&homes.length){const h=homes[(i*7+(Date.now()/864e5|0))%homes.length];o.n=h;o.pos=at(h,doorA(h)+.3,h.r*.72);o.ry=doorA(h);o.st='look';o.t=rnd(4,16);o.trips=1}
  o.g.scale.setScalar(SZ);o.g.visible=false;sc.add(o.g);const hit=new T.Mesh(new T.CylinderGeometry(.75,.75,2.1,8),new T.MeshBasicMaterial({visible:false}));hit.position.y=1;hit.userData.artist=i;o.g.add(hit);o.hit=hit;return o});
-gl.load('artists3d/artists.glb?v=20261219a',g=>{const lam=m=>{const t=m.map;if(t)t.encoding=T.LinearEncoding;return new T.MeshLambertMaterial({vertexColors:true,map:t||null,side:m.side})};
+gl.load('artists3d/artists-s.glb?v=1',g=>{const lam=m=>{const t=m.map;if(t)t.encoding=T.LinearEncoding;return new T.MeshLambertMaterial({vertexColors:true,map:t||null,side:m.side})};
  ppl.forEach(o=>{const m=g.scene.getObjectByName('a'+o.i);m.traverse(q=>{if(q.isMesh)q.material=lam(q.material)});o.g.add(m);o.g.visible=true});
  let ez=null;g.scene.getObjectByName('easel').traverse(q=>{if(q.isMesh)ez=q});
  const I=new T.InstancedMesh(ez.geometry,lam(ez.material),ppl.length),P=[],U=[],N=[],ix=[],M=new T.Object3D(),B=new T.Matrix4().set(1,0,0,0,0,.993,.12,1.023,0,-.12,.993,-.028,0,0,0,1),v=new T.Vector3();

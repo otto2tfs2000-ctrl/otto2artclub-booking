@@ -47,7 +47,7 @@ var INK='#38302f',RED='#d63a2a',AU='#e9ab34',em=function(c,e,k){return toon(c,{e
 /* 主角：大熊的藍貔貅模型（跟扭蛋台同一支），看到的是背面。等模型載好才開跑（見最下面 boot） */
 function makeBear(){var g=new T.Group(),px=new T.Group();g.add(px);g.userData={px:px,feet:[new T.Object3D(),new T.Object3D()]};return g}
 function loadPixiu(done){var gl=new T.GLTFLoader();gl.setDRACOLoader((T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'))));
-  gl.load('nian3d/gacha-blue.glb?v=20261222b',function(o){if(dead)return;var m=o.scene,bx=new T.Box3().setFromObject(m),c=bx.getCenter(new T.Vector3());m.position.x-=c.x;m.position.z-=c.z;m.position.y-=bx.min.y;
+  gl.load('nian3d/gacha-blue-s.glb?v=1',function(o){if(dead)return;var m=o.scene,bx=new T.Box3().setFromObject(m),c=bx.getCenter(new T.Vector3());m.position.x-=c.x;m.position.z-=c.z;m.position.y-=bx.min.y;
     m.traverse(function(n){if(n.isMesh){var tx=n.material.map;tx.encoding=T.LinearEncoding;n.material=new T.MeshLambertMaterial({map:tx,emissive:new T.Color('#ffffff'),emissiveMap:tx,emissiveIntensity:.06})}});bear.userData.px.scale.setScalar(.8);bear.userData.px.add(m);done()},undefined,function(e){done(e||1)})}
 /* 財神爺：小黑熊扮的，財神帽、大紅袍、捧大元寶 */
 function makeGod(){var g=new T.Group(),m=toon(INK),red=toon(RED),au=toon(AU),dk=toon('#a82418');
