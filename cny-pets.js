@@ -12,4 +12,8 @@ const both=m=>['pet','frog'].filter(k=>m[k]).map(k=>[k,m[k]]),names=m=>both(m).m
 /* 出門旅行的不在家；去作客的出現在別人家 */
 function at(m,all){const home=!m.away||m.away.s==='hungry',guest=all.filter(x=>x!==m&&x.away&&x.away.s==='visit'&&x.away.at===m.id&&both(x).length);
   return{home:home?both(m):[],guest:guest.slice(0,1).flatMap(both),txt:[names(m)?names(m)+(home?'在家':m.away.s==='visit'?`去${(all.find(x=>x.id===m.away.at)||{name:'朋友'}).name}家作客了`:'出門旅行了'):'',...guest.slice(0,2).map(x=>`${names(x)}（${x.name}家）來作客`)].filter(Boolean).join('，')}}
-return{make,at}};
+/* 寵物窩：大熊畫的 12 間藝術家紙箱屋（houses/nest0～11.webp，會員在作品小屋挑的）。沒挑過的照小屋順序給一間；作品越多窩越大 */
+const NA=[384/265,384/283,384/281,384/299,384/300,384/296,384/286,384/301,384/282,384/305,384/298,384/287],NN=['梵谷','莫內','達利','克林姆','米羅','卡蘿','達文西','畢卡索','林布蘭','草間彌生','馬格利特','葛飾北齋'],
+ nestNo=(m,i)=>Number.isInteger(m.pet.nest)&&m.pet.nest>=0&&m.pet.nest<12?m.pet.nest:i%12;
+function nest(m,i,s=1){const k=nestNo(m,i),n=(m.works||[]).length,h=(.5+(n<8?0:Math.min(6,1+Math.floor((n-8)/4)))*.05)*s,o=new T.Sprite(new T.SpriteMaterial({map:new T.TextureLoader().load(`houses/nest${k}.webp?v=20261029a`),transparent:true,alphaTest:.35}));o.center.set(.5,.04);o.scale.set(h*NA[k],h,1);return o}
+return{make,at,nest,nestName:(m,i)=>NN[nestNo(m,i)]}};
