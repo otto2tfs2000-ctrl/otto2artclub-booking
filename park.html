@@ -2377,7 +2377,7 @@ function renderShop(){const d=SHOP;if(!d)return;
   const note=!lock?(!fo||!me||!me.member?'':me.firstUsed?'<div class="sp-lock">最優惠兌換已經用過囉，現在是一般點數。</div>':'<div class="sp-lock"><b>🎁 你有一次最優惠的點數兌換</b>挑一樣最想要的，用掉之後就會回到一般點數。</div>'):me&&me.member===false?'<div class="sp-lock"><b>🔒 會員專屬兌換</b>購買 '+(me.unlock||15000).toLocaleString()+' 元以上的方案成為會員，你存的紅利<b style="display:inline;font-size:inherit">全部都能用</b>'+(fo?'，還有一次最優惠兌換。':'。')+'</div>'
     :me&&me.needPhone?'<div class="sp-lock"><b>🔒 會員專屬兌換</b>已經是會員的話，輸入手機號碼就能兌換。<br><button type="button" id="spPhone">輸入手機號碼</button></div>'
     :'<div class="sp-lock"><b>🔒 會員專屬兌換</b>已經是會員的話，請從 LINE 重新打開預約頁再進來。</div>';
-  const lk=me&&me.locked?`<div class="sp-lock"><b>🔒 有 ${me.locked} 點還鎖著</b>這是成為會員之前存的，購買 ${(me.unlock||15000).toLocaleString()} 元以上的方案就能用。</div>`:'';
+  const lk=me&&me.frozen?`<div class="sp-lock"><b>🧊 紅利先凍結了</b>會員期限 ${me.frozen.exp} 到期，紅利幫你保留到 ${me.frozen.keep}，續約就能繼續用。</div>`:me&&me.locked?`<div class="sp-lock"><b>🔒 有 ${me.locked} 點還鎖著</b>這是成為會員之前存的，購買 ${(me.unlock||15000).toLocaleString()} 元以上的方案就能用。</div>`:'';
   $('spGrid').innerHTML=list.length?note+lk+list.map(p=>{
     const meta=[p.onSale?`限時優惠到 ${+p.saleTo.slice(5,7)}/${+p.saleTo.slice(8)}`:'',p.limit?`每人限兌 ${p.limit} 次`:'',p.left!=null&&p.left>0&&p.left<=5?`只剩 ${p.left} 件`:''].filter(Boolean).join('・');
     const out=p.soldOut||(p.limit&&p.mine>=p.limit);
@@ -6013,7 +6013,7 @@ function renderPhone(guess, err, sent){
 function left(){ return st ? Math.max(0, st.chances.total - st.chances.used) : 0 }
 /* 2026-11-16 大熊：非會員紅利保存期限說明（我的資產）。不寫每月上限（感覺給不起）、不寫「工作室贈送」 */
 function gbNoteHtml(st){if(!st||!st.me||st.sim||window.GUEST)return'';const g=st.gbM||{keep:3,cls:2};
-  if(st.me.member)return '<div class="gc-gbnote">🎁 <b>紅利點數小提醒</b><br>紅利點數限會員兌換使用，會員期限到期時，紅利點數一併結束。</div>';
+  if(st.me.member)return '<div class="gc-gbnote">🎁 <b>紅利點數小提醒</b><br>紅利點數限會員兌換使用，會員期限到期後會先凍結、幫你保留一年，續約就能繼續用。</div>';
   return '<div class="gc-gbnote">🎁 <b>紅利點數小提醒</b><br>你存的紅利都會留著。<br>購買 15,000 元以上的方案成為會員，就全部能用。</div>'}
 function render(anim){
   var me = st.me, s = st.status;
