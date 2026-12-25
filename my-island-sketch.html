@@ -58,10 +58,10 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261225b"></script>
+<script src="cny-bag.js?v=20261226a"></script>
 <script src="cny-garden.js?v=20261222b"></script>
 <script src="cny-works.js?v=20261225a"></script>
-<script src="island-items.js?v=20261225d"></script>
+<script src="island-items.js?v=20261226a"></script>
 <script>
 /* 我的小島：一家一座（12-19 大熊定）。作品屋要上傳作品才有，島的大小看作品件數；房子、石頭路都能自己擺。
    花（12-19 大熊定）：只種在自己庭院；渴了冒一顆水滴，按一下全部澆完；雨天自己喝飽；開了可以搬一盆進春燈小屋，家裡的不用澆。規則和模型在 cny-garden.js。
@@ -383,6 +383,6 @@ let last=performance.now();
   cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,.6,0);mts.forEach(m=>m.visible=m.position.x*cam.position.x+m.position.z*cam.position.z<0);   /* 鏡頭這一側的山會擋住畫面 */
   wetTick(dt);flowT.offset.y=t/1600%1;if(sel){if(!isSc(sel))sel.position.y=baseY(sel)+.12+Math.sin(t/220)*.06;const v=sel.position.clone();v.y+=isSc(sel)?2.9:2.1;v.project(cam);const tl=$('tool').style;tl.left=Math.max(100,Math.min(innerWidth-100,(v.x+1)/2*innerWidth))+'px';tl.top=Math.max(130,(1-v.y)/2*innerHeight)+'px'}sc.fog.near=dist+10;sc.fog.far=dist+90;R.setRenderTarget(rt);R.render(sc,cam);R.setRenderTarget(null);R.render(ps,pc)})(last);
 </script>
-<script src="cny-nav.js?v=20261226a" data-home="0"></script>
+<script src="cny-nav.js?v=20261226b" data-home="0"></script>
 </body>
 </html>

@@ -24,4 +24,4 @@ S.textContent=`:root{color-scheme:only light}#cnyNav{position:fixed;left:0;right
 #card,#bar{bottom:var(--cnb,0px)!important;padding-bottom:8px!important}.hnav{bottom:calc(46px + var(--cnb,0px))!important}.hh{bottom:calc(18px + var(--cnb,0px))!important}body{padding-bottom:var(--cnb,0px)}
 #x:not([hidden])~#cnyNav{display:none}`;
 document.head.append(S);document.body.append(n);
-const fit=()=>document.documentElement.style.setProperty('--cnb',n.offsetHeight+'px');fit();addEventListener('resize',fit)})();
+const fit=()=>document.documentElement.style.setProperty('--cnb',n.offsetHeight+'px');fit();addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(n,{box:'border-box'})   /* iPhone 底部的空白會晚一點才算進來，高度變了要重量，不然會蓋到上面的字 */})();

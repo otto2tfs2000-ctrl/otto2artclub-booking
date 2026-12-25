@@ -30,7 +30,7 @@ body.night #top{color:#f4e4b8;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 #card .list{max-height:38vh;overflow-y:auto}#card .list button{flex:1 0 28%}
 #nwB{position:fixed;z-index:1;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 50px);min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #e4d9c6;background:#fbf6ec;font-weight:700;font-size:15px;font-family:inherit;color:#1d2a44}
 /* 小鎮主頁下面那一排（12-25 大熊：外面固定四顆，加碼遊戲點開視窗再選）：沒有底板，立體小圖直接擺在海上 */
-#card.gate{padding:0 8px 10px}#card .dk{display:flex;max-width:440px;margin:auto}#card .dk button{pointer-events:auto;-webkit-tap-highlight-color:transparent;flex:1;min-width:0;min-height:84px;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-weight:700;font-size:15px;line-height:1.3;white-space:nowrap;color:#1d2a44;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}
+#card.gate{padding:0 8px 16px!important}#card .dk{display:flex;max-width:440px;margin:auto}#card .dk button{pointer-events:auto;-webkit-tap-highlight-color:transparent;flex:1;min-width:0;min-height:84px;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-weight:700;font-size:15px;line-height:1.3;white-space:nowrap;color:#1d2a44;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}
 body.night #card .dk button{color:#fdf0d2;text-shadow:0 1px 4px #0a1030,0 0 4px #0a1030}#card .dk img{width:70px;height:62px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(29,42,68,.35));transition:transform .15s}#card .dk button:active img{transform:scale(.92)}
 /* 加碼遊戲的視窗：一座過年的牌樓（紅瓦金邊、匾額、紅柱、兩盞燈籠） */
 #bg{width:min(372px,calc(100vw - 12px));max-width:none;max-height:none;margin:auto;border:0;padding:0;background:none;color:#3b2a20;font-family:inherit;overflow:visible;filter:drop-shadow(0 10px 24px rgba(10,16,48,.45))}#bg::backdrop{background:rgba(10,16,48,.55)}
@@ -95,10 +95,10 @@ window.Cover=(()=>{const q=s=>document.querySelector('#cov '+s),c=document.getEl
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="island-items.js?v=20261225d"></script>
+<script src="island-items.js?v=20261226a"></script>
 <script src="cny-props.js?v=20261219g"></script>
 <script src="cny-folk.js?v=20261222b"></script>
-<script src="cny-bag.js?v=20261225b"></script>
+<script src="cny-bag.js?v=20261226a"></script>
 <script src="cny-godfly.js?v=20261222b"></script>
 <script src="cny-town.js?v=20261217f"></script>
 <script src="cny-art.js?v=20261222b"></script>
@@ -327,29 +327,17 @@ for(let i=0;i<SK;i++)sk.push({x:(rnd()-.5)*10,z:(rnd()-.5)*10,y:rnd()*30,v:.6+rn
 /* 遠山：三層水墨山影畫在一圈布景上，山腳化在霧裡 */
 const hillT=cvs(2048,512,(q,W,H)=>{[[.18,.30,'150,186,196',3.1],[.40,.26,'122,164,174',5.3],[.62,.2,'98,143,152',8.7]].forEach(([y0,amp,c,sd],l)=>{const top=x=>{const u=x/W*PI*2;return H*(y0+amp*(.5-.5*(.5*Math.sin(u*5+sd)+.3*Math.sin(u*11+sd*2)+.14*Math.sin(u*23+sd*3)+.06*Math.sin(u*61+sd))))};const g=q.createLinearGradient(0,H*y0,0,H);g.addColorStop(0,`rgba(${c},.95)`);g.addColorStop(.45,`rgba(${c},.55)`);g.addColorStop(.95,`rgba(${c},0)`);q.fillStyle=g;q.beginPath();q.moveTo(0,H);for(let x=0;x<=W;x+=4)q.lineTo(x,top(x));q.lineTo(W,H);q.fill()})});hillT.wrapS=T.RepeatWrapping;hillT.repeat.x=3;
 const hillM=new T.MeshBasicMaterial({map:hillT,transparent:true,side:T.BackSide,fog:false,depthWrite:false}),hill=new T.Mesh(new T.CylinderGeometry(150,150,44,72,1,true),hillM);hill.position.y=19;hill.renderOrder=-1;sc.add(hill);
-/* 12-18 大熊：貔貅、虎爺在島上東跑西跑，跑累了沿著橋跑到隔壁島；
-   另外每天藏 3 隻小的（藍貔貅、橘貔貅、虎爺）在不同人家的小島邊，放大才看得到，找到第一隻送一樣擺設（一天一次） */
-const runners=[],hides=[],FK='otto2-cny-find',TODAY=new Date().toLocaleDateString('sv'),
- fnd=(()=>{try{const j=JSON.parse(localStorage.getItem(FK));if(j&&j.d===TODAY)return j}catch(e){}return{d:TODAY,got:[]}})(),
- RY=o=>o.y?o.y+.42:.15,HIDE_N=['小藍貔貅','小橘貔貅','小虎爺'];
-{let sd=[...TODAY].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);const pick=[];while(homes.length&&pick.length<Math.min(3,homes.length)){sd=sd*1103515245+12345>>>0;const i=sd%homes.length;if(!pick.includes(i))pick.push(i)}
- [['gacha-blue',.62],['gacha-orange',.62],['tiger',.58]].forEach(([f,h],n)=>gl.load(`nian3d/${f}.glb?v=20261222b`,o=>{const m=o.scene,b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3()),s=1/(b.max.y-b.min.y);m.position.set(-c.x,-b.min.y,-c.z);fixTex(m);m.traverse(q=>{if(q.isMesh&&q.material.map){q.material.emissive=new T.Color(0xffd9a8);q.material.emissiveMap=q.material.map;q.material.emissiveIntensity=.2}});
+/* 12-18 大熊：貔貅、虎爺在島上東跑西跑，跑累了沿著橋跑到隔壁島； 12-26 大熊：捉迷藏抓不到，拿掉 */
+const runners=[],RY=o=>o.y?o.y+.42:.15;
+{ [['gacha-blue',.62],['gacha-orange',.62],['tiger',.58]].forEach(([f,h],n)=>gl.load(`nian3d/${f}.glb?v=20261222b`,o=>{const m=o.scene,b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3()),s=1/(b.max.y-b.min.y);m.position.set(-c.x,-b.min.y,-c.z);fixTex(m);m.traverse(q=>{if(q.isMesh&&q.material.map){q.material.emissive=new T.Color(0xffd9a8);q.material.emissiveMap=q.material.map;q.material.emissiveIntensity=.2}});
   const mk=k=>{const g=new T.Group();g.add(m.clone());g.scale.setScalar(k*s);sc.add(g);return g};
-  for(let j=0;j<2;j++){const a=(n*2+j)*Math.max(1,Math.floor(ring.length/6))%ring.length;runners.push({g:mk(h),a,b:a,th:Math.random()*6,stay:2+Math.random()*5,ph:Math.random()*9})}
-  const hi=pick[n];if(hi==null||fnd.got.includes(n))return;const H=homes[hi],q=sd%628/100+n*2.1,x=H.x+Math.cos(q)*H.r*.6,z=H.z+Math.sin(q)*H.r*.6,g=mk(.42);g.position.set(x,.14,z);g.rotation.y=Math.atan2(x-H.x,z-H.z);hides[n]={g,y:.14};hitCyl(.5,.8,x,.5,z,{find:n})}))}
+  for(let j=0;j<2;j++){const a=(n*2+j)*Math.max(1,Math.floor(ring.length/6))%ring.length;runners.push({g:mk(h),a,b:a,th:Math.random()*6,stay:2+Math.random()*5,ph:Math.random()*9})}}))}
 function runT(dt,t){for(const o of runners){const A=ring[o.a];let x,z,y,dx,dz;
   if(o.a===o.b){o.th+=dt*.9;o.stay-=dt;const R=A.r*(A.y?.7:.6);x=A.p[0]+Math.cos(o.th)*R;z=A.p[1]+Math.sin(o.th)*R;dx=-Math.sin(o.th);dz=Math.cos(o.th);y=RY(A);
    if(o.stay<=0){o.b=(o.a+(Math.random()<.5?1:ring.length-1))%ring.length;const B=ring[o.b],ex=A.p[0]-B.p[0],ez=A.p[1]-B.p[1],l=Math.hypot(ex,ez)||1;o.f=[x,z,y];o.to=[B.p[0]+ex/l*B.r*(B.y?.7:.6),B.p[1]+ez/l*B.r*(B.y?.7:.6),RY(B)];o.u=0;o.T=Math.hypot(o.to[0]-x,o.to[1]-z)/2.4}}
   else{o.u=Math.min(1,o.u+dt/o.T);const[a,b,c]=o.f,[e,f,h]=o.to;x=a+(e-a)*o.u;z=b+(f-b)*o.u;y=c+(h-c)*o.u;dx=e-a;dz=f-b;
    if(o.u>=1){const B=ring[o.b];o.a=o.b;o.th=Math.atan2(z-B.p[1],x-B.p[0]);o.stay=4+Math.random()*6}}
-  o.g.position.set(x,y+Math.abs(Math.sin(t/140+o.ph))*.12,z);o.g.rotation.y=Math.atan2(dx,dz)}
- hides.forEach(o=>{if(!o)return;o.g.visible=dist<62;o.g.position.y=o.y+Math.max(0,Math.sin(t/500+o.y*40)-.6)*.4})}
-async function found(n,o){const H=hides[n];if(!H)return;sc.remove(H.g);hides[n]=null;hits.splice(hits.indexOf(o),1);fnd.got.push(n);try{localStorage.setItem(FK,JSON.stringify(fnd))}catch(e){}
- const left=hides.filter(Boolean).length;let msg='今天的獎已經拿過囉，明天牠們會躲到別的地方。';
- if(fnd.got.length===1){msg='小島擺設沒有送成功，等一下再試試。';try{const cl=await CnyBag.sync();let id=null;
-  if(cl&&!cl.err)id=(await CnyBag.call('/cny/gift',{from:'boss',k:'find'})).prize.id;else id=CnyBag.boss('find');
-  if(id&&ITEMS[id])msg=`送你一個<b>${ITEMS[id].n}</b>，已經放進小島背包。`}catch(e){msg=e.code==='DONE'?'今天的獎已經拿過囉，明天再來找。':e.message}}
- card(`<h2>找到${HIDE_N[n]}了！</h2>${msg}<br>${left?`還有 <b>${left}</b> 隻躲在別人家的小島邊。`:'今天的都找到了，明天再來！'}`,[['繼續找',home,1],['我的小島',to('my-island-sketch.html')]]);resize()}
+  o.g.position.set(x,y+Math.abs(Math.sin(t/140+o.ph))*.12,z);o.g.rotation.y=Math.atan2(dx,dz)}}
 /* 財神爺騎雲、煙火、飄在老街上面的天宮 */
 /* 12-18 大熊：財神爺、虎爺要常出來，天上同時兩三位也可愛 → 開兩條航線（高的、低的），同一位不會同時出現兩隻 */
 const gfs=[],flying=n=>gfs.some(g=>g.on&&g.name===n),lane=o=>{const g=CnyGodFly(L,sc,cam,{R,skip:flying,...o});gfs.push(g);return g};
@@ -383,22 +371,21 @@ let TOWN='過年小鎮';const setTown=n=>{if(typeof n!=='string'||!n||n.length>1
 try{setTown(localStorage.getItem('otto2-town'))}catch(e){}
 Cover.town.then(n=>{if(!n||n===TOWN)return;setTown(n);try{localStorage.setItem('otto2-town',TOWN)}catch(e){}if($('nw').open&&!nwI)nwShow()});
 /* 加碼遊戲：要多一款就多一行 */
-const BNS=[['cny-art/run.webp','貔貅跳跳','帶著貔貅跳，撿元寶','cny-games.html?g=jump'],['cny-art/brick.webp','打磚頭','牠一跳起來就敲','cny-games.html?g=brick'],['cny-art/race.webp','畫框大賽車','開哪台跑完送哪台','cny-games.html?g=race'],['cny-art/loto.webp?v=2','貔貅開好運','選三色，禮拜天開獎','cny-lotto.html']];
+const BNS=[['cny-art/run.webp','貔貅跳跳','帶著貔貅跳，撿元寶','cny-games.html?g=jump'],['cny-art/brick.webp','打磚頭','牠一跳起來就敲','cny-games.html?g=brick'],['cny-art/race.webp?v=2','畫框大賽車','開哪台跑完送哪台','cny-games.html?g=race'],['cny-art/loto.webp?v=2','貔貅開好運','選三色，禮拜天開獎','cny-lotto.html']];
 $('bg').querySelector('.bd').innerHTML=BNS.map(([i,n,t,u])=>`<a href="${u}"><img src="${i}" alt=""><span><b>${n}</b><small>${t}</small></span></a>`).join('');$('bg').onclick=e=>{if(e.target===$('bg')||e.target.tagName==='BUTTON')$('bg').close()};
 /* 外面那一排：要改就改這裡 */
 const DK=[['b_isle','我的小島',()=>location.href='my-island-sketch.html'],['b_game','加碼遊戲',()=>$('bg').showModal()],['b_street','老街走走',()=>location.href='gacha-cny-sketch.html'],['b_tree','大樹相簿',()=>CnyWall.album(ALBUM)]],
- gateH=()=>'<div class="dk">'+DK.map(([i,n])=>`<button type="button"><img src="cny-art/${i}.webp" alt="">${n}</button>`).join('')+'</div>';
+ gateH=()=>'<div class="dk">'+DK.map(([i,n])=>`<button type="button"><img src="cny-art/${i}.webp?v=2" alt="">${n}</button>`).join('')+'</div>';
 function home(){AR.hold(artO=null);sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card((!CnyBag.GARDEN?'':'<a class="gd" href="garden.html"><img src="cny-art/narc-s.webp" alt=""><span><b>花信深處</b><small>每天澆水，過年就開花</small></span><i aria-hidden="true">›</i></a>')+gateH());const c=$('card');c.querySelectorAll('.dk button').forEach((b,n)=>b.onclick=DK[n][2]);c.classList.add('mini','gate');resize()}
-/* 公告四則、分開講：歡迎介紹、紅利怎麼拿、最優惠兌換只在第一次來自動跳；找小虎爺每天第一次進來跳一次。右上「公告」從介紹開始看 */
+/* 公告三則、分開講：歡迎介紹、紅利怎麼拿、最優惠兌換。只在第一次來自動跳，右上「公告」隨時能看 */
 const NW=[()=>['歡迎來'+TOWN,'','每一家都有<b>自己的小島</b>。<br>點一座島，就能過去逛逛。'],
  ()=>['紅利怎麼拿','','晚上 5 點後<b>點財神爺</b>，白天玩<b>主題遊戲</b>，<br>都有機會拿到紅利。<br><br>紅利是<b>會員</b>用來換好禮的。<br>還不是會員也能先存，<br>購買 <b>15,000 元以上的方案</b>成為會員，<br>存的紅利就全部能用。'],
- ()=>['選品館最優惠兌換','','每位會員都有<b>一次最優惠兌換</b>，<br>用最低的點數，換一樣最想要的。<br>用過之後，就回到一般點數。'],   /* 12-24 大熊：會員、非會員怎麼用紅利，講清楚 */
- ()=>{const n=3-fnd.got.length,im=['t2','tiger','t1'].map(f=>`<img src="cny-art/${f}.webp" alt="">`).join('');return n>0?['今天的捉迷藏',im,`還有 <b>${n}</b> 隻小虎爺、小貔貅，<br>躲在別人家的小島邊。<br>把地圖放大，看到就點牠。${n===3?'<br>找到第一隻，送一樣小島擺設！':''}`]:['今天都找到了',im,'小虎爺、小貔貅都被你找到了，<br>明天再來！']}];
+ ()=>['選品館最優惠兌換','','每位會員都有<b>一次最優惠兌換</b>，<br>用最低的點數，換一樣最想要的。<br>用過之後，就回到一般點數。'],   /* 12-24 大熊：會員、非會員怎麼用紅利，講清楚 */];
 let nwI=0;
 function nwShow(){const d=$('nw'),[h,im,t]=NW[nwI]();d.querySelector('h2').textContent=h;d.querySelector('.pic').innerHTML=im;d.querySelector('p').innerHTML=t;d.querySelector('button').textContent=nwI===NW.length-1?'去逛逛':'下一則';if(d.showModal&&!d.open)d.showModal()}
 function news(i){nwI=i;nwShow()}
 $('nwB').onclick=()=>news(0);$('nw').onclick=e=>{if(e.target===$('nw'))$('nw').close();else if(e.target.tagName==='BUTTON'){if(nwI===NW.length-1)$('nw').close();else news(nwI+1)}};
-function newsOnce(){if(/[?&]find=1/.test(location.search)){try{localStorage.setItem('otto2-news',TODAY)}catch(e){}return news(NW.length-1)}if(goal.x||goal.z)return;let i=NW.length-1;try{if(localStorage.getItem('otto2-news')===TODAY)return;localStorage.setItem('otto2-news',TODAY);if(!localStorage.getItem('otto2-hi')){localStorage.setItem('otto2-hi',1);i=0}}catch(e){return}news(i)}
+function newsOnce(){if(goal.x||goal.z)return;try{if(localStorage.getItem('otto2-hi'))return;localStorage.setItem('otto2-hi',1)}catch(e){return}news(0)}
 function find(){card('<h2>找小屋</h2><div class="list"><div class="row"></div></div>');const r=$('card').querySelector('.row');HOMES.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=m.name;b.onclick=()=>visit(i);r.append(b)});const b=document.createElement('button');b.type='button';b.textContent='回全景';b.onclick=home;b.style.cssText='width:100%;margin-top:8px';$('card').append(b);resize()}
 /* 站在哪個方向看才不會被鄰居的高樓擋住：從正面開始往兩邊找 */
 function clearYaw(h,d,top){const f=Math.atan2(h.x,h.z);let best=f,bc=1e9;for(let q=0;q<22;q++){const a=f+(q%2?1:-1)*Math.ceil(q/2)*.12,sx=Math.sin(a),sz=Math.cos(a);let c=Math.abs(a-f)*2.5;
@@ -431,8 +418,8 @@ function tap(e){if(!goal.x&&!goal.z&&gf.hit(e.clientX,e.clientY)){gf.pause(2.5);
   /* 放大以後才點得到藝術家；隔著大樹的不算 */
   if(dist<fitD()*.62){const a=ray.intersectObjects(AR.hits)[0];if(a){const p=ray.ray.intersectSphere(new T.Sphere(new T.Vector3(0,5.6,0),3.6),new T.Vector3());if(!p||p.distanceTo(cam.position)>a.distance)return openArt(a.object.userData.artist)}}
   /* 用鏡頭實際的投影（有往上移），不能只看螢幕中心 */
-  const h=ray.intersectObjects(hits).find(h=>{const f=h.object.userData.find;return f==null||hides[f]&&hides[f].g.visible});if(h)open(h.object)}
-function open(o){const u=o.userData,p=o.position;if(u.find!=null)return found(u.find,o);
+  const h=ray.intersectObjects(hits)[0];if(h)open(h.object)}
+function open(o){const u=o.userData,p=o.position;
   if(u.sky){go(0,.01,34);goal.y=14;goal.p=.3;card('<h2>天宮</h2>來上課就能上天宮，走一圈送<b>天宮限定</b>的擺設。',[['上天宮',to('cny-sky-sketch.html'),1],['回全景',home]]);return resize()}
   if(u.spot==='hub'){go(0,.01,33);goal.p=.5;goal.y=3.6;card('<h2>廣場・大樹</h2>上課的照片都在<b>大樹相簿</b>裡，梵谷、莫內這些<b>藝術家</b>在樹下畫畫，也會走去大家的小島逛逛。',[['看大樹相簿',()=>CnyWall.album(ALBUM),1],['找藝術家',()=>openArt(Math.random()*AR.ppl.length|0)],['回全景',home]]);return resize()}
   if(u.spot!=null){const o=SPOTS[u.spot];go(p.x,p.z,21,SR+.5);goal.p=.62;goal.y=2.2;yaw=clearYaw(p,21,5);card(`<h2>${o.n}</h2>${o.d}`,o.go.map(([t,u])=>[t,to(u),1]).concat([['回全景',home]]));return resize()}
@@ -467,6 +454,6 @@ window.TOWN={gf,AR,openArt,open,visit,home,find,hits,cam,R,setNight(n){manual=tr
 Cover.to(.6);up();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Cover.seen||ld===tt)Cover.open();else setTimeout(Cover.open,900)}));
 })();
 </script>
-<script src="cny-nav.js?v=20261226a" data-home="0"></script>
+<script src="cny-nav.js?v=20261226b" data-home="0"></script>
 </body>
 </html>
