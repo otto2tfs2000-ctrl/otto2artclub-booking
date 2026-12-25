@@ -25,6 +25,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor
 #panel button{flex:1;min-height:56px;border-radius:28px;border:2px solid #ead8b4;background:#fffdf6;font-size:19px;font-weight:700}
 #panel .go{background:#b5292b;border-color:#b5292b;color:#fff}
 #panel[hidden]{display:none}
+html.in #top h1{display:none}html.in #score{text-align:left}
 #hint{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font-size:18px;font-weight:700;color:#fff3d6;text-shadow:0 1px 4px #3b2018;pointer-events:none}
 button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#say.on{animation-timing-function:step-end}}
@@ -46,6 +47,8 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script>
 /* 舞獅疊疊樂試玩：獨立測試頁，不登入、不碰伺服器。年獸坐在一疊木塊上壓著，敲不動；牠跳起來才敲得掉最下面那塊。
    跳到最高點敲一次飛兩塊。沒敲到，落地前又滾進一塊；整疊一起跳是騙人的，敲了揮空也多一塊。敲光贏，疊到 15 塊輸。 */
+/* ?in=1：放在遊戲島當「打磚頭」（12-25 大熊），玩完把結果傳回 cny-games.html */
+const IN=/[?&]in=1/.test(location.search)&&parent!==window,PN=IN?'貔貅':'年獸',BN=IN?'磚塊':'木塊',UN=IN?' 分':' 金幣';if(IN)document.documentElement.classList.add('in');
 const $=id=>document.getElementById(id),T=THREE,PI=Math.PI,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const START=8,MAXB=15,BH=.5,DUCK=.36,AIR=.72,COMBO=2600,WHO=(()=>{try{return JSON.parse(localStorage.getItem('otto2-nyroom-demo')||'{}').who}catch(e){}})()||'yeti';
 
@@ -66,7 +69,7 @@ function yard(){const g=new T.Group(),t=L.hexFloor();t.wrapS=t.wrapT=T.RepeatWra
 
 /* 年獸：Meshy 做的立體模型（nian3d/nian.glb），外層 face 管位置，裡面 q 管跳起來的高度 */
 const face=new T.Group(),fq=new T.Group();face.add(fq);let mix=null,acts={},cur=null;
-new T.GLTFLoader().setDRACOLoader((T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/')))).load('nian3d/nian.glb?v=20261222b',gl=>{const m=gl.scene;m.scale.setScalar(2.7);m.rotation.y=-PI/2+.35;
+new T.GLTFLoader().setDRACOLoader((T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/')))).load(IN?'nian3d/gacha-blue.glb?v=20261222b':'nian3d/nian.glb?v=20261222b',gl=>{const m=gl.scene;if(IN){/* 放進遊戲島玩的：坐在上面的是大熊的貔貅，沒有骨架，跳和倒都用程式做 */const b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3()),g=new T.Group();m.position.set(-c.x,-b.min.y,-c.z);g.add(m);g.scale.setScalar(2.15/(b.max.y-b.min.y));g.rotation.y=.2;m.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;if(n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}}});fq.add(g);mix={update(){const t=performance.now()/1000,e=(performance.now()-tEnd)/1000,o=state==='win'||state==='lose';g.rotation.z=o?Math.min(1,Math.max(0,e-.5)*4)*1.25:jp.k==='air'&&!jp.fake?Math.sin(t*16)*.07:Math.sin(t*2.2)*.03;g.scale.y=g.scale.x*(1+(o?0:Math.sin(t*3.1)*.012))}};return}m.scale.setScalar(2.7);m.rotation.y=-PI/2+.35;
   m.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;if(n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.needsUpdate=true}}});
   fq.add(m);mix=new T.AnimationMixer(m);gl.animations.forEach(a=>acts[a.name]=mix.clipAction(a));act('dog_idle')});
 function act(n,once){const a=acts[n];if(!a||(a===cur&&!once))return;if(cur&&cur!==a)cur.fadeOut(.2);a.reset().setLoop(once?T.LoopOnce:T.LoopRepeat).fadeIn(.2).play();a.clampWhenFinished=!!once;cur=a}
@@ -89,7 +92,7 @@ const say=t=>{const e=$('say');e.textContent=t;e.classList.remove('on');void e.o
 /* 金幣共用一個模型，只複製位置 */
 const coin0=(()=>{const k=kit(.014);k.a(cyl(.17,.17,.05,18),0xf3c04a,0,0,0,{r:[PI/2,0,0],b:0xd9952a}).a(rbox(.1,.1,.07,.01),0xc77d1c,0,0,0,{line:0});return k.done()})();
 function coins(n){for(let i=0;i<n;i++){const c=coin0.clone();c.position.set(.9,.6,1.1);c.userData={coin:1,vx:1+Math.random()*3.2,vy:5+Math.random()*4.5,vz:.6+Math.random()*1.5,r:6+Math.random()*8,t:0};sc.add(c);fly.push(c)}}
-const status=()=>{$('coin').textContent=money+' 金幣';$('bal').textContent='木塊 '+blocks.length+' / '+MAXB};
+const status=()=>{$('coin').textContent=money+UN;$('bal').textContent=BN+' '+blocks.length+' / '+MAXB};
 /* 下一次跳：隔一小段不固定的時間，敲越多塊跳得越勤 */
 const plan=t=>{jp={k:'sit',at:t+450+Math.random()*(1300-Math.min(hits,10)*55)}};
 /* 從右邊滾進一塊木塊，塞到年獸腳下 */
@@ -101,7 +104,7 @@ function hit(){if(state!=='play')return;const now=performance.now();if(now<lock)
   if(jp.k!=='air'||e<AIR*60||e>AIR*940){combo=0;lock=now+800;gig=now;jolt=1;snd('hehe');say('嘿嘿，敲不動');return status()}
   const two=Math.abs(e/(AIR*1000)-.5)<.15&&blocks.length>1;jp.got=1;knock();if(two)knock();hits+=two?2:1;combo++;const gain=10*combo*(two?2:1);money+=gain;snd('hit');snd('coin');coins(Math.min((two?6:3)+combo,12));
   say(two?'最高點！一次兩塊 +'+gain:combo>1?'連敲 '+combo+' 下　+'+gain:'');
-  if(!blocks.length){state='win';tEnd=now;money+=100;jp={k:'sit',at:1e15};snd('win');setTimeout(()=>{say('年獸投降了！');act('dog_dog_over',1)},450);coins(26);setTimeout(()=>done(true),3200)}status()}
+  if(!blocks.length){state='win';tEnd=now;money+=100;jp={k:'sit',at:1e15};snd('win');setTimeout(()=>{say(PN+'投降了！');act('dog_dog_over',1)},450);coins(26);setTimeout(()=>done(true),3200)}status()}
 function fall(){state='lose';tEnd=performance.now();jp={k:'sit',at:1e15};tower.position.y=0;say('疊太高，倒了！');snd('fall');blocks.forEach((b,i)=>{sc.attach(b);b.userData={vx:1+i*.42+Math.random(),vy:1+Math.random()*2,vz:.5+Math.random()*2,r:-2-Math.random()*4,t:-1.2};fly.push(b)});blocks=[];act('dog_dog_over',1);setTimeout(()=>done(false),2600)}
 function fit(){const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);view=0}new ResizeObserver(fit).observe(host);   /* 下面那排導覽出現時高度也會變 */
 function frame(){/* 疊越高鏡頭越遠，但左右永遠看得到敲的人和木槌 */const w=host.clientWidth,h=host.clientHeight,pan=$('panel').hidden?58:$('panel').offsetHeight,top=72,need=Math.max(4.6,face.position.y+2.8),H=h-pan-top,u=Math.max(need/H,6.9/w);view=view?view+(u-view)*.06:u;cam.left=-w/2*view;cam.right=w/2*view;const lo=-.75-pan*view;cam.bottom=lo;cam.top=lo+h*view;cam.rotation.set(-.12,0,0);cam.position.set(0,22*Math.tan(.12),22);cam.updateProjectionMatrix()}
@@ -131,13 +134,13 @@ const best=()=>+localStorage.getItem('otto2-lion-best')||0;
 function panel(html,btn){const p=$('panel');p.hidden=false;p.innerHTML=html+'<div class="row">'+btn.map(([t,c],i)=>`<button type="button"${c?` class="${c}"`:''} data-i="${i}">${t}</button>`).join('')+'</div>';btn.forEach((b,i)=>p.querySelector(`[data-i="${i}"]`).onclick=b[2]);$('hint').textContent=''}
 function wake(){if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(ac&&ac.state==='suspended')ac.resume()}
 function menu(){state='idle';$('bal').hidden=true;$('coin').textContent=best()?'最多 '+best()+' 金幣':'';panel('<p>年獸坐著<b>壓住木塊，敲不動</b>。<br>牠<b>跳起來</b>趕快敲！跳到最高點，一次飛兩塊。<br>沒敲到會多一塊，<b>整疊一起跳是騙人的</b>。<br>敲光就贏，疊到 '+MAXB+' 塊就輸。</p>',[['開始敲','go',start]])}
-function start(){wake();build();$('panel').hidden=true;hits=money=combo=0;state='ready';$('bal').hidden=false;status();$('hint').textContent='點畫面就是敲，等年獸跳起來';
+function start(){wake();build();$('panel').hidden=true;hits=money=combo=0;state='ready';$('bal').hidden=false;status();$('hint').textContent='點畫面就是敲，等'+PN+'跳起來';
   let c=3;const go=()=>{if(c){say(String(c--));if(ac)tone(520,0,.12,.2);setTimeout(go,700)}else{say('敲！');if(ac)tone(880,0,.25,.22);state='play';lastHit=performance.now()-400;plan(performance.now())}};go()}
-function done(won){if(state==='idle')return;const b=best(),rec=money>b;if(rec)localStorage.setItem('otto2-lion-best',money);panel(`<p>${won?'木塊<b>全部敲光</b>，年獸投降了！':'敲掉 '+hits+' 塊，疊太高倒了，'}賺了 <b>${money} 金幣</b>。<br>${rec?'這是您最多的一次！':'最多 '+b+' 金幣'}</p>`,[['再敲一次','go',start]])}
-host.addEventListener('pointerdown',hit);addEventListener('keydown',e=>{if(e.code==='Space'&&state==='play'){e.preventDefault();hit()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){build();menu()}});
-build();fit();menu();requestAnimationFrame(tick);document.fonts.load(`700 40px "LXGW WenKai TC"`,'越敲打旺賺').then(()=>{const o=sc.children.find(c=>c.type==='Group');sc.remove(o);sc.add(yard())}).catch(()=>{});
+function done(won){if(state==='idle')return;if(IN){state='idle';return parent.postMessage({knock:1,won,hits,money},location.origin)}const b=best(),rec=money>b;if(rec)localStorage.setItem('otto2-lion-best',money);panel(`<p>${won?'木塊<b>全部敲光</b>，年獸投降了！':'敲掉 '+hits+' 塊，疊太高倒了，'}賺了 <b>${money} 金幣</b>。<br>${rec?'這是您最多的一次！':'最多 '+b+' 金幣'}</p>`,[['再敲一次','go',start]])}
+host.addEventListener('pointerdown',()=>{wake();hit()});addEventListener('keydown',e=>{if(e.code==='Space'&&state==='play'){e.preventDefault();hit()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){build();IN?start():menu()}});
+build();fit();menu();if(IN){const w=setInterval(()=>{if(mix){clearInterval(w);start()}},120);$('panel').hidden=true;$('hint').textContent='貔貅上場中…'}requestAnimationFrame(tick);document.fonts.load(`700 40px "LXGW WenKai TC"`,'越敲打旺賺').then(()=>{const o=sc.children.find(c=>c.type==='Group');sc.remove(o);sc.add(yard())}).catch(()=>{});
 </script>
-<script src="cny-nav.js?v=20261224a"></script>
+<script>if(!IN){const s=document.createElement('script');s.src='cny-nav.js?v=20261224a';document.body.append(s)}</script>
 </body>
 </html>

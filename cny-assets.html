@@ -74,8 +74,8 @@ dialog div{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog img
 <script src="folk3d/GLTFLoader.js?v=r128"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261225a"></script>
-<script src="island-items.js?v=20261225a"></script>
+<script src="cny-bag.js?v=20261225b"></script>
+<script src="island-items.js?v=20261225b"></script>
 <script>
 /* 我的資產：登入的人讀伺服器（/cny/assets）；沒登入顯示示範數字，畫面上會寫明 */
 (async()=>{const FREE={date:'2027-02-20',winners:1,perClass:1,perPlan:3,weekday:true},SAMPLE={bonus:12,tickets:4,balls:1,need:3,free:FREE,coupons:[{nm:'帶新朋友來，新朋友折 $100',exp:'2027-03-31',qty:1},{nm:'畫布升級券（限選圖繪畫）',exp:'2027-03-31',qty:1}]};
@@ -101,7 +101,7 @@ function tab(i){cur=i;const me=++turn,g=$('grid');[...$('tabs').children].forEac
   const q=CATS[i][1].map(id=>{const n=own[id]||0,b=el('button','it'+(n?'':' no'),`<span class="ph"></span>${ITEMS[id].n}${n>1?`<em>×${n}</em>`:''}`);b.type='button';b.setAttribute('aria-label',ITEMS[id].n+(n?`，有 ${n} 個`:'，還沒有'));b.onclick=()=>show(id);g.append(b);return[b,id]});
   (function next(){if(me!==turn||!q.length)return;const[b,id]=q.shift(),m=new Image;m.alt='';m.src=thumbOf(id);b.querySelector('.ph').replaceWith(m);requestAnimationFrame(next)})()}
 CATS.forEach(([n,l],i)=>{const b=el('button','',`${n} ${i?l.filter(x=>own[x]).length+'／':''}${l.length}`);b.type='button';b.setAttribute('role','tab');b.onclick=()=>{tab(i);b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})};$('tabs').append(b)});
-tab(0);addEventListener('cnycloud',()=>{if(CATS[cur][1].some(i=>SKY.includes(i)||/^gx_/.test(i)))tab(cur)});
+tab(0);addEventListener('cnycloud',()=>{if(CATS[cur][1].some(i=>SKY.includes(i)||/^(gx|rc)_/.test(i)))tab(cur)});
 })();
 </script>
 <script src="cny-nav.js?v=20261224a" data-home="0"></script>

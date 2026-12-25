@@ -85,10 +85,10 @@ window.Cover=(()=>{const q=s=>document.querySelector('#cov '+s),c=document.getEl
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="island-items.js?v=20261225a"></script>
+<script src="island-items.js?v=20261225b"></script>
 <script src="cny-props.js?v=20261219g"></script>
 <script src="cny-folk.js?v=20261222b"></script>
-<script src="cny-bag.js?v=20261225a"></script>
+<script src="cny-bag.js?v=20261225b"></script>
 <script src="cny-godfly.js?v=20261222b"></script>
 <script src="cny-town.js?v=20261217f"></script>
 <script src="cny-art.js?v=20261222b"></script>
@@ -366,8 +366,8 @@ const to=u=>()=>location.href=u,say=t=>{const o=$('toast');o.textContent=t;o.cla
 let TOWN='過年小鎮';const setTown=n=>{if(typeof n!=='string'||!n||n.length>10)return;TOWN=n.replace(/[<>&]/g,'');document.title='OTTO2 '+TOWN;document.querySelector('#top h1').textContent=TOWN};
 try{setTown(localStorage.getItem('otto2-town'))}catch(e){}
 Cover.town.then(n=>{if(!n||n===TOWN)return;setTown(n);try{localStorage.setItem('otto2-town',TOWN)}catch(e){}if($('nw').open&&!nwI)nwShow()});
-/* 加碼遊戲：要多一款就多一行（賽車上架時加：['cny-art/race.webp','畫框大賽車',網址]） */
-const BNS=[['cny-art/run.webp','貔貅跳跳','cny-games.html?g=jump'],['cny-art/brick.webp','打磚頭','cny-games.html?g=brick']];
+/* 加碼遊戲：要多一款就多一行 */
+const BNS=[['cny-art/run.webp','貔貅跳跳','cny-games.html?g=jump'],['cny-art/brick.webp','打磚頭','cny-games.html?g=brick'],['cny-art/race.webp','大賽車','cny-games.html?g=race']];
 const bnsH=()=>'<div class="bns">'+BNS.map(([i,n,u])=>`<a href="${u}"><img src="${i}" alt="">${n}</a>`).join('')+'</div>';
 function home(){AR.hold(artO=null);sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card(bnsH()+(!CnyBag.GARDEN?'':'<a class="gd" href="garden.html"><img src="cny-art/narc-s.webp" alt=""><span><b>花信深處</b><small>每天澆水，過年就開花</small></span><i aria-hidden="true">›</i></a>'),[['我的小島',to('my-island-sketch.html'),1],['老街走走',to('gacha-cny-sketch.html')],['大樹相簿',()=>CnyWall.album(ALBUM)]]);$('card').classList.toggle('mini',!CnyBag.GARDEN);resize()}
 /* 公告四則、分開講：歡迎介紹、紅利怎麼拿、最優惠兌換只在第一次來自動跳；找小虎爺每天第一次進來跳一次。右上「公告」從介紹開始看 */

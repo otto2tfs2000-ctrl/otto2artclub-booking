@@ -5,7 +5,8 @@ window.CnyBag=(()=>{const KEY='otto2_cny_gifts',START=['hill1','lamp','orange','
  BOSS={cloth:['g_cloth1','g_cloth2','g_cloth3'],tea:['g_tea1','g_tea2','g_tea3'],lantern:['g_lan1','g_lan2','g_lan3'],candy:['g_candy1','g_candy2','g_candy3'],find:['gold','fire','coin','lionh']};
 /* 加碼遊戲的過年限定（12-25 大熊）：三樣＋最大獎，一人一個，扭蛋、老闆都沒有。順序、天數跟伺服器 CNY_TRIO 一致；要多一款遊戲就多一行 */
 const TRIO={jump:{n:'貔貅跳跳',ids:['gx_jump1','gx_jump2','gx_jump3','gx_jumpz'],nm:['貔貅騎元寶','天燈許願樹','沖天炮木馬','貔貅小戲台'],how:['第一次過關','玩滿 5 天','一場拿到 60 個','三樣集滿']},
- brick:{n:'打磚頭',ids:['gx_brick1','gx_brick2','gx_brick3','gx_brickz'],nm:['祥龍抱龍珠','金磚花窗牆','元寶寶船','祥龍紅磚門'],how:['第一次過關','玩滿 5 天','敲掉一整面磚牆','三樣集滿']}},TDAYS=5;
+ brick:{n:'打磚頭',ids:['gx_brick1','gx_brick2','gx_brick3','gx_brickz'],nm:['祥龍抱龍珠','金磚花窗牆','元寶寶船','祥龍紅磚門'],how:['第一次過關','玩滿 5 天','整疊敲光','三樣集滿']},
+ race:{n:'畫框大賽車',ids:['gx_race1','gx_race2','gx_race3','rc_garage'],nm:['年獸搖搖車','鞭炮火箭車','燈籠熱氣球','小車庫'],how:['跑完年獸山路','玩滿 5 天','年獸山路第一名','六台車集滿'],cars:['月亮車','綠橋車','方塊車','蜜蜂車','飛機車','貔貅車']}},TDAYS=5,CARS=TRIO.race.cars.map((n,i)=>'rc_car'+i);
 const today=()=>new Date().toLocaleDateString('sv');
 function raw(){let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}o=o||{};o.have=o.have||{};o.day=o.day||{};if(!o.start){START.forEach(i=>o.have[i]=(o.have[i]||0)+1);o.start=1}return o}
 const put=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));return true}catch(e){return false}};
@@ -35,11 +36,11 @@ const fert=(d=0)=>{const o=raw();o.fert=Math.max(0,(o.fert??3)+d);if(d)put(o);re
 const boss=who=>{const h=get().have;return gain([...BOSS[who]].sort((a,b)=>(h[a]||0)-(h[b]||0))[0],who)};   /* 先送還沒有的 */
 const SKY=['sky1','sky2','sky3','sky4'],sky=()=>{const h=get().have;return gain([...SKY].sort((a,b)=>(h[a]||0)-(h[b]||0))[0])};   /* 天宮走完一圈 */
 /* 試玩的過年限定：規則跟伺服器一樣，只記在這支手機。回這次新拿到的 */
-const triView=()=>{const o=raw(),h=get().have;return Object.fromEntries(Object.keys(TRIO).map(k=>[k,{n:((o.tri||{})[k]||{}).n||0,got:TRIO[k].ids.filter(i=>h[i]>0)}]))};
-const trio=(k,win,ace)=>{const o=raw(),t={n:0,d:'',...((o.tri||{})[k]||{})},[a,b,x,z]=TRIO[k].ids,add=[],give=(i,ok)=>{if(ok&&!o.have[i]){o.have[i]=1;add.push(i)}};if(t.d!==today()){t.d=today();t.n++}give(a,win);give(b,t.n>=TDAYS);give(x,win&&ace);give(z,o.have[a]&&o.have[b]&&o.have[x]);o.tri={...o.tri,[k]:t};put(o);return{add,tri:triView()}};
+const triView=()=>{const o=raw(),h=get().have;return Object.fromEntries(Object.keys(TRIO).map(k=>[k,{n:((o.tri||{})[k]||{}).n||0,got:TRIO[k].ids.filter(i=>h[i]>0),...(k==='race'?{cars:CARS.filter(i=>h[i]>0)}:{})}]))};
+const trio=(k,win,ace,car)=>{const o=raw(),t={n:0,d:'',...((o.tri||{})[k]||{})},[a,b,x,z]=TRIO[k].ids,add=[],give=(i,ok)=>{if(ok&&!o.have[i]){o.have[i]=1;add.push(i)}};if(t.d!==today()){t.d=today();t.n++}give(a,win);give(b,t.n>=TDAYS);give(x,win&&ace);if(k==='race'&&CARS[car]&&t.car!==today()&&!o.have[CARS[car]]){give(CARS[car],1);t.car=today()}give(z,k==='race'?CARS.every(i=>o.have[i]):o.have[a]&&o.have[b]&&o.have[x]);o.tri={...o.tri,[k]:t};put(o);return{add,tri:triView()}};
 const game=k=>GAME[k]?gain(GAME[k][0],'game_'+k):null;
 /* 怎麼拿到：start 一開始就有｜game 玩遊戲｜trio 遊戲的過年限定｜boss 老闆送｜gacha 扭蛋｜sky 天宮走一圈 */
-const how=id=>{if(START.includes(id))return{t:'start'};if(SKY.includes(id))return{t:'sky'};const tk=Object.keys(TRIO).find(k=>TRIO[k].ids.includes(id));if(tk)return{t:'trio',k:tk,n:TRIO[tk].n,how:TRIO[tk].how[TRIO[tk].ids.indexOf(id)]};const g=Object.keys(GAME).find(k=>GAME[k][0]===id);return g?{t:'game',k:g,n:GAME[g][1]}:Object.values(BOSS).some(a=>a.includes(id))?{t:'boss'}:{t:'gacha'}};
+const how=id=>{if(START.includes(id))return{t:'start'};if(SKY.includes(id))return{t:'sky'};const cn=CARS.indexOf(id);if(cn>=0)return{t:'trio',k:'race',n:TRIO.race.n,how:`開「${TRIO.race.cars[cn]}」跑完`};const tk=Object.keys(TRIO).find(k=>TRIO[k].ids.includes(id));if(tk)return{t:'trio',k:tk,n:TRIO[tk].n,how:TRIO[tk].how[TRIO[tk].ids.indexOf(id)]};const g=Object.keys(GAME).find(k=>GAME[k][0]===id);return g?{t:'game',k:g,n:GAME[g][1]}:Object.values(BOSS).some(a=>a.includes(id))?{t:'boss'}:{t:'gacha'}};
 /* 小島保存（2026-12-24 大熊）：不是會員的人，小島上掛「體驗小島」木牌；第一次進來說明一次，2/10 起每天提醒一次；
    2/28 過後先收起來（資料留著，非會員半年、點數用完的老會員一年），買方案就恢復。身分和日期都由伺服器給（/cny/state 的 life、home）。
    回 true＝收起來了，頁面不要再往下做。sign：木牌要不要掛（只有小島頁掛）。看樣子用 ?life=new｜rest｜shut｜shut2｜late，只換畫面 */
@@ -59,4 +60,4 @@ function life(j,sign){const q=(location.search.match(/[?&]life=(\w+)/)||[])[1],F
   let seen='';try{seen=localStorage.getItem('otto2_cny_life')||''}catch(e){}const now=f.remind?today():'first';if(F||(f.remind?seen!==now:!seen)){try{F||localStorage.setItem('otto2_cny_life',now)}catch(e){}why()}
   return false}
 const GARDEN=false;   /* 花信深處先收起來（12-19 大熊要再想想）：改 true，小鎮入口、小遊戲捷徑、肥料訊息就全部回來 */
-return{TRIO,TDAYS,trio,triView,life,GARDEN,fert,tryFert,get,gain,call,sync,tok,boss,game,sky,SKY,how,today,BOSS,GAME,START}})();
+return{TRIO,CARS,TDAYS,trio,triView,life,GARDEN,fert,tryFert,get,gain,call,sync,tok,boss,game,sky,SKY,how,today,BOSS,GAME,START}})();
