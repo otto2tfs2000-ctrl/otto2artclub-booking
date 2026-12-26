@@ -72,13 +72,13 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261226e"></script>
+<script src="cny-bag.js?v=20261226f"></script>
 <script src="island-items.js?v=20261226d"></script>
 <script src="cny-props.js?v=20261226d"></script>
 <script src="cny-folk.js?v=20261226d"></script>
 <script src="cny-town.js?v=20261226d"></script>
 <script src="cny-fps.js?v=2"></script>
-<script src="cny-godfly.js?v=20261226a"></script>
+<script src="cny-godfly.js?v=20261226b"></script>
 <script>
 /* 草稿頁：只給大熊看「走格子島中間的扭蛋台」長什麼樣子，不登入、不扣紅利、不碰現在的走格子。 */
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,cyl,sph,rbox,tube,tor,cvs,KAI,glowMat}=L,$=id=>document.getElementById(id);
@@ -387,6 +387,7 @@ const tell=(h,u)=>{$('msg').innerHTML=u?`<div style="display:flex;align-items:ce
 async function steps(n){for(let s=0;s<n;s++){const a=BOARD.pos(pos),b=BOARD.pos(pos+1),r0=me.rotation.y,w=Math.atan2(b.x-a.x,b.z-a.z)-r0,e=Math.atan2(Math.sin(w),Math.cos(w));
   await wait(.32,u=>{me.position.lerpVectors(a,b,u);me.position.y+=Math.sin(u*PI)*.6;me.rotation.y=r0+e*Math.min(1,u*2);look()});pos=(pos+1)%NB;try{localStorage.setItem(WK,pos)}catch(e){}}}
 async function landed2(){const r0=me.rotation.y,q=yaw-r0,e=Math.atan2(Math.sin(q),Math.cos(q));await wait(.25,u=>{me.rotation.y=r0+e*u});const k=BOARD.path[pos],t=BOARD.K[k],g={elf:'nian'}[t.mg]||t.mg;   /* 12-24 大熊：走格子不送禮物，踩到就告訴他哪裡拿得到紅利 */
+  if(g==='lot')return tell('踩到<b>開運籤</b>！虎爺在天宮等你','cny-sky-sketch.html');
   if(g)return tell(`踩到<b>${CnyBag.GAME[g][1]}</b>！`,`cny-games.html?g=${g}`);
   if(k==='fwd'){tell('踩到<b>沖天炮</b>，咻～往前 3 格！');await wait(.7);await steps(3);return landed2()}
   if(k==='again')return tell('踩到<b>再擲</b>，再擲一次骰子吧！');

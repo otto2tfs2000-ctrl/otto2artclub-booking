@@ -98,8 +98,8 @@ window.Cover=(()=>{const q=s=>document.querySelector('#cov '+s),c=document.getEl
 <script src="island-items.js?v=20261226d"></script>
 <script src="cny-props.js?v=20261226d"></script>
 <script src="cny-folk.js?v=20261226d"></script>
-<script src="cny-bag.js?v=20261226e"></script>
-<script src="cny-godfly.js?v=20261226a"></script>
+<script src="cny-bag.js?v=20261226f"></script>
+<script src="cny-godfly.js?v=20261226b"></script>
 <script src="cny-town.js?v=20261226d"></script>
 <script src="cny-art.js?v=20261222b"></script>
 <script src="cny-artists.js?v=20261226a"></script>
@@ -350,9 +350,9 @@ function runT(dt,t){for(const o of runners){const A=ring[o.a];let x,z,y,dx,dz;
   o.g.position.set(x,y+Math.abs(Math.sin(t/140+o.ph))*.12,z);o.g.rotation.y=Math.atan2(dx,dz)}}
 await rest();
 /* 財神爺騎雲、煙火、飄在老街上面的天宮 */
-/* 12-18 大熊：財神爺、虎爺要常出來，天上同時兩三位也可愛 → 開兩條航線（高的、低的），同一位不會同時出現兩隻 */
+/* 12-26 大熊：天上撒錢的只留財神爺，一條航線 */
 const gfs=[],flying=n=>gfs.some(g=>g.on&&g.name===n),lane=o=>{const g=CnyGodFly(L,sc,cam,{R,skip:flying,...o});gfs.push(g);return g};
-lane({who:['財神爺','虎爺','財神爺','藍貔貅'],gap:[8,8],first:3});lane({who:['橘貔貅','虎爺','藍貔貅','財神爺'],y:.2,gap:[10,10],first:10});
+lane({gap:[8,8],first:3});
 let gfH=gfs[0];const gf={hit:(x,y)=>{const g=gfs.find(g=>g.hit(x,y));if(g)gfH=g;return!!g},get on(){return gfs.some(g=>g.on)},tick:(d,t)=>gfs.forEach(g=>g.tick(d,t)),night:n=>gfs.forEach(g=>g.night(n)),pause:s=>gfH.pause(s),get busy(){return gfH.busy},get name(){return gfH.name},hide:()=>gfs.forEach(g=>g.root.visible=false)},fwT=CnyFireworks($('fw'),()=>night);$('fw').style.cssText='position:fixed;inset:0;pointer-events:none';
 const skyG=new T.Group();{const c=CnyCloud({s:3.1,two:true,gap:.5});skyG.add(c);const p=IT.ITEMS.sky4.make();p.scale.setScalar(2.7);p.position.y=.9;skyG.add(p);skyG.position.set(0,14.5,0);sc.add(skyG);sign('天宮',0,17.6,0).center.set(-.3,0);hitCyl(3,6,0,16.5,0,{sky:1})}
 await rest();
@@ -432,7 +432,7 @@ function tap(e){if(!goal.x&&!goal.z&&gf.hit(e.clientX,e.clientY)){gf.pause(2.5);
   /* 用鏡頭實際的投影（有往上移），不能只看螢幕中心 */
   const h=ray.intersectObjects(hits)[0];if(h)open(h.object)}
 function open(o){const u=o.userData,p=o.position;
-  if(u.sky){go(0,.01,34);goal.y=14;goal.p=.3;card('<h2>天宮</h2>來上課就能上天宮，走一圈送<b>天宮限定</b>的擺設。',[['上天宮',to('cny-sky-sketch.html'),1],['回全景',home]]);return resize()}
+  if(u.sky){go(0,.01,34);goal.y=14;goal.p=.3;card('<h2>天宮</h2>跟虎爺求一支<b>今天的開運籤</b>，還送你一樣小島擺設。一天一支，誰都能上來。',[['上天宮',to('cny-sky-sketch.html'),1],['回全景',home]]);return resize()}
   if(u.spot==='hub'){go(0,.01,33);goal.p=.5;goal.y=3.6;card('<h2>廣場・大樹</h2>上課的照片都在<b>大樹相簿</b>裡，梵谷、莫內這些<b>藝術家</b>在樹下畫畫，也會走去大家的小島逛逛。',[['看大樹相簿',()=>CnyWall.album(ALBUM),1],['找藝術家',()=>openArt(Math.random()*AR.ppl.length|0)],['回全景',home]]);return resize()}
   if(u.spot!=null){const o=SPOTS[u.spot];go(p.x,p.z,21,SR+.5);goal.p=.62;goal.y=2.2;yaw=clearYaw(p,21,5);card(`<h2>${o.n}</h2>${o.d}`,o.go.map(([t,u])=>[t,to(u),1]).concat([['回全景',home]]));return resize()}
   visit(u.i)}

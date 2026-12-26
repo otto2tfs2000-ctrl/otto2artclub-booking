@@ -62,7 +62,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261226e"></script>
+<script src="cny-bag.js?v=20261226f"></script>
 <script src="cny-garden.js?v=20261222b"></script>
 <script src="cny-works.js?v=20261225a"></script>
 <script src="island-items.js?v=20261226d"></script>
@@ -209,7 +209,7 @@ const watchCards=()=>{if(seenC)seenC.disconnect();shots=[];seenC=new Intersectio
 /* 分類＋小圖卡（小圖是把 3D 東西拍成照片） */
 let cat=0;
 /* 擁有幾個：重複拿到就多一個，記在 cny-bag.js（正式版從伺服器讀） */
-const own={},ALL=/[?&]all=1/.test(location.search);CATS.push(['遊戲限定',TRIO],['老闆送的',Object.values(GIFTS).flat()],['天宮限定',SKY]);{const h=CnyBag.get();CnyBag.gain&&Object.keys(ITEMS).forEach(id=>own[id]=ALL?3:ITEMS[id].free||h.have[id]||0)}
+const own={},ALL=/[?&]all=1/.test(location.search);CATS.push(['遊戲限定',TRIO],['老闆送的',Object.values(GIFTS).flat()],['天宮求籤',SKY]);{const h=CnyBag.get();CnyBag.gain&&Object.keys(ITEMS).forEach(id=>own[id]=ALL?3:ITEMS[id].free||h.have[id]||0)}
 CATS.unshift(['我有的',Object.keys(ITEMS).filter(id=>own[id]).sort((a,b)=>!!ITEMS[b].w-!!ITEMS[a].w)]);
 const ROAD='石頭路';CATS.splice(1,0,[ROAD,[]]);let paint=0;   /* paint：1 畫路、-1 擦掉、0 轉畫面 */
 /* 還沒有的：圖卡上寫怎麼拿，點了跳出來問要不要直接過去（規則在 cny-bag.js 的 way()） */

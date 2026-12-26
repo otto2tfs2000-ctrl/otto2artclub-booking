@@ -13,9 +13,10 @@ const gift=new T.Mesh(pkG,pkM[0]);gift.visible=false;gift.renderOrder=2;sc.add(g
 const F=new T.Vector3(),RT=new T.Vector3(),A=new T.Vector3(),UP=new T.Vector3(0,1,0),D=7;let coinT=0;
 const shoot=(b,x,y,vx,vy)=>{b.t=1.7;b.m.visible=true;b.m.scale.setScalar(K);b.m.position.copy(root.localToWorld(A.set(x,y,.5)));b.v.copy(RT).multiplyScalar(vx*K).addScaledVector(UP,vy*K)};
 const lit=()=>{cm.emissiveIntensity=dark?.5:.3;crew.forEach(c=>c.g.traverse(o=>{if(o.isMesh&&o.material.emissiveMap)o.material.emissiveIntensity=dark?.4:.24}))};
+/* 12-26 大熊：天上撒錢的只留財神爺（貔貅、虎爺要回來就用 who 指定） */
 /* 12-18 大熊：財神爺太常出來、太大隻 → 縮小、隔久一點，跟藍貔貅、橘貔貅輪流坐雲（貔貅是他自己的模型）。順序：財神爺→藍→財神爺→橘→財神爺→虎爺（12-18 加：黑色布老虎虎爺，咬畫筆、尾巴是筆毛） */
 const join=(n,g)=>{CnyFolk.flat(T,g,{R,fog:false});g.visible=false;body.add(g);crew.push({n,g});if(!god){god=g;g.visible=true}lit()};
-const ORDER=WHO||['財神爺','藍貔貅','財神爺','橘貔貅','財神爺','虎爺'],O=ORDER.length;
+const ORDER=WHO||['財神爺'],O=ORDER.length;
 /* 12-18：who＝這條航線輪流誰（小鎮開兩條，天上同時飛兩位）、y＝飛多高（0 中間～.5 頂）、gap＝隔幾秒［最少,再多隨機］ */
 ORDER.includes('財神爺')&&window.CnyFolk&&CnyFolk.load(T,'god','-s').then(g=>{g.userData.quiet=true;g.scale.setScalar(1.15);g.position.y=.08;join('財神爺',g)}).catch(e=>console.warn('財神爺沒載到',e));
 [['藍貔貅','gacha-blue'],['橘貔貅','gacha-orange'],['虎爺','tiger']].filter(([n])=>ORDER.includes(n)).forEach(([n,f],i,a,G=T.GLTFLoader&&new T.GLTFLoader())=>G&&(T.DRACOLoader&&G.setDRACOLoader((T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/')))),G).load(`nian3d/${f}-s.glb?v=1`,o=>{const m=o.scene,w=new T.Group(),b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3());m.position.set(-c.x,-b.min.y,-c.z);w.add(m);w.scale.setScalar(1.9/(b.max.y-b.min.y));w.position.y=.05;w.userData.tick=t=>{w.position.y=.05+Math.abs(Math.sin(t*3))*.12};join(n,w)},undefined,e=>console.warn(n+'沒載到',e)));

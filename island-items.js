@@ -210,7 +210,7 @@ ITEMS.mjt={n:'發財麻將',make(){const g=new T.Group(),k=kit(.014),txt=(t,c)=>
 ITEMS.ridl={n:'燈謎燈籠',make(){const g=new T.Group(),k=kit(.014);k.a(cyl(.05,.07,1.9,8),0x7a4a2c,-.5,.95,0).a(rbox(.95,.07,.07,.02),0x7a4a2c,-.1,1.82,0).a(cyl(.2,.24,.08,16),0xc9b79a,-.5,.04,0).a(cyl(.01,.01,.2,5),0x6b4126,.25,1.7,0,{line:0});
   k.a(cyl(.16,.16,.06,16),0xf3c95a,.25,1.58,0).a(cyl(.16,.16,.06,16),0xf3c95a,.25,1.0,0).a(cyl(.01,.01,.2,5),0xf3c95a,.25,.88,0,{line:0});g.add(k.done());const m=L.glowMat(0xe8452f,0xff6a2c);m.userData.gi=.8;const o=new T.Mesh(sph(.33,20,14),m);o.position.set(.25,1.29,0);o.scale.y=.86;g.add(o);
   const p=cvs(96,160,(q,W,H)=>{q.fillStyle='#fff8e6';q.fillRect(0,0,W,H);q.strokeStyle='#d8392b';q.lineWidth=6;q.strokeRect(5,5,W-10,H-10);q.fillStyle='#2a1512';q.font=`700 62px ${KAI}`;q.textAlign='center';q.textBaseline='middle';['猜','謎'].forEach((c,i)=>q.fillText(c,W/2,46+i*68))}),a=pic(p,.24,.4,.25,.6,.02),b=pic(p,.24,.4,.25,.6,-.02);b.rotation.y=PI;g.add(a,b);return g}};
-/* ── 天宮限定（走格子第二層走完一圈才拿得到，不在扭蛋裡）── */
+/* ── 天宮限定（天宮求籤送的，不在扭蛋裡）── */
 /* 翹角屋頂：四面坡往中間收，坡面內凹、四個角往上翹；sty＝蓋屋脊 */
 const eaves=(w,d,w2,d2,h,up)=>{const P=[],N=56,M=7,at=(i,j)=>{const u=i/N*4,s=Math.floor(u)%4,f=(u-Math.floor(u))*2-1,v=j/M,X=w/2+(w2/2-w/2)*v,Z=d/2+(d2/2-d/2)*v,[x,z]=[[f*X,Z],[X,-f*Z],[-f*X,-Z],[-X,f*Z]][s],y=h*Math.pow(v,1.55)+up*Math.pow(Math.abs(f),5)*Math.pow(1-v,2);return[x*(1+.05*Math.pow(Math.abs(f),8)*(1-v)),y,z*(1+.05*Math.pow(Math.abs(f),8)*(1-v))]};
   for(let i=0;i<N;i++){for(let j=0;j<M;j++){const a=at(i,j),b=at(i+1,j),c=at(i+1,j+1),e=at(i,j+1);P.push(...a,...b,...c,...a,...c,...e)}const a=at(i,0),b=at(i+1,0);P.push(...b,...a,0,.02,0)}

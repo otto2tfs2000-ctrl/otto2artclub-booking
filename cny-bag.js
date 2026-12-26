@@ -1,7 +1,7 @@
 /* 過年小島的「背包」：有哪些擺設、怎麼拿到。小島、扭蛋台（小鎮）、小遊戲三頁共用，不需要 3D。
    登入的人：全部由伺服器決定、存在雲端（cloud）。沒登入（試玩）：記在這支手機（have），不會帶進雲端 */
 window.CnyBag=(()=>{const KEY='otto2_cny_gifts',START=['hill1','lamp','orange','bed','bench','sheep'],   /* 一開始就有：小山丘＋大熊 12-16 選的五樣 */
- GAME={jump:['lionh','貔貅跳跳'],nian:['fire','抓貔貅'],catch:['gold','接發財旺'],brick:['fwk','打磚頭'],mj:['mjt','麻將發財旺'],lot:['lotb','開運籤'],riddle:['ridl','猜燈謎']},
+ GAME={jump:['lionh','貔貅跳跳'],nian:['fire','抓貔貅'],catch:['gold','接發財旺'],brick:['fwk','打磚頭'],mj:['mjt','麻將發財旺'],riddle:['ridl','猜燈謎']},
  BOSS={cloth:['g_cloth1','g_cloth2','g_cloth3'],tea:['g_tea1','g_tea2','g_tea3'],lantern:['g_lan1','g_lan2','g_lan3'],candy:['g_candy1','g_candy2','g_candy3']};
 /* 加碼遊戲的過年限定（12-25 大熊）：三樣＋最大獎，一人一個，扭蛋、老闆都沒有。順序、天數跟伺服器 CNY_TRIO 一致；要多一款遊戲就多一行 */
 const TRIO={jump:{n:'貔貅跳跳',ids:['gx_jump1','gx_jump2','gx_jump3','gx_jumpz'],nm:['貔貅騎元寶','天燈許願樹','沖天炮木馬','貔貅小戲台'],how:['第一次過關','玩滿 5 天','一場拿到 60 個','三樣集滿']},
@@ -34,12 +34,12 @@ const sync=()=>login().then(()=>tok()?call('/cny/state'):null).then(j=>j&&j.need
 /* 試玩的肥料：一開始送 3 包，扭蛋、小遊戲兩成機率多一包；登入的由伺服器發（後台「花園」分頁） */
 const fert=(d=0)=>{const o=raw();o.fert=Math.max(0,(o.fert??3)+d);if(d)put(o);return o.fert},tryFert=()=>Math.random()<.2?(fert(1),1):0;
 const boss=who=>{const h=get().have;return gain([...BOSS[who]].sort((a,b)=>(h[a]||0)-(h[b]||0))[0],who)};   /* 先送還沒有的 */
-const SKY=['sky1','sky2','sky3','sky4'],sky=()=>{const h=get().have;return gain([...SKY].sort((a,b)=>(h[a]||0)-(h[b]||0))[0])};   /* 天宮走完一圈 */
+const SKY=['lotb','sky1','sky2','sky3','sky4'],sky=()=>{const h=get().have;return gain([...SKY].sort((a,b)=>(h[a]||0)-(h[b]||0))[0],'game_lot')};   /* 天宮求籤送的，一天一樣，先送還沒有的；跟伺服器 CNY_SKYID 一致 */
 /* 試玩的過年限定：規則跟伺服器一樣，只記在這支手機。回這次新拿到的 */
 const triView=()=>{const o=raw(),h=get().have;return Object.fromEntries(Object.keys(TRIO).map(k=>[k,{n:((o.tri||{})[k]||{}).n||0,got:TRIO[k].ids.filter(i=>h[i]>0),...(k==='race'?{cars:CARS.filter(i=>h[i]>0)}:{})}]))};
 const trio=(k,win,ace,car)=>{const o=raw(),t={n:0,d:'',...((o.tri||{})[k]||{})},[a,b,x,z]=TRIO[k].ids,add=[],give=(i,ok)=>{if(ok&&!o.have[i]){o.have[i]=1;add.push(i)}};if(t.d!==today()){t.d=today();t.n++}give(a,win);give(b,t.n>=TDAYS);give(x,win&&ace);if(k==='race'&&CARS[car]&&t.car!==today()&&!o.have[CARS[car]]){give(CARS[car],1);t.car=today()}give(z,k==='race'?CARS.every(i=>o.have[i]):o.have[a]&&o.have[b]&&o.have[x]);o.tri={...o.tri,[k]:t};put(o);return{add,tri:triView()}};
 const game=k=>GAME[k]?gain(GAME[k][0],'game_'+k):null;
-/* 怎麼拿到：start 一開始就有｜game 玩遊戲｜trio 遊戲的過年限定｜boss 老闆送｜gacha 扭蛋｜sky 天宮走一圈 */
+/* 怎麼拿到：start 一開始就有｜game 玩遊戲｜trio 遊戲的過年限定｜boss 老闆送｜gacha 扭蛋｜sky 天宮求籤 */
 const how=id=>{if(START.includes(id))return{t:'start'};if(SKY.includes(id))return{t:'sky'};const cn=CARS.indexOf(id);if(cn>=0)return{t:'trio',k:'race',n:TRIO.race.n,how:`開「${TRIO.race.cars[cn]}」跑完`};const tk=Object.keys(TRIO).find(k=>TRIO[k].ids.includes(id));if(tk)return{t:'trio',k:tk,n:TRIO[tk].n,how:TRIO[tk].how[TRIO[tk].ids.indexOf(id)]};const g=Object.keys(GAME).find(k=>GAME[k][0]===id);return g?{t:'game',k:g,n:GAME[g][1]}:Object.values(BOSS).some(a=>a.includes(id))?{t:'boss'}:{t:'gacha'}};
 /* 還沒有的東西去哪裡拿（12-26 大熊：鎖起來的要講清楚，還要能直接過去）。小島佈置、我的資產共用。cloud＝/cny/state 的回傳，沒登入就不給 */
 const KEEPER={cloth:'布莊老闆',tea:'茶樓掌櫃',lantern:'燈籠師傅',candy:'年貨行老闆'},md2=d=>{const[,m,a]=d.split('-');return`${+m} 月 ${+a} 日`};
@@ -47,9 +47,8 @@ const way=(id,cloud)=>{const h=how(id),g=k=>'cny-games.html?g='+k;
   if(h.t==='trio')return{tag:'遊戲限定',text:`玩<b>${h.n}</b>，${h.how}就送你。<br>這是過年限定，扭蛋沒有。`,btn:'去玩'+h.n,url:g(h.k)};
   if(h.t==='game'){const from=h.k==='riddle'&&(cloud&&cloud.riddle?cloud.riddle.from:'2027-02-14'),soon=from&&today()<from;return{tag:soon?md2(from):'玩遊戲拿',text:`玩<b>${h.n}</b>拿到紅包，就會送你。${soon?`<br>元宵才有的遊戲，<b>${md2(from)}</b>開始。`:''}`,btn:soon?'先去遊戲島':'去玩'+h.n,url:soon?'cny-games.html':g(h.k)}}
   if(h.t==='boss'){const k=Object.keys(BOSS).find(k=>BOSS[k].includes(id));return{tag:'老闆送',text:`<b>${KEEPER[k]}</b>會送你。<br>他在過年老街散步，點他一下就有。`,btn:'去老街找他',url:'gacha-cny-sketch.html?boss='+k}}
-  /* 天宮要上過課才能擲（12-26 大熊）：還有次數就直接去，沒有就帶去約課。員工看到的跟客人一樣，才檢查得到 */
-  if(h.t==='sky'){const s=cloud&&cloud.sky,left=s&&!cloud.sim?s.left:0;return left>0?{tag:'天宮拿',text:`你還可以在<b>天宮</b>擲 <b>${left}</b> 次。<br>走完一圈就送你。`,btn:'去天宮',url:'cny-sky-sketch.html'}
-    :{tag:'上課就能拿',text:`來上一堂課，就能上<b>天宮</b>擲骰子。<br>走完一圈就送你。${s&&s.until&&!cloud.sim?'<br>上次上課的次數已經擲完了。':''}`,q:'要現在約課嗎？',btn:'去約課',url:'index.html',alt:['先看看天宮','cny-sky-sketch.html']}}
+  /* 天宮誰都能上（12-26 大熊：拿掉預約限制和走格子），求一支籤送一樣 */
+  if(h.t==='sky')return{tag:'天宮拿',text:'上<b>天宮</b>跟虎爺求一支籤，就會送你。<br>一天一支，不用預約。',btn:'上天宮求籤',url:'cny-sky-sketch.html'};
   return{tag:'扭蛋拿',text:'去過年老街的<b>扭蛋台</b>，扭到就有。',btn:'去扭蛋',url:'gacha-cny-sketch.html'}};
 /* 佈置存雲端：停手 1 秒才送。急著離開（按連結、切到別的 App）就先送完，不會少存一步。send(keep) 回傳 promise */
 const saver=send=>{let t=0,dirty=false,busy=null;const flush=keep=>{clearTimeout(t);if(!dirty)return busy||Promise.resolve();dirty=false;const p=busy=(keep?Promise.resolve():Promise.resolve(busy)).then(()=>send(keep)).finally(()=>{if(busy===p)busy=null});return p};
