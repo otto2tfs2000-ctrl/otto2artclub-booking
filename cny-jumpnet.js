@@ -2,7 +2,14 @@
    伺服器共用 otto2-notify 的 race-net.js（g:'jump'，最多 4 人），只轉訊息。遊戲裡的同步寫在 cny-jump3d.js 的 NET。
    切去 LINE 或伺服器更新會斷線：記著房間的票（keep），回到畫面就自己連回同一間；按「離開房間」才忘掉（做法跟 race/net.js 一樣）。
    CnyJumpNet({page,play,back})：page(html) 換畫面、play(net) 開一場、back() 回遊戲說明頁 */
-window.CnyJumpNet=function(G){
+/* 角色（2026-12-26 大熊）：貔貅＋過年老街五位老闆，順序跟 cny-jump3d.js 的 WK 一樣，小圖 cny-art/jump-who.webp 一排六格。選了記在這支手機 */
+window.CnyJumpWho=(()=>{const N=['貔貅','布莊老闆','茶樓老闆娘','年貨行老闆娘','燈籠師傅','財神爺'],K='otto2-cny-jw',ok=v=>Number.isInteger(v)&&v>=0&&v<N.length?v:0;let w=0;try{w=ok(+localStorage.getItem(K))}catch(e){}
+ const st=document.createElement('style');st.textContent=`.jwb{display:block;width:130px;height:130px;margin:0 auto;background:url(cny-art/jump-who.webp?v=1) 0 0/600% 100%}.jw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:4px 0 0}.jw button{position:relative;min-height:56px;margin:0;padding:0;border:2.5px solid #d8c7a8;border-radius:14px;background:#fff;box-shadow:none;overflow:hidden}.jw button[aria-pressed=true]{border-color:#c23e32;background:#ffe08a}.jw button i,.jwi{display:block;width:70px;height:70px;background:url(cny-art/jump-who.webp?v=1) 0 0/600% 100%}.jw button i{position:absolute;left:50%;top:0;margin-left:-35px}.jwn{margin:8px 0 0!important}.jn li .jwi{width:40px;height:40px;border:0;border-radius:0;margin:0}`;document.head.append(st);
+ const at=i=>`style="background-position:${ok(i)*20}% 0"`,big=()=>`<span class="jwb" id="jwb" role="img" aria-label="${N[w]}" ${at(w)}></span>`,
+ html=()=>`<p class="jwn">角色：<b id="jwn">${N[w]}</b></p><div class="jw" role="group" aria-label="選角色">${N.map((n,i)=>`<button type="button" data-w="${i}" aria-label="${n}" aria-pressed="${i===w}"><i ${at(i)}></i></button>`).join('')}</div>`,
+ bind=f=>document.querySelectorAll('.jw [data-w]').forEach(b=>b.onclick=()=>{w=+b.dataset.w;try{localStorage.setItem(K,w)}catch(e){}document.querySelectorAll('.jw [data-w]').forEach(q=>q.setAttribute('aria-pressed',q===b));const n=document.getElementById('jwn'),g=document.getElementById('jwb');if(n)n.textContent=N[w];if(g){g.style.backgroundPosition=w*20+'% 0';g.setAttribute('aria-label',N[w])}if(f)f(w)});
+ return{N,big,html,bind,at,get w(){return w}}})();
+window.CnyJumpNet=function(G){const WH=CnyJumpWho;
  const URL_=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&window.RACE_WS||'wss://otto2-notify-production.up.railway.app/race/ws';
  const COL=['#4f8fe0','#ef7d3a','#46a866','#c65fc0','#d9a11c','#d8453a'],MAX=4,$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}};
@@ -15,7 +22,7 @@ window.CnyJumpNet=function(G){
  if(keep&&(Date.now()-keep.at>12e5||want&&want!==keep.code))keep=null;const hold=v=>{keep=v;ss('jumpRoom',v)};
  const send=m=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))};
  function connect(first,re){clearTimeout(rt);clearTimeout(pt);busy=re?'正在回到房間…':'連線中…';er='';bye=0;draw();const w=ws=new WebSocket(URL_),tm=setTimeout(()=>{if(w.readyState!==1)w.close()},9000);
-  w.onopen=()=>{clearTimeout(tm);send({...first,g:'jump',pid})};
+  w.onopen=()=>{clearTimeout(tm);send({...first,g:'jump',w:WH.w,pid})};
   w.onmessage=e=>{if(w!==ws)return;let m;try{m=JSON.parse(e.data)}catch(_){return}
    if(m.t==='pong')clearTimeout(pt);
    else if(m.t==='room'){busy='';er='';want='';n=0;hold({code:m.code,inv:m.inv||'',hk:m.hk||'',at:Date.now()});room=m;you=m.you;draw()}
@@ -32,7 +39,7 @@ window.CnyJumpNet=function(G){
  document.addEventListener('visibilitychange',wake);addEventListener('pageshow',e=>{if(e.persisted)wake()});addEventListener('online',wake);
  function leave(){bye=1;er='';busy='';clearTimeout(rt);clearTimeout(pt);hold(null);const w=ws;ws=null;room=null;net=null;if(w){try{w.send('{"t":"leave"}')}catch(_){}w.close()}}
  /* 一場比賽：給 cny-jump3d.js 用 */
- function go(m){vis=false;const by={},mk=q=>by[q.id]={id:q.id,name:q.name,col:COL[q.k]||COL[0],dead:0,el:0,g:0,d:0,x:0,y:0,a:0,at:0},all=m.seats.map(mk),me=by[you];let onCount=null,counted=0,sentAt=0,t0=0;
+ function go(m){vis=false;const by={},mk=q=>by[q.id]={id:q.id,w:q.w,name:q.name,col:COL[q.k]||COL[0],dead:0,el:0,g:0,d:0,x:0,y:0,a:0,at:0},all=m.seats.map(mk),me=by[you];let onCount=null,counted=0,sentAt=0,t0=0;
   const n=net={seed:m.sd||1,ghosts:all.filter(p=>p!==me),all,me,
    ready(f){onCount=f;if(counted||!ws)f();else send({t:'ready'})},
    tick(s,now){me.el=s.el;me.g=s.g;if(now-sentAt<80)return;sentAt=now;send({t:'s',c:[[+s.d.toFixed(1),+s.x.toFixed(2),+s.y.toFixed(2),s.g,s.a,+s.el.toFixed(1)]]})},
@@ -62,8 +69,8 @@ window.CnyJumpNet=function(G){
    $('jnn').value=keep;on('jg',()=>connect(want?{t:'join',g:'jump',code:want,inv,name:nm()}:{t:'new',g:'jump',k:0,name:nm()}));on('jq',()=>{want='';er='';vis=false;G.back()});
    if($('jc')){$('jc').oninput=()=>{const c=$('jc');c.value=c.value.replace(/\D/g,'');$('jj').disabled=c.value.length!==6};on('jj',()=>connect({t:'join',g:'jump',code:$('jc').value,name:nm()}))}return}
   const host=room.host===you,run=room.st!=='lobby',tx='來跟我比一場「貔貅跳跳」！點連結就能加入，房號 '+room.code+'\n'+link(),few=room.ps.length<2;
-  R(`<p style="margin:0">房號</p><div class="cd">${room.code}</div>${E}<ul>${room.ps.map(p=>`<li><i style="background:${COL[p.k]}"></i>${esc(p.name)}${p.id===you?'（你）':''}<span>${p.id===room.host?'房主':''}${run&&p.in?' 還在跑':''}</span></li>`).join('')}${few?'<li class="no">等朋友進來…</li>':''}</ul>${run?'<p>這場還沒跑完，等一下就能一起開始。</p>':host?`<button class="red" id="js"${few?' disabled':''}>${few?'等朋友進來就能開始':'開始'}</button>`:'<p>等房主按開始。</p>'}<p style="margin:10px 0 0;font-size:15px">撿到福袋，按右下角就丟。<br>鞭炮換跑道躲，顏料跳起來躲。</p>${room.ps.length<MAX&&!run?'<a class="red ln" id="jl" target="_blank" rel="noopener">用 LINE 傳邀請</a><button id="jy">複製邀請連結</button>':''}<button id="jq">離開房間</button>`);
-  if($('jl'))$('jl').href='https://line.me/R/share?text='+encodeURIComponent(tx);on('jy',async()=>{const b=$('jy');try{await navigator.clipboard.writeText(tx);b.textContent='複製好了，貼給朋友'}catch(_){b.textContent=link()}});
+  R(`<p style="margin:0">房號</p><div class="cd">${room.code}</div>${E}<ul>${room.ps.map(p=>`<li><i style="background:${COL[p.k]}"></i><i class="jwi" ${WH.at(p.w)}></i>${esc(p.name)}${p.id===you?'（你）':''}<span>${p.id===room.host?'房主':''}${run&&p.in?' 還在跑':''}</span></li>`).join('')}${few?'<li class="no">等朋友進來…</li>':''}</ul>${run?'':WH.html()}${run?'<p>這場還沒跑完，等一下就能一起開始。</p>':host?`<button class="red" id="js"${few?' disabled':''}>${few?'等朋友進來就能開始':'開始'}</button>`:'<p>等房主按開始。</p>'}<p style="margin:10px 0 0;font-size:15px">撿到福袋，按右下角就丟。<br>鞭炮換跑道躲，顏料跳起來躲。</p>${room.ps.length<MAX&&!run?'<a class="red ln" id="jl" target="_blank" rel="noopener">用 LINE 傳邀請</a><button id="jy">複製邀請連結</button>':''}<button id="jq">離開房間</button>`);
+  WH.bind(w=>send({t:'set',w}));if($('jl'))$('jl').href='https://line.me/R/share?text='+encodeURIComponent(tx);on('jy',async()=>{const b=$('jy');try{await navigator.clipboard.writeText(tx);b.textContent='複製好了，貼給朋友'}catch(_){b.textContent=link()}});
   on('js',()=>send({t:'start',bots:[]}));on('jq',()=>{leave();vis=false;G.back()})}
  const api={show,leave,board,title,get want(){return want||keep&&keep.code||''},get inv(){return inv},resume(){show();if(keep&&!ws)back()},get inRoom(){return!!room},
   /* 這一場結束：大家都撞到了就回等候室；先看成績的人留著收消息，名次才會更新。now＝中途不玩了，馬上回 */
