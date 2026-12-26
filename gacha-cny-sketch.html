@@ -353,7 +353,7 @@ say.onclick=()=>talk&&(talk===GOD?godTap():meet(talk));
 const art=f=>{const c=document.createElement('canvas');c.width=c.height=300;const q=c.getContext('2d');q.lineJoin='round';q.lineWidth=8;q.strokeStyle='#6b5444';f(q);return c.toDataURL()};
 const tkt=(s='$100')=>art(q=>{q.translate(150,150);q.rotate(-.12);q.fillStyle='#f2c14e';q.beginPath();q.roundRect(-120,-66,240,132,16);q.fill();q.stroke();q.fillStyle='#c4553b';q.beginPath();q.roundRect(-98,-46,196,92,10);q.fill();q.fillStyle='#ffe9b0';q.font='600 54px "Noto Serif TC",serif';q.textAlign='center';q.textBaseline='middle';q.fillText(s,0,4)});
 /* 大熊 12-17：不送課、不送要出老師耗材的；小島裝飾最常中（真的放進背包），其他都是有付錢才用得到。這張表只有沒登入的試玩在用；登入的由伺服器照過年後台抽 */
-const GODP=[[null,66.6],['紅利 1 點',18,()=>thumbOf('coin')],['紅利 2 點',7,()=>thumbOf('coin')],['紅利 3 點',3,()=>thumbOf('coin')],['帶新朋友來，新朋友折 $100',3,tkt],['畫布升級券（限選圖繪畫）',2,()=>thumbOf('easel')],['8 號畫布一塊（限選圖繪畫）',.2,()=>thumbOf('easel')],['10 號畫布一塊（限選圖繪畫）',.2,()=>thumbOf('easel')]];
+const GODP=[[null,68],['紅利 1 點',18,()=>thumbOf('coin')],['紅利 2 點',7,()=>thumbOf('coin')],['帶新朋友來，新朋友折 $100',3,tkt],['畫布升級券（限選圖繪畫）',2,()=>thumbOf('easel')],['8 號畫布一塊（限選圖繪畫）',1,()=>thumbOf('easel')],['10 號畫布一塊（限選圖繪畫）',1,()=>thumbOf('easel')]];
 const BAG_ON=false;   /* 過年紅包（紅利 8 點）先關掉，員工也看不到（12-26 大熊）；要開改 true，後台那顆開關也要開 */
 let godLeft=2,cloud=null,asking=false;const cloudOn=CnyBag.sync().then(j=>{cloud=j;if(j&&!j.err)godLeft=j.god&&j.god.on?j.god.left:0;spinUI();if(BAG_ON&&j&&j.bag)bagBtn();if(j&&j.lamp){lampC=j.lamp;STEP.splice(0,5,...lampC.steps);tot=lampC.total;setLamps(tot)}});
 /* 伺服器發的獎放進紅包給他拆 */
