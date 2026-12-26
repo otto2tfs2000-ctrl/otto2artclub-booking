@@ -1,7 +1,7 @@
 /* 過年版每一頁：左上「回小鎮」＋最下面一排固定五顆（12-18 大熊：怕大家不習慣，到哪座島都要有那一排；最左一定要能回小鎮）。
    data-left、data-top 換回小鎮的位置；data-home="0" 不要回小鎮（小鎮本身）；data-bar="0" 不要下面那排 */
 (()=>{const d=document.currentScript.dataset,S=document.createElement('style');
-if(d.home!=='0'){const a=document.createElement('a');a.href='cny-28.html';a.textContent='🏘️ 回小鎮';
+if(d.home!=='0'){const a=document.createElement('a');const ed=/my-island-sketch\.html\?(.*&)?edit=1/.test(document.referrer);a.href=ed?document.referrer:'cny-28.html';a.textContent=ed?'🪴 回去佈置':'🏘️ 回小鎮';   /* 12-26：佈置到一半出來拿東西的，一按就回去（最下面那排還是能回小鎮） */
 a.style.cssText=`position:fixed;left:${d.left||14}px;top:calc(env(safe-area-inset-top,0px) + ${d.top||74}px);z-index:4;display:flex;align-items:center;min-height:36px;padding:0 14px;border-radius:18px;background:#c4553b;color:#fff;font:700 14px "PingFang TC","Noto Sans TC",sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(40,20,10,.25)`;
 document.body.append(a)}
 if(d.bar==='0')return;

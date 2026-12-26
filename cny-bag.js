@@ -18,7 +18,7 @@ function setCloud(have){const o=raw();o.cloud=have;put(o)}
 /* 連雲端：身分從預約頁帶過來（跟走格子同一把）；網址有 ?login=1 時、或 12/28 開始後，自己登入 LINE。沒登入就照舊當試玩 */
 const LIVE=()=>Date.now()>=Date.parse('2026-12-28T00:00:00+08:00');
 const TK='otto2-liff-tk',tok=()=>{try{return sessionStorage.getItem(TK)||''}catch(e){return ''}};
-async function call(path,body){const r=await fetch('https://otto2-notify-production.up.railway.app'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tok(),...body})}),j=await r.json().catch(()=>null);
+async function call(path,body,keep){const q=keepalive=>fetch('https://otto2-notify-production.up.railway.app'+path,{method:'POST',keepalive,headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tok(),...body})}),r=await(keep?q(true).catch(()=>q(false)):q(false)),j=await r.json().catch(()=>null);
   if(!j||!j.ok){if(j&&j.code==='BAD_TOKEN')try{sessionStorage.removeItem(TK)}catch(e){}throw Object.assign(Error(j&&j.error||'網路不太穩，請再試一次'),{code:j&&j.code})}if(j.have)setCloud(j.have);return j}
 async function login(){if(tok()||!LIVE()&&!/[?&]login=1/.test(location.search))return;
   await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://static.line-scdn.net/liff/edge/2/sdk.js';s.onload=ok;s.onerror=no;document.head.append(s)});
@@ -41,6 +41,21 @@ const trio=(k,win,ace,car)=>{const o=raw(),t={n:0,d:'',...((o.tri||{})[k]||{})},
 const game=k=>GAME[k]?gain(GAME[k][0],'game_'+k):null;
 /* 怎麼拿到：start 一開始就有｜game 玩遊戲｜trio 遊戲的過年限定｜boss 老闆送｜gacha 扭蛋｜sky 天宮走一圈 */
 const how=id=>{if(START.includes(id))return{t:'start'};if(SKY.includes(id))return{t:'sky'};const cn=CARS.indexOf(id);if(cn>=0)return{t:'trio',k:'race',n:TRIO.race.n,how:`開「${TRIO.race.cars[cn]}」跑完`};const tk=Object.keys(TRIO).find(k=>TRIO[k].ids.includes(id));if(tk)return{t:'trio',k:tk,n:TRIO[tk].n,how:TRIO[tk].how[TRIO[tk].ids.indexOf(id)]};const g=Object.keys(GAME).find(k=>GAME[k][0]===id);return g?{t:'game',k:g,n:GAME[g][1]}:Object.values(BOSS).some(a=>a.includes(id))?{t:'boss'}:{t:'gacha'}};
+/* 還沒有的東西去哪裡拿（12-26 大熊：鎖起來的要講清楚，還要能直接過去）。小島佈置、我的資產共用。cloud＝/cny/state 的回傳，沒登入就不給 */
+const KEEPER={cloth:'布莊老闆',tea:'茶樓掌櫃',lantern:'燈籠師傅',candy:'年貨行老闆'},md2=d=>{const[,m,a]=d.split('-');return`${+m} 月 ${+a} 日`};
+const way=(id,cloud)=>{const h=how(id),g=k=>'cny-games.html?g='+k;
+  if(h.t==='trio')return{tag:'遊戲限定',text:`玩<b>${h.n}</b>，${h.how}就送你。<br>這是過年限定，扭蛋沒有。`,btn:'去玩'+h.n,url:g(h.k)};
+  if(h.t==='game'){const from=h.k==='riddle'&&(cloud&&cloud.riddle?cloud.riddle.from:'2027-02-14'),soon=from&&today()<from;return{tag:soon?md2(from):'玩遊戲拿',text:`玩<b>${h.n}</b>拿到紅包，就會送你。${soon?`<br>元宵才有的遊戲，<b>${md2(from)}</b>開始。`:''}`,btn:soon?'先去遊戲島':'去玩'+h.n,url:soon?'cny-games.html':g(h.k)}}
+  if(h.t==='boss'){const k=Object.keys(BOSS).find(k=>BOSS[k].includes(id));return{tag:'老闆送',text:`<b>${KEEPER[k]}</b>會送你。<br>他在過年老街散步，點他一下就有。`,btn:'去老街找他',url:'gacha-cny-sketch.html?boss='+k}}
+  /* 天宮要上過課才能擲（12-26 大熊）：還有次數就直接去，沒有就帶去約課。員工看到的跟客人一樣，才檢查得到 */
+  if(h.t==='sky'){const s=cloud&&cloud.sky,left=s&&!cloud.sim?s.left:0;return left>0?{tag:'天宮拿',text:`你還可以在<b>天宮</b>擲 <b>${left}</b> 次。<br>走完一圈就送你。`,btn:'去天宮',url:'cny-sky-sketch.html'}
+    :{tag:'上課就能拿',text:`來上一堂課，就能上<b>天宮</b>擲骰子。<br>走完一圈就送你。${s&&s.until&&!cloud.sim?'<br>上次上課的次數已經擲完了。':''}`,q:'要現在約課嗎？',btn:'去約課',url:'index.html',alt:['先看看天宮','cny-sky-sketch.html']}}
+  return{tag:'扭蛋拿',text:'去過年老街的<b>扭蛋台</b>，扭到就有。',btn:'去扭蛋',url:'gacha-cny-sketch.html'}};
+/* 佈置存雲端：停手 1 秒才送。急著離開（按連結、切到別的 App）就先送完，不會少存一步。send(keep) 回傳 promise */
+const saver=send=>{let t=0,dirty=false,busy=null;const flush=keep=>{clearTimeout(t);if(!dirty)return busy||Promise.resolve();dirty=false;const p=busy=(keep?Promise.resolve():Promise.resolve(busy)).then(()=>send(keep)).finally(()=>{if(busy===p)busy=null});return p};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush(true)});
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target||e.defaultPrevented||!dirty&&!busy)return;e.preventDefault();Promise.race([flush(),new Promise(r=>setTimeout(r,2000))]).then(()=>location.href=a.href)});
+  return{flush,save(){dirty=true;clearTimeout(t);t=setTimeout(flush,1000)}}};
 /* 小島保存（2026-12-24 大熊）：不是會員的人，小島上掛「體驗小島」木牌；第一次進來說明一次，2/10 起每天提醒一次；
    2/28 過後先收起來（資料留著，非會員半年、點數用完的老會員一年），買方案就恢復。身分和日期都由伺服器給（/cny/state 的 life、home）。
    回 true＝收起來了，頁面不要再往下做。sign：木牌要不要掛（只有小島頁掛）。看樣子用 ?life=new｜rest｜shut｜shut2｜late，只換畫面 */
@@ -60,4 +75,4 @@ function life(j,sign){const q=(location.search.match(/[?&]life=(\w+)/)||[])[1],F
   let seen='';try{seen=localStorage.getItem('otto2_cny_life')||''}catch(e){}const now=f.remind?today():'first';if(F||(f.remind?seen!==now:!seen)){try{F||localStorage.setItem('otto2_cny_life',now)}catch(e){}why()}
   return false}
 const GARDEN=false;   /* 花信深處先收起來（12-19 大熊要再想想）：改 true，小鎮入口、小遊戲捷徑、肥料訊息就全部回來 */
-return{TRIO,CARS,TDAYS,trio,triView,life,GARDEN,fert,tryFert,get,gain,call,sync,tok,boss,game,sky,SKY,how,today,BOSS,GAME,START}})();
+return{TRIO,CARS,TDAYS,trio,triView,life,GARDEN,fert,tryFert,get,gain,call,sync,tok,boss,game,sky,SKY,how,way,KEEPER,saver,today,BOSS,GAME,START}})();

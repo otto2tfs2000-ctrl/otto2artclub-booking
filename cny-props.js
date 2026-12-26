@@ -6,15 +6,16 @@ bake:function(T,g){g.updateMatrixWorld(true);var inv=g.matrixWorld.clone().inver
       if(e.index)for(i=0;i<e.index.count;i++)I.push(e.index.array[i]+n);else for(i=0;i<p.count;i++)I.push(i+n);n+=p.count});
     var b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(P,3));b.setAttribute('normal',new T.Float32BufferAttribute(N,3));b.setAttribute('uv',new T.Float32BufferAttribute(U,2));if(k==='c')b.setAttribute('color',new T.Float32BufferAttribute(C,3));b.setIndex(I);
     out.add(new T.Mesh(b,k==='c'?new T.MeshStandardMaterial({vertexColors:true,roughness:.38,side:T.DoubleSide}):by[k][0].material))}return out},
-make:function(T){
+/* lite：拿在老闆手上很小，圓的東西少切幾刀（一盤糖果原本 10 萬面，手機會卡），看起來一樣 */
+make:function(T,lite){var Q=function(n,m){return lite?m:n};
 function M(c,r,o){return new T.MeshStandardMaterial(Object.assign({color:new T.Color(c).convertSRGBToLinear(),roughness:r==null?.6:r},o||{}))}
 var AU=M('#ffbe3a',.3,{metalness:.22}),RED=M('#cf2018',.5),RD=M('#8f130e',.6),WH=M('#fffaf0',.22),WOOD=M('#9c5a2c',.6),CR=M('#fff3dc',.7);
 function ms(g,m,x,y,z,p){var o=new T.Mesh(g,m);o.position.set(x||0,y||0,z||0);o.castShadow=o.receiveShadow=true;p.add(o);return o}
-function ball(r,m,x,y,z,p,a,b,c){var o=ms(new T.SphereGeometry(r,28,20),m,x,y,z,p);o.scale.set(a||1,b||1,c||1);return o}
-function cyl(a,b,h,m,x,y,z,p){return ms(new T.CylinderGeometry(a,b,h,48),m,x,y,z,p)}
-function ring(r,t,m,y,p){var o=ms(new T.TorusGeometry(r,t,12,64),m,0,y,0,p);o.rotation.x=Math.PI/2;return o}
-function lathe(a,m,p,s){var v=a.map(function(q){return new T.Vector2(q[0],q[1])});if(s)v=new T.SplineCurve(v).getPoints(48);var o=ms(new T.LatheGeometry(v,72),m,0,0,0,p);m.side=T.DoubleSide;return o}
-function tube(a,r,m,p){return ms(new T.TubeGeometry(new T.CatmullRomCurve3(a.map(function(q){return new T.Vector3(q[0],q[1],q[2])})),40,r,10),m,0,0,0,p)}
+function ball(r,m,x,y,z,p,a,b,c){var o=ms(new T.SphereGeometry(r,Q(28,12),Q(20,8)),m,x,y,z,p);o.scale.set(a||1,b||1,c||1);return o}
+function cyl(a,b,h,m,x,y,z,p){return ms(new T.CylinderGeometry(a,b,h,Q(48,20)),m,x,y,z,p)}
+function ring(r,t,m,y,p){var o=ms(new T.TorusGeometry(r,t,Q(12,6),Q(64,28)),m,0,y,0,p);o.rotation.x=Math.PI/2;return o}
+function lathe(a,m,p,s){var v=a.map(function(q){return new T.Vector2(q[0],q[1])});if(s)v=new T.SplineCurve(v).getPoints(Q(48,18));var o=ms(new T.LatheGeometry(v,Q(72,28)),m,0,0,0,p);m.side=T.DoubleSide;return o}
+function tube(a,r,m,p){return ms(new T.TubeGeometry(new T.CatmullRomCurve3(a.map(function(q){return new T.Vector3(q[0],q[1],q[2])})),Q(40,16),r,Q(10,6)),m,0,0,0,p)}
 function tex(w,h,f,rx,ry){var c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);var t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;if(rx){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry)}return M('#ffffff',.65,{map:t})}
 function flower(c,x,y,r,f,s,ctr){for(var i=0;i<5;i++){var a=i*Math.PI*2/5-1.57;c.beginPath();c.arc(x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.6,r*.5,0,7);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.stroke()}}if(ctr){c.fillStyle=ctr;c.beginPath();c.arc(x,y,r*.3,0,7);c.fill()}}
 var P={};

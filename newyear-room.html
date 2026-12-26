@@ -70,7 +70,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #1f5fa8;outline-offs
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261226b"></script>
+<script src="cny-bag.js?v=20261226e"></script>
 <script src="cny-garden.js?v=20261222b"></script>
 <script>
 /* 過年老屋佈置試玩：登入的人擺設存雲端（/cny/room），沒登入只存這支手機。點房間裡的東西或下面的分類都能換。 */
@@ -97,8 +97,8 @@ let inn='';async function showFlower(isle,G){const k=inn=inOf(isle);if(tab==='gr
   /* 家裡的花不用澆：不會黃，至少是剛開花的樣子 */
   const P=GA.PLANTS[k],M=await GA.pot(k,{n:Math.max(P.stage[P.stage.length-1][0],TRY?P.need:(G&&G[k]||{}).n||0)}).catch(()=>null);if(M&&inn===k)NYRoom.bloom(GA.flat(M).o,M.H)}
 const localIsle=(k='otto2_cny_isle')=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-let cloud=null,saveT=0;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
-  if(cloud){clearTimeout(saveT);saveT=setTimeout(()=>{const set={};[...SLOTS,'who'].forEach(s=>set[s]=st[s]||'none');CnyBag.call('/cny/room',{room:{set,art:st.art}}).catch(e=>console.warn('佈置沒有存到雲端',e))},1000)}},esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cloud=null;const SV=CnyBag.saver(keep=>{const set={};[...SLOTS,'who'].forEach(s=>set[s]=st[s]||'none');return CnyBag.call('/cny/room',{room:{set,art:st.art}},keep).catch(e=>console.warn('佈置沒有存到雲端',e))}),save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+  if(cloud)SV.save()},esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pic=(s,i)=>{const k=s+i;return thumbs[k]||(thumbs[k]=NYRoom.thumb(s,i))};
 /* 手機瀏覽器和 LINE 的工具列會蓋住底部：高度只用真正看得到的範圍（兩指放大時不算） */
 const vv=window.visualViewport,seen=()=>{if(!vv||Math.abs(vv.scale-1)<.01)document.documentElement.style.setProperty('--vh',Math.min(innerHeight,vv?vv.height:innerHeight)+'px')};seen();addEventListener('resize',seen);if(vv)vv.addEventListener('resize',seen);
@@ -161,7 +161,7 @@ $('mood').onclick=()=>{dark=!dark;$('app').classList.toggle('dark',dark);$('mood
     if(house)[0,1].forEach(i=>{if(!st.art[i]){const w=house.works[[0,5][i]]||house.works[i];if(w){st.art[i]=w.img;NYRoom.setArt(i,w.img)}}});if(tab==='art')items()}catch(e){}
 })();
 </script>
-<script src="cny-nav.js?v=20261226c"></script>
+<script src="cny-nav.js?v=20261226d"></script>
 <script>/* 回小島：放在「回小鎮」右邊，樣子一樣；從試看網址來的就回那個網址 */
 {const a=document.querySelector('a[href="cny-28.html"]:not(#cnyNav a)').cloneNode();a.textContent='🏝️ 回小島';a.href=/my-island-sketch/.test(document.referrer)?document.referrer:'my-island-sketch.html';a.style.left='112px';document.body.append(a)}</script>
 </body>

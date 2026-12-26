@@ -37,7 +37,7 @@ sub("await miWaitAll();\n  parkCam='mascot';await sleep(500);",`Object.values(PE
   FAST=false;parkCam='mascot';{const c=camGoal();camera.position.copy(c.pos);look.copy(c.at)}`);
 css+=`#miAsset{display:none!important}#miUI{bottom:var(--cnb,0px)!important}#miUI .oh-t{font-family:"Noto Serif TC",serif!important;font-weight:600!important}${n==='1'?'':'#miUI .mibot{background:none!important}'}`;
 ready="MI.state==='on'"}
-sub('<div id="miUI" hidden>',`<style>${css}</style><div id="cnyCover">${shop?'選品館開門中…':walk?'走格子準備中…':'年貨市集佈置中…'}</div><script src="cny-nav.js?v=20261226c" data-top="${walk?160:140}"${shop?' data-home="0"':''}><\/script><script>addEventListener('load',()=>{const t=setInterval(()=>{let ok;try{ok=${ready}}catch(e){}if(ok){clearInterval(t);document.getElementById('cnyCover').remove();${extra}}},100)})<\/script><div id="miUI" hidden>`);
+sub('<div id="miUI" hidden>',`<style>${css}</style><div id="cnyCover">${shop?'選品館開門中…':walk?'走格子準備中…':'年貨市集佈置中…'}</div><script src="cny-nav.js?v=20261226d" data-top="${walk?160:140}"${shop?' data-home="0"':''}><\/script><script>addEventListener('load',()=>{const t=setInterval(()=>{let ok;try{ok=${ready}}catch(e){}if(ok){clearInterval(t);document.getElementById('cnyCover').remove();${extra}}},100)})<\/script><div id="miUI" hidden>`);
 document.open();document.write(t);document.close();
 }catch(e){document.getElementById('m').textContent='沒有載到，請重新整理一次（'+e.message+'）'}})();
 </script></body></html>

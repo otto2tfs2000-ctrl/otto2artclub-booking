@@ -67,15 +67,15 @@ dialog div{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog img
 <section id="coupon"><div class="sh"><h2>優惠券</h2></div><div id="cps"></div></section>
 <section id="bonus"><div class="sh"><h2>紅利點數</h2><small id="nB2"></small></div><p>會員可以去選品館換好禮。</p><div class="two"><a class="go" href="cny-park-sketch.html?isl=oct&shop=1">去選品館</a><a class="go" href="cny-park-sketch.html?isl=walk&assets=1">以前的券和圖鑑</a></div></section>
 <section id="items"><div class="sh"><h2>小島擺設</h2><small id="nI"></small></div><div id="tabs" role="tablist"></div><div id="grid"></div>
-<div class="two"><a class="go main" href="my-island-sketch.html">佈置我的小島</a><a class="go" href="gacha-cny-sketch.html">去扭蛋</a></div></section>
+<div class="two"><a class="go main" href="my-island-sketch.html?edit=1">佈置我的小島</a><a class="go" href="gacha-cny-sketch.html">去扭蛋</a></div></section>
 </main>
-<dialog id="dlg"><div><img id="dI" alt=""><h2 id="dN"></h2><p id="dT"></p><div class="two"><button class="go" id="dX" type="button">關閉</button><a class="go main" id="dG"></a></div></div></dialog>
+<dialog id="dlg"><div><img id="dI" alt=""><h2 id="dN"></h2><p id="dT"></p><div class="two"><button class="go" id="dX" type="button">關閉</button><a class="go main" id="dG"></a></div><a id="dA" style="display:block;min-height:44px;line-height:44px;margin-top:4px;color:#6b5a48;font-size:15px" hidden></a></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261226b"></script>
-<script src="island-items.js?v=20261226a"></script>
+<script src="cny-bag.js?v=20261226e"></script>
+<script src="island-items.js?v=20261226d"></script>
 <script>
 /* 我的資產：登入的人讀伺服器（/cny/assets）；沒登入顯示示範數字，畫面上會寫明 */
 (async()=>{const FREE={date:'2027-02-20',winners:1,perClass:1,perPlan:3,weekday:true},SAMPLE={bonus:12,tickets:4,balls:1,need:3,free:FREE,coupons:[{nm:'帶新朋友來，新朋友折 $100',exp:'2027-03-31',qty:1},{nm:'畫布升級券（限選圖繪畫）',exp:'2027-03-31',qty:1}]};
@@ -91,9 +91,8 @@ DEMO.coupons.forEach(([v,t,d,ic])=>$('cps').append(el('div','cp',`<div class="v"
 $('cps').append(el('div','cp',`<div class="v"><div class="balls" role="img" aria-label="龍珠 ${DEMO.ball} 顆，共需 ${DEMO.need} 顆">${[...Array(DEMO.need).keys()].map(i=>`<i class="${i<DEMO.ball?'on':''}"></i>`).join('')}</div></div><div><b>天宮龍珠 ${DEMO.ball}／${DEMO.need}</b><small>集滿 ${DEMO.need} 顆，換一張畫布升級券</small></div>`));
 $('nI').textContent=`收集 ${ids.filter(i=>own[i]).length}／${ids.length} 款`;
 CATS.unshift(['我有的',ids.filter(i=>own[i])]);CATS.push(['遊戲限定',TRIO],['老闆送的',Object.values(GIFTS).flat()],['天宮限定',SKY]);
-/* 怎麼拿：還沒有的點了告訴他去哪裡 */
-const HOW={start:()=>['一開始就送你的，扭蛋也會再扭到。','去扭蛋','gacha-cny-sketch.html'],gacha:()=>['去過年扭蛋台扭扭看。','去扭蛋','gacha-cny-sketch.html'],boss:()=>['去過年老街點老闆，他會送你。','去老街','gacha-cny-sketch.html'],sky:()=>['來上課就能上天宮，走完一圈送你。','上天宮','cny-sky-sketch.html'],trio:h=>[`過年限定，扭蛋沒有。玩「${h.n}」，${h.how}就送你。`,'去玩','cny-games.html?g='+h.k],game:h=>[`玩「${h.n}」拿到紅包，就會送你。`,'去玩','cny-games.html?g='+h.k]};
-function show(id){const n=own[id]||0,h=CnyBag.how(id),[t,b,u]=n?[`你有 ${n} 個，可以擺在小島上。`,'拿去佈置','my-island-sketch.html']:HOW[h.t](h);$('dI').src=thumbOf(id);$('dN').textContent=ITEMS[id].n;$('dT').textContent=t;$('dG').textContent=b;$('dG').href=u;$('dlg').showModal()}
+/* 還沒有的點了告訴他去哪裡拿：規則在 cny-bag.js 的 way() */
+function show(id){const n=own[id]||0,w=CnyBag.way(id,st),[t,b,u]=n?[`你有 ${n} 個，可以擺在小島上。`,'拿去佈置','my-island-sketch.html?edit=1']:[w.text,w.btn,w.url];$('dI').src=thumbOf(id);$('dN').textContent=ITEMS[id].n;$('dT').innerHTML=t;$('dG').textContent=b;$('dG').href=u;const al=!n&&w.alt;$('dA').hidden=!al;$('dA').style.display=al?'block':'none';if(al)[$('dA').textContent,$('dA').href]=al;$('dlg').showModal()}
 $('dX').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 /* 小圖是現場把 3D 東西拍成照片，一格一格拍，畫面才不會卡住 */
 let turn=0,cur=0;
@@ -104,6 +103,6 @@ CATS.forEach(([n,l],i)=>{const b=el('button','',`${n} ${i?l.filter(x=>own[x]).le
 tab(0);addEventListener('cnycloud',()=>{if(CATS[cur][1].some(i=>SKY.includes(i)||/^(gx|rc)_/.test(i)))tab(cur)});
 })();
 </script>
-<script src="cny-nav.js?v=20261226c" data-home="0"></script>
+<script src="cny-nav.js?v=20261226d" data-home="0"></script>
 </body>
 </html>
