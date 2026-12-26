@@ -25,7 +25,7 @@
 #x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:6;font:15px "Otto Play","PingFang TC",sans-serif;color:#2b2320;background:#fffaf2;border:2px solid #2b2320;border-radius:99px;padding:9px 16px;box-shadow:0 3px 0 #2b2320}
 #x:not([hidden])~a[href="cny-28.html"]{display:none!important}.nn.hub{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;justify-content:flex-start!important}
 </style></head><body><div id="g"></div><button id="x" type="button" hidden>不玩了</button>
-<script src="cny-bag.js?v=20261226b"></script><script src="cny-nian.js?v=20261219f"></script><script src="cny-jump.js?v=20261219f"></script><script src="cny-mini.js?v=20261224a"></script><script src="cny-fun.js?v=20261226c"></script>
+<script src="cny-bag.js?v=20261226b"></script><script src="cny-nian.js?v=20261219f"></script><script src="cny-jump.js?v=20261219f"></script><script src="cny-mini.js?v=20261224a"></script><script src="cny-fun.js?v=20261226d"></script>
 <script>
 const $=i=>document.getElementById(i),g=$('g'),read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},BK='otto2-cny-best';let best=read(BK)||{},run=0,ac;
 const tone=(f,d,ty='sine',v=.2,sl=0,dl=0)=>{if(!ac)return;const t=ac.currentTime+dl,o=ac.createOscillator(),n=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(Math.max(40,f+sl),t+d);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(n).connect(ac.destination);o.start(t);o.stop(t+d)};
@@ -43,7 +43,7 @@ const nian=async o=>{const s=await CnyNian.play(g,o);return s===null?null:{s,lbl
  js=u=>new Promise((a,b)=>{const s=document.createElement('script');s.src=u;s.onload=a;s.onerror=b;document.head.append(s)}),
  js1=u=>window.CnyBrick?Promise.resolve():js(u),
  /* 立體虎爺：進開運籤那頁就先載，按開始不用等 */
- lotHead=()=>lotHead.p||(lotHead.p=(async()=>{if(!window.THREE)await js('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!THREE.GLTFLoader)await js('folk3d/GLTFLoader.js?v=r128');if(!THREE.DRACOLoader)await js('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js');await js('cny-lot3d.js?v=20261226c');await CnyLot3D.load();return CnyLot3D})(),lotHead.p.catch(()=>{lotHead.p=null}),lotHead.p),
+ lotHead=()=>lotHead.p||(lotHead.p=(async()=>{if(!window.THREE)await js('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!THREE.GLTFLoader)await js('folk3d/GLTFLoader.js?v=r128');if(!THREE.DRACOLoader)await js('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js');await js('cny-lot3d.js?v=20261226d');await CnyLot3D.load();return CnyLot3D})(),lotHead.p.catch(()=>{lotHead.p=null}),lotHead.p),
  jump3=async o=>{g.innerHTML=`<div class="nn">${CnyNian.BG}<p style="font-size:20px">老街開門中…</p></div>`;
   if(!window.CnyJump3D){if(!window.THREE)await js('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');await js('folk3d/GLTFLoader.js?v=r128');await js('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js');await Promise.all(['cny-props.js?v=20261219g','cny-folk.js?v=20261226a'].map(js)).catch(()=>{});await js('cny-jump3d.js?v=20261226a')}
   await Promise.race([document.fonts.load('20px "Otto Play"','年貨行茶樓餅舖布莊燈籠店發財旺福酒跳過閃開紅利雙倍加速扣一半').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);if(o.gone())return null;
