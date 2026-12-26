@@ -25,7 +25,8 @@ def row(name, cat, **k):
     r.update(k); return r
 BANK = "測試銀行 000\n帳號 000-TEST-000"
 CATALOG = dict(ok=True, live=True, today="2027-03-10", addons=[], notices=[], rows=[
-    row("測試主打課", "每月主打"), row("測試大孩子課", "每月主打", minAge=12, sort=2)],
+    row("測試主打課", "每月主打"), row("測試大孩子課", "每月主打", minAge=12, sort=2),
+    row("測試別的課", "測試類", ad=False, feat=False, sort=3), row("測試籤詩課", "測試類", ad=False, feat=False, store="flagship", sort=9)],
     deposit=[dict(name="LINE Pay 訂金", desc="", amount=900, type="linepay", info="", sort=1),
              dict(name="銀行匯款", desc="", amount=900, type="transfer", info=BANK, sort=2)])
 
@@ -194,6 +195,22 @@ def _(b):
     r = Run(b, "?go=book"); r.p.locator('[data-store="guotu"]').click(); r.to_calendar(); must(r.day(MON).is_disabled(), "國圖店週一可以約")
     r.day(DAY).click(); r.slot().click(); r.next(); r.p.wait_for_selector("#fName"); r.fill(); r.p.locator(".dopt", has_text="銀行匯款").click(); r.next()
     r.p.wait_for_selector(".done"); must(len(r.writes) == 1 and r.writes[0].get("op") == "book", "國圖預約沒存到國圖預約表")
+
+@check("開運籤帶課進來：翻到那一類、排第一張，一路約得完")
+def _(b):
+    r = Run(b, "?go=book&want=%E6%B8%AC%E8%A9%A6%E7%B1%A4%E8%A9%A9%E8%AA%B2"); r.p.locator('[data-store="guotu"]').wait_for()
+    r.p.wait_for_function("document.querySelector('[data-store=guotu]').textContent.includes('這間沒有開')")
+    must("這間沒有開" not in r.p.locator('[data-store="flagship"]').inner_text(), "旗艦店也被標成沒開")
+    r.p.locator('[data-store="flagship"]').click(); r.next(); c = r.p.locator(".card").first; c.wait_for()
+    must("測試籤詩課" in c.inner_text() and "虎爺幫你挑的" in c.inner_text(), "那堂課沒有排第一張"); r.shot("開運籤帶課")
+    r.p.locator(".tab", has_text="每月主打").click(); must(r.p.locator(".card", has_text="測試主打課").count() == 1, "換不到別的分類")
+    r.p.locator(".tab", has_text="測試類").click(); r.course("測試籤詩課"); r.next(); r.p.wait_for_selector(".calwrap"); must(not r.errors, r.errors)
+
+@check("開運籤帶的課下架了、或網址被亂改：照平常選課，不會壞掉")
+def _(b):
+    for w in ("%E6%B2%92%E9%80%99%E5%A0%82", "%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E", ""):
+        r = Run(b, "?go=book&want=" + w); r.p.locator('[data-store="flagship"]').click(); r.next(); r.p.locator(".card").first.wait_for()
+        must("虎爺" not in r.text() and "這間沒有開" not in r.text() and not r.errors and not r.alerts, "不該有虎爺標記或錯誤")
 
 def main():
     bad = 0

@@ -189,6 +189,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
 .agebox input{width:56px;padding:7px 8px;border:1.5px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;text-align:center;background:#fff}
 .agebox input:focus{outline:none;border-color:var(--navy)}
 .card.locked{opacity:.5}
+.wanttag{display:inline-block;background:#C23E32;color:#fff;border-radius:99px;padding:3px 11px;font-size:13px;margin-bottom:6px}
 .agetag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#FDF3DC;color:#8A6400;margin-left:6px;vertical-align:2px}
 .agewarn{margin-top:9px;background:#FDF7E8;border:1.5px solid #E8D9A8;border-radius:11px;padding:10px 13px;font-size:12.5px;color:#6B5320;line-height:1.6}
 .agewarn b{color:#4A3810}
@@ -564,7 +565,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.20</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.21</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -681,6 +682,9 @@ let DEMO_BOOKINGS = [];
    &c=代號 會記在預約的 adLink，看得出是哪支廣告來的。從 LIFF 進來時參數會包在 liff.state 裡，所以先解碼。 */
 const AD_Q=(()=>{let q=location.search+location.hash;try{q=decodeURIComponent(q)}catch(e){}return q})();
 const AD=/[?&]go=ad(?![\w-])/i.test(AD_Q);
+/* ?go=book&want=課名（2026-12-26 開運籤用）：選課那步先翻到那一類、那堂排第一張。只拿來比對課名，找不到就照平常 */
+const WANT=AD?"":((AD_Q.match(/[?&]want=([^&#]{1,40})/)||[])[1]||"").trim();
+let wantDone=false;
 const AD_LINK=AD?((AD_Q.match(/[?&]c=([^&#<>"'\s]{1,40})/)||[])[1]||"ad"):"";
 /* 2026-12-20：記下客人是從哪個 App 打開預約頁的（via），後台卡片會標出來，看廣告到底帶來幾筆預約。
    臉書／IG 的內建瀏覽器 User-Agent 會帶 FBAN、FBAV、Instagram；網址有 fbclid 也是從臉書點來的。 */
@@ -816,7 +820,7 @@ const notes=()=>isGt()?GT_NOTES:notices;
 const hold=()=>isGt()?null:myHold;   /* 預收訂金是旗艦的，國圖不能拿來扣 */
 function useStore(k){
   if(k===store)return;
-  store=k;picks={};selDate="";selSlot="";deposit="";activeCat="";aiHistory=[];refPics=[];
+  store=k;picks={};selDate="";selSlot="";deposit="";activeCat="";wantDone=false;aiHistory=[];refPics=[];
   if(catPayload)applyCatalog(catPayload);
 }
 function startBooking(){
@@ -828,7 +832,7 @@ function renderStorePick(){
   const v=document.getElementById("view");
   v.innerHTML=`<div class="hm"><div class="hm-hi">要去哪一店上課？</div>
     ${[["flagship","旗艦店","台中市南屯區干城街328號4樓（Art2plaza親子美學館內）"],["guotu","國圖店","台中市南區五權南路167號B1"]].map(x=>
-      {const off=x[0]==="guotu"&&!gtOk(),sub=off?x[2]+"<br>即將開放":x[2];return `<button type="button" class="hm-card main" data-store="${x[0]}"${off?" disabled":""} style="margin-bottom:14px${off?";filter:grayscale(1);opacity:.45;cursor:default;transform:none":""}">
+      {const off=x[0]==="guotu"&&!gtOk(),wr=WANT&&catPayload?catPayload.rows.filter(r=>r.tier!=="legacy"&&r.name===WANT):[],sub=off?x[2]+"<br>即將開放":x[2]+(wr.length&&!wr.some(r=>r.store==="both"||(r.store||"flagship")===x[0])?"<br>你要約的那堂課，這間沒有開":"");return `<button type="button" class="hm-card main" data-store="${x[0]}"${off?" disabled":""} style="margin-bottom:14px${off?";filter:grayscale(1);opacity:.45;cursor:default;transform:none":""}">
         <span class="hm-ic">📍</span><span class="hm-tx"><b>${x[1]}</b>${sub?`<small>${sub}</small>`:""}</span><span class="hm-ar">›</span></button>`}).join("")}
     <button class="lnk" id="spBack">‹ 回上一頁</button></div>`;
   document.getElementById("spBack").onclick=()=>setStep(0);
@@ -2621,6 +2625,8 @@ function renderCourses(){
     return;
   }
   cats=catOrder.length?catOrder.filter(c=>groups.some(g=>g.cat===c)):[...new Set(groups.map(g=>g.cat))];
+  const wg=WANT&&groups.find(g=>g.name===WANT&&eligibleFor(g.minAge)>0);
+  if(wg&&!wantDone){activeCat=wg.cat;wantDone=true}
   if(!cats.includes(activeCat))activeCat=cats[0]||"";
   const need=partyNeed(), now=totalPeople();
   const ageTxt=kids>0?`（含兒童 ${kidAges.slice(0,kids).filter(a=>a).map(bandLabel).join("、")}）`:"";
@@ -2634,7 +2640,7 @@ function renderCourses(){
   ${AD?"":`<nav class="tabs" id="tabs">${cats.map(c=>`<button class="tab ${c===activeCat?'on':''}" data-cat="${c}">${c}</button>`).join("")}</nav>`}<main class="list" id="list"></main>`;
   v.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;render()});
   const list=v.querySelector("#list");
-  const show=AD?adGroups().filter(g=>eligibleFor(g.minAge)>0):groups.filter(g=>g.cat===activeCat);
+  const show=AD?adGroups().filter(g=>eligibleFor(g.minAge)>0):groups.filter(g=>g.cat===activeCat).sort((a,b)=>(b===wg)-(a===wg));
   list.innerHTML=show.map(g=>{
     const p=picks[g.id],ads=addonsFor(g,p);
     const elig=eligibleFor(g.minAge);
@@ -2643,7 +2649,7 @@ function renderCourses(){
     return `<div class="card ${p?'sel':''} ${locked?'locked':''}" data-id="${g.id}" data-locked="${locked?1:''}" data-elig="${elig}">
       <div class="pic" ${g.img?`style="background-image:url('${g.img}')"`:''}>${g.img?'':'★'}</div>
       <div class="body">
-        <h3>${g.name}${g.minAge?`<span class="agetag">${ageTag(g.minAge)}</span>`:''}</h3>
+        ${g===wg?'<div class="wanttag">🐯 虎爺幫你挑的</div>':''}<h3>${g.name}${g.minAge?`<span class="agetag">${ageTag(g.minAge)}</span>`:''}</h3>
         ${locked?`<div class="desc" style="color:var(--warn)">這次同行的人都未達這門課的年齡限制</div>`:''}
         ${capped?`<div class="desc" style="color:var(--warn)">這次只有 ${elig} 位符合年齡，最多選 ${elig} 份</div>`:''}
         ${g.desc?`<div class="desc">${g.desc}</div>`:''}
