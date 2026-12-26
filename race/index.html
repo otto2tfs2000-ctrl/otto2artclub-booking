@@ -69,12 +69,13 @@ h2{font-size:24px;line-height:1.2}#a,#b{margin:2px 0 0;text-wrap:balance}#b{marg
 <div id="lost" class="sheet" hidden><div><h2>畫面休息了一下</h2><p>手機記憶體不夠，重新載入就好。</p><button class="big" onclick="location.reload()">重新載入</button></div></div>
 <div id="wait">點燈中…</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
-<script src="../cny-bag.js?v=20261226b"></script><script src="nian.js"></script><script src="art.js?v=20261226d"></script><script src="nianrig.js"></script><script src="music.js"></script><script src="net.js?v=2"></script>
+<script src="../cny-bag.js?v=20261226b"></script><script src="nian.js"></script><script src="art.js?v=20261226d"></script><script src="nianrig.js"></script><script src="music.js"></script><script src="net.js?v=3"></script>
 <script>
 {
 const clamp=(v,a,b)=>max(a,min(b,v)),wrap=a=>atan2(sin(a),cos(a)),ran=Math.random;
 // ───────── 可以調的數字 ─────────
-const LAPS=3,PACE=.62,SPEED=34,CS=.53; // CS 車子大小
+const LAPS=3,SOLO=.62,DUEL=.76,SPEED=34,CS=.53; // SOLO 自己玩、DUEL 揪朋友對戰的整體快慢（2026-12-26 大熊：對戰太慢）；CS 車子大小
+let PACE=SOLO;
 const RULE=[ // half 路寬一半；gaps 斷路；pads 荷葉路段；open 沒護欄；ai 對手快慢。位置是 0–880
  {half:8,rail:1,gaps:[],pads:[],ai:.822,trap:1,help:.66,ramp:[[95,0],[745,-2]],boost:[[40,-3],[155,3],[330,0],[460,0],[575,-2],[665,2],[800,0]],box:[70,185,300,430,545,640,775],obs:[[128,'drum'],[350,'drum'],[505,'drum'],[705,'drum']]},
  {half:6.6,rail:1,gaps:[],pads:trackDef[1].pads,ai:.782,ramp:[[90,2],[352,-1.5]],trap:1,help:.66,boost:[[45,-2],[205,0],[305,2],[410,0],[525,-2],[625,0],[770,2]],box:[70,178,290,395,505,585,725,825],obs:[[118,'frog'],[330,'frog'],[560,'frog'],[800,'frog']]},
@@ -173,7 +174,7 @@ const RL=11,RH=2.7,rampH=c=>{for(const g of ru.gaps){const u=c-(g[0]-RL);if(u>=0
 function say(m,d=1.2){if(!/^\d|最後|連線|雷雲.|第 . 圈|命中|完美|超車|掙脫！|追上來|第.名|第 . 名/.test(m))return;$('msg').textContent=m;msgT=d}
 function puff(x,y,z,c,n=1,sp=3,sz=.35){if(n>3)n=Math.ceil(n*.5);sz*=.56;while(n--){const p=puffs[pi];Object.assign(p,{x,y,z,vx:(ran()-.5)*sp,vy:ran()*sp*.8,vz:(ran()-.5)*sp,l:.6,s:sz});puffI.setColorAt(pi,C.set(c));pi=(pi+1)%puffs.length}puffI.instanceColor.needsUpdate=true}
 function onRoad(i,d,h=0){return W.tr.at(i,d,h)}
-function start(){NET.on=0;begin()}
+function start(){NET.on=0;PACE=SOLO;begin()}
 function begin(){audio();$('go').blur();if(shown!='w'+ti||cars.length){world();shown='w'+ti}else{S.remove(car,fxo);kill(car);kill(fxo)}car=null;state='intro';inT=0;db=false;st=0;hold=null;downs.clear();setBt();wantT=0;be=0;lastR=9;tc=null;skid=null;bumpT=0;early=0;holdAt=9;ts=1;tsT=0;shake=0;orb=0;cnt=3.7;document.body.classList.add('intro');$('title').innerHTML='<span></span>';$('title').firstChild.textContent=NET.on?'等大家準備好…':'點一下跳過';$('title').style.opacity=1;Music.stop();beep(220,1.2,'triangle',.08,330);clock=0;$('sig').classList.remove('on');document.body.classList.add('race');$('end').hidden=true;$('ov').style.opacity=0;snap=1;
  const tr=W.tr,N=tr.N;shots=[];zones=[];coins=[];boxes=[];bpads=[];run=[];ng=34;nd=0;surge=0;surgeT=7;scare=lunge=grab=0;flip=ti==3?1:0;
  const ps=WHO.map((_,n)=>n).filter(x=>x!=wi&&x!=6).sort(()=>ran()-.5).sort((a,b)=>got(b)-got(a)).slice(0,5),ks=[0,1,2,3,4,5].filter(x=>x!=ci).sort(()=>ran()-.5); // 六種車一台一種，不會有人跟客人開一樣的
@@ -428,8 +429,8 @@ function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/in
 // ───────── 揪朋友連線 ─────────
 // 每支手機只管自己的車；電腦對手由第一位還在比的人代開；別人的車照對方傳來的位置畫。
 // 有人斷線或把手機放下超過 2.5 秒，電腦就接手他的車，回來再還給他。
-const NET={on:0,you:0,seats:[],live:[],seen:{},t0:0,tx:0,go:0,hold:0,lastT:0,
- begin(){this.go=0;this.hold=0;this.tx=0;this.sent=0;this.lastT=performance.now();if(!this.on)return;this.live=this.seats.filter(q=>q.id).map(q=>q.id);this.seen={};for(const id of this.live)this.seen[id]=performance.now()+20000;this.tags();RN.send({t:'ready'})},
+const NET={on:0,you:0,seats:[],live:[],seen:{},t0:0,tx:0,go:0,hold:0,lastT:0,simT:0,now:0,fdt:0,fn:0,lag:{},wait:{},
+ begin(){this.lag={};this.wait={};this.go=0;this.hold=0;this.tx=0;this.sent=0;this.lastT=performance.now();if(!this.on)return;this.live=this.seats.filter(q=>q.id).map(q=>q.id);this.seen={};for(const id of this.live)this.seen[id]=performance.now()+20000;this.tags();RN.send({t:'ready'})},
  withFace(q,f){const old=faceTex;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#f6cfa8';x.fillRect(0,0,128,128);x.fillStyle='#2b1b14';for(const s of[-1,1]){x.beginPath();x.arc(64+s*21,64,6,0,7);x.fill()}const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;if(q.face){const im=new Image();im.onload=()=>{x.drawImage(im,0,0,128,128);tx.needsUpdate=true};im.src=q.face}faceTex=tx;try{return f()}finally{faceTex=old}},
  lead(){if(!this.on)return cprog(me);let s=0,n=0;for(const c of cars)if(c.id&&this.live.includes(c.id)){s+=cprog(c);n++}return n?s/n:cprog(me)},
  fresh(id){return id==this.you||performance.now()-(this.seen[id]||0)<2500},
@@ -443,21 +444,22 @@ const NET={on:0,you:0,seats:[],live:[],seen:{},t0:0,tx:0,go:0,hold:0,lastT:0,
   // 手機剛從背景回來：先聽半秒，接回電腦代開的位置，再繼續開
   if(gap>1500&&this.live.length>1)this.hold=n+500;if(this.hold){if(n<this.hold)return;this.hold=0;for(const c of cars)if(c.last&&n-c.last.at<1200&&(c.loc))this.adopt(c)}
   const want=(n-this.t0)/1000*PACE;clock+=clamp(want-clock,-.02,.02);if(want-clock>1)clock=want;
-  this.own();if(n-this.sent>80){this.sent=n;RN.send({t:'s',T:Math.round(n),c:cars.filter(c=>c.loc).map(c=>this.pack(c))})}
+  this.own();if(n-this.sent>62&&!RN.busy){this.sent=n;RN.send({t:'s',T:Math.round(this.simT*10)/10,c:cars.filter(c=>c.loc).map(c=>this.pack(c))})}
   if(state=='end'&&!$('end').hidden&&!(lodN%30))board();this.name()},
- state(m){const at=performance.now();if(!this.on)return;if(this.live.includes(m.id))this.seen[m.id]=at;const off=at-m.T,O=this.off||(this.off={});O[m.id]=O[m.id]==null||off<O[m.id]||off>O[m.id]+1500?off:O[m.id]+.4;
+ state(m){const at=performance.now();if(!this.on)return;if(this.live.includes(m.id))this.seen[m.id]=at;const off=at-m.T,O=this.off||(this.off={});O[m.id]=O[m.id]==null||off<O[m.id]||off>O[m.id]+1500?off:O[m.id]+.4;const late=off-O[m.id],G=this.lag;G[m.id]=late>(G[m.id]||0)?min(late,320):(G[m.id]||0)*.992;
   for(const a of m.c){const c=cars[a[0]];if(!c||a.length<15||!a.every(Number.isFinite)||a[7]<0||a[7]>=W.tr.N)continue;c.last={a,at};if(c.loc||this.owner(c)!=m.id)continue;if(c.src!=m.id){c.net=[];c.src=m.id}const l=c.net[c.net.length-1];if(l&&m.T<=l.T)continue;c.net.push({T:m.T,a});if(c.net.length>14)c.net.shift()}},
  event(m){const e=m.e||{},c=cars[e.n];if(!this.on||!c||state!='race'&&state!='end')return;if(e.k=='it'&&!c.loc&&ITEM[e.i])useItem(c,e.i,e.o);else if(e.k=='cl'){if(tc)tc.c=c;else giveCloud(c);tc.cd=1.1;tc.t=clamp(+e.t||3,0,6.5);if(c.me)say('雷雲傳到你頭上了！',1.2)}},
  ev(e){if(this.on)RN.send({t:'e',e})},done(){if(this.on)RN.send({t:'done'})},
  gone(id){const c=cars.find(q=>q.id==id);this.live=this.live.filter(q=>q!=id);if(this.on&&c&&!c.me&&state!='menu')say('連線：'+nm(c)+'離開了，電腦接手',1.6);if(this.on&&(state=='race'||state=='end'))this.own()},
  down(){if(!this.on)return;this.live=[this.you];if(state=='race'||state=='end'){this.own();say('連線斷了，電腦陪你跑完',2)}else if(state=='intro'||state=='count')this.go=1},
- quit(){const r=RN.room;this.on=0;if(r)RN.back();for(const e of this.nt||[])e.remove();this.nt=[];$('chg').hidden=false;menu()},
+ quit(){const r=RN.room;this.on=0;PACE=SOLO;if(r)RN.back();for(const e of this.nt||[])e.remove();this.nt=[];$('chg').hidden=false;menu()},
  tags(){for(const e of this.nt||[])e.remove();this.nt=cars.map(c=>{if(!c.id||c.me)return null;const e=document.createElement('div');e.className='hud play gp nt';e.textContent=c.name;document.body.append(e);e.c=c;return e}).filter(Boolean)},
  name(){for(const e of this.nt){const c=e.c;gV.set(c.x,c.y+2.7,c.z);const d=cam.position.distanceTo(gV);gV.project(cam);const on=c!=this.front&&gV.z<1&&d<110&&abs(gV.x)<.98&&abs(gV.y)<.95;e.hidden=!on;if(on)e.style.transform=`translate(${((gV.x+1)/2*innerWidth).toFixed(1)}px,${((1-gV.y)/2*innerHeight).toFixed(1)}px) translate(-50%,-100%)`}}};
 // 別人的車：在收到的兩個位置之間滑過去；斷斷續續時最多往前推 0.3 秒
-function puppet(c,dt){const q=c.net,tr=W.tr;for(const k of['spin','safe','dyeT'])if(c[k]>0)c[k]-=dt;if(c.dye&&c.dyeT<=0){c.m.remove(c.dye);c.dye=null}if(!q.length){c.v=0;if(c.gy==null)locate(c);return pose(c,dt,0)}
- const now=performance.now()-(NET.off[c.src]||0)-150;while(q.length>2&&q[1].T<=now)q.shift();const A=q[0],B=q[1]||A,a=A.a,b=B.a,u=B.T>A.T?clamp((now-A.T)/(B.T-A.T),0,1):1,ex=clamp((now-B.T)/1000,0,.3)*PACE*b[6],L=(i)=>a[i]+(b[i]-a[i])*u,W2=i=>a[i]+wrap(b[i]-a[i])*u;
- const ox=c.x,oz=c.z,mv=W2(5);let x=L(1)+sin(mv)*ex,z=L(3)+cos(mv)*ex;c.mv=mv;c.h=W2(4);c.v=L(6);c.x=x;c.y=L(2);c.z=z;const D=hypot(x-ox,z-oz);if(D>25)c.hist=[];else c.dist+=D;c.i=b[7];c.lap=b[8];c.coin=b[13];if(b[14])c.done=b[14];
+// 緩衝看網路抖多少自己調（0.12～0.42 秒），慢慢調才不會看起來忽快忽慢；真的接不上時，誤差分幾格補回去，不用跳的
+function puppet(c,dt){if(c.fn==NET.fn)return;c.fn=NET.fn;dt=NET.fdt;const q=c.net,tr=W.tr;for(const k of['spin','safe','dyeT'])if(c[k]>0)c[k]-=dt;if(c.dye&&c.dyeT<=0){c.m.remove(c.dye);c.dye=null}if(!q.length){c.v=0;if(c.gy==null)locate(c);return pose(c,dt,0)}
+ const w1=clamp((NET.lag[c.src]||0)+85,120,420),w0=c.wt??w1;c.wt=w0+clamp(w1-w0,-dt*25,dt*160);const now=NET.now-(NET.off[c.src]||0)-c.wt;while(q.length>2&&q[1].T<=now)q.shift();const A=q[0],B=q[1]||A,a=A.a,b=B.a,u=B.T>A.T?clamp((now-A.T)/(B.T-A.T),0,1):1,ex=clamp((now-B.T)/1000,0,.3)*PACE*b[6],L=(i)=>a[i]+(b[i]-a[i])*u,W2=i=>a[i]+wrap(b[i]-a[i])*u;
+ const ox=c.x,oz=c.z,mv=W2(5);let x=L(1)+sin(mv)*ex,z=L(3)+cos(mv)*ex;if(c.tg&&c.tg[2]==c.src&&NET.fn-c.tg[3]<3){const jx=x-c.tg[0]-sin(mv)*c.v*dt,jz=z-c.tg[1]-cos(mv)*c.v*dt,j=hypot(jx,jz);if(j>.12&&j<14){c.ex-=jx;c.ez-=jz}else if(j>=14)c.ex=c.ez=0}else c.ex=c.ez=0;c.tg=[x,z,c.src,NET.fn];{const k=Math.exp(-dt*7);c.ex*=k;c.ez*=k}x+=c.ex;z+=c.ez;c.mv=mv;c.h=W2(4);c.v=L(6);c.x=x;c.y=L(2);c.z=z;const D=hypot(x-ox,z-oz);if(D>25)c.hist=[];else c.dist+=D;c.i=b[7];c.lap=b[8];c.coin=b[13];if(b[14])c.done=b[14];
  const p=tr.P[c.i],f=b[9];c.d=(x-p.x)*p.rx+(z-p.z)*p.rz;c.gy=p.y+((x-p.x)*sin(p.a)+(z-p.z)*cos(p.a))*p.s;c.boost=f&1?.2:0;if(f&2){if(!(c.spin>0))c.spin=.95;}else c.spin=0;c.air=f&4?max(.1,c.y-c.gy-.1):0;c.vy=0;c.drift=f&8?1:f&16?-1:0;c.shield=f&32?1:0;c.star=f&64?1:0;c.show=f&128?1:0;c.orb=f&256?1:0;c.mag=f&512?1:0;c.fall=f&1024?.5:0;c.fly=f&2048?1:0;c.big=f&16384?1:0;
  if(b[11]>0&&W.tr.sc){if(!c.sc)takeOff(c);const s=c.sc,o0=s.o;s.u=a[11]>0?L(11):b[11];s.o=L(12);s.v=c.v;s.kick=f&4096?.2:0;s.tum=f&8192?max(.05,(s.tum||1.15)-dt):0;s.bank+=(clamp((s.o-o0)/max(dt,.004)*.06,-.55,.55)-s.bank)*min(1,dt*6);const r=W.tr.sc.at(min(.999,s.u),s.o);c.gy=c.y;return flyPose(c,[c.x,c.y,c.z,r[3],r[4]],dt,max(0,s.tum)/1.15)}
  if(c.sc){c.sc=null;c.wg.visible=false}if(c.show>0&&(c.zt=(c.zt||0)-dt)<0){c.zt=.3;dropZone(c)}pose(c,dt,b[10])}
@@ -465,18 +467,18 @@ const RN=RaceNet({store,color:KC,cars:carDef.map(c=>c.n.split('・')[1]),who:WHO
  sel:()=>({k:ci,w:wi,ti}),setCar(k){if(ci!=k){ci=k;if(state=='menu'&&S)menu()}},setWho(w){wi=w;if(state=='menu')menu()},
  face(){if(wi!=6)return'';const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(pad,0,0,128,128);const u=c.toDataURL('image/jpeg',.72);return u.length<13000?u:''},
  bots(ps){const used=new Set(ps.map(p=>p.k)),w0=new Set(ps.map(p=>p.w)),w=WHO.map((_,n)=>n).filter(x=>x!=6&&!w0.has(x)).sort(()=>ran()-.5).sort((a,b)=>got(b)-got(a));return[0,1,2,3,4,5].filter(k=>!used.has(k)).sort(()=>ran()-.5).map((k,n)=>({k,w:w[n]}))},
- async go(m,you){await Promise.race([Promise.allSettled(m.seats.filter(q=>q.w!=6).map(q=>need(CHAR[clamp(q.w,0,WHO.length-1)][0]))),new Promise(r=>setTimeout(r,7000))]);if(!RN.on)return;if(state!='menu')menu();ti=m.ti;mode='track';NET.on=1;NET.you=you;NET.seats=m.seats;NET.off={};begin()},
+ async go(m,you){await Promise.race([Promise.allSettled(m.seats.filter(q=>q.w!=6).map(q=>need(CHAR[clamp(q.w,0,WHO.length-1)][0]))),new Promise(r=>setTimeout(r,7000))]);if(!RN.on)return;if(state!='menu')menu();ti=m.ti;mode='track';NET.on=1;PACE=DUEL;NET.you=you;NET.seats=m.seats;NET.off={};begin()},
  msg(m){if(m.t=='count')NET.go=1;else if(m.t=='s')NET.state(m);else if(m.t=='e')NET.event(m);else if(m.t=='left'||m.t=='gone')NET.gone(m.id);else if(m.t=='stop'&&NET.on)NET.quit()},
  down(){NET.down()}});
 let last=0,live=true,dpr=min(devicePixelRatio||1,2),DLO=min(dpr,1.4),fr=0,ac2=0,low=0;
-function frame(dt){if(tsT>0){tsT-=dt;dt*=ts}if(rollT>0)rollT-=dt;if(state=='race'||NET.on&&state=='end')dt*=PACE;NET.tick();if(state=='menu')menuView(dt);else if(state=='intro'){t+=dt;for(const c of cars){if(c.gy==null)locate(c);c.y=c.gy+.1;pose(c,0,0)}air(dt);introView(dt);cam.updateProjectionMatrix();hud()}else{air(dt);const n=max(1,Math.ceil(dt/.021));for(let i=0;i<n;i++)step(dt/n);raceView(dt);cam.updateProjectionMatrix();gaps();if(!(lodN%3)||state!='race')hud()}if(S.water)S.water.offset.y=t*.004;if(S.mov)for(const f of S.mov)f(t);/* 倒數時鏡頭繞到車後，年獸離鏡頭太近就先不畫，免得整個畫面被牠擋住 */if(W&&W.nian&&state!='menu')W.nian.visible=state!='count'||cam.position.distanceTo(W.nian.position)>20;lods();R.render(S,cam)}
+function frame(dt){if(tsT>0){tsT-=dt;dt*=ts}if(rollT>0)rollT-=dt;if(state=='race'||NET.on&&state=='end')dt*=PACE;NET.fdt=dt;NET.fn++;NET.tick();if(state=='menu')menuView(dt);else if(state=='intro'){t+=dt;for(const c of cars){if(c.gy==null)locate(c);c.y=c.gy+.1;pose(c,0,0)}air(dt);introView(dt);cam.updateProjectionMatrix();hud()}else{air(dt);const n=max(1,Math.ceil(dt/.021));for(let i=0;i<n;i++)step(dt/n);raceView(dt);cam.updateProjectionMatrix();gaps();if(!(lodN%3)||state!='race')hud()}if(S.water)S.water.offset.y=t*.004;if(S.mov)for(const f of S.mov)f(t);/* 倒數時鏡頭繞到車後，年獸離鏡頭太近就先不畫，免得整個畫面被牠擋住 */if(W&&W.nian&&state!='menu')W.nian.visible=state!='count'||cam.position.distanceTo(W.nian.position)>20;lods();R.render(S,cam)}
 /* 手機跟不上就先降細緻度，再關陰影；一秒左右就反應。鎖 30 格的省電模式降了也沒用，就調回來 */
 let base=0,dead=0;const setD=v=>{dpr=v;R.setPixelRatio(v);size()};
 function tune(ms){if(dead)return;if(low>=2&&ms>base*.93){dead=1;setD(max(DLO,min(devicePixelRatio||1,1.7)));return}if(ms<20)return;
  if(low==0){base=ms;low=1;setD(max(DLO,dpr*.82))}else if(low==1){low=2;shadowOn=false;if(S.sun)S.sun.castShadow=false}else if(low==2){low=3;setD(max(1.15,dpr*.82))}else dead=1}
 let skip=1,lodN=0;
 function lods(){if(S.lod&&!(lodN%6))for(const m of S.lod)m.visible=cam.position.distanceTo(m.boundingSphere.center)<m.lod;R.shadowMap.needsUpdate=!(lodN++%2)}
-function loop(n){if(!live)return;requestAnimationFrame(loop);const raw=(n-last)/1000;last=n;if(raw<.12&&state=='race'){ac2+=raw;if(++fr==45){if(skip>0)skip--;else tune(ac2/45*1000);fr=ac2=0}}frame(min(raw,.1))}
+function loop(n){if(!live)return;requestAnimationFrame(loop);const raw=(n-last)/1000;last=n;if(raw<.12&&state=='race'){ac2+=raw;if(++fr==45){if(skip>0)skip--;else tune(ac2/45*1000);fr=ac2=0}}NET.now=n;frame(min(raw,.1));NET.simT=n}
 /* 開場先把整條路的材質和圖都送進顯示卡，跑到一半才不會頓 */
 function warm(){if(state=='menu')return;const v=[];S.traverse(o=>{if(o.isMesh||o.isSprite||o.isPoints){v.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false;const m=o.material;for(const q of Array.isArray(m)?m:[m])for(const k of['map','emissiveMap'])if(q[k]&&q[k].image&&q[k].image.complete!==false)R.initTexture(q[k])}});R.shadowMap.needsUpdate=true;R.setScissorTest(true);R.setScissor(0,0,2,2);R.render(S,cam);R.setScissorTest(false);for(const[o,b,c]of v){o.visible=b;o.frustumCulled=c}}
 const boot=()=>{makeCar(5);$('wait').remove();menu();requestAnimationFrame(loop)};

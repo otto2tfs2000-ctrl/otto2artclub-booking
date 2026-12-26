@@ -10,7 +10,7 @@ function RaceNet(G){
  const box=el('div','sheet');box.id='nt';box.hidden=true;const inn=el('div');box.append(inn);document.body.append(box);
  const b=el('button','','揪朋友一起跑');b.id='inv';$('menu').append(b);b.onclick=()=>show();
  let ws=null,room=null,you=0,er='',busy='',want=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'').slice(0,6),bye=0;
- const api={get room(){return room},get you(){return you},get on(){return!!ws&&ws.readyState==1},send(m){if(ws&&ws.readyState==1)ws.send(JSON.stringify(m))},show,back(){api.send({t:'back'});show()},leave};
+ const api={get room(){return room},get you(){return you},get on(){return!!ws&&ws.readyState==1},get busy(){return!!ws&&ws.bufferedAmount>4000},send(m){if(ws&&ws.readyState==1)ws.send(JSON.stringify(m))},show,back(){api.send({t:'back'});show()},leave};
  function connect(first){busy='連線中…';er='';draw();const w=ws=new WebSocket(URL_);bye=0;const tm=setTimeout(()=>{if(w.readyState!=1)w.close()},9000);
   w.onopen=()=>{clearTimeout(tm);api.send(first)};
   w.onmessage=e=>{if(w!==ws)return;let m;try{m=JSON.parse(e.data)}catch(_){return}
