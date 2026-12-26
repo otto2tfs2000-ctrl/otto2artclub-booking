@@ -25,3 +25,6 @@ S.textContent=`:root{color-scheme:only light}#cnyNav{position:fixed;left:0;right
 #x:not([hidden])~#cnyNav{display:none}`;
 document.head.append(S);document.body.append(n);
 const fit=()=>document.documentElement.style.setProperty('--cnb',n.offsetHeight+'px');fit();addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(n,{box:'border-box'})   /* iPhone 底部的空白會晚一點才算進來，高度變了要重量，不然會蓋到上面的字 */})();
+/* 手機（LINE 內建瀏覽器）常留著舊頁面：打開時問一下正式網站的檔案時間，比較新就重新載入一次。只在剛打開的 5 秒內做，不會打斷玩到一半的人 */
+(()=>{const chk=async()=>{const t=Date.now();try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),v=r.headers.get('last-modified');if(!r.ok||!v||Date.now()-t>5000)return;if(Date.parse(v)-Date.parse(document.lastModified)<2000||sessionStorage.getItem('otto2-fresh')===location.pathname+v)return;sessionStorage.setItem('otto2-fresh',location.pathname+v);location.reload()}catch(e){}};
+addEventListener('pageshow',chk)})();
