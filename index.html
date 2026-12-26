@@ -1962,7 +1962,7 @@ const XL_FROM='2026-12-07';
 function xlOpen(){ return XL_OPEN||new Date(Date.now()+8*3600e3).toISOString().slice(0,10)>=XL_FROM||/[?&]xl(=|%3D)1/i.test(location.href) }
 /* 2026-12-22 大熊：過年活動「百島春燈。丹青渡」（cny-28.html）放首頁最上面。客人看灰的「尚未開放 即將開啟」、點不進去；工作人員先玩完整版（伺服器把員工記在測試區，不碰真的獎品）。
    ★ 開放給客人：把 NY_OPEN 改成 true，12/28 00:00（台灣時間）起才會真的解鎖；cny-switch.js 的 OPEN 要一起改。 */
-const NY_OPEN=false, NY_AT=Date.parse("2026-12-28T00:00:00+08:00");
+const NY_OPEN=true, NY_AT=Date.parse("2026-12-28T00:00:00+08:00");
 function nyOpen(){ return NY_OPEN&&Date.now()>=NY_AT }
 /* 名字跟小鎮同一個來源：後台「過年活動 → 活動設定」（伺服器 /cny/town）。先用上次記得的，問到不一樣再換；「大標。小標」中間改成・ */
 let nyName="百島春燈。丹青渡", nyAsked=false; try{ nyName=localStorage.getItem("otto2-town")||nyName }catch(e){}
