@@ -78,6 +78,32 @@ const LOTS=[[1,'甲甲','大吉','漢高祖入關','巍巍獨步向雲間','玉�
  [82,'壬乙','上吉','宋仁宗認母','彼亦儔中一輩賢','勸君特達與周旋','此時賓主歡相會','他日王侯卻並肩','今天多認識一個人，以後多一個貴人','熱鬧的一桌人','葡萄紫','#7a55b0'],
  [86,'壬己','上上','管鮑為賈','一般行貨好招邀','積少成多自富饒','常把他人比自己','管須日後勝今朝','一點一點存，今年會比去年好','一整串銅錢','元寶金','#e6b422'],
  [88,'壬辛','上吉','高文定守困','從前作事總徒勞','纔見新春時漸遭','百計營求都得意','更須守己莫心高','過完年就開始順，得意時別飄','剛冒出來的新芽','嫩葉綠','#8dbb4a']];
+/* 每支籤配一堂課：第幾籤:[課名（要跟後台課程管理一字不差）, 按鈕上的字]。課名改了或下架，預約頁會當作沒指定，照常選課 */
+const WANT={1:['選圖繪畫','畫一顆大大的太陽'],
+ 2:['選圖繪畫','畫一座遠遠的山'],
+ 3:['創作繪畫','畫下年夜飯那道菜'],
+ 8:['奢華水晶金箔流動畫','用金箔做一片金黃'],
+ 9:['透明框-似顏繪','畫一張笑著的自己'],
+ 19:['Crystal Night 水晶星辰','把滿天星星帶回家'],
+ 22:['透明框-觀葉植物、花卉','畫一朵白蓮花'],
+ 28:['選圖繪畫','畫一座漂亮的橋'],
+ 30:['透明框-海洋動物','畫一片深深的海'],
+ 31:['油畫浮雕花藝','做一幅花送媽媽'],
+ 36:['選圖繪畫','畫一隻展翅的大鳥'],
+ 40:['創作繪畫','畫一條夕陽下的山路'],
+ 41:['選圖繪畫','畫一隻小牛'],
+ 51:['壓花托盤','把花葉留在托盤裡'],
+ 52:['邏輯素描課程','用素描畫一盞燈'],
+ 58:['創作繪畫','畫一個正在說話的人'],
+ 64:['透明框-似顏繪','和好朋友畫在一起'],
+ 65:['選圖繪畫','畫一枝雪地裡的紅梅'],
+ 66:['馥桂雙魚','好事成雙，畫一對魚'],
+ 74:['黃金雪山擴香流動石','做一座會香的雪山'],
+ 75:['透明框-似顏繪','畫下牽手的兩個人'],
+ 82:['創作繪畫','畫熱鬧的一桌人'],
+ 86:['黃金樹','種一棵黃金樹'],
+ 88:['透明框-觀葉植物、花卉','畫一株剛冒的新芽']};
+console.assert(LOTS.every(l=>WANT[l[0]]),'有籤沒配到課程');
 const num=n=>{const D='〇一二三四五六七八九',a=Math.floor(n/10),b=n%10;return(a?(a>1?D[a]:'')+'十':'')+(b?D[b]:'')};
 const day=()=>CnyBag.today();
 function lotOf(){let o=get('otto2-cny-lot')||{};if(o.d!==day()){const seen=(o.seen||[]).slice(-LOTS.length+4),l=LOTS.map((x,i)=>i).filter(i=>!seen.includes(i)),i=l[rnd(l.length)];o={d:day(),i,seen:[...seen,i]};put('otto2-cny-lot',o)}return LOTS[o.i]||LOTS[0]}
@@ -90,7 +116,7 @@ function lot(root,{sfx,gone,head}){return new Promise(res=>{const DM=window.Devi
   if(head)head.then(H=>gone()||n||end?null:H.open(b,nm)).then(o=>{if(!o)return;if(gone())return o.stop();d3=o;if(n)o.hit(n)}).catch(e=>console.warn('立體虎爺開不了，用平面圖',e));
   const off=()=>{removeEventListener('devicemotion',move);removeEventListener('pointermove',look)},hit=()=>{if(end)return;n++;sfx('drum');try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}if(d3)d3.hit(n);b.classList.add('on');b.classList.remove('sh');void b.getBoundingClientRect();b.classList.add('sh');if(n<NEED){tip.textContent=['布簾後面有聲音…','有爪子伸出來了…','虎爺在偷看你…','最後一下！'][n-1];return}
     end=true;removeEventListener('devicemotion',move);clearInterval(tm);if(d3)d3.out();setTimeout(()=>{b.classList.add('out');sfx('chime');tip.textContent=d3?'虎爺出來了！':'虎爺咬籤來！';if(d3)setTimeout(()=>{if(!gone()){sfx('chime');tip.textContent='這支給你'}},3500)},300);setTimeout(()=>{off();if(d3)d3.stop();if(gone())return res(null);const[n,g,t,o,a,b2,c2,d2,m,d,c,h]=L;
-      res({plain:1,again:false,s:0,g:1,h:'今天的開運籤',big:`<div class="slip"><div class="hd"><b>${t}</b><span>第${num(n)}籤</span><small>${g}</small></div><div class="po">${[a,b2,c2,d2].map(x=>`<span>${x}</span>`).join('')}</div><div class="ft">典故　${o}</div></div>`,msg:`${m}。<span class="lk"><i style="background:${h}"></i>幸運色${c}，適合畫<b>${d}</b></span><small class="src">籤詩出自《關聖帝君靈籤》，武財神關公的籤</small>`,more:'<a class="red" href="index.html">約一堂課來畫</a>'})},d3?6000:1900)};
+      res({plain:1,again:false,s:0,g:1,h:'今天的開運籤',big:`<div class="slip"><div class="hd"><b>${t}</b><span>第${num(n)}籤</span><small>${g}</small></div><div class="po">${[a,b2,c2,d2].map(x=>`<span>${x}</span>`).join('')}</div><div class="ft">典故　${o}</div></div>`,msg:`${m}。<span class="lk"><i style="background:${h}"></i>幸運色${c}，適合畫<b>${d}</b></span><small class="src">籤詩出自《關聖帝君靈籤》，武財神關公的籤</small>`,more:`<a class="red" href="index.html?go=book&want=${encodeURIComponent(WANT[n][0])}">${WANT[n][1]}</a><small class="src">這堂課是「${WANT[n][0].replace('Crystal Night ','')}」，按下去可以直接約</small>`})},d3?6000:1900)};
   /* 手機斜，頭就跟著轉；晃得夠大力才算一下。iPhone 和 Android 的重力方向相反，所以看機種換正負 */
   const move=e=>{const a=e.acceleration&&e.acceleration.x!=null?e.acceleration:null,g=e.accelerationIncludingGravity,v=a?Math.hypot(a.x,a.y,a.z):g?Math.abs(Math.hypot(g.x,g.y,g.z)-9.8):0;if(d3){if(a&&v>2.5)d3.acc(a.x,a.y);if(g&&g.x!=null&&v<4){const k=(/iP(hone|ad|od)/.test(navigator.userAgent)?-1:1)/9.8;d3.tilt(-g.x*k*.9,(.55-g.z*k)*.35)}}if(v>10&&Date.now()-last>280){last=Date.now();hit()}},
    look=e=>{if(d3&&px!=null&&e.buttons){d3.turn(e.clientX-px);far+=Math.abs(e.clientX-px);px=e.clientX}else if(d3&&e.pointerType==='mouse')d3.tilt((e.clientX/innerWidth-.5)*1.1,(e.clientY/innerHeight-.5)*.4)};
@@ -117,4 +143,4 @@ function riddle(root,{sfx,gone,shop}){return new Promise(res=>{const q=ridDay(da
     f.onsubmit=async e=>{e.preventDefault();const v=f.querySelector('input').value.trim(),m=f.querySelector('p'),b=f.querySelector('button');if(!v||b.disabled)return;b.disabled=true;m.textContent='對答案中…';try{const r=await shop.ask(v);if(r.right){shop.done=true;sfx('chime');bs[3].classList.add('done');bs[3].lastChild.textContent='答對了';box.innerHTML=`<p style="padding-top:50px">答對了！<br>${E(r.text)}</p>`;return}sfx('thunk');m.textContent=r.text}catch(x){m.textContent=x.message}b.disabled=false}};
   bs.forEach(b=>b.onclick=()=>{if(lock)return;sfx('tick');b.dataset.i==='s'?store():show(+b.dataset.i)});
   const tm=setInterval(()=>{if(gone()){clearInterval(tm);res(null)}},300)})}
-Object.assign(CnyMini,{mj,lot,riddle,rl,tube,face,_t:{deal,LAY,over,ridDay,LOTS,RID}})})();
+Object.assign(CnyMini,{mj,lot,riddle,rl,tube,face,_t:{deal,LAY,over,ridDay,LOTS,WANT,RID}})})();
