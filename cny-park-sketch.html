@@ -40,7 +40,7 @@ sub("await miWaitAll();\n  parkCam='mascot';await sleep(500);",`Object.values(PE
   FAST=false;parkCam='mascot';{const c=camGoal();camera.position.copy(c.pos);look.copy(c.at)}`);
 css+=`#miAsset{display:none!important}#miUI{bottom:var(--cnb,0px)!important}#miUI .oh-t{font-family:"Noto Serif TC",serif!important;font-weight:600!important}${n==='1'?'':'#miUI .mibot{background:none!important}'}`;
 ready="MI.state==='on'"}
-sub('<div id="miUI" hidden>',`<style>${css}</style>${shop?'<div id="shopBack"></div>':''}<script src="cny-cover.js?v=20261226a" data-hold data-t="${shop?'選品館開門中…':walk?'走格子準備中…':'年貨市集佈置中…'}"><\/script><script src="cny-nav.js?v=20261226e" data-top="${walk?160:140}"${shop?' data-home="0"':''}><\/script><script>addEventListener('load',()=>{const t=setInterval(()=>{let ok;try{ok=${ready}}catch(e){}if(ok){clearInterval(t);CnyCover.hide();${extra}}},100)})<\/script><div id="miUI" hidden>`);
+sub('<div id="miUI" hidden>',`<style>${css}</style>${shop?'<div id="shopBack"></div>':''}<script src="cny-cover.js?v=20261226a" data-hold data-t="${shop?'選品館開門中…':walk?'走格子準備中…':'年貨市集佈置中…'}"><\/script><script src="cny-nav.js?v=20261226f" data-top="${walk?160:140}"${shop?' data-home="0"':''}><\/script><script>addEventListener('load',()=>{const t=setInterval(()=>{let ok;try{ok=${ready}}catch(e){}if(ok){clearInterval(t);CnyCover.hide();${extra}}},100)})<\/script><div id="miUI" hidden>`);
 document.open();document.write(t);document.close();
 }catch(e){CnyCover.hide();document.getElementById('m').textContent='沒有載到，請重新整理一次（'+e.message+'）'}})();
 </script></body></html>

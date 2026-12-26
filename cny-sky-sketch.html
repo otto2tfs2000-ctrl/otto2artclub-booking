@@ -16,7 +16,7 @@ body{background:linear-gradient(180deg,#4a4a94 0%,#8a66a8 26%,#d98a9a 48%,#f6b98
 #back{position:fixed;right:14px;top:max(12px,env(safe-area-inset-top));min-height:44px;padding:0 14px;border-radius:22px;background:#fbf6ec;border:2px solid #e4d9c6;font-weight:700;font-size:15px;color:#1d2a44;text-decoration:none;display:flex;align-items:center}
 #card{position:fixed;left:0;right:0;bottom:0;background:#fbf6ec;border-radius:22px 22px 0 0;padding:12px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(29,42,68,.18);font-size:15px;line-height:1.5}
 #card b{color:#c4553b}#msg{min-height:45px}
-#sum{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:#8a5a2a;margin-top:4px}
+#sum button{border:0;background:none;padding:8px 8px 8px 0;margin:-6px 0;font:inherit;color:#a5432c;text-decoration:underline;text-underline-offset:3px}#sum{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;color:#8a5a2a;margin-top:4px}
 #roll{width:100%;margin-top:8px;min-height:48px;border:0;border-radius:12px;background:#c4553b;color:#fff;font-weight:700;font-size:17px;font-family:inherit}#roll:disabled{opacity:.5}
 /* 求籤：蓋滿整個畫面（虎爺掀簾子）；結果那張紙跟遊戲島同一個樣子 */
 #g{position:fixed;inset:0;bottom:var(--cnb,0px);z-index:5}body:has(#x:not([hidden])) #g{bottom:0}#g[hidden]{display:none}
@@ -35,16 +35,16 @@ button:focus-visible,a:focus-visible{outline:3px solid #1f5fa8;outline-offset:2p
 </head>
 <body><script src="cny-cover.js?v=20261226a" data-t="飛上天宮中…"></script>
 <canvas id="c"></canvas>
-<div id="top"><h1>天宮</h1><p>誰都能上來求一支籤</p></div>
+<div id="top"><h1>天宮</h1><p>一天一支，誰都能求</p></div>
 <a id="back" href="gacha-cny-sketch.html">回老街</a><script>if(/my-island-sketch\.html\?(.*&)?edit=1/.test(document.referrer)){const a=document.getElementById('back');a.href=document.referrer;a.textContent='🪴 回去佈置'}</script>
-<div id="card"><div id="msg">虎爺住在桌子底下。搖一搖，牠會咬著<b>今天的開運籤</b>走出來，再送你一樣小島擺設。</div><div id="sum"><span>一天一支</span><span id="got"></span></div><button type="button" id="roll">求一支籤</button></div>
+<div id="card"><div id="msg">虎爺住在桌子底下。搖一搖，牠會咬著<b>今天的開運籤</b>走出來，再送你一樣小島擺設。</div><div id="sum"><button type="button" data-todo>還有哪裡能拿擺設 ›</button><span id="got"></span></div><button type="button" id="roll">求一支籤</button></div>
 <div id="g" hidden></div><button id="x" type="button" hidden>先不求了</button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="cny-fps.js?v=2"></script><script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261226f"></script>
+<script src="cny-bag.js?v=20261226g"></script>
 <script src="island-items.js?v=20261226d"></script>
 <script src="cny-props.js?v=20261226d"></script>
 <script src="cny-folk.js?v=20261226d"></script>
@@ -88,7 +88,7 @@ async function gift(again){await cloudOn;if(cloud&&cloud.err)return `小島擺�
 $('roll').onclick=async()=>{const n=++run,gone=()=>n!==run,g=$('g'),old=CnyMini.lotDone();g.hidden=$('x').hidden=false;
   const r=old||await CnyMini.lot(g,{sfx,gone,head:lotHead()});   /* 晃動權限要在點按當下要，前面不能等別的 */
   if(!r||gone())return;$('x').hidden=true;
-  g.innerHTML=`<div class="nn">${CnyNian.BG}<div class="box"><h1>${r.h}</h1><div class="big">${r.big}</div><p>${r.msg}</p>${r.more}<p id="won" hidden></p><button type="button" id="bk">回天宮</button></div></div>`;$('bk').onclick=shut;
+  g.innerHTML=`<div class="nn">${CnyNian.BG}<div class="box"><h1>${r.h}</h1><div class="big">${r.big}</div><p>${r.msg}</p>${r.more}<p id="won" hidden></p><button type="button" data-todo>還有哪裡能拿擺設</button><button type="button" id="bk">回天宮</button></div></div>`;$('bk').onclick=shut;
   const w=await gift(!!old);if(gone()||!w)return;const p=$('won');p.hidden=false;
   if(w.id){sfx('chime');p.innerHTML=`<img src="${thumbOf(w.id)}" alt=""><span>送你小島擺設<br><b>${ITEMS[w.id].n}</b>${cloud&&cloud.sim?'（測試）':''}<br><a href="my-island-sketch.html?edit=1">去擺擺看</a></span>`}else p.textContent=w};
 /* ── 鏡頭：左右拖一點點看旁邊，兩指縮放 ── */
@@ -108,6 +108,6 @@ const fpsGo=CnyFps(R,()=>R.setSize(innerWidth,innerHeight,false));   /* 手機�
 (function loop(t){requestAnimationFrame(loop);if(!$('g').hidden){lt=t;return}   /* 求籤時虎爺自己有一個 3D 畫面，這邊先停，手機才不會燙 */
   fpsGo(t,true);const dt=Math.max(0,Math.min(.05,(t-lt)/1000));lt=t;frame(dt,t)})(lt);
 </script>
-<script src="cny-nav.js?v=20261226e"></script>
+<script src="cny-nav.js?v=20261226f"></script>
 </body>
 </html>
