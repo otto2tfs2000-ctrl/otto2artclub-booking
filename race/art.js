@@ -45,6 +45,7 @@ function lookEyes(r,x,y,dt,wild){const l=hypot(x,y);if(l>1){x/=l;y/=l}const k=wi
 
 // 人物和車子自由搭配：每台車記自己的座位，坐誰由 curDrv 決定（人站得低一點，圓滾滾的坐高一點）
 const CHAR=[['m_gogh',2.3,0],['m_monet',2.3,0],['m_picasso',2.25,0],['m_kahlo',2.3,0],['m_dali',2.25,0],['m_klimt',2.25,0],['me',2.2,0],['o_god',2.25,0],['o_cloth',2.2,0],['o_tea',2.2,0],['o_candy',2.2,0],['o_lantern',2.15,0],['f_yeti',2.2,0],['f_queen',2.25,0],['f_baker',2.25,0],['f_giftelf',2.25,0],['f_elf',2.25,0],['gabi',1.65,1],['moka',1.7,1],['pixiu',2.1,1],['tiger',1.9,1],['xiong',1.65,1],['kabu',1.65,1]];
+const SEATS=['gogh','monet','picasso','gabi','moka','pixiu'];   /* 跟 carDef 同順序 */
 const SEAT={gogh:[1.45,1.72,-.1],monet:[1.84,1.84,-.1],picasso:[1.15,1.5,-.45],gabi:[1.62,1.95,.05],moka:[1.3,1.75,-.75],pixiu:[1.0,1.15,.05]};
 let curDrv=0,faceTex=null;
 function paperMe(){const g=new T.Group();P(g,'s','#e2574a',0,.3,0,.24,.3,.2);for(const s of[-1,1])P(g,'s','#e2574a',s*.25,.38,.12,.08,.08,.2);const rim=new T.CylinderGeometry(.36,.36,.07,36);rim.rotateX(PI/2);P(g,rim,'#fff6e2',0,.78,0);const fm=new T.MeshBasicMaterial({map:faceTex});for(const s of[1,-1]){const m=new T.Mesh(new T.CircleGeometry(.335,36),fm);m.position.set(0,.78,s*.038);if(s<0)m.rotation.y=PI;g.add(m)}return g}
