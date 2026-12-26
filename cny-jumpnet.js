@@ -38,12 +38,14 @@ window.CnyJumpNet=function(G){
    tick(s,now){me.el=s.el;me.g=s.g;if(now-sentAt<80)return;sentAt=now;send({t:'s',c:[[+s.d.toFixed(1),+s.x.toFixed(2),+s.y.toFixed(2),s.g,s.a,+s.el.toFixed(1)]]})},
    crash(el,g){me.el=el;me.g=g;me.dead=1;send({t:'e',e:{k:'x',el:+el.toFixed(1),g}});rank()},
    /* 全部的人都撞到了嗎。朋友 8 秒沒消息（手機關螢幕、沒網路）就當他結束，不讓大家一直等 */
+   ev(o){send({t:'e',e:o})},on:null,
    over(){const now=performance.now();for(const p of n.ghosts)if(!p.dead&&now-(p.at||t0)>8000){p.dead=1;rank()}return n.ghosts.every(p=>p.dead)},
    watch(){return n.ghosts.filter(p=>!p.dead&&p.at).sort((a,b)=>b.el-a.el)[0]||null},
    msg(m){const p=by[m.id];
     if(m.t==='count'){if(!counted){counted=1;t0=performance.now()+3000;if(onCount)onCount()}}
     else if(m.t==='s'&&p&&!p.dead){const c=m.c&&m.c[0];if(!Array.isArray(c)||c.length<6||!c.every(Number.isFinite))return;[p.d,p.x,p.y,p.g,p.a,p.el]=c;p.at=performance.now()}
     else if(m.t==='e'&&p&&m.e&&m.e.k==='x'){p.dead=1;if(Number.isFinite(m.e.el))p.el=m.e.el;if(Number.isFinite(m.e.g))p.g=m.e.g;rank()}
+    else if(m.t==='e'&&p&&m.e&&typeof m.e==='object'){if(n.on)n.on(p,m.e)}   /* 丟東西 */
     else if((m.t==='left'||m.t==='gone')&&p&&!p.dead){p.dead=1;rank()}},
    down(){n.ghosts.forEach(p=>p.dead=1);if(!counted){counted=1;if(onCount)onCount()}}};
   G.play(n)}
@@ -56,11 +58,11 @@ window.CnyJumpNet=function(G){
  function draw(){if(!vis)return;const old=$('jnn'),keep=old?old.value:ls('raceName'),R=(h)=>{G.page(`<div class="jn">${h}</div>`)},E=`<p class="er" role="alert">${esc(er)}</p>`,on=(i,f)=>{const b=$(i);if(b)b.onclick=f};
   if(busy){R(`<h1>${busy}</h1><button id="jq">取消</button>`);on('jq',()=>{leave();draw()});return}
   if(!room&&keep){R(`<h1>連線斷了</h1><p>房間還在，房號 ${keep.code}。</p>${E}<button class="red" id="jg">回到房間</button><button id="jq">離開房間</button>`);on('jg',()=>{n=0;back()});on('jq',()=>{leave();vis=false;G.back()});return}
-  if(!room){R(`<h1>${want?'朋友揪你一起跑！':'揪朋友一起跑'}</h1><p>${want?'取個名字，按加入就會進到他的房間。':'2 到 4 個人跑同一條街，看誰跑最遠。'}</p>${E}<label>你的名字<input id="jnn" maxlength="8" placeholder="玩家" autocomplete="off"></label>${want?`<button class="red" id="jg">加入房間 ${want}</button><button id="jq">不加入，自己玩</button>`:'<button class="red" id="jg">開房間</button><label>或輸入朋友給的 6 位數房號<input id="jc" inputmode="numeric" maxlength="6" placeholder="房號" autocomplete="off"></label><button id="jj" disabled>加入</button><button id="jq">回上一頁</button>'}`);
+  if(!room){R(`<h1>${want?'朋友揪你一起跑！':'揪朋友一起跑'}</h1><p>${want?'取個名字，按加入就會進到他的房間。':'2 到 4 個人跑同一條街，看誰跑最遠。路上撿<b>福袋</b>，可以丟鞭炮、顏料、大鑼給朋友！'}</p>${E}<label>你的名字<input id="jnn" maxlength="8" placeholder="玩家" autocomplete="off"></label>${want?`<button class="red" id="jg">加入房間 ${want}</button><button id="jq">不加入，自己玩</button>`:'<button class="red" id="jg">開房間</button><label>或輸入朋友給的 6 位數房號<input id="jc" inputmode="numeric" maxlength="6" placeholder="房號" autocomplete="off"></label><button id="jj" disabled>加入</button><button id="jq">回上一頁</button>'}`);
    $('jnn').value=keep;on('jg',()=>connect(want?{t:'join',g:'jump',code:want,inv,name:nm()}:{t:'new',g:'jump',k:0,name:nm()}));on('jq',()=>{want='';er='';vis=false;G.back()});
    if($('jc')){$('jc').oninput=()=>{const c=$('jc');c.value=c.value.replace(/\D/g,'');$('jj').disabled=c.value.length!==6};on('jj',()=>connect({t:'join',g:'jump',code:$('jc').value,name:nm()}))}return}
   const host=room.host===you,run=room.st!=='lobby',tx='來跟我比一場「貔貅跳跳」！點連結就能加入，房號 '+room.code+'\n'+link(),few=room.ps.length<2;
-  R(`<p style="margin:0">房號</p><div class="cd">${room.code}</div>${E}<ul>${room.ps.map(p=>`<li><i style="background:${COL[p.k]}"></i>${esc(p.name)}${p.id===you?'（你）':''}<span>${p.id===room.host?'房主':''}${run&&p.in?' 還在跑':''}</span></li>`).join('')}${few?'<li class="no">等朋友進來…</li>':''}</ul>${run?'<p>這場還沒跑完，等一下就能一起開始。</p>':host?`<button class="red" id="js"${few?' disabled':''}>${few?'等朋友進來就能開始':'開始'}</button>`:'<p>等房主按開始。</p>'}${room.ps.length<MAX&&!run?'<a class="red ln" id="jl" target="_blank" rel="noopener">用 LINE 傳邀請</a><button id="jy">複製邀請連結</button>':''}<button id="jq">離開房間</button>`);
+  R(`<p style="margin:0">房號</p><div class="cd">${room.code}</div>${E}<ul>${room.ps.map(p=>`<li><i style="background:${COL[p.k]}"></i>${esc(p.name)}${p.id===you?'（你）':''}<span>${p.id===room.host?'房主':''}${run&&p.in?' 還在跑':''}</span></li>`).join('')}${few?'<li class="no">等朋友進來…</li>':''}</ul>${run?'<p>這場還沒跑完，等一下就能一起開始。</p>':host?`<button class="red" id="js"${few?' disabled':''}>${few?'等朋友進來就能開始':'開始'}</button>`:'<p>等房主按開始。</p>'}<p style="margin:10px 0 0;font-size:15px">撿到福袋，按右下角就丟。<br>鞭炮換跑道躲，顏料跳起來躲。</p>${room.ps.length<MAX&&!run?'<a class="red ln" id="jl" target="_blank" rel="noopener">用 LINE 傳邀請</a><button id="jy">複製邀請連結</button>':''}<button id="jq">離開房間</button>`);
   if($('jl'))$('jl').href='https://line.me/R/share?text='+encodeURIComponent(tx);on('jy',async()=>{const b=$('jy');try{await navigator.clipboard.writeText(tx);b.textContent='複製好了，貼給朋友'}catch(_){b.textContent=link()}});
   on('js',()=>send({t:'start',bots:[]}));on('jq',()=>{leave();vis=false;G.back()})}
  const api={show,leave,board,title,get want(){return want||keep&&keep.code||''},get inv(){return inv},resume(){show();if(keep&&!ws)back()},get inRoom(){return!!room},
