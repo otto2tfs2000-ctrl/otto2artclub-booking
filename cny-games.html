@@ -63,7 +63,7 @@ const GM={
  jump:['貔貅跳跳','<img alt="" src="cny-art/run.webp?v=3">','貔貅在老街一直往前跑，<b>左右滑換跑道，往上滑跳起來</b>，空中還能再滑，最多連跳 3 下。撞到路上的東西就結束！',jump,L([[cv('g1'),'紅包 +1'],[cv('g2'),'橘子 +2'],[im('gold'),'元寶 +5'],[cv('bell'),'燈籠雙倍'],[cv('c1'),'錢幣紅利'],[im('tiles'),'發財紅利'],[cv('xs'),'沖天炮加速'],[cv('xb').replace('<canvas','<canvas style="filter:hue-rotate(-100deg) brightness(.62)"'),'鞭炮扣一半']])],
  catch:['接發財旺',im('tiles'),'左右拖動小熊，接住掉下來的<b>發、財、旺</b>，躲開鞭炮。只有 15 秒！',0,L([[im('tiles'),'發 +1'],[im('can'),'財 +1'],[cv('wang'),'旺 +1'],[cv('xb'),'鞭炮 −2']])],
  brick:['打磚頭',wallIc,'貔貅坐著<b>壓住磚塊，敲不動</b>。牠一<b>跳起來</b>，趕快點畫面敲！跳到最高點，一次飛兩塊。<br>沒敲到會多一塊，<b>整疊一起跳是騙你的</b>。敲光就贏，疊到 15 塊就輸。',knock],
- race:['畫框大賽車','<img alt="" src="cny-art/race.webp?v=3">','選場地、選人物、選車子，跟七位畫家和神獸比賽。左右轉彎，<b>兩邊一起按就衝刺</b>。<b>開哪台車跑完，就送你那台的模型</b>，一天一台。',()=>{location.href='race/';return new Promise(()=>{})}]};
+ race:['畫框大賽車','<img alt="" src="cny-art/race.webp?v=3">','選場地、選人物、選車子，跟五位畫家和神獸比賽。左右轉彎，<b>兩邊一起按就衝刺</b>。<b>開哪台車跑完，就送你那台的模型</b>，一天一台。',()=>{location.href='race/';return new Promise(()=>{})}]};
 const paint=()=>g.querySelectorAll('canvas[data-k]').forEach(c=>{const k=c.dataset.k,x=c.getContext('2d');if(k==='bear'){c.width=240;c.height=280;x.translate(114,270);x.scale(3,3);CnyJump.bear(x,1.1,0)}else{c.width=c.height=150;x.scale(2.5,2.5);k==='wang'?CnyJump.packet(x,'旺'):CnyJump.ART[k](x)}});
 const page=(h,hub)=>{$('x').hidden=true;g.innerHTML=`<div class="nn ${hub?'hub':''}">${CnyNian.BG}${hub?h:`<div class="box">${h}</div>`}</div>`;paint()};
 /* 12-18 大熊：每天要照顧的（澆水仙、種桂花）放最上面；新遊戲標 NEW，一眼看到 */
