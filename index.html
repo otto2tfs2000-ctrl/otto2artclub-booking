@@ -565,7 +565,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.21</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.22</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -2026,11 +2026,12 @@ function tripNeedMeal(e){ return !!e.me&&!e._demo&&e.mealOpen&&e.meals.length&&e
 /* 2026-12-19 晚上大熊：餐敘結束，《坐下，聊花》的按鈕改成「問卷調查」，點了直接開問卷（遊戲頁 ?sv=1，帶報名編號自動加入，不用打名字），不再進行前資訊 */
 const TRIP_SV_UNTIL="2027-01-31";
 function tripSv(e){ return !e._demo&&e.date==="2026-12-19"&&new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Taipei"})<=TRIP_SV_UNTIL }
+/* 2026-12-26 大熊：首頁《坐下，聊花》的按鈕下架。餐敘連結（?trip=1）照舊直接開問卷 */
+function tripOver(e){ return !e._demo&&e.id!=="demo"&&e.date==="2026-12-19" }
 function tripSvUrl(e){ const id=/^[A-Za-z0-9_]{3,24}$/.test(e.id||"")?e.id:"evmv3x0tr3", d=e.me&&e.me.diners&&e.me.diners[0];
   return `https://otto2-notify-production-7d34.up.railway.app/party/p/${id}?sv=1`+(e.me&&e.me.rid&&d?`&rid=${encodeURIComponent(e.me.rid)}&k=${encodeURIComponent(d.k)}`:"") }
 function tripBtnsHtml(){
-  return (myTrips||[]).map((e,i)=>tripSv(e)?`<a class="tp-btn" href="${tripSvUrl(e)}" style="text-decoration:none;color:inherit">
-      <span class="tp-ic">📝</span><span class="tp-tx"><b>坐下，聊花 問卷調查</b><small>花一分鐘，告訴我們今晚的感受・點我填寫</small></span><span class="tp-ar">›</span></a>`:`<button type="button" class="tp-btn" onclick="tripOpen(${i})">
+  return (myTrips||[]).map((e,i)=>tripOver(e)?"":`<button type="button" class="tp-btn" onclick="tripOpen(${i})">
       <span class="tp-ic">🌷</span><span class="tp-tx"><b>${esc(e.title)}</b><small>${esc(e.date.slice(5).replace("-","/"))} 行前資訊${e.staff?"・工作人員看示範":tripNeedMeal(e)?"・<em>請點選主餐</em>":"・點我查看"}</small></span><span class="tp-ar">›</span></button>`).join("") }
 async function tripFill(){
   if(tripAuto&&!document.getElementById("tripOv"))tripWait("讀取中…");
