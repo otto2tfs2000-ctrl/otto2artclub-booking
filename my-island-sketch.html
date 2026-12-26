@@ -45,7 +45,7 @@ body.night{background:linear-gradient(180deg,#141c44 0%,#22306a 50%,#3b4c8c 100%
 button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 </style>
 </head>
-<body>
+<body><script src="cny-cover.js?v=20261226a" data-t="小島準備中…"></script>
 <canvas id="c"></canvas>
 <button type="button" id="nt">🌙 晚上</button>
 <div id="top"><div><h1>我的小島</h1></div><div id="lv"></div></div>
@@ -221,7 +221,7 @@ const SV=CnyBag.saver(keep=>CnyBag.call('/cny/isle',{isle:lastIsle},keep).catch(
 function save(){if(!ready)return;const isle={lv:LV,list:(IN?[['in_'+IN.k,IN.i,IN.j,IN.r]]:[]).concat(Object.keys(OFF).map(k=>['off_'+k,...OFF[k]]),[...scenes,...placed.values()].map(o=>[o.userData.id,o.userData.i,o.userData.j,Math.round(o.rotation.y/(PI/2))%4]),[...paths].map(k=>['path',...k.split(',').map(Number),0]))};try{localStorage.setItem(SK,JSON.stringify(isle))}catch(e){}
   if(cloud&&!DRY){lastIsle=isle;SV.save()}}
 /* 進春燈小屋：還沒送出的佈置先送完，小屋才看得到剛搬進去的花 */
-async function goRoom(){await SV.flush();location.href='newyear-room.html'+(DRY&&IN?'?in='+IN.k:'')}
+async function goRoom(){await SV.flush();CnyCover.show('進門囉…');location.href='newyear-room.html'+(DRY&&IN?'?in='+IN.k:'')}
 /* 花盆擺回庭院：原本的位置有東西就找最近的空地 */
 function putPot(k,i,j,r=0){if(!freeCell(i,j)){let bd=1e9,b=null;const n=Math.ceil(LEVELS[LV].r);for(let a=-n;a<n;a++)for(let c=-n;c<n;c++){const d=Math.hypot(a-i,c-j);if(d<bd&&freeCell(a,c)){bd=d;b=[a,c]}}if(!b)return;[i,j]=b}place('f_'+k,i,j,(r|0)*PI/2)}
 function syncPots(){if(IN&&!isOpen(IN.k))IN=null;PK.forEach(k=>{const o=potAt(k),ok=isOpen(k)&&!OFF[k]&&!(IN&&IN.k===k);if(o&&!ok)take(o);if(!o&&ok)putPot(k,...(saved[k]||SPOT[k]))});drawPots()}

@@ -1539,7 +1539,7 @@ const NITE=()=>{const q=location.search;if(/[?&]night=1/.test(q))return true;if(
 const XNIGHT=()=>XSC()&&NITE();
 function dayNightClass(){const b=document.body;if(!b)return;const x=XSC(),n=x&&NITE();b.classList.toggle('xmn',n);b.classList.toggle('xnite',n);b.classList.toggle('xday',x&&!n)}
 document.addEventListener('DOMContentLoaded',dayNightClass);
-if(XMG()){document.title='聖誕扭扭樂・OTTO2 遊樂島';document.addEventListener('DOMContentLoaded',()=>{const b=document.querySelector('.octinfo b');if(b)b.textContent='OTTO2 遊樂島・聖誕月'})}
+if(XMG()){document.title='OTTO2 遊樂島';document.addEventListener('DOMContentLoaded',()=>{const b=document.querySelector('.octinfo b');if(b)b.textContent='OTTO2 遊樂島・聖誕月'})}
 window.PROD=true;document.addEventListener('selectstart',function(e){var t=e.target&&e.target.tagName;if(t!=='INPUT'&&t!=='TEXTAREA')e.preventDefault()});document.addEventListener('contextmenu',function(e){var t=e.target&&e.target.tagName;if(t!=='INPUT'&&t!=='TEXTAREA')e.preventDefault()});try{if(/[?&]demo=1/.test(location.search))localStorage.setItem('otto2-park-demo','1');if(/[?&]demo=0/.test(location.search))localStorage.removeItem('otto2-park-demo');if(localStorage.getItem('otto2-park-demo')==='1')document.documentElement.classList.add('demoq')}catch(e){}
 /* 店內體驗平板：park.html?kiosk=1 開一次就記住（?kiosk=0 取消）。不用 LINE 登入，伺服器用 "kiosk" 身分走示範模式：可以一直轉、什麼都不入帳 */
 try{if(/[?&]kiosk=1/.test(location.search))localStorage.setItem('otto2-kiosk','1');if(/[?&]kiosk=0/.test(location.search)){localStorage.removeItem('otto2-kiosk');if(sessionStorage.getItem('otto2-liff-tk')==='kiosk')sessionStorage.removeItem('otto2-liff-tk')}

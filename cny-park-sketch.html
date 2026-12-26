@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>過年版</title></head>
-<body style="margin:0;background:#80b9dc;color:#1d2a44;font:700 17px 'PingFang TC','Noto Sans TC',sans-serif"><p id="m" style="text-align:center;padding-top:40vh">佈置中…</p>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>OTTO2 過年小鎮</title></head>
+<body style="margin:0;background:#3a1638;color:#fff3d6;font:700 17px 'PingFang TC','Noto Sans TC',sans-serif"><script src="cny-cover.js?v=20261226a" data-t="佈置中…" data-hold></script><p id="m" style="position:relative;text-align:center;padding-top:40vh"></p>
 <script>
 /* 選品館、吉祥物島、走格子的過年版：把正式的 park.html 讀進來，只在這一頁改外觀和下面那排按鈕；正式頁一個字都沒動。
    ?isl=mascot 吉祥物島（年貨市集，造型在 mascot-cny.js；不跳登入）、?isl=oct&shop=1 選品館（功能、登入照舊，關掉就回小鎮）、?isl=walk 走格子（只換下面那排，&wd=1 直接開小衣櫥、&assets=1 以前的券；場景 12/26 後才換）。
@@ -14,9 +14,12 @@ const sub=(a,b)=>{if(t.split(a).length!==2)throw Error('找不到要改的地方
 const LIFF='<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"><\/script>';
 if(!(shop||walk)||/^(localhost|127\.)/.test(location.hostname))sub(LIFF,'<script>window.liff=undefined<\/script>');
 sub('snow.visible=(!oct||XSC())&&!SKYHOLD','snow.visible=false');   /* 過年不下雪 */
-let css=`.places,#miUI .places{display:none!important}body{padding-bottom:0!important}#cnyCover{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:linear-gradient(#86cdf5,#fff1d9);color:#1d2a44;font:700 17px "PingFang TC","Noto Sans TC",sans-serif}`,extra='',ready;
+/* 最上面那行名字（LINE 視窗的標題）：不要再寫聖誕扭扭樂 */
+const NM=(shop?'選品館':walk?'走格子':'吉祥物島')+'・OTTO2';t=t.replace(/<title>[^<]*<\/title>/,`<title>${NM}</title>`).replace(/document\.title='[^']*'/g,`document.title='${NM}'`);
+let css=`.places,#miUI .places{display:none!important}body{padding-bottom:0!important}#shopBack{position:fixed;inset:0;z-index:5;background:#3a1638 url(cny-art/open-1.webp) top/cover}`,extra='',ready;
 if(shop){css+='#shopGate,#shopPage{bottom:var(--cnb,0px)!important}';
-ready="shopOpenNow()";extra="let z=0;setInterval(()=>{z=shopOpenNow()?0:z+1;if(z>4&&$('pop').hidden)location.href='cny-28.html'},250)"}   /* 關掉選品館＝回小鎮，不會掉進聖誕扭蛋島 */
+ready="shopOpenNow()";/* 關掉選品館＝直接回小鎮：一按 ✕ 就蓋桌布走人；選品館後面也墊桌布，整段都看不到舊的扭蛋島（12-26 大熊）。填手機的視窗（gcOv）開著時先不走 */
+extra="['sgX','sgLater','spX'].forEach(i=>$(i).addEventListener('click',()=>CnyCover.go('cny-28.html',1)));const gc=()=>{const o=$('gcOv');return !!o&&o.style.display!=='none'};let z=0;setInterval(()=>{z=shopOpenNow()||gc()||!$('pop').hidden?0:z+1;if(z===5)CnyCover.go('cny-28.html',1)},250);"}
 else if(walk){css+='.hud,#gcOv{bottom:var(--cnb,0px)!important}#gcOv{height:auto!important}#gpanel,#hud .mainbtns button[id*="sset"]{display:none!important}';ready="G&&window.__parkReady";if(q.get('wd'))extra="document.getElementById('wdBtn').click();"}
 else{
 sub('<script src="folk3d/GLTFLoader.js?v=r128"><\/script>','<script src="folk3d/GLTFLoader.js?v=r128"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script><script src="mascot-cny.js?v=20261222b"><\/script><script src="newyear-room.js?v=20261219h"><\/script>');
@@ -37,7 +40,7 @@ sub("await miWaitAll();\n  parkCam='mascot';await sleep(500);",`Object.values(PE
   FAST=false;parkCam='mascot';{const c=camGoal();camera.position.copy(c.pos);look.copy(c.at)}`);
 css+=`#miAsset{display:none!important}#miUI{bottom:var(--cnb,0px)!important}#miUI .oh-t{font-family:"Noto Serif TC",serif!important;font-weight:600!important}${n==='1'?'':'#miUI .mibot{background:none!important}'}`;
 ready="MI.state==='on'"}
-sub('<div id="miUI" hidden>',`<style>${css}</style><div id="cnyCover">${shop?'選品館開門中…':walk?'走格子準備中…':'年貨市集佈置中…'}</div><script src="cny-nav.js?v=20261226d" data-top="${walk?160:140}"${shop?' data-home="0"':''}><\/script><script>addEventListener('load',()=>{const t=setInterval(()=>{let ok;try{ok=${ready}}catch(e){}if(ok){clearInterval(t);document.getElementById('cnyCover').remove();${extra}}},100)})<\/script><div id="miUI" hidden>`);
+sub('<div id="miUI" hidden>',`<style>${css}</style>${shop?'<div id="shopBack"></div>':''}<script src="cny-cover.js?v=20261226a" data-hold data-t="${shop?'選品館開門中…':walk?'走格子準備中…':'年貨市集佈置中…'}"><\/script><script src="cny-nav.js?v=20261226d" data-top="${walk?160:140}"${shop?' data-home="0"':''}><\/script><script>addEventListener('load',()=>{const t=setInterval(()=>{let ok;try{ok=${ready}}catch(e){}if(ok){clearInterval(t);CnyCover.hide();${extra}}},100)})<\/script><div id="miUI" hidden>`);
 document.open();document.write(t);document.close();
-}catch(e){document.getElementById('m').textContent='沒有載到，請重新整理一次（'+e.message+'）'}})();
+}catch(e){CnyCover.hide();document.getElementById('m').textContent='沒有載到，請重新整理一次（'+e.message+'）'}})();
 </script></body></html>

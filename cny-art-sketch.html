@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>作品小屋・過年版試玩</title></head>
-<body style="margin:0;background:#80b9dc;color:#1d2a44;font:700 17px 'PingFang TC','Noto Sans TC',sans-serif"><p id="m" style="text-align:center;padding-top:40vh">作品小屋佈置中…</p>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>OTTO2 過年小鎮</title></head>
+<body style="margin:0;background:#3a1638;color:#fff3d6;font:700 17px 'PingFang TC','Noto Sans TC',sans-serif"><script src="cny-cover.js?v=20261226a" data-t="佈置中…" data-hold></script><p id="m" style="position:relative;text-align:center;padding-top:40vh"></p>
 <script>
 /* 作品小屋過年版草稿：把正式的 art.html 讀進來，只在這一頁改四個地方再打開；正式頁一個字都沒動。
    看某一家、看大樹相簿＝正式資料和真照片，登入的人可以按讚、上傳、改名，跟作品小屋一樣；萬神殿（?hall=1）還是示範模式。這些改法就是 12/28 要放進 art.html 的 */
@@ -15,10 +15,10 @@ sub('<script src="hall3d.js',S('newyear-room.js','20261219g')+S('island-items.js
 sub('window.claude?.hot?.ready?',`window.cnyArt=CnyArt();save=()=>{};gpAsk=gpStormAsk=gpGuests=()=>{};gpCameBack=()=>{};{const s=start;start=async()=>{await s(DEMO?await guestData():void 0);${H||AL?`
 const open=()=>{${H?`const m=G.members.find(x=>x.id==='${H}');m?houseWall(m):location.replace('cny-28.html')`:'openAlbum()'}};open();
 whoP.then(()=>{if((ME.staff||G.me==='${H}')&&!$('modal').hidden&&$('lb').hidden)open()});   /* 知道你是誰之後，補上「上傳、改名」 */
-new MutationObserver(()=>{if($('modal').hidden)location.href='cny-28.html${H?'#'+H:''}'}).observe($('modal'),{attributes:true,attributeFilter:['hidden']})`:''}}}   /* 寵物的彈窗先不跳 */
+new MutationObserver(()=>{if($('modal').hidden)CnyCover.go('cny-28.html${H?'#'+H:''}')}).observe($('modal'),{attributes:true,attributeFilter:['hidden']})`:''}}}   /* 寵物的彈窗先不跳 */
 window.claude?.hot?.ready?`);
 sub('</head>','<meta name="google" content="notranslate"><style>.oh-t{font-family:"Noto Serif TC",serif!important;font-weight:600!important}#places{display:none!important}</style></head>');
-sub('<div id="stage"',`<script src="cny-nav.js?v=20261226d" data-left="18" data-top="182"><\/script><div id="stage"`);
+sub('<div id="stage"',`<script src="cny-cover.js?v=20261226a" data-hold data-t="${q.has('hall')?'萬神殿開門中…':AL?'相簿打開中…':'作品小屋佈置中…'}"><\/script><script>{const t=setInterval(()=>{if(window.__islandReady||/失敗/.test(document.getElementById('loading')?.textContent||'')){clearInterval(t);setTimeout(CnyCover.hide,300)}},100)}<\/script><script src="cny-nav.js?v=20261226d" data-left="18" data-top="182"><\/script><div id="stage"`);
 document.open();document.write(t);document.close();
-}catch(e){document.getElementById('m').textContent='沒有載到，請重新整理一次（'+e.message+'）'}})();
+}catch(e){CnyCover.hide();document.getElementById('m').textContent='沒有載到，請重新整理一次（'+e.message+'）'}})();
 </script></body></html>
