@@ -66,14 +66,14 @@ dialog div{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog img
 <section id="coupon"><div class="sh"><h2>優惠券</h2></div><div id="cps"></div></section>
 <section id="bonus"><div class="sh"><h2>紅利點數</h2><small id="nB2"></small></div><p>會員可以去選品館換好禮。</p><div class="two"><a class="go" href="cny-park-sketch.html?isl=oct&shop=1">去選品館</a><a class="go" href="cny-park-sketch.html?isl=walk&assets=1">以前的券和圖鑑</a></div></section>
 <section id="items"><div class="sh"><h2>小島擺設</h2><small id="nI"></small></div><div id="tabs" role="tablist"></div><div id="grid"></div>
-<div class="two"><a class="go main" href="my-island-sketch.html?edit=1">佈置我的小島</a><a class="go" href="gacha-cny-sketch.html">去扭蛋</a></div></section>
+<div class="two"><a class="go main" href="my-island-sketch.html?edit=1">佈置我的小島</a><button type="button" class="go" data-todo>今天還能拿什麼</button></div></section>
 </main>
 <dialog id="dlg"><div><img id="dI" alt=""><h2 id="dN"></h2><p id="dT"></p><div class="two"><button class="go" id="dX" type="button">關閉</button><a class="go main" id="dG"></a></div><a id="dA" style="display:block;min-height:44px;line-height:44px;margin-top:4px;color:#6b5a48;font-size:15px" hidden></a></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261226f"></script>
+<script src="cny-bag.js?v=20261226g"></script>
 <script src="island-items.js?v=20261226d"></script>
 <script>
 /* 我的資產：登入的人讀伺服器（/cny/assets）；沒登入顯示示範數字，畫面上會寫明 */
@@ -102,6 +102,6 @@ CATS.forEach(([n,l],i)=>{const b=el('button','',`${n} ${i?l.filter(x=>own[x]).le
 tab(0);addEventListener('cnycloud',()=>{if(CATS[cur][1].some(i=>SKY.includes(i)||/^(gx|rc)_/.test(i)))tab(cur)});
 })();
 </script>
-<script src="cny-nav.js?v=20261226e" data-home="0"></script>
+<script src="cny-nav.js?v=20261226g" data-home="0"></script>
 </body>
 </html>

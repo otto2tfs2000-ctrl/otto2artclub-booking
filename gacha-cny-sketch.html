@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <body><script src="cny-cover.js?v=20261226a" data-t="老街開門中…"></script>
 <canvas id="c"></canvas>
 <div id="top"><h1>過年老街</h1><p>擲骰子、扭蛋、點燈籠</p></div>
-<button type="button" id="nt">🌙 晚上</button>
+<button type="button" id="nt">晚上</button>
 <div id="card">
   <div id="msg" aria-live="polite"></div>
   <div class="lt"><span id="ltn"></span><div class="bar" id="ltb"><i></i><i></i><i></i><i></i><i></i></div><span id="ltv"></span></div>
@@ -66,13 +66,13 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <button type="button" id="say"></button>
 <div id="env"><div class="bag" id="bag"><div class="t" id="bt">新 春 好 運</div><button type="button" class="seal" id="seal" aria-label="打開紅包">福</button>
   <div class="prize"><img id="pimg" alt=""><div><span id="pgot">扭到</span> <b id="pname"></b></div><div id="pnote" style="font-size:13px;color:#8a7864"></div></div>
-  <button type="button" class="ok" id="ok" hidden>收下</button><a id="toisle" href="my-island-sketch.html?edit=1" hidden>去小島擺擺看</a></div></div>
+  <button type="button" class="ok" id="ok" hidden>收下</button><a id="toisle" href="my-island-sketch.html?edit=1" hidden>去小島擺擺看</a><a href="#todo" id="totd">還有哪裡能拿擺設</a></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261226f"></script>
+<script src="cny-bag.js?v=20261226g"></script>
 <script src="island-items.js?v=20261226d"></script>
 <script src="cny-props.js?v=20261226d"></script>
 <script src="cny-folk.js?v=20261226d"></script>
@@ -302,7 +302,7 @@ function fly(dt){sparks.forEach(k=>{if(k.t>1.5)return;k.t+=dt/.95;if(k.t<0)retur
 function done(z){town.cheer(9);const open=()=>{if(spin||gf.busy||$('env').classList.contains('on'))return setTimeout(open,800);const d=z<4?PRIZES[Math.random()*PRIZES.length|0]:null;if(d)CnyBag.gain(d);bagText(z<4?`${town.ZONES[z]}亮了`:'老 街 全 亮','謝謝你點燈',d?'已經放進小島背包，大家都有一份':'試玩不會入帳，大家都有一份',!!d);$('pname').textContent=d?ITEMS[d].n:'紅利 3 點';$('pimg').src=thumbOf(d||'coin');$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')};setTimeout(open,3200)}
 function applyNight(){const n=night;hemi.color.setHex(n?0x8aa4ff:0xffffff);hemi.groundColor.setHex(n?0x3a4a8e:0x9db27f);hemi.intensity=n?.72:.62;sun.color.setHex(n?0xb4c6ff:0xfff0d4);sun.intensity=n?.32:.62;
   water.material.color.setHex(n?0x22335f:0x8fd0dc);sc.fog.color.setHex(n?0x192250:0x6fadd4);
-  [...new Set(glows)].forEach(m=>m.emissiveIntensity=n?1.3:.12);lit.forEach(m=>m.emissiveIntensity=n?m.userData.e:m.userData.d||.16);back.material.color.setHex(n?0xffc874:0x8e2f22);pl.intensity=n?.45:0;uG.value=n?.36:.06;street.forEach((l,i)=>l.intensity=n?.85*Math.max(0,Math.min(1,lvl()-1-i)):0);floorM.emissiveIntensity=n?.2:0;town.night(n);gf.night(n);halo.visible=n;document.body.classList.toggle('night',n);$('nt').textContent=n?'☀️ 白天':'🌙 晚上'}
+  [...new Set(glows)].forEach(m=>m.emissiveIntensity=n?1.3:.12);lit.forEach(m=>m.emissiveIntensity=n?m.userData.e:m.userData.d||.16);back.material.color.setHex(n?0xffc874:0x8e2f22);pl.intensity=n?.45:0;uG.value=n?.36:.06;street.forEach((l,i)=>l.intensity=n?.85*Math.max(0,Math.min(1,lvl()-1-i)):0);floorM.emissiveIntensity=n?.2:0;town.night(n);gf.night(n);halo.visible=n;document.body.classList.toggle('night',n);$('nt').textContent=n?'白天':'晚上'}
 town.light(lvl());ltUI();
 $('nt').onclick=()=>{manual=true;night=!night;applyNight()};
 const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6;if(n!==night){night=n;applyNight()}};applyNight();
@@ -376,7 +376,7 @@ async function godTap(){if(spin||asking||gf.busy||$('env').classList.contains('o
 /* 手指點的位置離哪位老闆最近（放寬一點，小朋友也點得到） */
 const hitKeeper=(x,y)=>town.keepers.filter(seen).map(k=>{const[a,t]=at(k,2),[,b]=at(k,0),h=b-t;return{k,d:Math.abs(x-a),ok:Math.abs(x-a)<Math.max(26,h*.4)&&y>t-10&&y<b+10}}).filter(o=>o.ok).sort((a,b)=>a.d-b.d)[0];
 /* ── 走格子：直接在老街這一圈走，不再跳去舊的走格子頁（12-20 大熊）。
-   shortcut: 位置只記在這支手機、格子獎勵還沒發，12/26 聖誕結束後接伺服器再補 ── */
+   shortcut: 位置只記在這支手機；走完一圈的擺設由伺服器發，一天一次 ── */
 const WK='otto2-cny-walk',NB=BOARD.path.length;let pos=0,walking=false,job=null;try{pos=(parseInt(localStorage.getItem(WK))||0)%NB}catch(e){}
 const PIP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],die=new T.Mesh(new T.BoxGeometry(.75,.75,.75),[1,6,2,5,3,4].map(n=>new T.MeshBasicMaterial({map:cvs(128,128,q=>{q.fillStyle='#fffaf0';q.fillRect(0,0,128,128);q.strokeStyle='#e0a03a';q.lineWidth=7;q.strokeRect(5,5,118,118);q.fillStyle=n===1||n===4?'#d8372b':'#3b2a20';PIP[n].forEach(p=>{q.beginPath();q.arc(32+p%3*32,32+(p/3|0)*32,n===1?20:11,0,7);q.fill()})})})));
 die.visible=false;sc.add(die);const UPQ={1:[0,-PI/2,0],6:[0,PI/2,0],2:[PI/2,0,0],5:[-PI/2,0,0],3:[0,0,0],4:[0,PI,0]},dq=new T.Quaternion(),de=new T.Euler();   /* 點數正對鏡頭停 */
@@ -385,8 +385,10 @@ const wait=(d,f)=>new Promise(r=>job={t:0,d,f,r}),walkTick=dt=>{if(!job)return;c
 let follow=false,fx=0;const look=()=>{follow=true;auto=false;gyaw=me.position.x*.07};   /* 鏡頭跟著貔貅走，從上面一點看，中間的大貔貅才不會擋住；自己拖曳、扭蛋就放開 */
 const tell=(h,u)=>{$('msg').innerHTML=u?`<div style="display:flex;align-items:center;gap:10px"><span style="flex:1">${h}</span><a class="b main" style="flex:none;min-height:40px;padding:0 20px" href="${u}">🎮 去玩</a></div>`:h};
 async function steps(n){for(let s=0;s<n;s++){const a=BOARD.pos(pos),b=BOARD.pos(pos+1),r0=me.rotation.y,w=Math.atan2(b.x-a.x,b.z-a.z)-r0,e=Math.atan2(Math.sin(w),Math.cos(w));
-  await wait(.32,u=>{me.position.lerpVectors(a,b,u);me.position.y+=Math.sin(u*PI)*.6;me.rotation.y=r0+e*Math.min(1,u*2);look()});pos=(pos+1)%NB;try{localStorage.setItem(WK,pos)}catch(e){}}}
-async function landed2(){const r0=me.rotation.y,q=yaw-r0,e=Math.atan2(Math.sin(q),Math.cos(q));await wait(.25,u=>{me.rotation.y=r0+e*u});const k=BOARD.path[pos],t=BOARD.K[k],g={elf:'nian'}[t.mg]||t.mg;   /* 12-24 大熊：走格子不送禮物，踩到就告訴他哪裡拿得到紅利 */
+  await wait(.32,u=>{me.position.lerpVectors(a,b,u);me.position.y+=Math.sin(u*PI)*.6;me.rotation.y=r0+e*Math.min(1,u*2);look()});pos=(pos+1)%NB;if(!pos)lapped=true;try{localStorage.setItem(WK,pos)}catch(e){}}}
+/* 走完一圈送一樣小島擺設，一天一次（12-26 大熊：客人能自己玩的都要拿得到擺設）；今天送過就不吵他 */
+let lapped=false;async function lapGift(){if(!lapped)return;lapped=false;let j=null;await cloudOn;if(cloud&&!cloud.err)try{j=await CnyBag.call('/cny/gift',{from:'game',k:'walk'})}catch(e){if(e.code!=='DONE')tell('走完一圈了！擺設沒有送成功：'+e.message);return}else{const id=CnyBag.gain(PRIZES[Math.random()*PRIZES.length|0],'game_walk');if(id)j={prize:{id,type:'decor'}}}if(j)showPrize('走 完 一 圈','送你',j,'明天再走一圈，還會送')}
+async function landed2(){const r0=me.rotation.y,q=yaw-r0,e=Math.atan2(Math.sin(q),Math.cos(q));await wait(.25,u=>{me.rotation.y=r0+e*u});const k=BOARD.path[pos],t=BOARD.K[k],g={elf:'nian'}[t.mg]||t.mg;   /* 踩到就告訴他哪裡拿得到東西 */
   if(g==='lot')return tell('踩到<b>開運籤</b>！虎爺在天宮等你','cny-sky-sketch.html');
   if(g)return tell(`踩到<b>${CnyBag.GAME[g][1]}</b>！`,`cny-games.html?g=${g}`);
   if(k==='fwd'){tell('踩到<b>沖天炮</b>，咻～往前 3 格！');await wait(.7);await steps(3);return landed2()}
@@ -397,7 +399,7 @@ async function landed2(){const r0=me.rotation.y,q=yaw-r0,e=Math.atan2(Math.sin(q
 $('roll').onclick=async()=>{if(walking||!meOk||spin||asking||$('env').classList.contains('on'))return;walking=true;$('roll').disabled=true;look();
   const n=1+(Math.random()*6|0),[x,y,z]=UPQ[n],E=new T.Vector3(),F=new T.Vector3();die.visible=true;
   await wait(.95,u=>{const e=1-Math.pow(1-u,3);E.copy(cam.position).lerp(F.set(me.position.x,1,me.position.z),.45);die.position.copy(E);die.position.y+=Math.abs(Math.cos(u*PI*2.5))*(1-u)*2.4;die.quaternion.copy(cam.quaternion).multiply(dq.setFromEuler(de.set(.2+(1-e)*11,-.22+(1-e)*9,(1-e)*5))).multiply(dq.setFromEuler(de.set(x,y,z)))});
-  tell(`擲出 <b>${n}</b>！`);await wait(.55);die.visible=false;await steps(n);await landed2();walking=false;$('roll').disabled=false};
+  tell(`擲出 <b>${n}</b>！`);await wait(.55);die.visible=false;await steps(n);await landed2();await lapGift();walking=false;$('roll').disabled=false};
 /* ── 鏡頭：拖曳轉、兩指縮放 ── */
 let yaw=0,pitch=.46,dist=15,gd=15,auto=true,drag=null,down=null;const pts=new Map();let pinch=0;
 cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};down=[e.clientX,e.clientY];auto=false;follow=walking;gyaw=null;if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
@@ -419,6 +421,6 @@ let last=performance.now();const up=new T.Vector3(0,.32,0);
   dist+=(gd-dist)*Math.min(1,dt*4);fx+=((follow?1:0)-fx)*Math.min(1,dt*3.5);{const P=pitch+(.88+.4*Math.max(0,Math.min(1,-me.position.z/3))-pitch)*fx,D=dist+(13-dist)*fx,x=me.position.x*fx,z=me.position.z*fx;cam.position.set(x+Math.sin(yaw)*Math.cos(P)*D,Math.sin(P)*D+2.2-1.6*fx,z+Math.cos(yaw)*Math.cos(P)*D);cam.lookAt(x,2.75-1.9*fx,z)}
   cam.updateMatrixWorld();gf.tick(dt,t);R.render(sc,cam);chat(dt)})(last);
 </script>
-<script src="cny-nav.js?v=20261226e"></script>
+<script src="cny-nav.js?v=20261226g"></script>
 </body>
 </html>

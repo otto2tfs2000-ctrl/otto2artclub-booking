@@ -49,7 +49,7 @@ const way=(id,cloud)=>{const h=how(id),g=k=>'cny-games.html?g='+k;
   if(h.t==='boss'){const k=Object.keys(BOSS).find(k=>BOSS[k].includes(id));return{tag:'老闆送',text:`<b>${KEEPER[k]}</b>會送你。<br>他在過年老街散步，點他一下就有。`,btn:'去老街找他',url:'gacha-cny-sketch.html?boss='+k}}
   /* 天宮誰都能上（12-26 大熊：拿掉預約限制和走格子），求一支籤送一樣 */
   if(h.t==='sky')return{tag:'天宮拿',text:'上<b>天宮</b>跟虎爺求一支籤，就會送你。<br>一天一支，不用預約。',btn:'上天宮求籤',url:'cny-sky-sketch.html'};
-  return{tag:'扭蛋拿',text:'去過年老街的<b>扭蛋台</b>，扭到就有。',btn:'去扭蛋',url:'gacha-cny-sketch.html'}};
+  return{tag:'扭蛋拿',text:'去過年老街的<b>扭蛋台</b>，扭到就有。<br>走格子、財神爺、開好運也會送到。',btn:'去扭蛋',url:'gacha-cny-sketch.html',alt:['看今天還能去哪裡拿','#todo']}};
 /* 佈置存雲端：停手 1 秒才送。急著離開（按連結、切到別的 App）就先送完，不會少存一步。send(keep) 回傳 promise */
 const saver=send=>{let t=0,dirty=false,busy=null;const flush=keep=>{clearTimeout(t);if(!dirty)return busy||Promise.resolve();dirty=false;const p=busy=(keep?Promise.resolve():Promise.resolve(busy)).then(()=>send(keep)).finally(()=>{if(busy===p)busy=null});return p};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush(true)});

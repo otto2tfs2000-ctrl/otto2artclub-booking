@@ -16,7 +16,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor
 #top h1{margin:0;font:600 24px "Noto Serif TC",serif;letter-spacing:.12em}#top p{margin:2px 0 0;font-size:14px;opacity:.85}#lv{text-align:right;font-weight:700;font-size:15px;line-height:32px}
 #bar{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(6px + env(safe-area-inset-bottom));background:#fbf6ec;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(29,42,68,.18)}
 #edh{display:flex;align-items:center;justify-content:space-between;margin:0 4px 6px;font-weight:700;font-size:16px;color:#1d2a44}#edh button{min-height:40px;padding:0 18px;border:0;border-radius:12px;background:#c4553b;color:#fff;font-size:15px;font-weight:700}
-#edh span{flex:1}#edh a{display:flex;align-items:center;min-height:40px;padding:0 14px;margin-right:8px;border-radius:12px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.12);color:#1d2a44;font-size:15px;text-decoration:none}
+#edh span{flex:1;white-space:nowrap}#edh button{padding:0 12px}#edh button[data-todo]{margin-right:8px;background:#fff;color:#a5432c;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.12)}#edh a{display:flex;align-items:center;min-height:40px;padding:0 14px;margin-right:8px;border-radius:12px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.12);color:#1d2a44;font-size:15px;text-decoration:none}
 /* 還沒有的東西點了跳這張：怎麼拿、要不要直接過去 */
 #way{border:0;border-radius:22px;padding:18px 18px 16px;width:min(320px,88vw);background:#fbf6ec;color:#3b2a20;text-align:center;box-shadow:0 14px 40px rgba(20,28,60,.4)}#way::backdrop{background:rgba(29,42,68,.5)}#way img{width:120px;height:120px;border-radius:18px;background:radial-gradient(circle at 50% 60%,#fff,#efe4cf)}#way h2{margin:10px 0 4px;font-size:21px;color:#1d2a44}#way p{margin:0;font-size:16px;line-height:1.6}#way p b{color:#b3432b}#way .q{margin:10px 0 12px;font-weight:700}#way .two{display:flex;gap:10px}#way .two>*{flex:1 1 0;min-height:48px;display:flex;align-items:center;justify-content:center;border:0;border-radius:14px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.12);font-size:16px;font-weight:700;color:#3b2a20;text-decoration:none}#way .two a{flex-grow:1.5;background:#c4553b;color:#fff}#wA{display:flex;align-items:center;justify-content:center;min-height:44px;margin:6px 0 -8px;color:#6b5a48;font-size:15px}
 #msg{font-size:14px;line-height:1.45;margin:0 4px 6px;color:#3b2a20}#msg b{color:#c4553b}
@@ -47,14 +47,14 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 </head>
 <body><script src="cny-cover.js?v=20261226a" data-t="小島準備中…"></script>
 <canvas id="c"></canvas>
-<button type="button" id="nt">🌙 晚上</button>
+<button type="button" id="nt">晚上</button>
 <div id="top"><div><h1>我的小島</h1></div><div id="lv"></div></div>
 <button type="button" id="drop" aria-label="澆花，整院一起澆" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.6 6.5 8 6.5 11.8a6.5 6.5 0 0 1-13 0C5.500 10.500 8.400 7.100 12 2.500z" fill="#4aa3e0" stroke="#1d5f96" stroke-width="1.4"/><path d="M8.700 14.500a3.400 3.400 0 0 0 2.600 3.200" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 <button type="button" id="door" aria-label="走進春燈小屋" hidden><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M11 34H53V53Q53 58 48 58H16Q11 58 11 53Z" fill="#fff3d6" stroke="#7a3522" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><path d="M18.5 61L23.5 57H40.5L45.5 61Z" fill="#ffe39a"/><path d="M23.5 57V44.8Q23.5 38 32 38T40.5 44.8V57Z" fill="#ffc95e" stroke="#7a3522" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><path d="M26 56V45.65Q26.5 40.5 32 40.5" fill="none" stroke="#fff2c4" stroke-width="2" stroke-linecap="round"/><path d="M23.5 43.95L17.5 42.95Q16 43.95 16 45.95V59L23.5 57Z" fill="#e2503f" stroke="#7a3522" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.9" cy="49.02" r="1.300" fill="#ffc95e"/><path d="M40.5 43.95L46.5 42.95Q48 43.95 48 45.95V59L40.5 57Z" fill="#e2503f" stroke="#7a3522" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><circle cx="43.1" cy="49.02" r="1.300" fill="#ffc95e"/><path d="M3 26Q2 23 5 24Q11 25 15 16L18 10Q19 7 23 7H41Q45 7 46 10L49 16Q53 25 59 24Q62 23 61 26Q60 36 52 36H12Q4 36 3 26Z" fill="#e07a4c" stroke="#7a3522" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 15Q21 11.500 25 11.500H29" fill="none" stroke="#f29a6c" stroke-width="3" stroke-linecap="round"/><path d="M24.500 18L21 31M32 17V31M39.500 18L43 31" fill="none" stroke="#b9562f" stroke-width="2" stroke-linecap="round"/><path d="M11 36Q14.500 40 18 36Q21.500 40 25 36Q28.500 40 32 36Q35.500 40 39 36Q42.500 40 46 36Q49.500 40 53 36" fill="#f29a6c" stroke="#7a3522" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="6" r="3" fill="#ffc95e" stroke="#7a3522" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(10 45) scale(0.9)"><path d="M0-7V-4M0 4.500V8" stroke="#7a3522" stroke-width="1.500" stroke-linecap="round"/><ellipse rx="5" ry="4.600" fill="#e2503f" stroke="#a52c22" stroke-width="1.400"/><path d="M-2-4.200Q-3.500 0-2 4.200M2-4.200Q3.500 0 2 4.200" fill="none" stroke="#ffc95e" stroke-width="1"/></g><g transform="translate(54 45) scale(0.9)"><path d="M0-7V-4M0 4.500V8" stroke="#7a3522" stroke-width="1.500" stroke-linecap="round"/><ellipse rx="5" ry="4.600" fill="#e2503f" stroke="#a52c22" stroke-width="1.400"/><path d="M-2-4.200Q-3.500 0-2 4.200M2-4.200Q3.500 0 2 4.200" fill="none" stroke="#ffc95e" stroke-width="1"/></g></svg></button>
 <div id="tool" hidden><button type="button" id="bRot">↻<small>轉向</small></button><button type="button" id="bDel">🗑<small>收起來</small></button><button type="button" id="bOk" class="ok">✓<small>好了</small></button></div>
 <div id="bar" class="look">
   <div id="lookP"><div id="msg"></div><div id="acts"></div></div>
-  <div id="editP" hidden><div id="edh"><span>佈置庭院</span><a href="gacha-cny-sketch.html">🏮 去老街</a><button type="button" id="tLook">佈置好了</button></div><div id="cats"></div><div id="pal"></div><div id="hint"></div></div>
+  <div id="editP" hidden><div id="edh"><span>佈置庭院</span><button type="button" data-todo>今天還能拿什麼</button><button type="button" id="tLook">佈置好了</button></div><div id="cats"></div><div id="pal"></div><div id="hint"></div></div>
 </div>
 <dialog id="way" aria-labelledby="wN"><img id="wI" alt=""><h2 id="wN"></h2><p id="wT"></p><p class="q" id="wQ"></p><div class="two"><button type="button" id="wX">先不用</button><a id="wG"></a></div><a id="wA"></a></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="petlife.js?v=20261030g"></script><script src="cny-pets.js?v=20261225e"></script><script src="cny-fps.js?v=2"></script>
@@ -62,7 +62,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261226f"></script>
+<script src="cny-bag.js?v=20261226g"></script>
 <script src="cny-garden.js?v=20261222b"></script>
 <script src="cny-works.js?v=20261225a"></script>
 <script src="island-items.js?v=20261226d"></script>
@@ -348,7 +348,7 @@ for(let i=0;i<6;i++){const l=new T.PointLight(0xffa04a,0,4.5,2),h=new T.Sprite(n
 function applyNight(){const n=night,wp=new T.Vector3(),spots=[];
   hemi.color.setHex(n?0x8aa4ff:0xffffff);hemi.groundColor.setHex(n?0x3a4a8e:0x9db27f);hemi.intensity=n?.72:.62;
   sun.color.setHex(n?0xb4c6ff:0xfff0d4);sun.intensity=n?.32:.62;sun.position.set(n?10:-12,n?18:20,n?-6:14);
-  water.material.color.setHex(n?0x33497e:0x8fd0dc);sc.fog.color.setHex(n?0x2c3c80:0xa9d3e4);post.uniforms.sat.value=n?1.02:.92;document.body.classList.toggle('night',n);$('nt').textContent=n?'☀️ 白天':'🌙 晚上';
+  water.material.color.setHex(n?0x33497e:0x8fd0dc);sc.fog.color.setHex(n?0x2c3c80:0xa9d3e4);post.uniforms.sat.value=n?1.02:.92;document.body.classList.toggle('night',n);$('nt').textContent=n?'白天':'晚上';
   sc.traverse(o=>{const m=o.material;if(!m||!m.userData)return;
     if(m.userData.glow){if(m.userData.base==null)m.userData.base=m.emissiveIntensity;m.emissiveIntensity=n?(m.userData.gi||1.5):m.userData.base;if(o.isMesh&&!o.isSprite){o.getWorldPosition(wp);if(!spots.some(p=>p.distanceTo(wp)<(m.userData.gi?2.6:.8)))spots.push(wp.clone())}}
     if(m.userData.lotus){m.emissive.setHex(0xff7a2a);m.color.setHex(n?0xb84a3a:0xf6d8e2);m.emissiveIntensity=n?.75:0}if(m.userData.wglow)m.emissiveIntensity=n?1:0;
@@ -393,6 +393,6 @@ let shN=0;const fpsGo=CnyFps(R,resize);(function loop(t){requestAnimationFrame(l
   cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,.6,0);mts.forEach(m=>m.visible=m.position.x*cam.position.x+m.position.z*cam.position.z<0);   /* 鏡頭這一側的山會擋住畫面 */
   wetTick(dt);flowT.offset.y=t/1600%1;if(sel){if(!isSc(sel))sel.position.y=baseY(sel)+.12+Math.sin(t/220)*.06;const v=sel.position.clone();v.y+=isSc(sel)?2.9:2.1;v.project(cam);const tl=$('tool').style;tl.left=Math.max(100,Math.min(innerWidth-100,(v.x+1)/2*innerWidth))+'px';tl.top=Math.max(130,(1-v.y)/2*innerHeight)+'px'}sc.fog.near=dist+10;sc.fog.far=dist+90;R.setRenderTarget(rt);R.render(sc,cam);R.setRenderTarget(null);R.render(ps,pc)})(last);
 </script>
-<script src="cny-nav.js?v=20261226e" data-home="0"></script>
+<script src="cny-nav.js?v=20261226g" data-home="0"></script>
 </body>
 </html>
