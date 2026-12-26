@@ -77,7 +77,7 @@ dialog div{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog img
 <script src="island-items.js?v=20261226d"></script>
 <script>
 /* 我的資產：登入的人讀伺服器（/cny/assets）；沒登入顯示示範數字，畫面上會寫明 */
-(async()=>{const FREE={date:'2027-02-20',winners:1,perClass:1,perPlan:3,weekday:true},SAMPLE={bonus:12,tickets:4,free:FREE,coupons:[{nm:'帶新朋友來，新朋友折 $100',exp:'2027-03-31',qty:1},{nm:'畫布升級券（限選圖繪畫）',exp:'2027-03-31',qty:1}]};
+(async()=>{const FREE={date:'2027-02-20',winners:1,perClass:1,perPlan:3,weekday:true},SAMPLE={bonus:12,tickets:4,free:FREE,coupons:[{nm:'帶新朋友來，新朋友折 $100',exp:'2027-03-31',qty:1}]};
 const st=await CnyBag.sync(),A=st?await CnyBag.call('/cny/assets').catch(e=>({err:e.message})):SAMPLE,bad=A.err,D=bad?{bonus:'－',tickets:0,coupons:[],free:null}:A,E=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 const DEMO={bonus:D.bonus,tickets:D.tickets,coupons:D.coupons.map(c=>[(c.nm.match(/\$\d+/)||[''])[0],E(c.nm)+(c.qty>1?` ×${c.qty}`:''),c.exp?'可以用到 '+E(c.exp).replace(/-/g,'/'):'沒有期限',/升級/.test(c.nm)?'easel':'hongbao'])};
 const $=i=>document.getElementById(i),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
