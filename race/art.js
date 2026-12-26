@@ -132,7 +132,7 @@ const lo=new T.SphereGeometry(1,8,6),FG={};{
  FG.flower=merge([0,1,2,3,4].map(i=>[lo,'#fff',sin(i*PI*.4)*.6,0,cos(i*PI*.4)*.6,.42,.16,.42]).concat([[lo,'#ffb52e',0,.1,0,.34,.2,.34]]));
  const e=new T.SphereGeometry(1,14,10),q=e.attributes.position;for(let i=0;i<q.count;i++){let x=q.getX(i),y=q.getY(i),z=q.getZ(i);if(y>0)y*=.35;y+=x*x*.6;q.setXYZ(i,x*1.2,y*.6,z*.6)}e.computeVertexNormals();FG.ingot=merge([[e,'#ffc93a',0,0,0,1,1,1],[lo,'#ffe07a',0,.3,0,.45,.35,.4]]);FG.coin=new T.CylinderGeometry(1,1,.22,16);
  // 顏料滴：上尖下圓
- {const v=[];for(let i=0;i<=18;i++){const u=i/18,b=Math.pow(sin(u*PI/2),1.0),w=sin(u*PI)*Math.pow(sin(u*PI*.5+.0),.0)*Math.pow(1-u,.55)*1.32;v.push(new T.Vector2(max(0,w)*.92,-1+u*2.35))}FG.paint=new T.LatheGeometry(v,18)}}
+ {const v=[];for(let i=0;i<=9;i++){const u=i/9,b=Math.pow(sin(u*PI/2),1.0),w=sin(u*PI)*Math.pow(sin(u*PI*.5+.0),.0)*Math.pow(1-u,.55)*1.32;v.push(new T.Vector2(max(0,w)*.92,-1+u*2.35))}FG.paint=new T.LatheGeometry(v,10)}}
 const flowT=(c,base)=>key('fl'+c+base,()=>tex(256,512,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);x.lineCap='round';for(let i=0;i<70;i++){const X=rnd()*w,Y=rnd()*h,l=rr(120,240);x.strokeStyle=pick(c);x.lineWidth=rr(7,15);for(const o of[-h,0]){x.beginPath();x.moveTo(X,Y+o);x.quadraticCurveTo(X+14,Y+o+l*.5,X,Y+o+l);x.stroke()}}}));
 // 緞帶：[左右位置, 高度, 寬度, 圖, 透明度, 是否直立]；粒子：形狀、顏色、數量、大小、散開、起始高度、上升、模式
 const FX=[
