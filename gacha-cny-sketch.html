@@ -79,6 +79,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="cny-town.js?v=20261226d"></script>
 <script src="cny-fps.js?v=2"></script>
 <script src="cny-godfly.js?v=20261226b"></script>
+<script src="cny-godgift.js?v=20261226a"></script>
 <script>
 /* 草稿頁：只給大熊看「走格子島中間的扭蛋台」長什麼樣子，不登入、不扣紅利、不碰現在的走格子。 */
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,cyl,sph,rbox,tube,tor,cvs,KAI,glowMat}=L,$=id=>document.getElementById(id);
@@ -353,9 +354,9 @@ say.onclick=()=>talk&&(talk===GOD?godTap():meet(talk));
 const art=f=>{const c=document.createElement('canvas');c.width=c.height=300;const q=c.getContext('2d');q.lineJoin='round';q.lineWidth=8;q.strokeStyle='#6b5444';f(q);return c.toDataURL()};
 const tkt=(s='$100')=>art(q=>{q.translate(150,150);q.rotate(-.12);q.fillStyle='#f2c14e';q.beginPath();q.roundRect(-120,-66,240,132,16);q.fill();q.stroke();q.fillStyle='#c4553b';q.beginPath();q.roundRect(-98,-46,196,92,10);q.fill();q.fillStyle='#ffe9b0';q.font='600 54px "Noto Serif TC",serif';q.textAlign='center';q.textBaseline='middle';q.fillText(s,0,4)});
 /* 大熊 12-17：不送課、不送要出老師耗材的；小島裝飾最常中（真的放進背包），其他都是有付錢才用得到。這張表只有沒登入的試玩在用；登入的由伺服器照過年後台抽 */
-const GODP=[[null,68],['紅利 1 點',18,()=>thumbOf('coin')],['紅利 2 點',7,()=>thumbOf('coin')],['帶新朋友來，新朋友折 $100',3,tkt],['畫布升級券（限選圖繪畫）',2,()=>thumbOf('easel')],['8 號畫布一塊（限選圖繪畫）',1,()=>thumbOf('easel')],['10 號畫布一塊（限選圖繪畫）',1,()=>thumbOf('easel')]];
+const GODP=CnyGodGift.P.map(([n,w,k])=>[n,w,()=>k==='tkt'?tkt():thumbOf(k)]);
 const BAG_ON=false;   /* 過年紅包（紅利 8 點）先關掉，員工也看不到（12-26 大熊）；要開改 true，後台那顆開關也要開 */
-let godLeft=2,cloud=null,asking=false;const cloudOn=CnyBag.sync().then(j=>{cloud=j;if(j&&!j.err)godLeft=j.god&&j.god.on?j.god.left:0;spinUI();if(BAG_ON&&j&&j.bag)bagBtn();if(j&&j.lamp){lampC=j.lamp;STEP.splice(0,5,...lampC.steps);tot=lampC.total;setLamps(tot)}});
+let godLeft=CnyGodGift.left(),cloud=null,asking=false;const cloudOn=CnyBag.sync().then(j=>{cloud=j;if(j&&!j.err)godLeft=j.god&&j.god.on?j.god.left:0;spinUI();if(BAG_ON&&j&&j.bag)bagBtn();if(j&&j.lamp){lampC=j.lamp;STEP.splice(0,5,...lampC.steps);tot=lampC.total;setLamps(tot)}});
 /* 伺服器發的獎放進紅包給他拆 */
 function showPrize(title,got,j,tail){const p=j.prize,d=p.type==='decor',amt=(p.nm||'').match(/\$\d+/);bagText(title,got,[j.sim?'測試紅包，不會真的入帳':d?'已經放進小島背包':p.type==='bonus'?'已經存進你的紅利':`可以用到 ${p.exp.replace(/-/g,'/')}`,tail].filter(Boolean).join('・'),d);
   $('pname').textContent=d?ITEMS[p.id].n:p.nm;$('pimg').src=d?thumbOf(p.id):p.type==='bonus'?thumbOf('coin'):/^(up|cv\d+)$/.test(p.id)?thumbOf('easel'):amt?tkt(amt[0]):thumbOf('hongbao');$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')}
@@ -371,7 +372,7 @@ async function godAsk(){asking=true;gf.pause(6);try{const j=await CnyBag.call('/
   gf.give(()=>showPrize([...gf.name].join(' ')+' 送 你','拿到',j,j.left?`今晚還能再領 ${j.left} 次`:'今晚領完囉，明天晚上再來'))
   }catch(e){if(e.code==='DONE')godLeft=0;gf.talked=true;speak(GOD,e.message,4.5)}finally{asking=false}}
 async function godTap(){if(spin||asking||gf.busy||$('env').classList.contains('on'))return;asking=true;await cloudOn;asking=false;if(cloud)return godAsk();if(!night){gf.pause(3);return speak(GOD,'晚上 5 點後再來點我，有紅包！',3.5)}if(godLeft<1){gf.pause(3);return speak(GOD,'今晚的紅包發完囉，明天見！',3.5)}
-  let w=Math.random()*GODP.reduce((a,p)=>a+p[1],0);const p=GODP.find(p=>(w-=p[1])<0)||GODP[0];godLeft--;gf.talked=true;speak(GOD,'恭喜發財！接好囉～',2.5);
+  let w=Math.random()*GODP.reduce((a,p)=>a+p[1],0);const p=GODP.find(p=>(w-=p[1])<0)||GODP[0];godLeft--;CnyGodGift.use();gf.talked=true;speak(GOD,'恭喜發財！接好囉～',2.5);
   gf.give(()=>{const d=p[0]?null:PRIZES[Math.random()*PRIZES.length|0];if(d)CnyBag.gain(d);bagText([...gf.name].join(' ')+' 送 你','拿到',`${d?'已經放進小島背包':'試玩不會入帳'}・${godLeft?`今晚還能再領 ${godLeft} 次`:'今晚領完囉，明天晚上再來'}`,!!d);$('pname').textContent=d?ITEMS[d].n:p[0];$('pimg').src=d?thumbOf(d):p[2]();$('bag').classList.remove('open');$('ok').hidden=true;$('env').classList.add('on')})}
 /* 手指點的位置離哪位老闆最近（放寬一點，小朋友也點得到） */
 const hitKeeper=(x,y)=>town.keepers.filter(seen).map(k=>{const[a,t]=at(k,2),[,b]=at(k,0),h=b-t;return{k,d:Math.abs(x-a),ok:Math.abs(x-a)<Math.max(26,h*.4)&&y>t-10&&y<b+10}}).filter(o=>o.ok).sort((a,b)=>a.d-b.d)[0];
@@ -421,6 +422,6 @@ let last=performance.now();const up=new T.Vector3(0,.32,0);
   dist+=(gd-dist)*Math.min(1,dt*4);fx+=((follow?1:0)-fx)*Math.min(1,dt*3.5);{const P=pitch+(.88+.4*Math.max(0,Math.min(1,-me.position.z/3))-pitch)*fx,D=dist+(13-dist)*fx,x=me.position.x*fx,z=me.position.z*fx;cam.position.set(x+Math.sin(yaw)*Math.cos(P)*D,Math.sin(P)*D+2.2-1.6*fx,z+Math.cos(yaw)*Math.cos(P)*D);cam.lookAt(x,2.75-1.9*fx,z)}
   cam.updateMatrixWorld();gf.tick(dt,t);R.render(sc,cam);chat(dt)})(last);
 </script>
-<script src="cny-nav.js?v=20261226g"></script>
+<script src="cny-nav.js?v=20261226h"></script>
 </body>
 </html>

@@ -19,7 +19,7 @@ function list(c){const L=B.get(),day=L.day||{},t=B.today(),gf=c&&c.gift||{n:{},g
   ROW(A+'gold.webp','接發財旺','過關就送',g('catch'),G('catch')),
   rid&&ROW('','猜燈謎','過關就送',g('riddle'),G('riddle')),
   ROW('','四位老闆',bosses.length?`在老街散步，點他就送（還有 ${bosses.length} 位）`:'四位都送過了','gacha-cny-sketch.html'+(bosses.length?'?boss='+bosses[0]:''),!bosses.length),
-  (!c||god&&god.on)&&ROW('','財神爺',god&&god.night&&god.left?`在老街點天上的他（還有 ${god.left} 次）`:god&&god.night?'明天晚上再來':'晚上 5 點後，在老街點天上的他','gacha-cny-sketch.html',god&&god.night&&!god.left),
+  (!c||god&&god.on)&&ROW('','財神爺',god&&god.night&&god.left?`天上飛過、天宮裡，點他就給（還有 ${god.left} 次）`:god&&god.night?'明天晚上再來':'晚上 5 點後，到天宮點他就給','cny-sky-sketch.html',god&&god.night&&!god.left),
   lamp&&ROW('','點燈籠',ready?`有 ${ready} 份燈籠禮可以領`:lamp.left?'大家一起點亮老街，亮了就送':'今天點過了，明天再來','gacha-cny-sketch.html',!ready&&!lamp.left)
  ].filter(Boolean);return out.sort((a,b)=>a.done-b.done)}
 const left=c=>list(c).filter(x=>!x.done).length;

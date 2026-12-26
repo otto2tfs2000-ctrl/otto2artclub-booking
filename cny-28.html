@@ -100,6 +100,7 @@ window.Cover=(()=>{const q=s=>document.querySelector('#cov '+s),c=document.getEl
 <script src="cny-folk.js?v=20261226d"></script>
 <script src="cny-bag.js?v=20261226g"></script>
 <script src="cny-godfly.js?v=20261226b"></script>
+<script src="cny-godgift.js?v=20261226a"></script>
 <script src="cny-town.js?v=20261226d"></script>
 <script src="cny-art.js?v=20261222b"></script>
 <script src="cny-artists.js?v=20261226a"></script>
@@ -353,7 +354,7 @@ await rest();
 /* 12-26 大熊：天上撒錢的只留財神爺，一條航線 */
 const gfs=[],flying=n=>gfs.some(g=>g.on&&g.name===n),lane=o=>{const g=CnyGodFly(L,sc,cam,{R,skip:flying,...o});gfs.push(g);return g};
 lane({gap:[8,8],first:3});
-let gfH=gfs[0];const gf={hit:(x,y)=>{const g=gfs.find(g=>g.hit(x,y));if(g)gfH=g;return!!g},get on(){return gfs.some(g=>g.on)},tick:(d,t)=>gfs.forEach(g=>g.tick(d,t)),night:n=>gfs.forEach(g=>g.night(n)),pause:s=>gfH.pause(s),get busy(){return gfH.busy},get name(){return gfH.name},hide:()=>gfs.forEach(g=>g.root.visible=false)},fwT=CnyFireworks($('fw'),()=>night);$('fw').style.cssText='position:fixed;inset:0;pointer-events:none';
+let gfH=gfs[0];const gf={hit:(x,y)=>{const g=gfs.find(g=>g.hit(x,y));if(g)gfH=g;return!!g},get on(){return gfs.some(g=>g.on)},tick:(d,t)=>gfs.forEach(g=>g.tick(d,t)),night:n=>gfs.forEach(g=>g.night(n)),pause:s=>gfH.pause(s),give:f=>gfH.give(f),get busy(){return gfH.busy},get name(){return gfH.name},hide:()=>gfs.forEach(g=>g.root.visible=false)},fwT=CnyFireworks($('fw'),()=>night);$('fw').style.cssText='position:fixed;inset:0;pointer-events:none';
 const skyG=new T.Group();{const c=CnyCloud({s:3.1,two:true,gap:.5});skyG.add(c);const p=IT.ITEMS.sky4.make();p.scale.setScalar(2.7);p.position.y=.9;skyG.add(p);skyG.position.set(0,14.5,0);sc.add(skyG);sign('天宮',0,17.6,0).center.set(-.3,0);hitCyl(3,6,0,16.5,0,{sky:1})}
 await rest();
 /* 晚上：深藍天＋月光，燈籠、窗戶、蓮花燈發光，天燈飛起來；照手機時間自動換，手動按過就照手動 */
@@ -425,7 +426,9 @@ addEventListener('pointermove',e=>{if(!pts2.has(e.pointerId))return;pts2.set(e.p
 addEventListener('pointerup',e=>{pts2.delete(e.pointerId);if(drag&&moved<8&&!pts2.size)tap(e);if(!pts2.size){drag=null;pinch=0}});
 cv.addEventListener('wheel',e=>{zoomBy(1+e.deltaY*.001)},{passive:true});
 const ray=new T.Raycaster();
-function tap(e){if(!goal.x&&!goal.z&&gf.hit(e.clientX,e.clientY)){gf.pause(2.5);if(gf.busy)return;card(`<h2>${gf.name}</h2>`+'恭喜發財！晚上到<b>過年老街</b>點我，就有紅包。',[['去老街',to('gacha-cny-sketch.html'),1],['回全景',home]]);return resize()}
+/* 點到天上的財神爺：當場發紅包（12-26 大熊：不要叫客人跑去老街）。按了才登入，雲端只問一次 */
+let ggC=null;const gg=CnyGodGift({items:()=>IslandItems(L,300),cloud:()=>ggC||(ggC=CnyBag.sync().then(c=>{if(c&&c.err)ggC=null;return c})),say:t=>say('財神爺：'+t),night:()=>night||CnyGodGift.isNight()});
+function tap(e){if(!goal.x&&!goal.z&&gf.hit(e.clientX,e.clientY)){if(gf.busy||gg.busy)return;gf.pause(6);gg.take(open=>gf.give(open));return}
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);
   /* 放大以後才點得到藝術家；隔著大樹的不算 */
   if(dist<fitD()*.62){const a=ray.intersectObjects(AR.hits)[0];if(a){const p=ray.ray.intersectSphere(new T.Sphere(new T.Vector3(0,5.6,0),3.6),new T.Vector3());if(!p||p.distanceTo(cam.position)>a.distance)return openArt(a.object.userData.artist)}}
@@ -481,6 +484,6 @@ window.TOWN={gf,AR,openArt,open,visit,home,find,hits,cam,R,setNight(n){manual=tr
 Cover.to(.6);up();requestAnimationFrame(()=>requestAnimationFrame(()=>Cover.open()));
 })();
 </script>
-<script src="cny-nav.js?v=20261226g" data-home="0"></script>
+<script src="cny-nav.js?v=20261226h" data-home="0"></script>
 </body>
 </html>
