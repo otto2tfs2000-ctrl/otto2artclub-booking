@@ -82,7 +82,7 @@ const num=n=>{const D='〇一二三四五六七八九',a=Math.floor(n/10),b=n%10
 const day=()=>CnyBag.today();
 function lotOf(){let o=get('otto2-cny-lot')||{};if(o.d!==day()){const seen=(o.seen||[]).slice(-LOTS.length+4),l=LOTS.map((x,i)=>i).filter(i=>!seen.includes(i)),i=l[rnd(l.length)];o={d:day(),i,seen:[...seen,i]};put('otto2-cny-lot',o)}return LOTS[o.i]||LOTS[0]}
 /* 平面圖（cny-lot3d.js 拍下來的）：0＝選單用，虎爺咬著籤；1＝玩的時候，立體的載不到才看得到，一開始桌子蓋著、抽到換成虎爺 */
-const tube=n=>n?`<span class="flat"><img src="cny-art/lot-t0.webp?v=4" alt=""><img src="cny-art/lot-t1.webp?v=4" alt=""></span>`:'<img src="cny-art/lot-t.webp?v=4" alt="">';
+const tube=n=>n?`<span class="flat"><img src="cny-art/lot-t0.webp?v=4" alt=""><img src="cny-art/lot-t1.webp?v=5" alt=""></span>`:'<img src="cny-art/lot-t.webp?v=5" alt="">';
 /* head＝立體虎爺（cny-lot3d.js，promise），載好就換掉平面圖。按「開始」那一下就要晃動權限（iPhone 規定要在點按當下要） */
 function lot(root,{sfx,gone,head}){return new Promise(res=>{const DM=window.DeviceMotionEvent,touch=matchMedia('(pointer:coarse)').matches,NEED=5,L=lotOf(),nm='第'+num(L[0])+'籤';let n=0,end=false,last=0,d3=null;
   let perm=null;if(touch&&DM&&DM.requestPermission)try{perm=DM.requestPermission()}catch(e){perm=Promise.reject(e)}
