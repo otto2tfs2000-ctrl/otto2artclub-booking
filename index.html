@@ -796,7 +796,7 @@ const GT_NOTES={
   ],
   detail:[
     {title:"上課地點",body:'台中市南區五權南路167號B1　<a href="https://maps.app.goo.gl/R1H9APuKmwR9F2G78" target="_blank">看地圖</a>'},
-    {title:"上課時間",body:"週二至週六 10:00-12:00、13:30-15:30、16:00-18:00，週日、週一公休。"},
+    {title:"上課時間",body:"週二至週六 10:00-12:00、13:30-15:30、16:00-18:00，週日、週一公休。不是每天都有開課，日曆上點得到的日子才有開。"},
     {title:"上課當天",body:"請提前 10-15 分鐘到櫃檯報到。座位有限，每人低消一件作品。"}
   ]
 };
@@ -1470,7 +1470,7 @@ const leftOf=(d,s)=>isGt()?(gtDays[d]||[5,5,5])[SLOTS.indexOf(s)]:capOfSlot(d,s)
    還是看 capOfSlot——「上午休、只開下午」的日子，上午會自動顯示額滿，
    不會整個白天都被藏起來。晚上有排才多一格。 */
 function slotsOn(d){
-  if(isGt()){const w=new Date(d).getDay();return (w===0||w===1)?[]:SLOTS.slice()}   /* 週日、週一休 */
+  if(isGt()){const w=new Date(d).getDay();return (w===0||w===1)?[]:SLOTS.filter((s,i)=>(gtDays[d]||[5,5,5])[i]>=0)}   /* 週日、週一休；-1＝沒排課，不列出來（2026-12-26） */
   const out = (teachersOn(d)>0||teachersOnPM(d)>0) ? SLOTS.slice() : [];
   if(eveOn(d)>0) out.push(EVE_SLOT);
   return out;
