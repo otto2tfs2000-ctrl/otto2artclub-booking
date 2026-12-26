@@ -15,7 +15,7 @@ function load(T,k,lite){return new Promise(function(ok,no){new T.GLTFLoader().se
 function build(T,k,root){var c=CFG[k],B={},bind={},skin,tips=null,v3=function(x,y,z){return new T.Vector3(x,y,z)};
   root.traverse(function(o){if(o.isBone)B[o.name]=o;if(o.isSkinnedMesh){skin=o;o.frustumCulled=false;o.castShadow=o.receiveShadow=true}if(o.userData.tip)tips=o.userData.tip});
   root.updateMatrixWorld(true);for(var n in B)bind[n]=B[n].getWorldPosition(v3());var base=bind.Spine2,hipY=B.Hips.position.y;
-  var P=window.CnyProps.make(T),hold=new T.Group();B.Spine2.add(hold);
+  var P=window.CnyProps.make(T,true),hold=new T.Group();B.Spine2.add(hold);
   function dress(g){g.traverse(function(o){if(o.isMesh)o.castShadow=o.receiveShadow=true});return g}
   var prop=dress(window.CnyProps.bake(T,P[c.prop])),brush=k==='lantern'?dress(window.CnyProps.bake(T,P.brush)):null;prop.scale.setScalar(c.s);hold.add(prop);if(brush){brush.scale.setScalar(.15);hold.add(brush)}
   var arms=[1,-1].map(function(d){var s=d>0?'Left':'Right',S=bind[s+'Arm'].clone().sub(base),E=bind[s+'ForeArm'].clone().sub(base),H=bind[s+'Hand'].clone().sub(base),U=E.clone().sub(S),F=H.clone().sub(E);

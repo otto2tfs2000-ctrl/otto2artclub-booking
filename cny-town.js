@@ -50,7 +50,7 @@ it('lstall',-8.2,-7,.55);it('lamp',-6.75,-6.5,.3);it('cstall',-5.3,-7.5,.1);it('
 folk(-7.4,-6,3.6);folk(-3.2,-6.4,3.3,'candy');folk(-1.9,-6.6,2.9);folk(1.5,-6.5,.4,'lamp');
 /* 四位老闆（cny-folk.js，大熊的老師公仔）：沿著格子外圈散步，走到前面廣場、後面老街看得到的地方會停下來面向客人揮手或表演，看不到的兩側走快一點。
    整座小鎮蓋好才下載，載不到就沒有他們、不影響別的 */
-const KEEP=['lantern','candy','cloth','tea'],keepers=[];
+const KEEP=['lantern','candy','cloth','tea'].sort((a,b)=>(b===window.CnyFirst)-(a===window.CnyFirst)),keepers=[];   /* CnyFirst：客人專程來找的那位先出來，一來就在前面廣場 */
 function openShops(){if(window.CnyFolk)KEEP.reduce((p,k,i)=>p.then(()=>CnyFolk.load(T,k)).then(g=>{CnyFolk.flat(T,g);const o={g,k,i,s:i*3.7,at:3+i*TOUR/4,yaw:0};add(g,0,0);keepers.push(o);stroll(o,0,1);lit()}).catch(e=>console.warn('老闆沒載到',k,e)),Promise.resolve())}
 /* 晚上自己亮一點，臉才不會灰 */
 const lit=()=>keepers.forEach(k=>k.g.traverse(o=>{if(o.isMesh&&o.material.emissiveMap)o.material.emissiveIntensity=dark?.34:.24}));

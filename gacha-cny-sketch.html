@@ -66,22 +66,23 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <button type="button" id="say"></button>
 <div id="env"><div class="bag" id="bag"><div class="t" id="bt">新 春 好 運</div><button type="button" class="seal" id="seal" aria-label="打開紅包">福</button>
   <div class="prize"><img id="pimg" alt=""><div><span id="pgot">扭到</span> <b id="pname"></b></div><div id="pnote" style="font-size:13px;color:#8a7864"></div></div>
-  <button type="button" class="ok" id="ok" hidden>收下</button><a id="toisle" href="my-island-sketch.html" hidden>去小島擺擺看</a></div></div>
+  <button type="button" class="ok" id="ok" hidden>收下</button><a id="toisle" href="my-island-sketch.html?edit=1" hidden>去小島擺擺看</a></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261226b"></script>
-<script src="island-items.js?v=20261226a"></script>
-<script src="cny-props.js?v=20261219g"></script>
-<script src="cny-folk.js?v=20261226a"></script>
-<script src="cny-town.js?v=20261217f"></script>
+<script src="cny-bag.js?v=20261226d"></script>
+<script src="island-items.js?v=20261226d"></script>
+<script src="cny-props.js?v=20261226d"></script>
+<script src="cny-folk.js?v=20261226d"></script>
+<script src="cny-town.js?v=20261226d"></script>
+<script src="cny-fps.js?v=2"></script>
 <script src="cny-godfly.js?v=20261226a"></script>
 <script>
 /* 草稿頁：只給大熊看「走格子島中間的扭蛋台」長什麼樣子，不登入、不扣紅利、不碰現在的走格子。 */
 const T=THREE,PI=Math.PI,L=NYRoom.lab(),{kit,cyl,sph,rbox,tube,tor,cvs,KAI,glowMat}=L,$=id=>document.getElementById(id);
-const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.3,400);sc.fog=new T.Fog(0xa9d3e4,40,120);
 const hemi=new T.HemisphereLight(0xffffff,0x9db27f,.62),sun=new T.DirectionalLight(0xfff0d4,.62);sun.position.set(-12,20,14);sc.add(hemi,sun);
 L.G.ink.color.setHex(0x6b5444);
@@ -209,7 +210,7 @@ function actor(x,y,z,sz,ry,side=1){const g=new T.Group(),body=new T.Group();g.po
 const OY=.92,OS=2.05,orange=actor(0,OY,0,OS,0);load('orange',.738,m=>orange.body.add(m));
 const blues=[actor(2.6,1.55,.95,1.15,.2,1),actor(-2.55,3.2,.2,1.05,-.15,-1)];   /* 右邊低、左邊高 */
 const me=new T.Group();sc.add(me);let meOk=false;   /* 在格子上走的藍貔貅 */
-load('blue',0,m=>{blues[0].body.add(m);blues[1].body.add(m.clone());const c=m.clone(),b=new T.Box3().setFromObject(c),h=b.max.y-b.min.y;c.position.y-=b.min.y;const s=new T.Group();s.add(c);s.scale.setScalar(1.25/h);me.add(s);meOk=true});
+load('blue-s',0,m=>{blues[0].body.add(m);blues[1].body.add(m.clone());const c=m.clone(),b=new T.Box3().setFromObject(c),h=b.max.y-b.min.y;c.position.y-=b.min.y;const s=new T.Group();s.add(c);s.scale.setScalar(1.25/h);me.add(s);meOk=true});
 /* 大熊的鼓和紅包袋：也是燈籠，填橘的左右兩邊的空洞。[檔名,x,底部y,z,高,轉向] */
 [['drum',1.72,.72,-.15,1.15,-.3],['basket',-1.72,.75,-.2,1.3,.3]].forEach(([id,x,y,z,h,ry])=>load(id,0,m=>{const b=new T.Box3().setFromObject(m),k=h/(b.max.y-b.min.y),g=new T.Group();m.position.y-=b.min.y;g.add(m);g.scale.setScalar(k);g.position.set(x,y,z);g.rotation.y=ry;sc.add(g)}));
 /* 燈籠紙材質：跟零件同色發光，晚上像裡面點了燈；外框用粗墨線 */
@@ -271,16 +272,17 @@ const halo=new T.Sprite(new T.SpriteMaterial({map:dot,transparent:true,depthWrit
 /* 吉祥物戴小紅帽，跟著大家沿著格子外圈散步 */
 const hatK=()=>{const h=kit(.012);h.a(new T.ConeGeometry(.2,.34,14),0xc8362a,0,.17,0).a(cyl(.21,.21,.06,16),0xfbf6ec,0,0,0,{line:0}).a(sph(.06,8,6),GOLD,0,.36,0,{line:0});return h.done()};
 const pets=[];
-[['gabi',-4.6,.14,1.2,.62,1.1],['kabu',4.6,.14,.9,.58,-1.1],['xiong',-4.55,.14,-.5,.62,1.3]].forEach(([id,x,y,z,s2,ry],j)=>gl.load(`pets3d/${id}-lite.glb`,g=>{const m=g.scene;m.scale.setScalar(s2);m.position.set(x,y,z);m.rotation.y=ry;fixTex(m);
+[['gabi',-4.6,.14,1.2,.62,1.1],['kabu',4.6,.14,.9,.58,-1.1],['xiong',-4.55,.14,-.5,.62,1.3]].forEach(([id,x,y,z,s2,ry],j)=>gl.load(`pets3d/${id}-s.glb?v=1`,g=>{const m=g.scene;m.scale.setScalar(s2);m.position.set(x,y,z);m.rotation.y=ry;fixTex(m);
   const b=new T.Box3().setFromObject(m),hat=hatK();hat.scale.setScalar(s2*1.6);hat.position.set(x,b.max.y-.04*s2,z);hat.rotation.z=.25;const pg=new T.Group();m.position.x=m.position.z=hat.position.x=hat.position.z=0;m.position.y=0;hat.position.y-=y;m.rotation.y=0;pg.add(m,hat);town.walk(pg,9+j*14,.42)}));
 /* 晚上 */
 const glows=[];sc.traverse(o=>{if(o.material&&o.material.userData&&o.material.userData.glow)glows.push(o.material)});
 const pl=new T.PointLight(0xffa04a,0,10,2);pl.position.set(0,2.2,4.2);sc.add(pl);
 
 /* 過年小鎮：整座佈景在 cny-town.js（12/28 走格子也用同一支） */
+const FIND=(location.search.match(/[?&]boss=(\w+)/)||[])[1];window.CnyFirst=FIND;   /* 小島佈置按「去老街找他」過來的 */
 const IT=IslandItems(L,300),{ITEMS,CATS,GIFTS,thumbOf}=IT,{get:gifts,boss:takeGift,today}=CnyBag,town=CnyTown(L,IT,sc),gf=CnyGodFly(L,sc,cam,{R});
-/* 手機太慢（平均低於每秒 28 格）：先降畫質，還是慢就收掉一半路人 */
-let sn=0,st=0,lv=0;function slow(raw){if(lv>1||document.hidden||!town.ready||raw>.3)return;sn++;st+=raw;if(st<3)return;if(sn/st<28){if(!lv++)R.setPixelRatio(1.25),resize();else town.thin()}sn=st=0}
+/* 手機太慢：先降畫質，還是慢就收掉一半路人；沒人碰的時候每秒 30 格就好（跟小鎮、小島同一支） */
+const fpsGo=CnyFps(R,()=>R.setSize(innerWidth,innerHeight,false),1.1,()=>town.thin());
 const street=[[-5.5,3,-8.6],[5.5,3,-8.6],[-11,3,-.6],[11,3,-.6]].map(p=>{const l=new T.PointLight(0xffb066,0,7.2,1.1);l.position.set(...p);sc.add(l);return l});   /* 攤子街的暖光：放外圍、照不到中間的貔貅（會過白） */
 /* ── 老街點燈：規則照聖誕樹（全店累積、五段門檻），試玩一次點 75 盞、重新整理就重來。有登入就用雲端的（lampC）：真的全店總數，盞數、獎勵照過年後台 ── */
 const STEP=[150,400,700,1050,1500],LOOK=[0,.38,-.38,1.05,-1.05];let tot=75,shown=75,gyaw=null,lampC=null;
@@ -406,14 +408,15 @@ cv.addEventListener('wheel',e=>{gd=Math.max(6,Math.min(40,gd*(1+e.deltaY*.001)))
 let oy=null;const farD=()=>Math.max(14,20.5/Math.min(1,innerWidth/innerHeight*1.6));
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;oy=null;gd=dist=farD()}
 addEventListener('resize',resize);resize();autoNight();setInterval(autoNight,60000);
+if(WHO[FIND])tell(`點街上的<b>${WHO[FIND].n}</b>，他會送你一樣擺設。`),setTimeout(()=>/點街上的/.test($('msg').textContent)&&tell(''),9000);
 let last=performance.now();const up=new T.Vector3(0,.32,0);
-(function loop(t){requestAnimationFrame(loop);const raw=Math.max(0,Math.min(.5,(t-last)/1000)),dt=Math.min(.05,raw);last=t;if(auto)yaw=Math.sin(t/4200)*.3;else if(gyaw!=null)yaw+=(gyaw-yaw)*Math.min(1,dt*2.2);
-  town.step();town.tick(dt,t,yaw);walkTick(dt);slow(raw);play(dt,t,raw);fly(dt);
+(function loop(t){requestAnimationFrame(loop);if(!fpsGo(t,!town.ready||drag||pinch||spin||walking||show||gf.busy||Math.abs(gd-dist)>.3))return;const raw=Math.max(0,Math.min(.5,(t-last)/1000)),dt=Math.min(.05,raw);last=t;if(auto)yaw=Math.sin(t/4200)*.3;else if(gyaw!=null)yaw+=(gyaw-yaw)*Math.min(1,dt*2.2);
+  town.step();town.tick(dt,t,yaw);walkTick(dt);play(dt,t,raw);fly(dt);
   lamps.forEach((l,i)=>{l.y=(l.y+dt*.16)%7;l.g.visible=i<2+lvl()*2;l.g.position.set(l.x+Math.sin(t/2600+i)*.25,l.y+3.2,l.z);l.g.rotation.z=Math.sin(t/900+i)*.06});hang.forEach((g,i)=>g.rotation.z=Math.sin(t/800+i*2)*.08);halo.material.opacity=.55+Math.sin(t/900)*.08;
   {const o=show?0:$('card').offsetHeight/2-10;if(o!==oy){oy=oy==null||Math.abs(o-oy)<.5?o:oy+(o-oy)*Math.min(1,dt*5);cam.setViewOffset(innerWidth,innerHeight,0,oy,innerWidth,innerHeight);cam.updateProjectionMatrix()}}if(show)pitch+=(.46-pitch)*Math.min(1,dt*4);
   dist+=(gd-dist)*Math.min(1,dt*4);fx+=((follow?1:0)-fx)*Math.min(1,dt*3.5);{const P=pitch+(.88+.4*Math.max(0,Math.min(1,-me.position.z/3))-pitch)*fx,D=dist+(13-dist)*fx,x=me.position.x*fx,z=me.position.z*fx;cam.position.set(x+Math.sin(yaw)*Math.cos(P)*D,Math.sin(P)*D+2.2-1.6*fx,z+Math.cos(yaw)*Math.cos(P)*D);cam.lookAt(x,2.75-1.9*fx,z)}
   cam.updateMatrixWorld();gf.tick(dt,t);R.render(sc,cam);chat(dt)})(last);
 </script>
-<script src="cny-nav.js?v=20261226c"></script>
+<script src="cny-nav.js?v=20261226d"></script>
 </body>
 </html>

@@ -29,18 +29,18 @@ button:focus-visible,a:focus-visible{outline:3px solid #1f5fa8;outline-offset:2p
 <body>
 <canvas id="c"></canvas>
 <div id="top"><h1>天宮</h1><p>來上課就能上來</p></div>
-<a id="back" href="gacha-cny-sketch.html">回老街</a>
+<a id="back" href="gacha-cny-sketch.html">回老街</a><script>if(/my-island-sketch\.html\?(.*&)?edit=1/.test(document.referrer)){const a=document.getElementById('back');a.href=document.referrer;a.textContent='🪴 回去佈置'}</script>
 <div id="card"><div id="msg">擲骰子，讓<b>藍貔貅</b>繞天宮走一圈。走完送一樣<b>天宮限定</b>的小島裝飾。</div><div id="sum"><span id="ball"></span><span id="got"></span></div><button type="button" id="roll" disabled>天宮準備中…</button></div>
-<div id="env"><div class="bag"><div class="t" id="bt"></div><div class="prize"><img id="pimg" alt=""><b id="pname"></b><span id="pnote"></span></div><button type="button" id="ok">收下</button><a id="toisle" href="my-island-sketch.html">去小島擺擺看</a></div></div>
+<div id="env"><div class="bag"><div class="t" id="bt"></div><div class="prize"><img id="pimg" alt=""><b id="pname"></b><span id="pnote"></span></div><button type="button" id="ok">收下</button><a id="toisle" href="my-island-sketch.html?edit=1">去小島擺擺看</a></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="folk3d/GLTFLoader.js?v=r128"></script>
+<script src="cny-fps.js?v=2"></script><script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261226b"></script>
-<script src="island-items.js?v=20261226a"></script>
-<script src="cny-props.js?v=20261219g"></script>
-<script src="cny-folk.js?v=20261226a"></script>
+<script src="cny-bag.js?v=20261226d"></script>
+<script src="island-items.js?v=20261226d"></script>
+<script src="cny-props.js?v=20261226d"></script>
+<script src="cny-folk.js?v=20261226d"></script>
 <script>
 /* 草稿頁：走格子第二層的過年版。格子順序照 park.html 第二層（16 格、6×4），雪地→雲朵、金色天使→龍珠、雪橇→乘祥雲前進 3 格。
    登入的人：點數、龍珠、獎品都由伺服器決定（/cny/sky），次數照過年後台；沒登入是試玩，不限次數、不入帳。 */
@@ -78,7 +78,7 @@ path.forEach((k,i)=>{const g=new T.Group(),[lbl,c]=KIND[k];mats[k]=mats[k]||[new
 /* ── 藍貔貅（大熊的模型）和財神爺 ── */
 const gl=new T.GLTFLoader();gl.setDRACOLoader((T._dr||(T._dr=new T.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/'))));
 const me=new T.Group(),body=new T.Group();me.add(body);sc.add(me);let at=0,ready=false;me.position.copy(pos(0));me.rotation.y=.5;
-gl.load('nian3d/gacha-blue.glb?v=20261222b',o=>{const m=o.scene;m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.emissive=new T.Color(0xffd9a8);n.material.emissiveMap=n.material.map;n.material.emissiveIntensity=.16;n.material.needsUpdate=true}});const b=new T.Box3().setFromObject(m),h=b.max.y-b.min.y,c=b.getCenter(new T.Vector3());m.position.set(-c.x,-b.min.y,-c.z);body.add(m);body.scale.setScalar(1.25/h);ready=true;cloudOn.then(rollUI)},undefined,()=>{$('msg').textContent='貔貅沒有載到，請重新整理一次。'});
+gl.load('nian3d/gacha-blue-s.glb?v=1',o=>{const m=o.scene;m.traverse(n=>{if(n.isMesh&&n.material.map){n.material.map.encoding=T.LinearEncoding;n.material.emissive=new T.Color(0xffd9a8);n.material.emissiveMap=n.material.map;n.material.emissiveIntensity=.16;n.material.needsUpdate=true}});const b=new T.Box3().setFromObject(m),h=b.max.y-b.min.y,c=b.getCenter(new T.Vector3());m.position.set(-c.x,-b.min.y,-c.z);body.add(m);body.scale.setScalar(1.25/h);ready=true;cloudOn.then(rollUI)},undefined,()=>{$('msg').textContent='貔貅沒有載到，請重新整理一次。'});
 let god=null,gs=0,show=0;if(window.CnyFolk)CnyFolk.load(T,'god').then(g=>{CnyFolk.flat(T,g,{R});g.scale.setScalar(.82);g.position.set(0,.16,.1);sc.add(g);god=g}).catch(e=>console.warn('財神爺沒載到',e));
 /* ── 骰子 ── */
 const PIP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],dieM=[1,6,2,5,3,4].map(n=>new T.MeshToonMaterial({map:cvs(128,128,q=>{q.fillStyle='#fffaf0';q.fillRect(0,0,128,128);q.strokeStyle='#e0a03a';q.lineWidth=7;q.strokeRect(5,5,118,118);q.fillStyle=n===1||n===4?'#d8372b':'#3b2a20';PIP[n].forEach(p=>{q.beginPath();q.arc(32+p%3*32,32+(p/3|0)*32,n===1?20:11,0,7);q.fill()})}),emissive:0xffffff,emissiveIntensity:.12}));
@@ -113,8 +113,9 @@ function frame(dt,t){if(job){const j=job;j.t+=dt;const u=Math.min(1,j.t/j.d);j.f
   lamps.forEach((l,i)=>{l.y=(l.y+dt*.18)%9;l.g.position.set(l.x+Math.sin(t/2600+i)*.25,l.y+.5,l.z);l.g.rotation.z=Math.sin(t/900+i)*.06});
   if(god){gs+=dt;show-=dt;god.userData.tick(gs,show>0?'show':Math.floor(gs/4)%3===1?'wave':'idle')}
   yaw+=(gyaw-yaw)*Math.min(1,dt*6);const p=.56,d=dist*zoom;cam.position.set(Math.sin(yaw)*Math.cos(p)*d,Math.sin(p)*d+1,Math.cos(yaw)*Math.cos(p)*d);cam.lookAt(0,1.2,-2.4);R.render(sc,cam)}
-(function loop(t){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,(t-lt)/1000));lt=t;frame(dt,t)})(lt);
+const fpsGo=CnyFps(R,()=>R.setSize(innerWidth,innerHeight,false));   /* 手機跟不上就降一點畫質 */
+(function loop(t){requestAnimationFrame(loop);fpsGo(t,true);const dt=Math.max(0,Math.min(.05,(t-lt)/1000));lt=t;frame(dt,t)})(lt);
 </script>
-<script src="cny-nav.js?v=20261226c"></script>
+<script src="cny-nav.js?v=20261226d"></script>
 </body>
 </html>

@@ -247,10 +247,11 @@ ITEMS.sky3={n:'雲上龍珠',make(){const g=new T.Group(),c=CnyCloud({s:.8,two:t
   k.a(tor(.4,.018,6,48),GD,0,.78,0,{r:[1.25,.2,0]}).a(tor(.4,.018,6,48),GD,0,.78,0,{r:[1.5,-.5,0]});for(let i=0;i<3;i++){const a=i*2.1+.4;k.a(ext(starPts(4,.09,.028),.02,.006),0xffd97a,Math.cos(a)*.5,.8+Math.sin(a)*.36,.12)}g.add(k.done());return g}};
 /* 把 3D 東西拍成小圖 */
 const thumbs={},PXI=['gx_jump1','gx_jump3','gx_jumpz','gx_race3','rc_car5'],isCar=id=>/^rc_/.test(id);let tR=null;
-function thumbOf(id){if(thumbs[id])return thumbs[id];if(!tR){tR=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tR.setSize(px,px)}
+function thumbOf(id){if(thumbs[id])return thumbs[id];if(/^(gx|rc)_/.test(id))return thumbs[id]='cny-art/trio/'+id+'.webp';   /* 遊戲限定的有現成圖，不用等模型 */
+  if(!tR){tR=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tR.setSize(px,px)}
   const s2=new T.Scene(),o=ITEMS[id].make();o.rotation.y=-.5;s2.add(o,new T.HemisphereLight(0xffffff,0xb9a98a,.64));const d=new T.DirectionalLight(0xfff0d4,.5);d.position.set(3,6,5);s2.add(d);o.updateMatrixWorld(true);
   const bb=new T.Box3().setFromObject(o),c=bb.getCenter(new T.Vector3()),r=bb.getSize(new T.Vector3()).length()*.48,q=new T.OrthographicCamera(-r,r,r,-r,.1,60);q.position.copy(c).add(new T.Vector3(5,6,12));q.lookAt(c);
-  tR.render(s2,q);const u=tR.domElement.toDataURL();if((!SKY.includes(id)||CnyCloud.ok)&&(!PXI.includes(id)||(window.CnyPixiu||{}).ok)&&(!isCar(id)||(window.CnyCars||{}).ok))thumbs[id]=u;return u}   /* 祥雲、貔貅還沒載到的先不要存 */
+  tR.render(s2,q);const u=tR.domElement.toDataURL();s2.traverse(m=>m.geometry&&m.geometry.dispose());if((!SKY.includes(id)||CnyCloud.ok)&&(!PXI.includes(id)||(window.CnyPixiu||{}).ok)&&(!isCar(id)||(window.CnyCars||{}).ok))thumbs[id]=u;return u}   /* 祥雲、貔貅還沒載到的先不要存 */
 /* ── 加碼遊戲的過年限定（2026-12-25 大熊）：每款三樣＋最大獎，只有玩那款才拿得到，規則在 cny-bag.js 的 TRIO ── */
 const TRIO=['gx_jump1','gx_jump2','gx_jump3','gx_jumpz','gx_brick1','gx_brick2','gx_brick3','gx_brickz','gx_race1','gx_race2','gx_race3','rc_garage',...[0,1,2,3,4,5].map(i=>'rc_car'+i)];
 {const R=0xd8432f,Y=0xf3b83a,BK=0x3b3638,CR=0xfff3dc,W1=0x7a4a2c,W2=0x9c6238,GD=0xf3c04a,ST=0xbdb8ae,X={r:[PI/2,0,0]},Z={r:[0,0,PI/2]},cone=(r,h,n=14)=>new T.ConeGeometry(r,h,n);
@@ -321,4 +322,4 @@ ITEMS.rc_garage={n:'小車庫',w:2,hs:[null,null,null,null],make(){const g=new T
   tyre(k,.92,.26,.86,.2,Y,{});tyre(k,-.94,.16,.84,.2,B,X);k.a(cyl(.1,.1,.2,14),P,-.5,.2,-.5).a(cyl(.1,.1,.2,14),G,-.24,.2,-.55).a(rbox(.5,.04,.2,.01),W2,.35,.85,-.6);[R,Y,B].forEach((c,i)=>k.a(cyl(.055,.055,.12,10),c,.2+i*.15,.93,-.6));g.add(k.done());
   const o=new T.Group();o.scale.setScalar(.92);o.position.set(0,-.02,.05);g.add(o);car(o,3,.012);return g}};
 }
-return{ITEMS,CATS,GIFTS,SKY,TRIO,flowT,thumbOf,paperTex,pic}};
+return{ITEMS,CATS,GIFTS,SKY,TRIO,flowT,thumbOf,shot:id=>thumbs[id],paperTex,pic}};
