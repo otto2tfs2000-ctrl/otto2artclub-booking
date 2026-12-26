@@ -37,7 +37,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #1f5fa8;outline-offset:2p
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261226d"></script>
+<script src="cny-bag.js?v=20261226e"></script>
 <script src="island-items.js?v=20261226d"></script>
 <script src="cny-props.js?v=20261226d"></script>
 <script src="cny-folk.js?v=20261226d"></script>
@@ -86,7 +86,8 @@ const die=new T.Mesh(new T.BoxGeometry(.85,.85,.85),dieM);die.visible=false;sc.a
 /* ── 流程：擲 → 一格一格跳 → 看踩到什麼；過天門就是一圈 ── */
 let busy=false,job=null,balls=0,laps=0,need=3,cloud=null,got=null;   /* got＝伺服器這一擲的結果，走到哪裡發到哪裡 */
 const cloudOn=CnyBag.sync().then(j=>{cloud=j;if(j&&j.sky){at=j.sky.at;me.position.copy(pos(at));balls=j.sky.balls;need=j.sky.need;hud()}});
-const rollUI=()=>{const s=cloud&&cloud.sky;$('roll').disabled=busy||!!s&&!s.left;$('roll').textContent=!s||s.left>50?'🎲 擲骰子':s.left?`🎲 擲骰子（剩 ${s.left} 次）`:'現在不能擲';if(s&&!s.left&&!busy)$('msg').innerHTML=s.until?'這次上課的次數擲完了，<b>下次來上課</b>再上天宮。':`<b>上課當天起 ${s.days} 天</b>可以上天宮，每次上課擲 ${s.rolls} 次。<a href="index.html" style="color:#c4553b;font-weight:700">去約課</a>`};const wait=(sec,f)=>new Promise(r=>job={t:0,d:sec,f,r});
+const rollUI=()=>{const s=cloud&&cloud.sky;$('roll').disabled=busy;   /* 沒有次數：按鈕直接變成去約課 */
+ $('roll').textContent=!s||s.left>50?'🎲 擲骰子':s.left?`🎲 擲骰子（剩 ${s.left} 次）`:'📅 去約課';if(s&&!s.left&&!busy)$('msg').innerHTML=s.until?'這次上課的次數擲完了，<b>下次來上課</b>又可以再擲。':`<b>上課當天起 ${s.days} 天</b>可以上天宮，每次上課擲 ${s.rolls} 次。`};const wait=(sec,f)=>new Promise(r=>job={t:0,d:sec,f,r});
 const hud=()=>{$('ball').textContent=`龍珠 ${balls}／${need}`;const h=CnyBag.get().have;$('got').textContent=`天宮限定 ${SKY.filter(i=>h[i]).length}／${SKY.length}`};hud();
 const pop=(t,id,name,note,isle)=>new Promise(r=>{$('bt').textContent=t;$('pimg').src=thumbOf(id);$('pname').textContent=name;$('pnote').textContent=note;$('toisle').hidden=!isle;$('env').classList.add('on');$('ok').onclick=()=>{$('env').classList.remove('on');r()}});
 async function walk(n){for(let s=0;s<n;s++){const a=pos(at),b=pos(at+1),ry=Math.atan2(b.x-a.x,b.z-a.z),r0=me.rotation.y;let e=(ry-r0)%(2*PI);if(e>PI)e-=2*PI;if(e<-PI)e+=2*PI;
@@ -96,7 +97,7 @@ async function lap(){laps++;show=3.5;const id=got?got.laps.shift():CnyBag.sky();
 async function land(){const k=path[at];if(k==='angel'){balls++;hud();if(balls>=need){balls=0;const p=got&&got.prize,d=p&&p.type==='decor';await pop('龍 珠 集 滿 了',d?p.id:'easel',d?ITEMS[p.id].n:'畫布升級券',d?'升級券你已經拿過了，這次送你小島裝飾':`限選圖繪畫，換大一號畫布。${!got?'試玩不會入帳':got.sim?'測試，不會真的入帳':'可以用到 '+p.exp.replace(/-/g,'/')}`,!!d);hud()}else $('msg').innerHTML=`撿到一顆<b>龍珠</b>！集滿 ${need} 顆換<b>畫布升級券</b>，還差 ${need-balls} 顆。`}
   else if(k==='fwd'){$('msg').innerHTML='踩到<b>祥雲</b>，咻～載你往前 3 格！';await wait(.6,()=>{});await walk(3);return land()}
   else if(k==='snow')$('msg').innerHTML=`軟綿綿的雲朵。再走 <b>${16-at}</b> 格就回到天門。`;else $('msg').innerHTML='回到<b>天門</b>了，再走一圈還有別款裝飾。'}
-async function roll(n){if(busy||!ready)return;busy=true;$('roll').disabled=true;await cloudOn;got=null;if(cloud)try{got=await CnyBag.call('/cny/sky');n=got.v;cloud.sky=got.sky}catch(e){busy=false;if(e.code==='NO_LEFT'&&cloud.sky)cloud.sky.left=0;rollUI();if(e.code!=='NO_LEFT')$('msg').textContent=e.message;return}n=n||1+(Math.random()*6|0);const[rx,ry,rz]=UPQ[n];die.visible=true;
+async function roll(n){if(busy||!ready)return;if(cloud&&cloud.sky&&!cloud.sky.left){location.href='index.html';return}busy=true;$('roll').disabled=true;await cloudOn;got=null;if(cloud)try{got=await CnyBag.call('/cny/sky');n=got.v;cloud.sky=got.sky}catch(e){busy=false;if(e.code==='NO_LEFT'&&cloud.sky)cloud.sky.left=0;rollUI();if(e.code!=='NO_LEFT')$('msg').textContent=e.message;return}n=n||1+(Math.random()*6|0);const[rx,ry,rz]=UPQ[n];die.visible=true;
   await wait(.95,u=>{const e=1-Math.pow(1-u,3);die.position.set(-.4+.4*e,3.4+Math.abs(Math.cos(u*PI*2.5))*(1-u)*1.7,4.4);die.quaternion.copy(cam.quaternion).multiply(dq.setFromEuler(de.set(.2+(1-e)*11,-.22+(1-e)*9,(1-e)*5))).multiply(dq.setFromEuler(de.set(rx,ry,rz)))});
   $('msg').innerHTML=`擲出 <b>${n}</b>！`;await wait(.5,()=>{});die.visible=false;await walk(n);await land();busy=false;rollUI()}
 $('roll').onclick=()=>roll();

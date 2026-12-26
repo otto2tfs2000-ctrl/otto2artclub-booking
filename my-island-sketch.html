@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor
 #edh{display:flex;align-items:center;justify-content:space-between;margin:0 4px 6px;font-weight:700;font-size:16px;color:#1d2a44}#edh button{min-height:40px;padding:0 18px;border:0;border-radius:12px;background:#c4553b;color:#fff;font-size:15px;font-weight:700}
 #edh span{flex:1}#edh a{display:flex;align-items:center;min-height:40px;padding:0 14px;margin-right:8px;border-radius:12px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.12);color:#1d2a44;font-size:15px;text-decoration:none}
 /* 還沒有的東西點了跳這張：怎麼拿、要不要直接過去 */
-#way{border:0;border-radius:22px;padding:18px 18px 16px;width:min(320px,88vw);background:#fbf6ec;color:#3b2a20;text-align:center;box-shadow:0 14px 40px rgba(20,28,60,.4)}#way::backdrop{background:rgba(29,42,68,.5)}#way img{width:120px;height:120px;border-radius:18px;background:radial-gradient(circle at 50% 60%,#fff,#efe4cf)}#way h2{margin:10px 0 4px;font-size:21px;color:#1d2a44}#way p{margin:0;font-size:16px;line-height:1.6}#way p b{color:#b3432b}#way .q{margin:10px 0 12px;font-weight:700}#way .two{display:flex;gap:10px}#way .two>*{flex:1 1 0;min-height:48px;display:flex;align-items:center;justify-content:center;border:0;border-radius:14px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.12);font-size:16px;font-weight:700;color:#3b2a20;text-decoration:none}#way .two a{flex-grow:1.5;background:#c4553b;color:#fff}
+#way{border:0;border-radius:22px;padding:18px 18px 16px;width:min(320px,88vw);background:#fbf6ec;color:#3b2a20;text-align:center;box-shadow:0 14px 40px rgba(20,28,60,.4)}#way::backdrop{background:rgba(29,42,68,.5)}#way img{width:120px;height:120px;border-radius:18px;background:radial-gradient(circle at 50% 60%,#fff,#efe4cf)}#way h2{margin:10px 0 4px;font-size:21px;color:#1d2a44}#way p{margin:0;font-size:16px;line-height:1.6}#way p b{color:#b3432b}#way .q{margin:10px 0 12px;font-weight:700}#way .two{display:flex;gap:10px}#way .two>*{flex:1 1 0;min-height:48px;display:flex;align-items:center;justify-content:center;border:0;border-radius:14px;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.12);font-size:16px;font-weight:700;color:#3b2a20;text-decoration:none}#way .two a{flex-grow:1.5;background:#c4553b;color:#fff}#wA{display:flex;align-items:center;justify-content:center;min-height:44px;margin:6px 0 -8px;color:#6b5a48;font-size:15px}
 #msg{font-size:14px;line-height:1.45;margin:0 4px 6px;color:#3b2a20}#msg b{color:#c4553b}
 #acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}#acts button{min-height:42px;border-radius:12px;border:0;background:#fff;box-shadow:0 1px 0 #e4d9c6,0 2px 8px rgba(60,40,10,.08);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px}#acts button i{font-style:normal;font-size:17px}
 #acts button.main{background:#c4553b;color:#fff}
@@ -56,13 +56,13 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
   <div id="lookP"><div id="msg"></div><div id="acts"></div></div>
   <div id="editP" hidden><div id="edh"><span>佈置庭院</span><a href="gacha-cny-sketch.html">🏮 去老街</a><button type="button" id="tLook">佈置好了</button></div><div id="cats"></div><div id="pal"></div><div id="hint"></div></div>
 </div>
-<dialog id="way" aria-labelledby="wN"><img id="wI" alt=""><h2 id="wN"></h2><p id="wT"></p><p class="q">要現在過去嗎？</p><div class="two"><button type="button" id="wX">先不用</button><a id="wG"></a></div></dialog>
+<dialog id="way" aria-labelledby="wN"><img id="wI" alt=""><h2 id="wN"></h2><p id="wT"></p><p class="q" id="wQ"></p><div class="two"><button type="button" id="wX">先不用</button><a id="wG"></a></div><a id="wA"></a></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="petlife.js?v=20261030g"></script><script src="cny-pets.js?v=20261225e"></script><script src="cny-fps.js?v=2"></script>
 <script src="folk3d/GLTFLoader.js?v=r128"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261226d"></script>
+<script src="cny-bag.js?v=20261226e"></script>
 <script src="cny-garden.js?v=20261222b"></script>
 <script src="cny-works.js?v=20261225a"></script>
 <script src="island-items.js?v=20261226d"></script>
@@ -213,7 +213,7 @@ const own={},ALL=/[?&]all=1/.test(location.search);CATS.push(['遊戲限定',TRI
 CATS.unshift(['我有的',Object.keys(ITEMS).filter(id=>own[id]).sort((a,b)=>!!ITEMS[b].w-!!ITEMS[a].w)]);
 const ROAD='石頭路';CATS.splice(1,0,[ROAD,[]]);let paint=0;   /* paint：1 畫路、-1 擦掉、0 轉畫面 */
 /* 還沒有的：圖卡上寫怎麼拿，點了跳出來問要不要直接過去（規則在 cny-bag.js 的 way()） */
-function askWay(id){const w=CnyBag.way(id,cg);$('wI').src=thumbOf(id);$('wN').textContent=ITEMS[id].n;$('wT').innerHTML=w.text;$('wG').textContent=w.btn;$('wG').href=w.url;$('way').showModal()}
+function askWay(id){const w=CnyBag.way(id,cg);$('wI').src=thumbOf(id);$('wN').textContent=ITEMS[id].n;$('wT').innerHTML=w.text;$('wG').textContent=w.btn;$('wG').href=w.url;$('wQ').textContent=w.q||'要現在過去嗎？';$('wA').hidden=!w.alt;if(w.alt)[$('wA').textContent,$('wA').href]=w.alt;$('way').showModal()}
 const onIsle=id=>[...placed.values(),...scenes].filter(o=>o.userData.id===id).length,left=id=>own[id]-onIsle(id);
 /* 佈置：登入的人存雲端（停手 1 秒才送），手機也留一份 */
 const DRY=ALL||PLAY!==null||GROW!==null,SK='otto2_cny_isle'+(DRY?'_all':'');let ready=false,cloud=null;

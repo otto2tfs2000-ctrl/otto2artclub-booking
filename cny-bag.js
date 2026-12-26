@@ -47,7 +47,9 @@ const way=(id,cloud)=>{const h=how(id),g=k=>'cny-games.html?g='+k;
   if(h.t==='trio')return{tag:'遊戲限定',text:`玩<b>${h.n}</b>，${h.how}就送你。<br>這是過年限定，扭蛋沒有。`,btn:'去玩'+h.n,url:g(h.k)};
   if(h.t==='game'){const from=h.k==='riddle'&&(cloud&&cloud.riddle?cloud.riddle.from:'2027-02-14'),soon=from&&today()<from;return{tag:soon?md2(from):'玩遊戲拿',text:`玩<b>${h.n}</b>拿到紅包，就會送你。${soon?`<br>元宵才有的遊戲，<b>${md2(from)}</b>開始。`:''}`,btn:soon?'先去遊戲島':'去玩'+h.n,url:soon?'cny-games.html':g(h.k)}}
   if(h.t==='boss'){const k=Object.keys(BOSS).find(k=>BOSS[k].includes(id));return{tag:'老闆送',text:`<b>${KEEPER[k]}</b>會送你。<br>他在過年老街散步，點他一下就有。`,btn:'去老街找他',url:'gacha-cny-sketch.html?boss='+k}}
-  if(h.t==='sky')return{tag:'天宮拿',text:'在<b>天宮</b>擲骰子，走完一圈就送你。<br>來上課才能上天宮。',btn:'去天宮',url:'cny-sky-sketch.html'};
+  /* 天宮要上過課才能擲（12-26 大熊）：還有次數就直接去，沒有就帶去約課。員工看到的跟客人一樣，才檢查得到 */
+  if(h.t==='sky'){const s=cloud&&cloud.sky,left=s&&!cloud.sim?s.left:0;return left>0?{tag:'天宮拿',text:`你還可以在<b>天宮</b>擲 <b>${left}</b> 次。<br>走完一圈就送你。`,btn:'去天宮',url:'cny-sky-sketch.html'}
+    :{tag:'上課就能拿',text:`來上一堂課，就能上<b>天宮</b>擲骰子。<br>走完一圈就送你。${s&&s.until&&!cloud.sim?'<br>上次上課的次數已經擲完了。':''}`,q:'要現在約課嗎？',btn:'去約課',url:'index.html',alt:['先看看天宮','cny-sky-sketch.html']}}
   return{tag:'扭蛋拿',text:'去過年老街的<b>扭蛋台</b>，扭到就有。',btn:'去扭蛋',url:'gacha-cny-sketch.html'}};
 /* 佈置存雲端：停手 1 秒才送。急著離開（按連結、切到別的 App）就先送完，不會少存一步。send(keep) 回傳 promise */
 const saver=send=>{let t=0,dirty=false,busy=null;const flush=keep=>{clearTimeout(t);if(!dirty)return busy||Promise.resolve();dirty=false;const p=busy=(keep?Promise.resolve():Promise.resolve(busy)).then(()=>send(keep)).finally(()=>{if(busy===p)busy=null});return p};
