@@ -117,6 +117,6 @@ function frame(dt,t){if(job){const j=job;j.t+=dt;const u=Math.min(1,j.t/j.d);j.f
 const fpsGo=CnyFps(R,()=>R.setSize(innerWidth,innerHeight,false));   /* 手機跟不上就降一點畫質 */
 (function loop(t){requestAnimationFrame(loop);fpsGo(t,true);const dt=Math.max(0,Math.min(.05,(t-lt)/1000));lt=t;frame(dt,t)})(lt);
 </script>
-<script src="cny-nav.js?v=20261226d"></script>
+<script src="cny-nav.js?v=20261226e"></script>
 </body>
 </html>
