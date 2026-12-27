@@ -61,4 +61,82 @@ trackDef.push({n:'燈會夜賽道',a:'高難度：大迴圈加螺旋翻轉',b:'�
   (root.mov||(root.mov=[])).push(()=>{const t=res.clock?res.clock():0;wl.rotation.z=t*.36;gon.forEach((g,j)=>{const[d,h]=res.gondola(j,t),q=loc([wp.x,wy,wp.z],wp.a,-d,h,0);g.position.set(...q)})});
   return res}});
 function sm0(v){return Math.min(1,Math.max(0,v))}
+
+// 路離地（離海）就要有腳撐著
+const legs=(k,tr,half,land,c,c2,skip,st=7)=>{for(let i=0;i<tr.N;i+=st){if(skip(i)||skip((i+1)%tr.N))continue;const p=tr.P[i],g=land(p.x,p.z);if(p.y-g<2.2)continue;for(const s of[-1,1]){const q=tr.at(i,s*half*.82),h=q[1]-.8-g;k.a('c',K.n,q[0],g+h/2,q[2],.42,h,.42,0,0,0,c);if(h>9)for(let y=g+7;y<q[1]-4;y+=8)k.a('b',K.n,p.x,y,p.z,half*1.64*WK,.35,.35,0,p.a,0,c2)}}};
+// 滾一段：th(u) 是轉到幾度，R 是滾的半徑
+const rollW=(tr,W0,R,th,k)=>warp(tr,W0[0],W0[1],(u,L)=>{const a=th(u);return[u*L,R*sin(a),R*(1-cos(a)),[-sin(a),cos(a),0]]},k);
+
+/* ───────── 第 6 個：北齋大浪 ─────────
+   整條木棧道架在海上。中段是一個大浪，路貼著浪的內側往上斜到快 90 度再下來。海水每一圈漲高，第三圈 WET 那段淹水，走捷徑飛過去才不會慢 */
+{const TUBE=[384,520],WET=[556,648],TR=25;
+trackDef.push({n:'北齋大浪',a:'高難度：貼著大浪開，海水會漲',b:'第三圈低的路會淹水，飛過去比較快',light:['#fff1d6','#3f6a8c',1.9,'#fff0d0',2.1],fog:['#dfcfa6',120,480],sun:[-40,44,30],warp:[TUBE],gaps:[[66,73]],wet:WET,
+ sc:[540,662,13,.25,6.6],pts:[[0,0,-80],[0,0,-20],[2,0,36],[30,0,84],[78,0,84],[104,0,44],[140,0,16],[186,0,30],[222,0,74],[266,0,76],[284,0,30],[284,0,-30],[284,0,-90],[284,0,-150],[272,0,-206],[226,0,-222],[186,0,-188],[150,0,-150],[108,0,-162],[88,0,-206],[44,0,-222],[8,0,-196],[0,0,-140]],f(root){
+  const tr=track(this.pts,3),b=(a,z,i)=>sm(a,z,i);
+  hills(tr,i=>5.2+b(92,110,i)*(1-b(296,318,i))*3.4*sin((i-92)/204*PI*2*4)+17*b(300,372,i)*(1-b(400,505,i))-3.9*b(524,552,i)*(1-b(650,684,i))+8*b(700,752,i)*(1-b(780,850,i)));
+  tr.warp=[];tr.k=1;const amp=u=>sm(.02,.36,u)*(1-sm(.66,.98,u)),th=u=>amp(u)*1.75;rollW(tr,TUBE,TR,th,.8);tr.lift=lift;flyPath(tr,this.sc);
+  const k=new Kit(),N=tr.N,L0=tr.len/N,c1='#173a5e',c2='#2f6d9e',c3='#f3ead6';
+  sky(root,(x,w,h)=>{grad(x,w,h,[[0,'#a9a88f'],[.22,'#cfc29b'],[.47,'#efe0ba'],[.5,'#f1e3c0'],[1,'#dfcfa6']]);LS.clouds(x,w,h,['#c6b890','#dccda6','#eee1bf'],9,5)});
+  // 海：起伏的浪，一條一條白邊，整片一起漲
+  const sea=new T.Group();{const g=new T.PlaneGeometry(900,900,190,190);g.rotateX(-PI/2);g.translate(120,0,-60);const p=g.attributes.position,c=[],C=new T.Color(),a1=new T.Color(c1),a2=new T.Color(c2),a3=new T.Color(c3);for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=tr.far(x,z),far=sm(26,90,d),v=sin(x*.055+z*.03+sin(z*.04))*1+sin(x*.03-z*.07)*.8;p.setY(i,v*(.22+far*5));const s=(sin(x*.12+z*.05+sin(z*.09)*1.7)+1)/2;C.copy(s>.6?a2:a1);if(v>1.25)C.copy(a3);c.push(C.r,C.g,C.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));m.receiveShadow=true;sea.add(m);root.add(sea)}
+  const skip=i=>inW(tr,i)||this.gaps.some(g=>i>=g[0]&&i<g[1]),wood=LS.slab('#8a5a3a',['#c98a5a','#bd7f50','#d29665','#b87848'],2,22,3,'rgba(255,240,210,.16)'),rw=wood.clone();rw.emissive=new T.Color('#fff');rw.emissiveMap=wood.map;rw.emissiveIntensity=.25;
+  ribbon(root,tr,0,6.4,.1,wood,8,skip,1);const ed=new T.MeshLambertMaterial({color:'#fff3d6'});for(const s of[-1,1])ribbon(root,tr,s*6.1,.2,.16,ed,8,skip);
+  warpRoad(root,tr,6.4*WK,rw,8,.8,M('#c4553b'),'#ffe9b0');
+  const land=()=>-5;legs(k,tr,6.4,land,'#8a5a3a','#a5443a',skip,9);
+  // 大浪：內側貼著路，頂端捲過來，背後斜斜落到海裡
+  {const n=150,m=60,v=[],uv=[],ix=[],e=[],P0=[];for(let j=0;j<=n;j++){const u=-.1+j/n*1.2,q=flat(tr,TUBE[0]+(TUBE[1]-TUBE[0])*u),r=V3(-cos(q.a),0,sin(q.a)),A=sm(-.1,.4,u)*(1-sm(.62,1.1,u)),top=.12+A*(3.35+.12*sin(j*.5)),pt=(x,y)=>{const o=V3(q.x,q.y,q.z).addScaledVector(r,x);return[o.x,o.y+y,o.z]},Ri=TR+1.6;
+     for(let i=0;i<=m;i++){let x,y;if(i<=38){const a=-.16*A-.02+(top+.18*A)*i/38;x=Ri*sin(a);y=TR-Ri*cos(a)}else{const f=(i-38)/(m-38),a=top*(1-f)+(.9*A)*f,Ro=Ri+(12*A+.4)*Math.pow(sin(PI*min(1,f*1.15+.02)),.7)*1;x=Ro*sin(a)+f*f*34*A;y=(TR-Ro*cos(a))*(1-f*f)-f*f*(q.y+7)}const w=pt(x,y);v.push(...w);uv.push(i/m,j/n*3);if(i==38)e.push([w,A,r])}
+     if(j<n)for(let i=0;i<m;i++){const a=j*(m+1)+i;ix.push(a,a+1,a+m+1,a+1,a+m+2,a+m+1)}}
+   const wt=tex(1024,512,(x,w,h)=>{x.fillStyle=c2;x.fillRect(0,0,w,h);for(let i=0;i<30;i++){const X=i/30*w,W1=w/30*(.35+.4*abs(sin(i*2.3)));x.fillStyle=i%3==1?c3:c1;x.beginPath();x.moveTo(X,0);for(let y=0;y<=h;y+=16)x.lineTo(X+sin(y/h*PI*2+i)*9,y);for(let y=h;y>=0;y-=16)x.lineTo(X+W1+sin(y/h*PI*2+i)*9,y);x.fill()}x.fillStyle='#fffaf0';x.beginPath();x.moveTo(w*.66,0);for(let y=0;y<=h;y+=8)x.lineTo(w*(.575+.03*sin(y/h*PI*8)+.014*sin(y/h*PI*22)),y);x.lineTo(w*.66,h);x.fill()});
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const w=new T.Mesh(g,new T.MeshLambertMaterial({map:wt,emissive:'#ffffff',emissiveMap:wt,emissiveIntensity:.34,side:T.DoubleSide}));w.frustumCulled=false;root.add(w);
+   // 浪花爪子
+   e.forEach(([p,A,r],j)=>{if(A<.12)return;const cl=Math.pow(abs(sin(j*.42)),3);for(let i=0;i<8;i++){const f=rnd(),z=rr(.5,1.5)*(1.15-f*.6)*(.4+A*.6),dn=f*cl*7*A;k.a('s',K.n,p[0]-r.x*dn*.3+rr(-1,1),p[1]-dn+rr(-.8,.8),p[2]-r.z*dn*.3+rr(-1,1),z,z*.9,z,0,0,0,pick(['#fffaf0','#f3ead6','#dfe8ea']))}});
+   for(let i=0;i<150;i++){const q=pick(e.filter(x=>x[1]>.5))[0];k.a('s',K.n,q[0]+rr(-9,9),q[1]+rr(-16,6),q[2]+rr(-9,9),rr(.12,.36),rr(.12,.36),rr(.12,.36),0,0,0,'#fffaf0')}}
+  // 富士山和遠遠的小浪
+  k.a('k',K.n,-190,40,-330,120,96,120,0,0,0,'#5a7a98').a('k',K.n,-190,72,-330,40.500,32,40.500,0,0,0,'#fffaf0');
+  for(let i=0;i<300&&k.nw!==16;i++){const x=rr(-120,400),z=rr(-330,190),d=tr.far(x,z);if(d<24||d>110)continue;k.nw=(k.nw||0)+1;const R0=rr(6,13),a=rr(0,7);for(let u=0;u<9;u++){const t=u/8*2.7-.4;k.a('s',K.n,x+cos(a)*sin(t)*R0*1.25,-1+R0*(1-cos(t))*.62,z+sin(a)*sin(t)*R0*1.25,R0*(.62-u*.045),R0*(.4-u*.03),R0*(.95-u*.06),0,-a,0,u>6?c3:u%2?c1:c2);if(u>5)for(let j=0;j<4;j++)k.a('s',K.n,x+cos(a)*sin(t)*R0*1.25+rr(-2,2),1+R0*(1-cos(t))*.62+rr(-1,2),z+sin(a)*sin(t)*R0*1.25+rr(-2,2),rr(.6,1.4),rr(.6,1.3),rr(.6,1.4),0,0,0,'#fffaf0')}}
+  // 小船
+  const boats=[];for(let i=0;i<260&&boats.length<12;i++){const x=rr(-90,370),z=rr(-300,170),d=tr.far(x,z);if(d<16||d>60||boats.some(q=>hypot(q[0]-x,q[1]-z)<34))continue;boats.push([x,z]);const r=rnd()*7;k.a('s',K.n,x,.4,z,2.6,1.5,10,0,r,0,'#d9b27a').a('s',K.n,x,1.2,z,2,1.1,8.600,0,r,0,'#8a5a3a');for(let u=-2;u<3;u++)LS.man(k,x+sin(r)*u*2.500,1.300,z+cos(r)*u*2.500,'#2f5d8a','#33272a')}
+  // 起點的紅鳥居和旗子
+  for(let i=16;i<52;i+=17){for(const s of[-1,1]){const q=tr.at(i,s*7.3);k.a('c',K.n,q[0],q[1]+4,q[2],.5,9,.5,0,0,0,'#c4553b')}const p=tr.P[i];k.a('b',K.n,p.x,p.y+8.200,p.z,24,.7,.9,0,p.a,0,'#c4553b').a('b',K.n,p.x,p.y+9.800,p.z,27,.9,1.300,0,p.a,0,'#a5443a')}
+  for(let i=80;i<N;i+=22){if(skip(i))continue;for(const s of[-1,1]){const q=tr.at(i,s*7);k.a('c',K.n,q[0],q[1]+2.500,q[2],.12,5.200,.12,0,0,0,'#8a5a3a');k.lan(q[0],q[1]+5.200,q[2],.7,'#fff0c8')}}
+  k.done(root);const LV=[-1.300,-.2,1.75];
+  const res={tr,v:15,sea,level:l=>LV[max(0,min(2,l))]};let lv=LV[0];(root.mov||(root.mov=[])).push(t=>{const w=res.level(res.lap?res.lap():0);lv+=(w-lv)*.012;res.lv=lv;sea.position.y=lv+sin(t*.9)*.12;sea.position.x=sin(t*.35)*1.500});
+  return res}})}
+
+/* ───────── 第 7 個：畢卡索翻轉城 ─────────
+   BOX 那段開上牆、倒著過屋頂、再從另一面牆下來；SWAY 左右牆輪流爬；TILE 紅黃路面每四秒換一次；FORK 三條岔路，每場最快的那條不一樣 */
+{const BOX=[264,394],SWAY=[640,718],TILE=[66,116],FORK=[424,474],HW=23,HH=36,CR=10;
+// 圓角方框走一圈：t 0→1，從底邊中間往右；回傳位置和往裡面的方向
+const peri=(()=>{const a=HW-CR,b=HH-2*CR,q=PI*CR/2,S=[a,q,b,q,2*a,q,b,q,a],L=S.reduce((x,y)=>x+y);return t=>{let d=t*L,i=0;while(i<8&&d>S[i])d-=S[i++];const ang=(x,y,p)=>{const s=p+d/CR;return[x+CR*sin(s),y-CR*cos(s),-sin(s),cos(s)]};return[()=>[d,0,0,1],()=>ang(a,CR,0),()=>[HW,CR+d,-1,0],()=>ang(a,HH-CR,PI/2),()=>[a-d,HH,0,-1],()=>ang(-a,HH-CR,PI),()=>[-HW,HH-CR-d,1,0],()=>ang(-a,CR,PI*1.5),()=>[-a+d,0,0,1]][i]()}})();
+trackDef.push({n:'畢卡索翻轉城',a:'最難：開上牆、倒著過屋頂',b:'紅黃路面會換邊，三條岔路選一條',light:['#ffecd0','#8a4a40',1.9,'#ffe2b0',2.4],fog:['#d99a68',120,460],sun:[-36,46,30],warp:[BOX,SWAY],gaps:[],
+ sc:[738,846,13,.3,6.6],pts:[[0,0,-70],[0,0,-10],[0,0,50],[14,0,86],[52,0,92],[80,0,74],[92,0,40],[116,0,24],[160,0,24],[210,0,24],[260,0,24],[310,0,24],[340,0,8],[346,0,-30],[330,0,-62],[290,0,-70],[262,0,-90],[254,0,-126],[226,0,-150],[180,0,-152],[130,0,-152],[90,0,-146],[60,0,-120],[30,0,-150],[4,0,-140],[0,0,-108]],f(root){
+  const tr=track(this.pts,2),b=(a,z,i)=>sm(a,z,i);
+  hills(tr,i=>1.2+13*b(130,196,i)*(1-b(206,258,i))+9*b(480,530,i)*(1-b(566,624,i))+8*b(724,766,i)*(1-b(790,850,i)));tr.warp=[];tr.k=1;
+  warp(tr,BOX[0],BOX[1],(u,L)=>{const[x,y,nx,ny]=peri(sm0((u-.05)/.9)===0?0:.5*sm0((u-.05)/.9)+.5*sm(.05,.95,u));return[u*L,x,y,[nx,ny,0]]},.72);
+  rollW(tr,SWAY,13,u=>1.45*sin(u*PI*2)*sm(0,.12,u)*(1-sm(.88,1,u)),.78);tr.lift=lift;flyPath(tr,this.sc);
+  const k=new Kit(),N=tr.N,cs=['#c9553b','#efb84a','#f3e2c0','#3f7d86','#2f4a6a','#e8894a'];
+  sky(root,(x,w,h)=>{x.fillStyle='#e0a064';x.fillRect(0,0,w,h);const c=['#d9764a','#e8b45e','#c9603f','#efcf8a','#8fb0b4','#5f8f98','#e6a05a'];for(let i=0;i<170;i++){x.fillStyle=pick(c);x.globalAlpha=.7;const X=rnd()*w,Y=rnd()*h*.6,r=rr(50,190);x.beginPath();x.moveTo(X,Y);x.lineTo(X+rr(-r,r),Y+rr(-r,r)*.7);x.lineTo(X+rr(-r,r),Y+rr(-r,r)*.7);x.fill()}x.globalAlpha=1;const g=x.createLinearGradient(0,h*.4,0,h*.52);g.addColorStop(0,'rgba(217,154,104,0)');g.addColorStop(1,'rgba(217,154,104,1)');x.fillStyle=g;x.fillRect(0,h*.4,w,h*.2)});
+  {const t=tex(1024,1024,(x,w,h)=>{x.fillStyle='#a8573f';x.fillRect(0,0,w,h);for(let i=0;i<240;i++){x.fillStyle=pick(['#b8654a','#c9804f','#8f4a40','#d99a5a','#b06a48']);const X=rnd()*w,Y=rnd()*h,r=rr(40,120);x.beginPath();x.moveTo(X,Y);for(let u=1;u<4;u++)x.lineTo(X+cos(u*1.7+i)*r,Y+sin(u*1.7+i)*r);x.fill()}},7,7),g=new T.Mesh(new T.PlaneGeometry(1000,1000),new T.MeshLambertMaterial({map:t}));g.rotation.x=-PI/2;g.position.set(120,-.6,-40);g.receiveShadow=true;root.add(g)}
+  const skip=i=>inW(tr,i),rt=tex(512,512,(x,w,h)=>{x.fillStyle='#41587a';x.fillRect(0,0,w,h);for(let i=0;i<8;i++)for(let j=0;j<8;j++){const X=i*64,Y=j*64;x.fillStyle=pick(['#4a6388','#3a4f70','#537099','#46607f']);x.beginPath();x.moveTo(X,Y);x.lineTo(X+64,Y+(i+j)%2*64);x.lineTo(X+(i+j)%2*64,Y+64);x.fill()}}),road=new T.MeshLambertMaterial({map:rt}),rw=new T.MeshLambertMaterial({map:rt,emissive:'#fff',emissiveMap:rt,emissiveIntensity:.38});
+  ribbon(root,tr,0,6.4,.1,road,10,skip,1);const ed=new T.MeshLambertMaterial({color:'#f3e2c0',emissive:'#f3e2c0',emissiveIntensity:.3});for(const s of[-1,1])ribbon(root,tr,s*6.1,.2,.16,ed,8,skip);
+  warpRoad(root,tr,6.4*WK,rw,10,1,M('#f2bd3c'),'#ffe9b0');legs(k,tr,6.4,()=>-.6,'#c9553b','#2f4a6a',skip,8);
+  // 紅黃路面：亮的那一半跑得快，暗的那一半會拖住
+  const tl=[-1,1].map(s=>{const c=s<0?['#d8402c','#ec6a50']:['#f2bd3c','#ffdc74'],t=tex(256,256,(x,w,h)=>{x.fillStyle=c[0];x.fillRect(0,0,w,h);x.fillStyle=c[1];for(let i=0;i<4;i++){x.beginPath();x.moveTo(0,i*64);x.lineTo(w,i*64);x.lineTo(i%2*w,i*64+64);x.fill()}}),m=new T.MeshBasicMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});ribbon(root,tr,s*3.05,2.95,.17,m,9,i=>i<TILE[0]||i>=TILE[1]);return m});
+  // 三條岔路的隔牆：立體派的板子
+  for(let i=FORK[0];i<FORK[1];i+=3)for(const s of[-1,1]){const q=tr.at(i,s*6.4/3),p=tr.P[i],h=2.8+1.600*abs(sin(i*1.3+s));k.a('b',K.n,q[0],q[1]+h/2,q[2],.7,h,3.900,0,p.a,0,cs[(i/3+(s>0?2:0)|0)%6]);if(i%6==0)k.a('k4',K.n,q[0],q[1]+h+.7,q[2],.8,1.500,.8,0,p.a+PI/4,0,cs[(i+3)%6])}
+  // 翻轉大樓：左牆、屋頂、右牆，路就貼著裡面走
+  const pan=(i,x,y,sx,sy,sz,c,face)=>{const p=tr.P[i|0],q=loc([p.x,p.y,p.z],p.a,-x,y,0);k.a('b',K.n,...q,sx,sy,sz,0,p.a,0,c);return q},wid=BOX[1]-BOX[0],T1=(tr.len/N);
+  pan(BOX[0]+wid*.31,HW+5.500,HH/2,8,HH+16,56,'#3f7d86');pan(BOX[0]+wid*.5,0,HH+5.500,HW*2+20,8,60,'#c9553b');pan(BOX[0]+wid*.69,-HW-5.500,HH/2,8,HH+16,56,'#efb84a');
+  for(const[f,x,c0]of[[.31,1,3],[.69,-1,1]])for(let u=0;u<4;u++)for(let v=0;v<5;v++){const p=tr.P[(BOX[0]+wid*f)|0],q=loc([p.x,p.y,p.z],p.a,-x*(HW+9.700),3+v*9,-20+u*13.5);k.a('b',(u+v)%3?K.n:K.g,...q,.5,rr(4,6.5),rr(4,7),rr(-.35,.35),p.a,0,(u+v)%3?cs[(u*2+v+c0+1)%6]:'#ffe08a')}
+  for(let u=0;u<7;u++){const p=tr.P[(BOX[0]+wid*.5)|0],q=loc([p.x,p.y,p.z],p.a,-26+u*8.700,HH+5.500,-30.300);k.a('b',K.n,...q,6,rr(4,6.500),.8,0,p.a,rr(-.3,.3),cs[(u+2)%6])}
+  // 立體派的房子
+  const hs=[];for(let i=0;i<3000&&hs.length<120;i++){const x=rr(-110,430),z=rr(-260,200),w=rr(8,15),d=rr(8,13),f=tr.far(x,z);if(f<(w+d)*.36/WK+9.500||f>78||tr.near(x,z,17)||hs.some(q=>hypot(q[0]-x,q[1]-z)<(q[2]+w)*.62))continue;let bad=0;for(const o of tr.warp)for(let j=0;j<=o.n;j+=12)if(hypot(o.f[j].p.x-x,o.f[j].p.z-z)<w*.7+9)bad=1;if(bad)continue;hs.push([x,z,w]);const h=rr(11,20)+(f>30?rr(0,26):0),r=rnd()*7,t=rr(-.08,.08),c=pick(cs);
+   k.a('b',K.n,x,h/2,z,w,h,d,0,r,t,c);for(let u=0;u<2;u++)k.a('b',K.n,x+rr(-.3,.3)*w,h*rr(.25,.8),z+rr(-.1,.1)*d,w*rr(.5,.85),h*rr(.18,.36),d*1.050,0,r+rr(-.12,.12),rr(-.25,.25),pick(cs));for(let v=0;v<h/7;v++)for(const s of[-.25,.25])for(const e of[-1,1])if(rnd()<.6){const q=loc([x,3+v*6.200,z],r,s*w,0,e*d*.54);k.a('b',K.g,...q,1.700,2.700,.3,0,r,rr(-.2,.2),pick(['#ffe08a','#fff3d6','#2b2a3a']))}if(rnd()<.7)k.a('k4',K.n,x,h+3,z,w*.74,7,d*.74,0,r+PI/4,rr(-.15,.15),pick(cs))}
+  // 飄在空中的碎片、路邊的燈
+  for(let i=0;i<46;i++){const x=rr(-60,380),z=rr(-220,160);k.a(pick(['b','k4']),K.n,x,rr(44,84),z,rr(2,6),rr(2,6),rr(.6,3),rnd()*3,rnd()*7,rnd()*3,pick(cs))}
+  for(let i=9,n=0;i<N;i+=17,n++){if(inW(tr,i,3))continue;for(const s of[-1,1]){const q=tr.at(i,s*7.1);k.a('b',K.n,q[0],q[1]+2.300,q[2],.35,5,.35,0,tr.P[i].a,s*.08,cs[(n+4)%6]);k.a('b',K.g,q[0],q[1]+5.200,q[2],1.200,1.200,1.200,.5,n,.4,n%2?'#ffe08a':'#fff3d6')}}
+  k.done(root);const res={tr,v:15,side:t=>Math.floor(t/4)%2?1:-1};
+  (root.mov||(root.mov=[])).push(()=>{const t=res.clock?res.clock():0,s=res.side(t),bl=t%4>3.2&&(t*7%1)<.5;tl.forEach((m,i)=>m.color.setScalar((i?1:-1)==s?(bl?.45:1):(bl?.6:.24)))});
+  return res}})}
 }
