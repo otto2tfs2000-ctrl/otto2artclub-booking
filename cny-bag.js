@@ -16,7 +16,7 @@ function gain(id,who){const o=raw();if(who&&o.day[who]===today())return null;o.h
 function get(){const o=raw();if(tok()&&o.cloud)o.have={...o.cloud};return o}
 function setCloud(have){const o=raw();o.cloud=have;put(o)}
 /* 連雲端：身分從預約頁帶過來（跟走格子同一把）；網址有 ?login=1 時、或 12/28 開始後，自己登入 LINE。沒登入就照舊當試玩 */
-const LIVE=()=>Date.now()>=Date.parse('2026-12-28T00:00:00+08:00');
+const LIVE=()=>Date.now()>=Date.parse('2026-12-27T00:00:00+08:00');
 const TK='otto2-liff-tk',tok=()=>{try{return sessionStorage.getItem(TK)||''}catch(e){return ''}};
 async function call(path,body,keep){const q=keepalive=>fetch('https://otto2-notify-production.up.railway.app'+path,{method:'POST',keepalive,headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tok(),...body})}),r=await(keep?q(true).catch(()=>q(false)):q(false)),j=await r.json().catch(()=>null);
   if(!j||!j.ok){if(j&&j.code==='BAD_TOKEN')try{sessionStorage.removeItem(TK)}catch(e){}throw Object.assign(Error(j&&j.error||'網路不太穩，請再試一次'),{code:j&&j.code})}if(j.have)setCloud(j.have);return j}
