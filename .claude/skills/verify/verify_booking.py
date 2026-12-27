@@ -25,7 +25,7 @@ def row(name, cat, **k):
     r.update(k); return r
 BANK = "測試銀行 000\n帳號 000-TEST-000"
 CATALOG = dict(ok=True, live=True, today="2027-03-10", addons=[], notices=[], rows=[
-    row("測試主打課", "每月主打"), row("測試大孩子課", "每月主打", minAge=12, sort=2),
+    row("測試主打課", "每月主打", over="加時 1 小時收 800 元。", note="作品要留在教室乾燥兩天，當天不能帶走，兩天後來拿，也可以寄送。"), row("測試大孩子課", "每月主打", minAge=12, sort=2),
     row("測試別的課", "測試類", ad=False, feat=False, sort=3), row("測試籤詩課", "測試類", ad=False, feat=False, store="flagship", sort=9)],
     deposit=[dict(name="LINE Pay 訂金", desc="", amount=900, type="linepay", info="", sort=1),
              dict(name="銀行匯款", desc="", amount=900, type="transfer", info=BANK, sort=2)])
@@ -128,6 +128,18 @@ def _(b):
     must(r.p.locator('.paybtn[href="https://pay.test/web"]').count() == 1, "沒有網頁版 LINE Pay 按鈕")
     must("付好訂金，位子才會正式保留" in r.text(), "沒說清楚付訂金才保留")
     must(not r.errors, "網頁程式錯誤：" + "；".join(r.errors)); must(not r.leaks, "意外寫入：" + str(r.leaks))
+
+@check("廣告頁課程卡：沒選的只留重點，點開才有超時費，而且不會被下面按鈕擋住")
+def _(b):
+    r = Run(b); r.next(); r.p.wait_for_selector(".card")
+    must(r.p.locator(".cinfo").count() == 0, "還沒選就把說明全攤開，字太多")
+    # 故意弄壞：把卡片捲到剛好貼著下面的按鈕列再點
+    r.p.add_style_tag(content="#list{padding:900px 0}")
+    r.p.evaluate("()=>{const c=document.querySelector('.card'),f=document.querySelector('footer');window.scrollBy(0,c.getBoundingClientRect().bottom-f.getBoundingClientRect().top+4)}")
+    r.course(); r.p.wait_for_selector(".card.sel .cinfo")
+    box = r.p.evaluate("()=>[document.querySelector('.card.sel .cinfo').getBoundingClientRect().bottom,document.querySelector('footer').getBoundingClientRect().top,document.querySelector('.card.sel').getBoundingClientRect().top,document.querySelector('header').getBoundingClientRect().bottom]")
+    must(box[0] <= box[1], f"點開的說明被下面按鈕擋住 {box}"); must(box[2] >= min(box[3], 0), f"卡片上緣被標題蓋住 {box}")
+    r.shot("8-點開課程")
 
 @check("臉書廣告 → 銀行匯款：完成頁看得到帳號和末五碼說明")
 def _(b):

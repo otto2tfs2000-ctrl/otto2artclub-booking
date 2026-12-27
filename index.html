@@ -565,7 +565,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.22</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.23</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -696,11 +696,15 @@ const adHas=g=>g.variants.some(v=>v._row&&v._row.ad!=null?v._row.ad:adFeat(g)||/
 /* 有帶孩子時，簡易版另外列出孩子年齡上得了的課（2026-12-14 大熊）：就算不是本月主打也列。
    大熊說 5 歲可以獨立做：黑光畫、極光、海洋流動、微光聖誕樹；選圖繪畫 5 歲可以畫但可選的圖較少。
    年齡門檻照課程管理的「最小年齡」，這裡只決定哪幾門課可以「為了孩子」加列。 */
+const AD_TOP=["水晶漾花","馥桂雙魚"];   /* 2026-12-27：正在打廣告的課排最前面，換廣告就改這裡 */
+/* 點開課程後把卡片捲到上面，超時費、取件、大小才不會被下面的按鈕列擋住 */
+const adShow=id=>{const c=[...document.querySelectorAll(".card")].find(x=>x.dataset.id===String(id)),h=document.querySelector("header");
+  if(c)window.scrollBy(0,c.getBoundingClientRect().top-((h&&/sticky|fixed/.test(getComputedStyle(h).position))?h.offsetHeight:0)-10)};
 const AD_KID_EXTRA=/黑光畫|極光|海洋流動|微光聖誕樹|選圖繪畫/;
 const adKidCourse=g=>AD_KID_EXTRA.test(g.name);
 const adKidExtra=g=>!adHas(g)&&adKidCourse(g)&&kidAges.slice(0,kids).some(a=>a&&(+g.minAge||0)<=a);
 const adGroups=()=>{const l=groups.filter(g=>adHas(g)||adKidExtra(g));const kidFirst=kids>0&&kidAges.slice(0,kids).some(a=>a&&a<8);
-  const rank=g=>kidFirst&&adKidCourse(g)?0:adFeat(g)?1:2;return l.slice().sort((a,b)=>rank(a)-rank(b))};
+  const top=g=>{const i=AD_TOP.indexOf(g.name);return i<0?9:i};const rank=g=>kidFirst&&adKidCourse(g)?0:top(g)<9?1+top(g)/10:adFeat(g)?2:3;return l.slice().sort((a,b)=>rank(a)-rank(b))};
 /* 有孩子小到每一門都不能上 */
 const adTooYoung=()=>{const l=AD?groups.filter(g=>adHas(g)||adKidCourse(g)):[];return l.length>0&&kidAges.slice(0,kids).some(a=>a&&!l.some(g=>(+g.minAge||0)<=a))};
 
@@ -2656,10 +2660,10 @@ function renderCourses(){
         ${g===wg?'<div class="wanttag">🐯 虎爺幫你挑的</div>':''}<h3>${g.name}${g.minAge?`<span class="agetag">${ageTag(g.minAge)}</span>`:''}</h3>
         ${locked?`<div class="desc" style="color:var(--warn)">這次同行的人都未達這門課的年齡限制</div>`:''}
         ${capped?`<div class="desc" style="color:var(--warn)">這次只有 ${elig} 位符合年齡，最多選 ${elig} 份</div>`:''}
-        ${g.desc?`<div class="desc">${g.desc}</div>`:''}
+        ${g.desc&&(!AD||p)?`<div class="desc">${g.desc}</div>`:''}
         <div class="meta">${g.hourly>0?`<span class="chip">⏱ ${HOUR_MIN}-${HOUR_MAX} 小時</span>`:(durOf(g,p)?`<span class="chip">⏱ ${durTxt(durOf(g,p))}</span>`:'')}<span class="chip price">${g.hourly>0?`每小時 NT$${g.hourly.toLocaleString()}`:priceChip(g)}</span>${catTierChips(g)}${(!(g.hourly>0)&&g.variants.some(vv=>vv.early))?`<span class="chip price" style="background:#FFF3D6;border-color:#E8C874;color:#8A5A00">🐦 早鳥價${(()=>{const d=g.variants.find(vv=>vv.early).earlyUntil;return d?` 至 ${+d.slice(5,7)}/${+d.slice(8,10)}`:''})()}</span>`:''}${(!(g.hourly>0)&&g.variants.some(vv=>vv.pair>0))?`<span class="chip price">${g.variants.length===1?`兩人同行 NT$${g.variants[0].pair.toLocaleString()}`:"兩人同行優惠"}</span>`:''}${g.seats>0?`<span class="chip">佔 ${g.seats} 個位子</span>`:''}</div>
-        ${courseInfo(g)?`<div class="cinfo">${courseInfo(g)}</div>`:''}
-        ${!locked?szPreview(g):''}${!AD&&!locked?upgradeChips(g):''}
+        ${/* 廣告版：還沒選的課只留課名、時間、價格，點了才展開（2026-12-27 大熊：字太多家長不看） */courseInfo(g)&&(!AD||p)?`<div class="cinfo">${courseInfo(g)}</div>`:''}
+        ${!locked&&!AD?szPreview(g):''}${!AD&&!locked?upgradeChips(g):''}
         <div class="cardfoot"><span class="cf-dur">${g.hourly>0?`${HOUR_MIN}-${HOUR_MAX} 小時`:durTxt(durOf(g,p))}</span><span class="cf-cta">${p?'已加入清單 ✓':'點選加入 →'}</span></div>
         ${sizeHtml(g,p)}
         ${g.hourly>0?`<div class="qty"><span>要上幾小時？</span><div class="stepper">
@@ -2728,6 +2732,7 @@ function renderCourses(){
       }
       else alert(`你選的是 ${partyNeed()} 位，課程份數已經選滿了。要調整人數請回到最上方。`);
       render();
+      if(AD&&picks[id])adShow(id);
     };
   });
 }
