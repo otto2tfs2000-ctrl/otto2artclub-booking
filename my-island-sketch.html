@@ -66,6 +66,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="cny-garden.js?v=20261222b"></script>
 <script src="cny-works.js?v=20261225a"></script>
 <script src="island-items.js?v=20261226d"></script>
+<script src="cny-isleview.js?v=20261228b"></script>
 <script>
 /* 我的小島：一家一座（12-19 大熊定）。作品屋要上傳作品才有，島的大小看作品件數；房子、石頭路都能自己擺。
    花（12-19 大熊定）：只種在自己庭院；渴了冒一顆水滴，按一下全部澆完；雨天自己喝飽；開了可以搬一盆進春燈小屋，家裡的不用澆。規則和模型在 cny-garden.js。
@@ -75,24 +76,29 @@ const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,alpha:true});R.setPixelRatio(Ma
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.3,300);sc.background=null;sc.fog=new T.Fog(0xa9d3e4,30,70);
 const hemi=new T.HemisphereLight(0xffffff,0x9db27f,.62);sc.add(hemi);const sun=new T.DirectionalLight(0xfff0d4,.62);sun.position.set(-12,20,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:60});sun.shadow.bias=-.0015;sun.shadow.normalBias=.03;sc.add(sun);
 let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
-const water=new T.Mesh(new T.CircleGeometry(150,64),new T.MeshToonMaterial({color:0x8fd0dc}));water.rotation.x=-PI/2;water.position.y=-.9;sc.add(water);L.G.ink.color.setHex(0x6b5444);   /* 描邊改成淡淡的咖啡色，不要黑線 */
+L.G.ink.color.setHex(0x6b5444);   /* 描邊改成淡淡的咖啡色，不要黑線 */
 /* 島：不規則的圓＋石頭岸邊 */
 function blob(r,sd){const sh=new T.Shape(),n=56;for(let i=0;i<=n;i++){const a=i/n*PI*2,q=r*(1+.05*Math.sin(3*a+sd)+.03*Math.sin(5*a+sd*2.3)+.015*Math.sin(9*a+sd*.7)),x=Math.cos(a)*q,y=Math.sin(a)*q;i?sh.lineTo(x,y):sh.moveTo(x,y)}return sh}
-function landMesh(r){const g=new T.Group(),k=kit(.02);s=11;
+function landMesh(r){const g=new T.Group(),k=kit(.02),PIER=VIEW.PIER,gapB=(x,z,w)=>Math.cos(Math.atan2(x,z)-3.64)>Math.cos(w)||Math.cos(Math.atan2(x,z)-PIER)>Math.cos(w*.9);s=11;   /* 3.64：往主島那座橋的方向，跟 cny-isleview.js 的 MA 一樣 */
   k.a(new T.ExtrudeGeometry(blob(r*.96,3),{depth:1.3,bevelEnabled:false,curveSegments:2}),0xc9b48e,0,-1.36,0,{r:[-PI/2,0,0],b:0x9b8a6c});
   k.a(new T.ExtrudeGeometry(blob(r*.93,3),{depth:.2,bevelEnabled:true,bevelSize:.12,bevelThickness:.08,bevelSegments:2,curveSegments:2}),0x7d9444,0,-.14,0,{r:[-PI/2,0,0]});
   /* 草地深淺：幾塊顏色深一點的草皮 */
   for(let i=0;i<Math.round(r*1.4);i++){const a=rnd()*PI*2,q=rnd()*(r-1.8);k.a(cyl(.7+rnd()*.7,.7+rnd()*.7,.02,14),i%2?0x6c843a:0x86a04c,Math.cos(a)*q,.19,Math.sin(a)*q,{line:0})}
   /* 岸邊石頭：大小不一，有的長青苔 */
-  const n=Math.round(r*5.5);for(let i=0;i<n;i++){const a=i/n*PI*2+rnd()*.2;if(Math.abs(((a-PI*1.5+PI*3)%(PI*2))-PI)<.25)continue;const q=r*(1+.05*Math.sin(3*a+3)+.03*Math.sin(5*a+6.9)+.015*Math.sin(9*a+2.1))*.97,sz=.16+rnd()*.3,x=Math.cos(a)*q,z=-Math.sin(a)*q;
+  const n=Math.round(r*5.5);for(let i=0;i<n;i++){const a=i/n*PI*2+rnd()*.2;if(Math.abs(((a-PI*1.5+PI*3)%(PI*2))-PI)<.25)continue;const q=r*(1+.05*Math.sin(3*a+3)+.03*Math.sin(5*a+6.9)+.015*Math.sin(9*a+2.1))*.97,sz=.16+rnd()*.3,x=Math.cos(a)*q,z=-Math.sin(a)*q;if(gapB(x,z,.12)){rnd();continue}
     k.a(sph(sz,10,7),[0xd9cbab,0xc9b994,0xd2c3a3][i%3],x,-.05,z,{s:[1.3,.6+rnd()*.3,1.1],line:.012});if(i%3===0)k.a(sph(sz*.8,8,5),0x7d9444,x,-.05+sz*.42,z,{s:[1.2,.3,1],line:0})}
-  /* 橋頭：木板＋紅欄杆＋柱頭 */
-  for(let i=0;i<7;i++)k.a(rbox(1.3,.1,.28,.02),i%2?0xb07a4c:0xa36d42,.5,.14,r-.2+i*.32);[-.12,1.12].forEach(x=>{k.a(rbox(.06,.06,2.2,.02),C.red,x,.5,r+.75,{line:0});[0,1,2].forEach(j=>k.a(cyl(.05,.06,.5,6),C.deep,x,.36,r-.1+j*.9).a(sph(.07,8,6),0xf3c04a,x,.63,r-.1+j*.9,{line:0}))});
+  /* 橋頭（12-28 大熊：橋要直接接上島）：岸邊往外長出一塊，橋就落在草地上 */
+  [[.5,r-1.3],[Math.sin(3.64)*(r-1.3),Math.cos(3.64)*(r-1.3)]].forEach(([x,z])=>{const a=Math.atan2(x,z);k.a(cyl(1.42,1.5,1.3,22),0xc9b48e,x,-.71,z,{b:0x9b8a6c,line:0}).a(cyl(1.36,1.42,.28,22),0x7d9444,x,.062,z,{line:0});
+    [-1.18,1.18].forEach((v,i)=>k.a(sph(.36,10,7),i?0xd2c3a3:0xc9b994,x+Math.cos(a)*v+Math.sin(a)*.85,-.05,z-Math.sin(a)*v+Math.cos(a)*.85,{s:[1.2,.8,1.1],line:.012}))});
+  /* 碼頭：原本橋頭那塊平的木板，移到側邊給船靠岸 */
+  k.at(Math.sin(PIER)*(r-.55),0,Math.cos(PIER)*(r-.55),PIER,1,k=>{for(let i=0;i<8;i++)k.a(rbox(1.3,.1,.28,.02),i%2?0xb07a4c:0xa36d42,0,.2,i*.32);
+    [-.58,.58].forEach(x=>{[.9,2.15].forEach(z=>k.a(cyl(.07,.08,1.5,8),0x7a4a2c,x,-.25,z,{b:0x5a3520}).a(sph(.085,8,6),0xf3c04a,x,.53,z,{line:0}));k.a(rbox(.06,.06,1.3,.02),C.red,x,.42,1.52,{line:0})});
+    [0,1].forEach(i=>k.a(rbox(.8,.08,.24,.02),0xa36d42,0,.0-i*.2,2.42+i*.16))});
   /* 木頭小柵欄：沿著島的後半圈 */
-  for(let a=PI*1.12;a<PI*1.88;a+=.13){const x=Math.cos(a)*(r-.55),z=-Math.sin(a)*(r-.55)*-1;k.a(rbox(.1,.62,.06,.02),0xf3eee4,x,.5,z,{line:.01}).a(new T.ConeGeometry(.07,.12,4),0xf3eee4,x,.87,z,{r:[0,PI/4,0],line:.01});const a2=a+.13;if(a2<PI*1.88){const x2=Math.cos(a2)*(r-.55),z2=Math.sin(a2)*(r-.55),mx=(x+x2)/2,mz=(z+z2)/2,ry=Math.atan2(-(z2-z),x2-x),l=Math.hypot(x2-x,z2-z);k.at(mx,0,mz,ry,1,k=>{for(let j=0;j<2;j++)k.a(rbox(l,.06,.04,.01),0xe8dfcf,0,.38+j*.22,0,{line:0})})}}
+  for(let a=PI*1.12;a<PI*1.88;a+=.13){const x=Math.cos(a)*(r-.55),z=-Math.sin(a)*(r-.55)*-1;if(gapB(x,z,.13))continue;k.a(rbox(.1,.62,.06,.02),0xf3eee4,x,.5,z,{line:.01}).a(new T.ConeGeometry(.07,.12,4),0xf3eee4,x,.87,z,{r:[0,PI/4,0],line:.01});const a2=a+.13;const x2=Math.cos(a2)*(r-.55),z2=Math.sin(a2)*(r-.55);if(a2<PI*1.88&&!gapB(x2,z2,.13)){const mx=(x+x2)/2,mz=(z+z2)/2,ry=Math.atan2(-(z2-z),x2-x),l=Math.hypot(x2-x,z2-z);k.at(mx,0,mz,ry,1,k=>{for(let j=0;j<2;j++)k.a(rbox(l,.06,.04,.01),0xe8dfcf,0,.38+j*.22,0,{line:0})})}}
   g.add(k.done());
   /* 蓮葉和蓮花：浮在島邊的水上 */
-  {const lp=[];for(let t=0;t<300&&lp.length<28;t++){const a=rnd()*PI*2;if(Math.abs(((a-PI*1.5+PI*3)%(PI*2))-PI)<.4)continue;const q=r+.6+rnd()*2.4;lp.push([Math.cos(a)*q,-Math.sin(a)*q])}
+  {const lp=[];for(let t=0;t<300&&lp.length<28;t++){const a=rnd()*PI*2;if(Math.abs(((a-PI*1.5+PI*3)%(PI*2))-PI)<.4)continue;const q=r+.6+rnd()*2.4;if(!gapB(Math.cos(a),-Math.sin(a),.32))lp.push([Math.cos(a)*q,-Math.sin(a)*q])}
     const pad=new T.InstancedMesh(new T.CylinderGeometry(.32,.32,.03,14,1,false,.3,PI*2-.3),new T.MeshToonMaterial({color:0x587538}),lp.length),m5=new T.Matrix4();lp.forEach(([x,z],i)=>{m5.makeRotationY(rnd()*6.28).setPosition(x,-.87,z);m5.scale(new T.Vector3(.8+rnd()*.6,1,.8+rnd()*.6));pad.setMatrixAt(i,m5)});g.add(pad);
     const lo=lp.filter((_,i)=>i%2===0),lot=new T.InstancedMesh(new T.ConeGeometry(.16,.22,6),Object.assign(new T.MeshToonMaterial({color:0xf6d8e2}),{userData:{lotus:1}}),lo.length);lo.forEach(([x,z],i)=>{m5.makeRotationX(PI).setPosition(x+.05,-.74,z);lot.setMatrixAt(i,m5)});g.add(lot);
     const rd=new T.InstancedMesh(new T.ConeGeometry(.03,.9,4),new T.MeshToonMaterial({color:0x6c843a}),36);for(let i=0;i<36;i++){const c=lp[(i%3)*7]||[r+1,0];m5.makeRotationZ((rnd()-.5)*.3).setPosition(c[0]+(rnd()-.5)*.6,-.45,c[1]+(rnd()-.5)*.6);rd.setMatrixAt(i,m5)}g.add(rd)}
@@ -302,7 +308,7 @@ $('bRot').onclick=()=>{if(!sel)return;sel.rotation.y+=PI/2;if(isSc(sel)){const u
 const take=o=>{sc.remove(o);if(isSc(o)){scenes.splice(scenes.indexOf(o),1);settle()}else placed.delete(key(o.userData.i,o.userData.j))};
 $('bDel').onclick=()=>{if(!sel)return;const n=item(sel.userData.id).n,o=sel,u=o.userData;select(null);take(o);if(isPot(o)){OFF[u.id.slice(2)]=[u.i,u.j,Math.round(o.rotation.y/(PI/2))%4];cat=0;$('pal').scrollLeft=0}if(night)applyNight();drawGrid();lvTxt();palette();hint(`<b>${n}</b>收起來了${isPot(o)?'，放在「我有的」，點一下就能再擺出來。':'，隨時可以再擺。'}`)};
 $('bOk').onclick=()=>{select(null);hint('擺好了！再點下面的東西可以繼續放。')};
-function newLand(){if(land)sc.remove(land);land=landMesh(LEVELS[LV].r);sc.add(land);gSig='';gate.position.z=LEVELS[LV].r-.45;drawGrid()}
+function newLand(){if(land)sc.remove(land);land=landMesh(LEVELS[LV].r);sc.add(land);VIEW.build(LEVELS[LV].r);gSig='';gate.position.z=LEVELS[LV].r-.45;drawGrid()}
 function resizeIsle(){newLand();if(night)applyNight();lvTxt();goalD=fitD()}
 function setLV(v){if(v===LV)return 0;const small=v<LV,end=roadTo(LV,0).pop();if(!small&&paths.has(key(...end)))roadTo(v,end[1]+1).forEach(c=>total()<MAXL&&paths.add(key(...c)));   /* 島變大，接到橋頭的路也跟著變長 */
   LV=v;let out=[];if(small){select(null);out=[...scenes.filter(o=>!cellsOf(o.userData.w,o.userData.i,o.userData.j).every(c=>inIsle(...c))),...[...placed.values()].filter(o=>!inIsle(o.userData.i,o.userData.j))];[...placed.values()].filter(o=>!isPot(o)).slice(LEVELS[LV].max).forEach(o=>out.includes(o)||out.push(o));const hs=out.filter(o=>HOUSES[o.userData.id]),ps=out.filter(isPot);ps.forEach(take);out=out.filter(o=>!ps.includes(o));out=out.filter(o=>!hs.includes(o));out.concat(hs).forEach(take);hs.forEach(o=>putHouse(o.userData.id,...HOUSES[o.userData.id].at,0));syncPots()}   /* 房子不收，搬回島中間 */
@@ -327,13 +333,14 @@ function draw(x,y){ray.setFromCamera({x:x/innerWidth*2-1,y:-y/innerHeight*2+1},c
 /* 手指指到哪一格：先看山，再看地面 */
 function spot(){const f=ray.intersectObjects(scenes.concat(floor),true)[0];if(!f)return null;const p=f.point.addScaledVector(ray.ray.direction,.06);return[Math.floor(p.x),Math.floor(p.z)]}
 /* 鏡頭：拖曳轉方向，兩指或滾輪縮放 */
-let yaw=.5,pitch=.82,dist=30,goalD=30,auto=true,drag=null,moved=0;const pts=new Map();let pinch=0;
+let goalP=0,wasEd=false,yaw=.5,pitch=.6,dist=30,goalD=30,auto=true,drag=null,moved=0;const pts=new Map();let pinch=0;
 function fitD(){const a=innerWidth/(innerHeight-barH());return Math.min(90,(LEVELS[LV].r*2+3)/(2*Math.tan(20*PI/180)*Math.min(a,1.3)))}
 const barH=()=>$('bar').offsetHeight;
 let carry=false,grab=[0,0];cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};moved=0;auto=false;carry=false;if(mode==='edit'&&sel){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);carry=ray.intersectObject(sel,true).length>0;if(carry&&isSc(sel)){const f=ray.intersectObject(floor)[0];if(f)grab=[f.point.x-sel.userData.i,f.point.z-sel.userData.j]}}if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)goalD=Math.max(8,Math.min(90,goalD*pinch/d));pinch=d;moved=99;return}
-  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(mode==='edit'&&paint){if(moved>6){for(let n=1;n<=6;n++)draw(drag.x+dx*n/6,drag.y+dy*n/6);moved=99;drag={x:e.clientX,y:e.clientY}}return}if(carry&&sel){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);if(isSc(sel)){const f=ray.intersectObject(floor)[0];if(f)moveTo(sel,Math.round(f.point.x-grab[0]),Math.round(f.point.z-grab[1]))}else{const c=spot();if(c)moveTo(sel,...c)}moved=99;drag={x:e.clientX,y:e.clientY};return}yaw-=dx*.007;pitch=Math.max(.35,Math.min(1.25,pitch+dy*.004));drag={x:e.clientX,y:e.clientY}});
+  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(mode==='edit'&&paint){if(moved>6){for(let n=1;n<=6;n++)draw(drag.x+dx*n/6,drag.y+dy*n/6);moved=99;drag={x:e.clientX,y:e.clientY}}return}if(carry&&sel){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);if(isSc(sel)){const f=ray.intersectObject(floor)[0];if(f)moveTo(sel,Math.round(f.point.x-grab[0]),Math.round(f.point.z-grab[1]))}else{const c=spot();if(c)moveTo(sel,...c)}moved=99;drag={x:e.clientX,y:e.clientY};return}goalP=0;yaw-=dx*.007;pitch=Math.max(.35,Math.min(1.25,pitch+dy*.004));drag={x:e.clientX,y:e.clientY}});
 addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(drag&&moved<8&&!pts.size)tap(e);if(!pts.size){drag=null;pinch=0}});
+addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0;carry=false}});   /* 手勢被通知或系統打斷，不要卡在縮放 */
 cv.addEventListener('wheel',e=>{goalD=Math.max(8,Math.min(90,goalD*(1+e.deltaY*.001)))},{passive:true});
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);const pr=R.getPixelRatio();rt.setSize(w*pr,h*pr);cam.aspect=w/h;cam.setViewOffset(w,h,0,barH()/2-30,w,h);cam.updateProjectionMatrix();goalD=fitD()}
 /* 調色：彩度降到六成、偏暖、暗部提亮、加一點紙的顆粒，整體像畫在紙上 */
@@ -348,7 +355,7 @@ for(let i=0;i<6;i++){const l=new T.PointLight(0xffa04a,0,4.5,2),h=new T.Sprite(n
 function applyNight(){const n=night,wp=new T.Vector3(),spots=[];
   hemi.color.setHex(n?0x8aa4ff:0xffffff);hemi.groundColor.setHex(n?0x3a4a8e:0x9db27f);hemi.intensity=n?.72:.62;
   sun.color.setHex(n?0xb4c6ff:0xfff0d4);sun.intensity=n?.32:.62;sun.position.set(n?10:-12,n?18:20,n?-6:14);
-  water.material.color.setHex(n?0x33497e:0x8fd0dc);sc.fog.color.setHex(n?0x2c3c80:0xa9d3e4);post.uniforms.sat.value=n?1.02:.92;document.body.classList.toggle('night',n);$('nt').textContent=n?'白天':'晚上';
+  sc.fog.color.setHex(n?0x2c3c80:0xa9d3e4);post.uniforms.sat.value=n?1.02:.92;document.body.classList.toggle('night',n);$('nt').textContent=n?'白天':'晚上';
   sc.traverse(o=>{const m=o.material;if(!m||!m.userData)return;
     if(m.userData.glow){if(m.userData.base==null)m.userData.base=m.emissiveIntensity;m.emissiveIntensity=n?(m.userData.gi||1.5):m.userData.base;if(o.isMesh&&!o.isSprite){o.getWorldPosition(wp);if(!spots.some(p=>p.distanceTo(wp)<(m.userData.gi?2.6:.8)))spots.push(wp.clone())}}
     if(m.userData.lotus){m.emissive.setHex(0xff7a2a);m.color.setHex(n?0xb84a3a:0xf6d8e2);m.emissiveIntensity=n?.75:0}if(m.userData.wglow)m.emissiveIntensity=n?1:0;
@@ -370,13 +377,11 @@ const shim=new T.Mesh(new T.CircleGeometry(30,48),new T.ShaderMaterial({transpar
   vertexShader:'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
   fragmentShader:'uniform float t,op;varying vec3 w;void main(){float r=length(w.xz),a=sin(w.x*2.6+sin(w.z*1.7+t)*1.6+t*.7)*sin(w.z*3.1-t*.5+sin(w.x*1.3-t*.4)*1.2),k=pow(max(a,0.),8.);vec3 c=mix(vec3(1.,.72,.38),vec3(.45,.55,.85),smoothstep(5.,10.,r));gl_FragColor=vec4(c,k*op*.4*smoothstep(13.,5.,r));}'}));
 shim.rotation.x=-PI/2;shim.position.y=-.87;sc.add(shim);
-/* 遠山＋月亮 */
-/* 圓圓的矮山（12-22：原本是大三角錐，晚上像一塊黑影壓在島後面） */
-const hillG=new T.SphereGeometry(1,28,14,0,PI*2,0,PI/2),mts=[],mtM=new T.MeshToonMaterial({color:0x8fb0b4}),mtM2=new T.MeshToonMaterial({color:0x7a9ea6});
-for(let i=0;i<14;i++){const a=i/14*PI*2+.2,R2=64+(i%3)*8,x=Math.cos(a)*R2,z=Math.sin(a)*R2;for(let j=0;j<3;j++){const h=14+((i*7+j*5)%9)*1.5,m=new T.Mesh(hillG,j%2?mtM2:mtM);m.scale.set(11+j*3,h*.34,9);m.position.set(x+(j-1)*8,-1.2,z+(j-1)*2);m.rotation.y=PI/2-a;sc.add(m);mts.push(m)}}
+/* 四周的風景：主島剪影、鄰居小島、橋、船夫、遠山、水面都在 cny-isleview.js */
+const VIEW=CnyIsleView(L,sc,haloTex);
 const moon=new T.Mesh(new T.SphereGeometry(3.2,24,16),new T.MeshBasicMaterial({color:0xfff1c8,fog:false}));moon.position.set(-30,26,-50);moon.visible=false;sc.add(moon);
 const moonH=new T.Sprite(new T.SpriteMaterial({map:haloTex,color:0xfff3d6,depthWrite:false,transparent:true,opacity:.5,fog:false}));moonH.scale.setScalar(16);moonH.position.copy(moon.position);moonH.visible=false;sc.add(moonH);
-function nightExtra(n){strM.emissiveIntensity=n?.85:0;strHalo.forEach(h=>h.material.opacity=n?.4:0);shim.material.uniforms.op.value=n?1:0;mtM.color.setHex(n?0x31407e:0x8fb0b4);mtM2.color.setHex(n?0x26346c:0x7a9ea6);moon.visible=moonH.visible=n}
+function nightExtra(n){strM.emissiveIntensity=n?.85:0;strHalo.forEach(h=>h.material.opacity=n?.4:0);shim.material.uniforms.op.value=n?1:0;VIEW.night(n);moon.visible=moonH.visible=n}
 $('nt').onclick=()=>{manual=true;night=!night;applyNight();nightExtra(night)};
 /* 登入的人：雲端的擺設和佈置到了就換上去；雲端還沒有佈置就沿用手機這份 */
 CnyBag.sync().then(j=>{if(CnyBag.life(j,true))return new Promise(()=>{});if(j&&j.err)gErr=j.err;else if(j&&GROW===null){cg=j;G=j.garden||{};gard=j.gard||null}if(!j||j.err||!j.have||DRY)return j;select(null);ready=false;[...scenes,...placed.values()].forEach(take);const h=CnyBag.get().have;Object.keys(ITEMS).forEach(i=>own[i]=ITEMS[i].free||h[i]||0);CATS[0][1]=Object.keys(ITEMS).filter(i=>own[i]).sort((a,b)=>!!ITEMS[b].w-!!ITEMS[a].w);
@@ -386,11 +391,12 @@ restore();newLand();look();lvTxt();resize();if(QS.get('edit')==='1')edit();dist=
 /* 照手機的時間：晚上 6 點到早上 6 點是晚上；之後每分鐘看一次，手動切過就不再自動換 */
 let manual=false;const autoNight=()=>{if(manual)return;const h=new Date().getHours(),n=h>=18||h<6;if(n!==night){night=n;applyNight();nightExtra(n)}};autoNight();setInterval(autoNight,60000);
 let last=performance.now();
-let shN=0;const fpsGo=CnyFps(R,resize);(function loop(t){requestAnimationFrame(loop);if(!fpsGo(t,drag||pinch||Math.abs(goalD-dist)>.3))return;if(++shN%4===0||drag)R.shadowMap.needsUpdate=true;const dt=Math.min(.05,(t-last)/1000);last=t;shim.material.uniforms.t.value=t/1000;if(auto)yaw+=dt*.08;dist+=(goalD-dist)*(1-Math.exp(-dt*4));
+let shN=0;const fpsGo=CnyFps(R,resize);(function loop(t){requestAnimationFrame(loop);if(!fpsGo(t,drag||pinch||Math.abs(goalD-dist)>.3))return;if(++shN%4===0||drag)R.shadowMap.needsUpdate=true;const dt=Math.min(.05,(t-last)/1000);last=t;shim.material.uniforms.t.value=t/1000;if(auto)yaw+=dt*.08;{const ed=mode==='edit';if(ed!==wasEd){wasEd=ed;goalP=ed?.82:.6}if(goalP&&(pitch+=(goalP-pitch)*(1-Math.exp(-dt*4)),Math.abs(goalP-pitch)<.004))goalP=0}   /* 佈置時從上面看，格子比較好點；平常低一點，看得到遠方的主島 */
+  dist+=(goalD-dist)*(1-Math.exp(-dt*4));cam.near=Math.max(.3,dist*.08);cam.updateProjectionMatrix();   /* 拉遠時近的裁切面跟著退，遠景才不會閃條紋 */
   if(hop>0){hop=Math.max(0,hop-dt*1.2);WH.scale.setScalar(1+Math.sin(hop*PI*3)*hop*.12)}
   palT(dt,t);if(nian&&mix){mix.update(dt);if(walk){const dx=walk[0]-nian.position.x,dz=walk[1]-nian.position.z,d=Math.hypot(dx,dz);if(d<.1){walk=null;wait=2+Math.random()*3;act('dog_idle')}else{const sp=Math.min(d,dt*1.1);nian.position.x+=dx/d*sp;nian.position.z+=dz/d*sp;nian.rotation.y=Math.atan2(-dz,dx)}}
     else if((wait-=dt)<0){const r=LEVELS[LV].r-1.6;for(let n=0;n<20;n++){const a=Math.random()*PI*2,q=Math.random()*r,x=Math.cos(a)*q,z=Math.sin(a)*q;if(!placed.has(key(Math.floor(x),Math.floor(z)))&&z>-1&&![...Array(13)].some((_,k)=>scAt(Math.floor(nian.position.x+(x-nian.position.x)*k/12),Math.floor(nian.position.z+(z-nian.position.z)*k/12)))){walk=[x,z];act('dog_walk');break}}wait=1}}
-  cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,.6,0);mts.forEach(m=>m.visible=m.position.x*cam.position.x+m.position.z*cam.position.z<0);   /* 鏡頭這一側的山會擋住畫面 */
+  cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,.6,0);VIEW.tick(dt,t,cam);
   wetTick(dt);flowT.offset.y=t/1600%1;if(sel){if(!isSc(sel))sel.position.y=baseY(sel)+.12+Math.sin(t/220)*.06;const v=sel.position.clone();v.y+=isSc(sel)?2.9:2.1;v.project(cam);const tl=$('tool').style;tl.left=Math.max(100,Math.min(innerWidth-100,(v.x+1)/2*innerWidth))+'px';tl.top=Math.max(130,(1-v.y)/2*innerHeight)+'px'}sc.fog.near=dist+10;sc.fog.far=dist+90;R.setRenderTarget(rt);R.render(sc,cam);R.setRenderTarget(null);R.render(ps,pc)})(last);
 </script>
 <script src="cny-nav.js?v=20261227a" data-home="0"></script>
