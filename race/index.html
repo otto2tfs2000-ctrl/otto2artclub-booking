@@ -95,11 +95,11 @@ let PACE=SOLO;
    每局至少一個高手。對戰時用參賽名單當種子，每支手機抽到的都一樣（房主離開換人接手也接得上） */
 const WAIT=.15,TIER=[{sk:[1.15,1.28],sp:[32,70],ch:[.27,.34]},{sk:[1.03,1.14],sp:[-40,12],ch:[.18,.23]},{sk:[.93,1.02],sp:[-95,-50],ch:[.14,.17]}],MIX=[[0,1,1,2,2],[0,1,1,2,2],[0,0,1,2,2],[0,0,1,1,2],[0,1,1,1,2],[0,0,0,1,2]];
 /* 對手難度（12-27 大熊：電腦太快）：玩家自己選，連線一律用「適中」，每支手機才一樣 */
-const LVN=['輕鬆','適中','高手'],LVD=[{k:.86,ch:.5,sp:-55,hot:.7},{k:.94,ch:.8,sp:-22,hot:.9},{k:1,ch:1,sp:0,hot:1}];
+const LVN=['輕鬆','適中','微難'],LVD=[{k:.84,ch:.42,sp:-80,hot:.6},{k:.885,ch:.55,sp:-60,hot:.7},{k:.92,ch:.7,sp:-40,hot:.85}];
 function roll(){const Lv=LVD[NET.on?1:lvl];for(const c of cars)c.ai={t:1,sk:1.08,sp:-10,ch:.2,hot:1,fly:.96};/* 朋友斷線時電腦接手用的 */let z=1+Math.floor(ran()*2147483000);if(NET.on){z=7;for(const q of NET.seats)z=(z*31+(q.id|0)*97+q.k*13+q.w+1)%2147483647;z=z||1}const g=()=>(z=z*48271%2147483647)/2147483647,u=a=>a[0]+(a[1]-a[0])*g();for(let i=0;i<9;i++)g();
  const bots=cars.filter(c=>!c.me&&!c.id),mix=[...MIX[Math.floor(g()*MIX.length)]].slice(0,bots.length);for(let i=mix.length-1;i>0;i--){const j=Math.floor(g()*(i+1));[mix[i],mix[j]]=[mix[j],mix[i]]}
  if(!NET.on&&lvl==0)for(let i=0;i<mix.length;i++)mix[i]=max(1,mix[i]);
- bots.forEach((c,i)=>{const T0=TIER[mix[i]];c.ai={t:mix[i],sk:u(T0.sk)*Lv.k,sp:u(T0.sp)+Lv.sp,ch:u(T0.ch)*Lv.ch,hot:u([.75,1.35])*Lv.hot,fly:u([.94,.99])*(.6+Lv.k*.4)};c.name=mix[i]?'':'高手・'+WHO[c.w][0]})}
+ bots.forEach((c,i)=>{const T0=TIER[mix[i]];c.ai={t:mix[i],sk:u(T0.sk)*Lv.k,sp:u(T0.sp)+Lv.sp,ch:u(T0.ch)*Lv.ch,hot:u([.75,1.35])*Lv.hot,fly:u([.94,.99])*(.6+Lv.k*.4)};c.name=''})}/* 12-27 大熊：不用到高手，稍微拼一下就能第一 */
 const RULE=[ // half 路寬一半；gaps 斷路；pads 荷葉路段；open 沒護欄；ai 對手快慢。位置是 0–880
  {half:8,rail:1,gaps:[],pads:[],ai:.822,trap:1,help:.66,ramp:[[95,0],[745,-2]],boost:[[40,-3],[155,3],[330,0],[460,0],[575,-2],[665,2],[800,0]],box:[70,185,300,430,545,640,775],obs:[[128,'drum'],[350,'drum'],[505,'drum'],[705,'drum']]},
  {half:6.6,rail:1,gaps:[],pads:trackDef[1].pads,ai:.815,ramp:[[90,2],[352,-1.5]],trap:1,help:.66,boost:[[45,-2],[205,0],[305,2],[410,0],[525,-2],[625,0],[770,2]],box:[70,178,290,395,505,585,725,825],obs:[[118,'frog'],[330,'frog'],[560,'frog'],[800,'frog']]},
