@@ -20,7 +20,7 @@ const LIVE=()=>Date.now()>=Date.parse('2026-12-27T00:00:00+08:00');
 const TK='otto2-liff-tk',tok=()=>{try{return sessionStorage.getItem(TK)||''}catch(e){return ''}};
 async function call(path,body,keep){const q=keepalive=>fetch('https://otto2-notify-production.up.railway.app'+path,{method:'POST',keepalive,headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tok(),...body})}),r=await(keep?q(true).catch(()=>q(false)):q(false)),j=await r.json().catch(()=>null);
   if(!j||!j.ok){if(j&&j.code==='BAD_TOKEN')try{sessionStorage.removeItem(TK)}catch(e){}throw Object.assign(Error(j&&j.error||'網路不太穩，請再試一次'),{code:j&&j.code})}if(j.have)setCloud(j.have);return j}
-async function login(){if(tok()||!LIVE()&&!/[?&]login=1/.test(location.search))return;
+async function login(){if(tok()||/[?&]error=/.test(location.search)/* 在 LINE 按了取消：當試玩，不再跳一次登入 */||!LIVE()&&!/[?&]login=1/.test(location.search))return;
   await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://static.line-scdn.net/liff/edge/2/sdk.js';s.onload=ok;s.onerror=no;document.head.append(s)});
   await liff.init({liffId:'2010906803-FMDYktUN'});if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});await new Promise(()=>{})}sessionStorage.setItem(TK,liff.getAccessToken()||'')}
 /* 第一次來的人要先留電話，獎品才知道要給誰；按「先逛逛」就當試玩 */
