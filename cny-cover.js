@@ -7,6 +7,8 @@ S.textContent=`#cnyCv{position:fixed;inset:0;z-index:9998;background:#3a1638 url
 #cnyCv:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 70%,rgba(58,14,28,.88) 100%)}#cnyCv.off{opacity:0;pointer-events:none}
 #cnyCv div{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 9vh);text-shadow:0 1px 4px rgba(10,12,40,.9)}#cnyCv p{margin:0}
 #cnyCv button{min-height:46px;margin:14px 5px 0;padding:0 20px;border:0;border-radius:23px;background:#fdf1cf;color:#3b2a20;font:inherit}`;document.head.append(S);
+/* 先把等一下一定會用到的兩個地方連好線，用到時不用再等（12-27 開啟速度） */
+['https://www.gstatic.com','https://otto2-notify-production.up.railway.app'].forEach(h=>{const l=document.createElement('link');l.rel='preconnect';l.href=h;l.crossOrigin='';document.head.append(l)});
 let c=null,t=0;
 const show=(s,ms)=>{if(!c||!c.isConnected||c.classList.contains('off')){if(c)c.remove();c=document.createElement('div');c.id='cnyCv';c.innerHTML='<div role="status"><p></p></div>';document.body.append(c)}
   c.querySelector('p').textContent=s||'出發囉…';clearTimeout(t);

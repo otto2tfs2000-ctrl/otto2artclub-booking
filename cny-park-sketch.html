@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>OTTO2 過年小鎮</title></head>
-<body style="margin:0;background:#3a1638;color:#fff3d6;font:700 17px 'PingFang TC','Noto Sans TC',sans-serif"><script src="cny-cover.js?v=20261226a" data-t="佈置中…" data-hold></script><p id="m" style="position:relative;text-align:center;padding-top:40vh"></p>
+<body style="margin:0;background:#3a1638;color:#fff3d6;font:700 17px 'PingFang TC','Noto Sans TC',sans-serif"><script src="cny-cover.js?v=20261227a" data-t="佈置中…" data-hold></script><p id="m" style="position:relative;text-align:center;padding-top:40vh"></p>
 <script>
 /* 選品館、吉祥物島、走格子的過年版：把正式的 park.html 讀進來，只在這一頁改外觀和下面那排按鈕；正式頁一個字都沒動。
    ?isl=mascot 吉祥物島（年貨市集，造型在 mascot-cny.js；不跳登入）、?isl=oct&shop=1 選品館（功能、登入照舊，關掉就回小鎮）、?isl=walk 走格子（只換下面那排，&wd=1 直接開小衣櫥、&assets=1 以前的券；場景 12/26 後才換）。
@@ -13,6 +13,9 @@ let t=await fetch('park.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(
 const sub=(a,b)=>{if(t.split(a).length!==2)throw Error('找不到要改的地方：'+a.slice(0,30));t=t.replace(a,()=>b)};
 const LIFF='<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"><\/script>';
 if(!(shop||walk)||/^(localhost|127\.)/.test(location.hostname))sub(LIFF,'<script>window.liff=undefined<\/script>');
+/* 12-27 大熊：打開太慢 → 看不到的聖誕圖不要載；選品館店員的動畫只有開選品館才載（吉祥物島、走格子各少 2.3MB） */
+const NO='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';sub("XFACE.img.src='xmas-faces.webp?v=20261025a'",`XFACE.img.src='${NO}'`);sub("t=new THREE.TextureLoader().load('xmas-giftelf.webp?v=20261025a')",`t=new THREE.TextureLoader().load('${NO}')`);sub("tex=new THREE.TextureLoader().load('xmas-gate.webp?v=20261008g',",`tex=new THREE.TextureLoader().load('${NO}',`);
+if(!shop)sub('try{shopWarm()}catch(e){}','');
 sub('snow.visible=(!oct||XSC())&&!SKYHOLD','snow.visible=false');   /* 過年不下雪 */
 /* 最上面那行名字（LINE 視窗的標題）：不要再寫聖誕扭扭樂 */
 const NM=(shop?'選品館':walk?'走格子':'吉祥物島')+'・OTTO2';t=t.replace(/<title>[^<]*<\/title>/,`<title>${NM}</title>`).replace(/document\.title='[^']*'/g,`document.title='${NM}'`);
@@ -40,7 +43,7 @@ sub("await miWaitAll();\n  parkCam='mascot';await sleep(500);",`Object.values(PE
   FAST=false;parkCam='mascot';{const c=camGoal();camera.position.copy(c.pos);look.copy(c.at)}`);
 css+=`#miAsset{display:none!important}#miUI{bottom:var(--cnb,0px)!important}#miUI .oh-t{font-family:"Noto Serif TC",serif!important;font-weight:600!important}${n==='1'?'':'#miUI .mibot{background:none!important}'}`;
 ready="MI.state==='on'"}
-sub('<div id="miUI" hidden>',`<style>${css}</style>${shop?'<div id="shopBack"></div>':''}<script src="cny-cover.js?v=20261226a" data-hold data-t="${shop?'選品館開門中…':walk?'走格子準備中…':'年貨市集佈置中…'}"><\/script><script src="cny-nav.js?v=20261226h" data-top="${walk?160:140}"${shop?' data-home="0"':''}><\/script><script>addEventListener('load',()=>{const t=setInterval(()=>{let ok;try{ok=${ready}}catch(e){}if(ok){clearInterval(t);CnyCover.hide();${extra}}},100)})<\/script><div id="miUI" hidden>`);
+sub('<div id="miUI" hidden>',`<style>${css}</style>${shop?'<div id="shopBack"></div>':''}<script src="cny-cover.js?v=20261227a" data-hold data-t="${shop?'選品館開門中…':walk?'走格子準備中…':'年貨市集佈置中…'}"><\/script><script src="cny-nav.js?v=20261226h" data-top="${walk?160:140}"${shop?' data-home="0"':''}><\/script><script>addEventListener('load',()=>{const t=setInterval(()=>{let ok;try{ok=${ready}}catch(e){}if(ok){clearInterval(t);CnyCover.hide();${extra}}},100)})<\/script><div id="miUI" hidden>`);
 document.open();document.write(t);document.close();
 }catch(e){CnyCover.hide();document.getElementById('m').textContent='沒有載到，請重新整理一次（'+e.message+'）'}})();
 </script></body></html>
