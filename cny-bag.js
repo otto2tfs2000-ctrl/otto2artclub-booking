@@ -36,7 +36,7 @@ const fert=(d=0)=>{const o=raw();o.fert=Math.max(0,(o.fert??3)+d);if(d)put(o);re
 const boss=who=>{const h=get().have;return gain([...BOSS[who]].sort((a,b)=>(h[a]||0)-(h[b]||0))[0],who)};   /* 先送還沒有的 */
 const SKY=['lotb','sky1','sky2','sky3','sky4'],sky=()=>{const h=get().have;return gain([...SKY].sort((a,b)=>(h[a]||0)-(h[b]||0))[0],'game_lot')};   /* 天宮求籤送的，一天一樣，先送還沒有的；跟伺服器 CNY_SKYID 一致 */
 /* 試玩的過年限定：規則跟伺服器一樣，只記在這支手機。回這次新拿到的 */
-const triView=()=>{const o=raw(),h=get().have;return Object.fromEntries(Object.keys(TRIO).map(k=>[k,{n:((o.tri||{})[k]||{}).n||0,got:TRIO[k].ids.filter(i=>h[i]>0),...(k==='race'?{cars:CARS.filter(i=>h[i]>0)}:{})}]))};
+const triView=()=>{const o=raw(),h=get().have;return Object.fromEntries(Object.keys(TRIO).map(k=>[k,{n:((o.tri||{})[k]||{}).n||0,got:TRIO[k].ids.filter(i=>h[i]>0),...(k==='race'?{cars:CARS.filter(i=>h[i]>0),un:((o.tri||{}).race||{}).un}:{})}]))};
 const trio=(k,win,ace,car)=>{const o=raw(),t={n:0,d:'',...((o.tri||{})[k]||{})},[a,b,x,z]=TRIO[k].ids,add=[],give=(i,ok)=>{if(ok&&!o.have[i]){o.have[i]=1;add.push(i)}};if(t.d!==today()){t.d=today();t.n++}give(a,win);give(b,t.n>=TDAYS);give(x,win&&ace);if(k==='race'&&CARS[car]&&t.car!==today()&&!o.have[CARS[car]]){give(CARS[car],1);t.car=today()}give(z,k==='race'?CARS.every(i=>o.have[i]):o.have[a]&&o.have[b]&&o.have[x]);o.tri={...o.tri,[k]:t};put(o);return{add,tri:triView()}};
 const game=k=>GAME[k]?gain(GAME[k][0],'game_'+k):null;
 /* 怎麼拿到：start 一開始就有｜game 玩遊戲｜trio 遊戲的過年限定｜boss 老闆送｜gacha 扭蛋｜sky 天宮求籤 */

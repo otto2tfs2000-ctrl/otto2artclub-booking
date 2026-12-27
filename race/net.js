@@ -38,7 +38,7 @@ function RaceNet(G){
  const wake=()=>{if(document.hidden||!keep)return;if(!ws){n=0;clearTimeout(rt);back()}else if(room){const w=ws;clearTimeout(pt);api.send({t:'ping'});pt=setTimeout(()=>{if(w===ws&&room){lost();w.close()}},4e3)}};
  document.addEventListener('visibilitychange',wake);addEventListener('pageshow',e=>{if(e.persisted)wake()});addEventListener('online',wake);
  function leave(){bye=1;er='';const w=ws;ws=null;room=null;busy='';clearTimeout(rt);clearTimeout(pt);hold(null);if(w){try{w.send('{"t":"leave"}')}catch(_){}w.close()}G.down()}
- const hello=x=>({...x,name:nameV(),k:G.sel().k,w:G.sel().w,face:G.face()}),nameV=()=>{const v=($('nn')?$('nn').value:G.store.get('raceName')||'').trim().slice(0,8);G.store.set('raceName',v);return v||'玩家'};
+ const hello=x=>({...x,v:2,name:nameV(),k:G.sel().k,w:G.sel().w,face:G.face()}),nameV=()=>{const v=($('nn')?$('nn').value:G.store.get('raceName')||'').trim().slice(0,8);G.store.set('raceName',v);return v||'玩家'};
  function show(){box.hidden=false;draw()}function hide(){box.hidden=true}
  const link=()=>location.origin+location.pathname+'?room='+room.code+(room.inv?'&k='+room.inv:'');
  function big(t,f,c){const x=el('button','big'+(c?' '+c:''),t);x.onclick=f;return x}
@@ -58,7 +58,7 @@ function RaceNet(G){
   const e=el('p','er',er);e.setAttribute('role','alert');add(e);
   const u=el('ul');room.ps.forEach(p=>{const l=el('li'),i=el('i');i.style.background=G.color[p.k];const w=el('div','nm');w.append(p.name+(p.id==you?'（你）':''),el('span','',(p.id==room.host?'房主・':'')+(run?(p.in?'比賽中':'等下一場'):G.cars[p.k])));l.append(i,w);if(!run){const boss=p.id==room.host,z=!boss&&!p.ok;l.append(el('b','rs'+(z?'':' y'),z?'還沒好':'✓ 好了'));if(z)l.classList.add('zz');if(z&&host){const x=el('button','','叫他');x.setAttribute('aria-label','問'+p.name+'好了沒');x.onclick=()=>talk({k:0,to:p.id});l.append(x)}}u.append(l)});for(let i=room.ps.length;i<2;i++)u.append(el('li','no','等朋友進來…'));add(u);
   if(run){add(el('p','','其他人還在比，跑完會回到這裡。'));}
-  else{add(el('label','','選你的車（一台只能一個人開）'+(room.ps.length>5?'，現在六台都有人了':'')));const cs=el('div','cs');G.cars.forEach((n,k)=>{const x=el('button',k==me.k?'on':'',n);x.disabled=room.ps.some(p=>p.id!=you&&p.k==k);x.onclick=()=>api.send({t:'set',k});cs.append(x)});add(cs);
+  else{add(el('label','','選你的車（一台只能一個人開）'));const cs=el('div','cs');G.cars.forEach((n,k)=>{const x=el('button',k==me.k?'on':'',n);const lk=G.locked&&G.locked(k);if(lk)x.textContent=n+'（未解鎖）';x.disabled=lk||room.ps.some(p=>p.id!=you&&p.k==k);x.onclick=()=>api.send({t:'set',k});cs.append(x)});add(cs);
    const l=el('label','','選人物'),s=el('select');G.who.forEach((n,i)=>{const o=el('option','',n);o.value=i;o.selected=i==me.w;s.append(o)});s.onchange=()=>{G.setWho(+s.value);api.send({t:'set',w:+s.value,face:G.face()})};l.append(s);add(l);
    const l3=el('label','','場地'),t=el('select');G.tracks.forEach((n,i)=>{const o=el('option','',n);o.value=i;o.selected=i==room.ti;t.append(o)});t.disabled=!host;t.onchange=()=>api.send({t:'track',ti:+t.value});l3.append(t);add(l3);
    const l4=el('label','','你的操作方式'),y=el('select');G.ctl.names.forEach((n,i)=>{const o=el('option','',n);o.value=i;o.selected=i==G.ctl.get();y.append(o)});y.onchange=()=>G.ctl.set(+y.value);l4.append(y);add(l4);
