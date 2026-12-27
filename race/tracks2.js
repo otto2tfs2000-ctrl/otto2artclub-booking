@@ -74,7 +74,7 @@ trackDef.push({n:'北齋大浪',a:'高難度：貼著大浪開，海水會漲',b
  sc:[540,662,13,.25,6.6],pts:[[0,0,-80],[0,0,-20],[2,0,36],[30,0,84],[78,0,84],[104,0,44],[140,0,16],[186,0,30],[222,0,74],[266,0,76],[284,0,30],[284,0,-30],[284,0,-90],[284,0,-150],[272,0,-206],[226,0,-222],[186,0,-188],[150,0,-150],[108,0,-162],[88,0,-206],[44,0,-222],[8,0,-196],[0,0,-140]],f(root){
   const tr=track(this.pts,3),b=(a,z,i)=>sm(a,z,i);
   hills(tr,i=>5.2+b(92,110,i)*(1-b(296,318,i))*3.4*sin((i-92)/204*PI*2*4)+17*b(300,372,i)*(1-b(400,505,i))-3.9*b(524,552,i)*(1-b(650,684,i))+8*b(700,752,i)*(1-b(780,850,i)));
-  tr.warp=[];tr.k=1;const amp=u=>sm(.02,.36,u)*(1-sm(.66,.98,u)),th=u=>amp(u)*1.75;rollW(tr,TUBE,TR,th,.8);tr.lift=lift;flyPath(tr,this.sc);
+  tr.warp=[];tr.k=1;const amp=u=>sm(.01,.38,u)*(1-sm(.6,1,u)),th=u=>amp(u)*1.75;rollW(tr,TUBE,TR,th,.8);tr.lift=lift;flyPath(tr,this.sc);
   const k=new Kit(),N=tr.N,L0=tr.len/N,c1='#173a5e',c2='#2f6d9e',c3='#f3ead6';
   sky(root,(x,w,h)=>{grad(x,w,h,[[0,'#a9a88f'],[.22,'#cfc29b'],[.47,'#efe0ba'],[.5,'#f1e3c0'],[1,'#dfcfa6']]);LS.clouds(x,w,h,['#c6b890','#dccda6','#eee1bf'],9,5)});
   // 海：起伏的浪，一條一條白邊，整片一起漲
@@ -106,15 +106,15 @@ trackDef.push({n:'北齋大浪',a:'高難度：貼著大浪開，海水會漲',b
 
 /* ───────── 第 7 個：畢卡索翻轉城 ─────────
    BOX 那段開上牆、倒著過屋頂、再從另一面牆下來；SWAY 左右牆輪流爬；TILE 紅黃路面每四秒換一次；FORK 三條岔路，每場最快的那條不一樣 */
-{const BOX=[264,394],SWAY=[640,718],TILE=[66,116],FORK=[424,474],HW=23,HH=36,CR=10;
+{const BOX=[264,394],SWAY=[640,718],TILE=[66,116],FORK=[424,474],HW=19,HH=32,CR=11,BT=u=>{const v=sm0(u),a=.3;return v<a?v*v/(2*a*(1-a)):v>1-a?1-(1-v)*(1-v)/(2*a*(1-a)):(v-a/2)/(1-a)};/* 慢慢開始、等速、慢慢結束 */
 // 圓角方框走一圈：t 0→1，從底邊中間往右；回傳位置和往裡面的方向
 const peri=(()=>{const a=HW-CR,b=HH-2*CR,q=PI*CR/2,S=[a,q,b,q,2*a,q,b,q,a],L=S.reduce((x,y)=>x+y);return t=>{let d=t*L,i=0;while(i<8&&d>S[i])d-=S[i++];const ang=(x,y,p)=>{const s=p+d/CR;return[x+CR*sin(s),y-CR*cos(s),-sin(s),cos(s)]};return[()=>[d,0,0,1],()=>ang(a,CR,0),()=>[HW,CR+d,-1,0],()=>ang(a,HH-CR,PI/2),()=>[a-d,HH,0,-1],()=>ang(-a,HH-CR,PI),()=>[-HW,HH-CR-d,1,0],()=>ang(-a,CR,PI*1.5),()=>[-a+d,0,0,1]][i]()}})();
 trackDef.push({n:'畢卡索翻轉城',a:'最難：開上牆、倒著過屋頂',b:'紅黃路面會換邊，三條岔路選一條',light:['#ffecd0','#8a4a40',1.9,'#ffe2b0',2.4],fog:['#d99a68',120,460],sun:[-36,46,30],warp:[BOX,SWAY],gaps:[],
  sc:[738,846,13,.3,6.6],pts:[[0,0,-70],[0,0,-10],[0,0,50],[14,0,86],[52,0,92],[80,0,74],[92,0,40],[116,0,24],[160,0,24],[210,0,24],[260,0,24],[310,0,24],[340,0,8],[346,0,-30],[330,0,-62],[290,0,-70],[262,0,-90],[254,0,-126],[226,0,-150],[180,0,-152],[130,0,-152],[90,0,-146],[60,0,-120],[30,0,-150],[4,0,-140],[0,0,-108]],f(root){
   const tr=track(this.pts,2),b=(a,z,i)=>sm(a,z,i);
   hills(tr,i=>1.2+13*b(130,196,i)*(1-b(206,258,i))+9*b(480,530,i)*(1-b(566,624,i))+8*b(724,766,i)*(1-b(790,850,i)));tr.warp=[];tr.k=1;
-  warp(tr,BOX[0],BOX[1],(u,L)=>{const[x,y,nx,ny]=peri(sm0((u-.05)/.9)===0?0:.5*sm0((u-.05)/.9)+.5*sm(.05,.95,u));return[u*L,x,y,[nx,ny,0]]},.72);
-  rollW(tr,SWAY,13,u=>1.45*sin(u*PI*2)*sm(0,.12,u)*(1-sm(.88,1,u)),.78);tr.lift=lift;flyPath(tr,this.sc);
+  warp(tr,BOX[0],BOX[1],(u,L)=>{const[x,y,nx,ny]=peri(BT(u));return[u*L,x,y,[nx,ny,0]]},.72);
+  rollW(tr,SWAY,8,u=>1.5*sin(u*PI*2)*sm(0,.34,u)*(1-sm(.66,1,u)),.78);tr.lift=lift;flyPath(tr,this.sc);
   const k=new Kit(),N=tr.N,cs=['#c9553b','#efb84a','#f3e2c0','#3f7d86','#2f4a6a','#e8894a'];
   sky(root,(x,w,h)=>{x.fillStyle='#e0a064';x.fillRect(0,0,w,h);const c=['#d9764a','#e8b45e','#c9603f','#efcf8a','#8fb0b4','#5f8f98','#e6a05a'];for(let i=0;i<170;i++){x.fillStyle=pick(c);x.globalAlpha=.7;const X=rnd()*w,Y=rnd()*h*.6,r=rr(50,190);x.beginPath();x.moveTo(X,Y);x.lineTo(X+rr(-r,r),Y+rr(-r,r)*.7);x.lineTo(X+rr(-r,r),Y+rr(-r,r)*.7);x.fill()}x.globalAlpha=1;const g=x.createLinearGradient(0,h*.4,0,h*.52);g.addColorStop(0,'rgba(217,154,104,0)');g.addColorStop(1,'rgba(217,154,104,1)');x.fillStyle=g;x.fillRect(0,h*.4,w,h*.2)});
   {const t=tex(1024,1024,(x,w,h)=>{x.fillStyle='#a8573f';x.fillRect(0,0,w,h);for(let i=0;i<240;i++){x.fillStyle=pick(['#b8654a','#c9804f','#8f4a40','#d99a5a','#b06a48']);const X=rnd()*w,Y=rnd()*h,r=rr(40,120);x.beginPath();x.moveTo(X,Y);for(let u=1;u<4;u++)x.lineTo(X+cos(u*1.7+i)*r,Y+sin(u*1.7+i)*r);x.fill()}},7,7),g=new T.Mesh(new T.PlaneGeometry(1000,1000),new T.MeshLambertMaterial({map:t}));g.rotation.x=-PI/2;g.position.set(120,-.6,-40);g.receiveShadow=true;root.add(g)}

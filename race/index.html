@@ -83,7 +83,7 @@ h2{font-size:24px;line-height:1.2}#a,#b{margin:2px 0 0;text-wrap:balance}#b{marg
 <div id="lost" class="sheet" hidden><div><h2>畫面休息了一下</h2><p>手機記憶體不夠，重新載入就好。</p><button class="big" onclick="location.reload()">重新載入</button></div></div>
 <div id="wait">點燈中…</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
-<script src="../cny-bag.js?v=20261226g"></script><script src="../cny-todo.js?v=20261226c"></script><script src="nian.js"></script><script src="art.js?v=20261227a"></script><script src="tracks2.js?v=3"></script><script src="nianrig.js"></script><script src="music.js?v=4"></script><script src="gifts.js?v=2"></script><script src="net.js?v=9"></script>
+<script src="../cny-bag.js?v=20261226g"></script><script src="../cny-todo.js?v=20261226c"></script><script src="nian.js"></script><script src="art.js?v=20261227a"></script><script src="tracks2.js?v=4"></script><script src="nianrig.js"></script><script src="music.js?v=4"></script><script src="gifts.js?v=2"></script><script src="net.js?v=9"></script>
 <script>
 {
 const clamp=(v,a,b)=>max(a,min(b,v)),wrap=a=>atan2(sin(a),cos(a)),ran=Math.random;
@@ -473,7 +473,7 @@ function drive(c,dt){const tr=W.tr,N=tr.N;if(!c.loc)return puppet(c,dt);if(c.sc)
  if(c.me&&!c.done){c.h+=wrap(tr.P[(c.i+2)%N].a-tr.P[c.i].a)/2*(c.v*dt/(tr.len/N))*ru.help;const edge=!rl||inPad||inR(ru.pads,(c.i+18)%N)||!railAt((c.i+16)%N)&&ti==2,lim=half-(edge?3:0),e=wrap(p.a+(c.d-clamp(c.d,-lim,lim))*(edge?.2:.1)-c.h);if(abs(steer)<.12)c.h+=e*min(1,dt*(inPad?2.6:edge?1.5:1.3));else if(edge&&abs(c.d)>lim)c.h+=e*min(1,dt*2.2);if(abs(e)>1.1)c.h+=e*dt*2.5}
  c.mv+=wrap(c.h-c.mv)*min(1,dt*(c.drift?(c.me?7.5:3.6):10));const mvx=sin(c.mv)*c.v*dt,mvz=cos(c.mv)*c.v*dt;c.x+=mvx;c.z+=mvz;c.dist+=hypot(mvx,mvz);const gy0=c.gy??c.y;locate(c);
  // 岔路的隔牆：碰到就往旁邊滑開，不會卡在牆頭
- if(ru.fork&&c.fly<=0&&c.i>=ru.fork[0]-1&&c.i<ru.fork[1]){const p=tr.P[c.i],w=ru.half/3;for(const s of[-w,w]){const e=c.d-s;if(abs(e)<1.5){const o=(e<0?-1:1)*(1.5-abs(e))*min(1,dt*14);c.x+=p.rx*o;c.z+=p.rz*o;c.d+=o;if(c.v>20)c.v*=1-dt*1.2}}}
+ if(ru.fork&&c.fly<=0&&c.i>=ru.fork[0]-1&&c.i<ru.fork[1]){const p=tr.P[c.i],w=ru.half/3;if(c.fkL==null)c.fkL=c.d<-w?-1:c.d>w?1:0;const a=c.fkL*2*w,t=clamp(c.d,a-w+1.45,a+w-1.45),o=(t-c.d)*min(1,dt*16),e=abs(c.d-a)>w-.7?t-c.d-o:0;if(o||e){c.x+=p.rx*(o+e);c.z+=p.rz*(o+e);c.d+=o+e;if(c.v>20)c.v*=1-dt*1.2}}else c.fkL=null;
  // 高度：斷路自動起跳，速度不夠就掉下去
  const gp=inR(ru.gaps,(c.i+2)%N);if(gp&&!inR(ru.gaps,c.i)&&!c.air&&c.i>=gp[0]-2&&c.i<gp[0]&&c.fly<=0){c.vy=4.6+c.v*.15+(ti>3&&c.lap==LAPS-1?3:0);c.air=RH;if(c.me)beep(400,.3,'sine',.07,800)}
  if(c.fly>0){c.air+=((c.lan>0?4.4:2.5)-c.air)*min(1,dt*5);c.vy=0}else if(c.air>0){c.vy-=(c.glide>0?8:c.k==4?20:27)*dt;c.air+=c.vy*dt-(c.gy-gy0)*(inR(ru.gaps,c.i)?0:.0);if(c.air<=0){c.air=0;c.vy=0;puff(c.x,c.gy+.2,c.z,'#fff6e2',5,4)}}
@@ -590,7 +590,7 @@ function hud(re){const N=W.tr.N;if(re||!mb){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(co
  mx.clearRect(0,0,200,200);mx.strokeStyle='#fbf6ec';mx.lineWidth=7;mx.lineJoin='round';mx.beginPath();for(let i=0;i<N;i+=6){const q=mb(W.tr.P[i]);i&&!inR(ru.gaps,i)?mx.lineTo(...q):mx.moveTo(...q)}if(!inR(ru.gaps,N-3))mx.lineTo(...mb(W.tr.P[0]));mx.stroke();if(ti==3&&W.nian){const q=mb(W.nian.position);mx.fillStyle='#ff7a1a';mx.fillRect(q[0]-8,q[1]-8,16,16)}for(const c of[...cars].reverse()){const q=mb(c);mx.fillStyle=c.me?'#ff4f6d':KC[c.k];mx.strokeStyle='#2b1540';mx.lineWidth=3;mx.beginPath();mx.arc(...q,c.me?11:7,0,7);mx.fill();mx.stroke()}}
 // ───────── 選單畫面 ─────────
 function menuView(dt){t+=dt;eyesMenu(dt);if(mode!='car'){boostT=0}else if(boostT>0){if((boostT-=dt)<=0)idle=2.4}else if((idle-=dt)<=0)boostT=3.2;E+=((boostT>0?1:0)-E)*min(1,dt*(boostT>0?5:2.6));animCar(car,t,.03+E*.25);menuCam(dt)}
-function menuCam(dt){const tall=innerHeight>innerWidth;if(!hold)spin+=mode=='who'?0:dt*.35;const sp2=mode=='who'?spin+sin(t*.8)*.28:spin;car.rotation.set(0,sp2,0);car.position.set(0,.04,0);cam.fov=tall?46:42;cam.position.set(0,(tall?5.4:4.4)+E*1.6,(tall?16:11.5)+E*(tall?5:3.5));cam.lookAt(tall?0:2.4,tall?-.2:.9,0);if(car.solo){const y=wi>16?1.9:2.1;cam.position.set(0,tall?2.6:2.9,tall?11.5:9.5);cam.lookAt(tall?0:2.6,tall?.25:y-.3,0)}S.sun.position.set(12,22,14);const f=[sin(sp2),cos(sp2)];fxo.tick(t,E,9.5,11,d=>[-f[0]*d,.04,-f[1]*d,-f[1],f[0]],car);cam.updateProjectionMatrix()}
+function menuCam(dt){const tall=innerHeight>innerWidth;if(!hold)spin+=mode=='who'?0:dt*.35;const sp2=mode=='who'?spin+sin(t*.8)*.28:spin;car.rotation.set(0,sp2,0);car.position.set(0,.04,0);cam.fov=tall?46:42;cam.position.set(0,(tall?5.4:4.4)+E*1.6,(tall?16:11.5)+E*(tall?5:3.5));cam.lookAt(tall?0:2.4,tall?-.2:.9,0);if(car.solo){const y=wi>16?1.9:2.1;const lo=innerHeight/innerWidth<1.68;cam.position.set(0,tall?2.6:2.9,tall?lo?13.8:12.6:9.5);cam.lookAt(tall?0:2.6,tall?lo?-.1:.25:y-.3,0)}S.sun.position.set(12,22,14);const f=[sin(sp2),cos(sp2)];fxo.tick(t,E,9.5,11,d=>[-f[0]*d,.04,-f[1]*d,-f[1],f[0]],car);cam.updateProjectionMatrix()}
 function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 // ───────── 揪朋友連線 ─────────
 // 每支手機只管自己的車；電腦對手由第一位還在比的人代開；別人的車照對方傳來的位置畫。
