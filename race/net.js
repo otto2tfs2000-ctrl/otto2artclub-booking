@@ -52,6 +52,7 @@ function RaceNet(G){
   else{add(el('label','','選你的車（一台只能一個人開）'+(room.ps.length>5?'，現在六台都有人了':'')));const cs=el('div','cs');G.cars.forEach((n,k)=>{const x=el('button',k==me.k?'on':'',n);x.disabled=room.ps.some(p=>p.id!=you&&p.k==k);x.onclick=()=>api.send({t:'set',k});cs.append(x)});add(cs);
    const l=el('label','','選人物'),s=el('select');G.who.forEach((n,i)=>{const o=el('option','',n);o.value=i;o.selected=i==me.w;s.append(o)});s.onchange=()=>{G.setWho(+s.value);api.send({t:'set',w:+s.value,face:G.face()})};l.append(s);add(l);
    const l3=el('label','','場地'),t=el('select');G.tracks.forEach((n,i)=>{const o=el('option','',n);o.value=i;o.selected=i==room.ti;t.append(o)});t.disabled=!host;t.onchange=()=>api.send({t:'track',ti:+t.value});l3.append(t);add(l3);
+   const l4=el('label','','你的操作方式'),y=el('select');G.ctl.names.forEach((n,i)=>{const o=el('option','',n);o.value=i;o.selected=i==G.ctl.get();y.append(o)});y.onchange=()=>G.ctl.set(+y.value);l4.append(y);add(l4);
    if(host){const g=big(room.ps.length<2?'等朋友進來就能開始':'開始比賽',()=>api.send({t:'start',bots:G.bots(room.ps)}));g.disabled=room.ps.length<2;add(g)}else add(big('等房主按開始',()=>{},'alt'))}
   const q=el('button','lk','離開房間');q.onclick=()=>{leave();hide()};add(q)}
  if(keep){busy='正在回到房間…';show();const go=()=>$('wait')?setTimeout(go,150):back();go()}else if(want)show();
