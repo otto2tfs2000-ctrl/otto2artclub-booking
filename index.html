@@ -1968,6 +1968,8 @@ function xlOpen(){ return XL_OPEN||new Date(Date.now()+8*3600e3).toISOString().s
    ★ 開放給客人：把 NY_OPEN 改成 true，12/28 00:00（台灣時間）起才會真的解鎖；cny-switch.js 的 OPEN 要一起改。 */
 const NY_OPEN=true, NY_AT=Date.parse("2026-12-28T00:00:00+08:00");
 function nyOpen(){ return NY_OPEN&&Date.now()>=NY_AT }
+/* 12/28 0 點前就開著首頁的人：時間一到（或從別的 App 切回來）自動換成開門後的樣子 */
+if(NY_OPEN&&!nyOpen()){ const f=()=>{ if(nyOpen()&&step===0&&document.querySelector("#hmNy.lock"))renderHome() }; const w=NY_AT-Date.now()+500; if(w<864e5)setTimeout(f,w); document.addEventListener("visibilitychange",()=>{ if(!document.hidden)f() }) }
 /* 名字跟小鎮同一個來源：後台「過年活動 → 活動設定」（伺服器 /cny/town）。先用上次記得的，問到不一樣再換；「大標。小標」中間改成・ */
 let nyName="百島春燈。丹青渡", nyAsked=false; try{ nyName=localStorage.getItem("otto2-town")||nyName }catch(e){}
 function nyTitle(){ return nyName.split(/[。．・·，、|｜\s]+/).filter(Boolean).slice(0,2).join("・")||nyName }
@@ -1989,15 +1991,16 @@ function lpTestBtn(){
 }
 async function staffCheck(){ try{ if(!(window.liff&&liff.isLoggedIn&&liff.isLoggedIn()))return; const tk=liff.getAccessToken(); if(!tk)return;
   const j=await fetch(NOTIFY_URL+"/pets/me",{method:"POST",body:JSON.stringify({accessToken:tk})}).then(r=>r.json());
-  if(j&&j.ok&&j.staff){ isStaff=true; if(/go(=|%3D)lptest/i.test(location.href))lpTestBtn(); if(document.getElementById("hmXl"))renderHome(); else if(storePick&&step===1)renderStorePick() } }catch(e){} }
+  if(j&&j.ok&&j.staff){ isStaff=true; if(/go(=|%3D)lptest/i.test(location.href))lpTestBtn(); if(document.getElementById("hmNy"))renderHome(); else if(storePick&&step===1)renderStorePick() } }catch(e){} }
 function hmTilesHtml(g){
   const T=[], bonus=myMember&&myMember.bonus>0&&!g.jp?myMember.bonus:0;
   T.push(nyOpen()||isStaff
-    ? `<button type="button" class="ht ht-ny" id="hmNy"><b class="ht-t" id="hmNyT">${esc(nyTitle())}</b><span class="ht-p">${nyOpen()?"新年限定":"工作人員專屬・客人還進不去"}</span><span class="ht-go">${nyOpen()?"🏮 去逛逛":"🔑 打開完整版"}</span></button>`
+    ? `<button type="button" class="ht ht-ny" id="hmNy"><b class="ht-t" id="hmNyT">${esc(nyTitle())}</b><span class="ht-p">${nyOpen()?(bonus?"紅利累積 "+bonus+" 點":"新年限定"):"工作人員專屬・客人還進不去"}</span><span class="ht-go">${nyOpen()?"🏮 去逛逛":"🔑 打開完整版"}</span></button>`
     : `<button type="button" class="ht ht-ny lock" id="hmNy" aria-disabled="true"><b class="ht-t" id="hmNyT">${esc(nyTitle())}</b><span class="ny-soon">尚未開放　即將開啟</span></button>`);
   if(tgOn())T.push(`<button type="button" class="ht ht-tg" id="hmTg"><b class="ht-t">幫梵谷接火雞</b><span class="ht-p" id="tgPct">${tgLast}</span><small id="tgMe">收藏 0 / 4 款</small><span class="ht-go">🦃 去接火雞</span><img src="catch-video/vg/v4.webp?v=20261115b" alt=""></button>`);
-  T.push(`<button type="button" class="ht ht-gm" id="hmGacha"><b class="ht-t">${esc(g.t)}</b><span class="ht-p">${bonus?"紅利累積 "+bonus+" 點":esc(g.tag)}</span><small>${bonus?esc(hmBonusTip()):g.jp||g.hw?esc(g.s):"走格子・轉扭蛋<br>賺紅利換好禮"}</small><span class="ht-go">${g.hw?"🎃 點南瓜":g.jp?"🐻 去跳跳":"🎄 去玩"}</span><img src="mascot-elf-still.webp" alt=""></button>`);
-  T.push(xlOpen()||isStaff
+  /* 2026-12-27：12/28 小鎮開門後，兩格聖誕（遊樂島、庫斯馬斯小鎮）收起來，不然兩格會通到同一個地方 */
+  if(!nyOpen()||g.jp||g.hw)T.push(`<button type="button" class="ht ht-gm" id="hmGacha"><b class="ht-t">${esc(g.t)}</b><span class="ht-p">${bonus?"紅利累積 "+bonus+" 點":esc(g.tag)}</span><small>${bonus?esc(hmBonusTip()):g.jp||g.hw?esc(g.s):"走格子・轉扭蛋<br>賺紅利換好禮"}</small><span class="ht-go">${g.hw?"🎃 點南瓜":g.jp?"🐻 去跳跳":"🎄 去玩"}</span><img src="mascot-elf-still.webp" alt=""></button>`);
+  if(!nyOpen())T.push(xlOpen()||isStaff
     ? `<button type="button" class="ht ht-xl" id="hmXl"><b class="ht-t">庫斯馬斯小鎮</b><span class="ht-p">${xlOpen()?"聖誕限定":"員工先玩"}</span><small>跑屋頂<br>丟禮物</small><span class="ht-go">${xlOpen()?"🎁 去玩":"🔑 員工測試"}</span></button>`
     : `<button type="button" class="ht ht-xl lock" id="hmXl"><b class="ht-t">庫斯馬斯小鎮</b><span class="ht-p">12/7 開放</span><small>敬請期待</small><span class="ht-go">🔒 還沒開放</span></button>`);
   T.push(`<button type="button" class="ht ht-hl" id="hmHall"><b class="ht-t">畫框背後</b><span class="ht-p">大師開講</span><small>梵谷展間<br>語音導覽</small><img src="hall/statue/vangogh.webp" alt=""></button>`);
@@ -2267,7 +2270,7 @@ function renderHome(){
       <div class="hm-note">當日課程無法線上預約，想確認今天有沒有位置請私訊小編。</div>
     </div>`;
   const goJump=()=>{ parkToken(); location.href="park.html?v="+Date.now()+"&jump=1&nogf=1" };   /* 雪地跳跳那天：直接開遊戲，不先跳扭蛋機 */
-  document.getElementById("hmGacha").onclick=()=>hmGame.jp?goJump():openGacha();
+  const hgm=document.getElementById("hmGacha"); if(hgm)hgm.onclick=()=>hmGame.jp?goJump():openGacha();
   if(document.getElementById("hmTg")){
     document.getElementById("hmTg").onclick=()=>{ parkToken(); location.href="catch-demo.html?v="+Date.now() };
     tgFill();
@@ -2275,7 +2278,7 @@ function renderHome(){
   document.getElementById("hmHall").onclick=()=>{ parkToken(); location.href="art.html?v=20261101c&hall=1" };
   document.getElementById("hmOc").onclick=()=>{ parkToken(); location.href="course.html?v="+Date.now() };
   const hx=document.getElementById("hmXl");
-  hx.onclick=xlOpen()||isStaff
+  if(hx)hx.onclick=xlOpen()||isStaff
     ? ()=>{ parkToken(); location.href="xmas-town/?v="+Date.now()+(isStaff?"&l2=1":"") }
     : ()=>{ hx.classList.remove("shake"); void hx.offsetWidth; hx.classList.add("shake") };
   nyAsk();
