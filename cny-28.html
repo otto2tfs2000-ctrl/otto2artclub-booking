@@ -246,18 +246,24 @@ const crown=[],GA=1.5,gs=Math.sin(GA),gc=Math.cos(GA),GP=(f,y,d)=>[f*gs+d*gc,y,f
  [[3.85,2.95,12,.95],[4.65,3.15,13,1.05],[5.35,2.35,10,1]].forEach(([y,q,n,r],j)=>{for(let i=0;i<n;i++){const a=(i+j*.5)/n*PI*2,e=r*(.85+.35*rnd()),Q=q*(.92+.16*rnd()),x=Math.sin(a)*Q,z=Math.cos(a)*Q,Y=y+(rnd()-.5)*.5;ball(x,Y,z,e,j===0?0:i%3===0?1:j>1?1:0,56);
   if((i+j)%2)crown.push([a,Q+e*1.02,Y-.1]);for(let b=0;b<3;b++){const u=a+(rnd()-.5)*.5,v=rnd()*1.1;blooms.push([x+Math.sin(u)*e*Math.cos(v)*1.02,Y+Math.sin(v)*e*.82-.05,z+Math.cos(u)*e*Math.cos(v)*1.02,1.3])}}});hub.a(leaf(2.4,3,1),LEAF[0],0,4.3,0,{line:0});
  /* 背從樹冠後面慢慢隆起，接到胸口、脖子 */
- run([[-2.1,5.75,0,1],[-1.1,6.4,0,1.2],[0,6.75,0,1.3],[.95,7,0,1.4]],{puff:7,step:.9});run([[1.15,8,0,1],[1.38,8.75,0,.78],[1.45,9.3,0,.7]],{puff:5});
- /* 胸口和肩膀往下散開，融進樹冠 */run([[1.75,7,0,1.05],[2.1,6.1,0,1.05]],{puff:5});
- /* 頭抬高、鬍子 */run([[1.5,9.95,0,.86],[2.12,9.9,0,.66],[2.6,9.84,0,.5]],{step:.5});run([[2.3,9.2,0,.32],[2.25,8.6,0,.17]],{step:.7});
+ run([[-2.1,5.75,0,1],[-1.1,6.5,0,1.2],[0,7,0,1.32],[.9,7.5,0,1.4]],{puff:7,step:.9});run([[1.12,8.4,0,1.12],[1.34,9.2,0,.9],[1.45,10,0,.74]],{puff:5});
+ /* 胸口和肩膀往下散開，融進樹冠 */run([[1.6,7.7,0,1],[1.95,6.9,0,1.02],[2.1,6.1,0,1.05]],{puff:5});
+ /* 頭抬高、鬍子 */run([[1.5,10.65,0,.9],[2.14,10.6,0,.69],[2.64,10.54,0,.52]],{step:.5});run([[2.3,9.88,0,.33],[2.25,9.28,0,.18]],{step:.7});
  [-1,1].forEach(v=>{run([[.95,6.75,v*.95,1],[1.75,5.8,v*1.1,.85]],{puff:4});
-  /* 耳朵 */run([[1.35,9.85,v*.9,.3],[1.2,9.6,v*1.4,.18]]);
-  /* 彎角：葉子剪的，顏色深一階才看得出來 */const c=new T.CatmullRomCurve3([[1.5,10.55,.36],[1.2,11.15,.5],[.5,11.3,.72],[-.1,10.8,.96],[-.1,10.05,1.16],[.4,9.62,1.32]].map(([f,y,d])=>new T.Vector3(...GP(f,y,d*v))));for(let i=0;i<19;i++){const t=i/18,p=c.getPoint(t),e=.43-.25*t;hub.a(leaf(e,i+v,1),i%2?0x4d7036:0x5c8040,p.x,p.y,p.z,{b:0x3f5f2c,line:0});seed(p.x,p.y,p.z,e*1.02,1,10,[0x5c8040,0x6d8f4a,0x86a854],.13)}})}
+  /* 耳朵 */run([[1.35,10.55,v*.92,.3],[1.2,10.3,v*1.44,.18]]);
+  /* 彎角：葉子剪的，顏色深一階才看得出來 */const c=new T.CatmullRomCurve3([[1.5,11.27,.36],[1.2,11.87,.5],[.5,12.02,.72],[-.1,11.52,.96],[-.1,10.77,1.18],[.4,10.34,1.35]].map(([f,y,d])=>new T.Vector3(...GP(f,y,d*v))));for(let i=0;i<19;i++){const t=i/18,p=c.getPoint(t),e=.43-.25*t;hub.a(leaf(e,i+v,1),i%2?0x4d7036:0x5c8040,p.x,p.y,p.z,{b:0x3f5f2c,line:0});seed(p.x,p.y,p.z,e*1.02,1,10,[0x5c8040,0x6d8f4a,0x86a854],.13)}})}
 s=627045725;   /* 亂數接回原本那棵樹用完的位置，後面的小島才不會變樣 */
 crown.forEach(([a,q,y])=>lampW([Math.sin(a)*q,y-.2,Math.cos(a)*q,.27]));
 /* 從樹上拉到柱子的燈籠串 */
 const wire=(g,A,B,n,sag=.7,s=.22)=>{const a=new T.Vector3(...A),b=new T.Vector3(...B),at=t=>a.clone().lerp(b,t).setY(a.y+(b.y-a.y)*t-sag*4*t*(1-t)),q=kit(0);q.a(new T.TubeGeometry(new T.CatmullRomCurve3([0,.25,.5,.75,1].map(at)),10,.022,4),0x6a3a28);g.add(q.done());for(let i=1;i<=n;i++){const p=at(i/(n+1));lampW([p.x,p.y-.28,p.z,s])}};
 for(let i=0;i<10;i++){const a=i/10*PI*2+.2,x=Math.sin(a)*7.9,z=Math.cos(a)*7.9;hub.a(cyl(.06,.09,3,8),0xb8392b,x,1.6,z,{line:0}).a(sph(.13,8,6),0xf0b94a,x,3.15,z,{line:0});wire(hubG,[Math.sin(a)*2.9,4.3,Math.cos(a)*2.9],[x,3.05,z],6)}
-await rest();hubG.add(hub.done());await rest();
+await rest();{const G=hub.done();
+ /* 羊站出來的感覺（12-28 大熊：用陰影，不做腳）：形狀不動，只把兩腿之間、肚子底下的葉子壓深、前腿的位置稍微提亮。u＝繞著樹走的距離，0 是正前方 */
+ const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},shade=(x,y,z)=>{const f=x*gs+z*gc,d=x*gc-z*gs,R=Math.hypot(f,d);if(R<1.7||y>7||y<2.6)return 1;const u=Math.atan2(Math.abs(d),f)*2.9,w=ss(1.7,2.4,R),leg=1.55+.1*Math.sin(y*2),L=1-ss(.35,.85,Math.abs(u-leg)),lo=ss(6.3,5.1,y);
+  const mid=(1-ss(.5,1.05,u))*lo,side=ss(2.05,2.6,u)*ss(6.6,4.2,u)*ss(5.9,4.9,y);return 1+w*(1*(-.5*mid-.4*side)+.13*L*ss(6.9,5.9,y))};
+ G.traverse(o=>{const g=o.isMesh&&o.geometry,c=g&&g.attributes.color,p=g&&g.attributes.position;if(!c)return;for(let i=0;i<p.count;i++){const r=c.getX(i),q=c.getY(i),b=c.getZ(i);if(q<=r||q<=b*1.15||p.getY(i)<2.6)continue;const k=shade(p.getX(i),p.getY(i),p.getZ(i));if(k!==1)c.setXYZ(i,Math.min(1,r*k),Math.min(1,q*k),Math.min(1,b*(k<1?k*.9+.1:k)))}});
+ const c=new T.Color();sprigs.forEach(q=>{if(Math.hypot(q[0],q[2])<4.6){const k=shade(q[0],q[1],q[2]);if(k<1)q[4]=c.set(q[4]).multiplyScalar(k).getHex()}});
+ hubG.add(G)}await rest();
 /* 市集：高高低低、有前有後 */
 {const ST=['lstall','candy','cstall','tea','fruit','cotton','bun','toy','nian','flow','wind','tang'];for(const[i,id]of ST.entries()){await rest();const a=i/12*PI*2+.35+(i%3)*.06,q=5.15+(i%2)*.75;put(hubG,id,Math.sin(a)*q,Math.cos(a)*q,a,1.05)}
  for(const[id,a,q,ry,s]of[['arch',.02,8,0,1.9],['drum',.62,6.9,.6,1.1],['lionh',.78,7.5,.9,1.15],['fwk',2.4,7.4,0,1],['gold',1.6,3.1,1.5,1.1],['hongbao',3.6,3,3.5,1],['ltree',4.4,7.5,4,1.15],['tbox',5.3,3.1,5,1],['orange',.5,2.7,0,1],['orange',2.6,2.7,0,.9],['bench',1.05,3,1,1],['bench',4.6,2.9,4.6,1],['parasol',3.1,7.2,3,1.05],['parasol',5.6,7.3,5.6,1.05],['moon',3.9,7.9,4,1.1],['peony',1.3,8.3,0,1],['pine',2,8.2,2,.9],['mtree',5.05,8.2,5,1.05],['sheep',1.9,6.9,2,.95],['persim',2.85,8.4,0,1.1]]){await rest();put(hubG,id,Math.sin(a)*q,Math.cos(a)*q,ry,s)}}
@@ -478,7 +484,7 @@ function tap(e){if(!goal.x&&!goal.z&&gf.hit(e.clientX,e.clientY)){if(gf.busy||gg
 function open(o){const u=o.userData,p=o.position;
   if(u.sky){go(0,.01,34);goal.y=14;goal.p=.3;card('<h2>天宮</h2>跟虎爺求一支<b>今天的開運籤</b>，還送你一樣小島擺設。一天一支，誰都能上來。',[['上天宮',to('cny-sky-sketch.html'),1],['回全景',home]]);return resize()}
   if(u.fish)return openFish();
-  if(u.spot==='hub'){go(0,.01,33);goal.p=.5;goal.y=3.6;card('<h2>廣場・大樹</h2>上課的照片都在<b>大樹相簿</b>裡，梵谷、莫內這些<b>藝術家</b>在樹下畫畫，也會走去大家的小島逛逛。',[['看大樹相簿',()=>CnyWall.album(ALBUM),1],['找藝術家',()=>openArt(Math.random()*AR.ppl.length|0)],['回全景',home]]);return resize()}
+  if(u.spot==='hub'){go(0,.01,34);goal.p=.5;goal.y=4.2;card('<h2>廣場・大樹</h2>上課的照片都在<b>大樹相簿</b>裡，梵谷、莫內這些<b>藝術家</b>在樹下畫畫，也會走去大家的小島逛逛。',[['看大樹相簿',()=>CnyWall.album(ALBUM),1],['找藝術家',()=>openArt(Math.random()*AR.ppl.length|0)],['回全景',home]]);return resize()}
   if(u.spot!=null){const o=SPOTS[u.spot];go(p.x,p.z,21,SR+.5);goal.p=.62;goal.y=2.2;yaw=clearYaw(p,21,5);card(`<h2>${o.n}</h2>${o.d}`,o.go.map(([t,u])=>[t,to(u),1]).concat([['回全景',home]]));return resize()}
   visit(u.i)}
 function resize(){const w=innerWidth,h=innerHeight,u=2*Math.tan(20*PI/180)/h*signPx;signs.forEach(m=>m.scale.set(96*u,m.userData.h*u,1));R.setSize(w,h,false);cam.aspect=w/h;const ch=$('card').offsetHeight;cam.setViewOffset(w,h,0,ch/2-20,w,h);cam.updateProjectionMatrix();if(!goal.d||goal.x===0&&goal.z===0)goal.d=fitD()}
