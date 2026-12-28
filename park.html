@@ -1583,7 +1583,7 @@ async function showDaily(d){if(!d)return;
 function ptsTip(add,p){const T=(XS&&XS.shopTiers)||[],b=p.bonus,nx=b!=null?T.find(t=>t[0]>b):null,left=p.pointCap!=null?Math.max(0,p.pointCap-p.pts):null;
   /* 2026-11-16 非會員：每月遊戲紅利最多 5 點、保留 3 個月 */
   const gm=p.gbM&&p.gbM.mem===false?p.gbM:null,ml=gm?Math.max(0,gm.max-gm.n):null;
-  const el=$('ptsTip');el.innerHTML=`<b>🎁 紅利 +${add} 點</b>${b!=null?`<span>你現在有 ${b} 點${nx?`，再 ${nx[0]-b} 點可以換「${esc(nx[1])}」`:'，可以去選品館換好禮了'}</span>`:''}${gm?`<span>${ml?`這個月還能再拿 ${ml} 點`:'這個月的紅利拿滿了，之後改送禮物'}（非會員每月最多 ${gm.max} 點，保留 ${gm.keep} 個月）</span>`:left!=null?`<span>${left?`這次活動還能再拿 ${left} 點`:'這次活動的紅利都拿到了，之後改送禮物'}</span>`:''}`;
+  const el=$('ptsTip');el.innerHTML=`<b>🎁 紅利 +${add} 點</b>${b!=null?`<span>你現在有 ${b} 點${nx?`，再 ${nx[0]-b} 點可以換「${esc(nx[1])}」`:'，可以去選品館換好禮了'}</span>`:''}`;
   el.hidden=false;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('on');setTimeout(()=>el.hidden=true,300)},5500)}
 function applyX(j){const p=j.p;if(p.pts!=null){/* 2026-11-16 大熊：不用顯示紅利小卡（ptsTip 不再呼叫） */applyX._pts=p.pts}G.gifts=p.gifts;if(p.lights!=null)G.myLights=p.lights;G.orn=p.orn.slice();G.lv[0].pos=p.pos[0];G.lv[1].pos=p.pos[1];G.lv[0].left=p.left[0];G.lv[1].left=p.left[1];
   if(!j.sim)G.booked=!!j.booked;G.test=!!j.sim;if(p.arc&&p.arc.best){G.arc.best=Object.assign({},p.arc.best,G.arc.best)}
@@ -1610,7 +1610,7 @@ async function xmasPull(){if(!window.PROD||!token())return;
     setTimeout(xmasClaimPrompt,1200);setTimeout(l2Prompt,2200)}catch(e){XS=null}}
 /* 來上課的獎勵（伺服器發好了，這裡只講）：11 月銀色扭蛋、12 月聖誕吊飾 */
 async function xmasKlassShow(r,tries=0){if(busy||!$('pop').hidden){if(tries<60)setTimeout(()=>xmasKlassShow(r,tries+1),1000);return}
-  if(r.box&&r.box.length){await popup('giftbig','上完課了！大禮盒入帳',r.box.map(b=>b.ticket?`「${b.nm}」已經放進你的票券`:b.pts?`「${b.nm}」已經加進紅利點數${b.gift?`（另外送你 ${b.gift} 個禮物）`:''}`:`紅利拿滿了，「${b.nm}」改送 ${b.gift} 個禮物`).join('\n'));if(!r.silver&&!r.orn&&!r.gift){hud();return}}
+  if(r.box&&r.box.length){await popup('giftbig','上完課了！大禮盒入帳',r.box.map(b=>b.ticket?`「${b.nm}」已經放進你的票券`:b.pts?`「${b.nm}」已經加進紅利點數${b.gift?`（另外送你 ${b.gift} 個禮物）`:''}`:`送你 ${b.gift} 個禮物`).join('\n'));if(!r.silver&&!r.orn&&!r.gift){hud();return}}
   if(r.silver){const go=await popup('giftbig','謝謝你來上課！',`送你 ${r.silver} 顆銀色扭蛋 🥈，一個月內要轉喔。`,[{t:'現在去轉',v:1,cls:'red'},{t:'等一下',v:0,cls:'ghost'}]);if(go)silverOpen();return}
   if(r.orn){await popup('giftbig','謝謝你來上課！',`送你 ${r.orn} 個聖誕吊飾 🔔，已經掛上去了。`)}
   else if(r.gift){await popup('giftbig','謝謝你來上課！',`吊飾已經集滿了，改送你 ${r.gift} 個聖誕禮物，可以拿去幫聖誕樹點燈。`)}
@@ -4522,7 +4522,7 @@ async function gJump(){
   const sc=r.sc,sec=Math.floor(r.sec);let bMsg='';
   if(window.PROD&&XS&&!window.GUEST&&token()){
     try{const j=await xcall('/xmas/jumpmini',{gift:sc,bonus:r.b,sec:r.sec}),q=j.jmRes||{};hud();
-      bMsg=q.addB?`另外送你紅利 ${q.addB} 點！`:q.swap?`送你 ${q.swap} 個禮物。`:r.b?`今天雪地跳跳的紅利已經拿過了（每天最多 ${JM_BCAP} 點，算最好的一局）。`:''}
+      bMsg=q.addB?`另外送你紅利 ${q.addB} 點！`:q.swap?`送你 ${q.swap} 個禮物。`:r.b?`紅利算你今天最好的一局。`:''}
     catch(e){if(r.b)bMsg='連線不穩，這局的紅利沒送出去。'}}
   else if(r.b)bMsg='體驗版不送紅利。';
   Jump12.close();
@@ -4637,7 +4637,7 @@ async function hwMaybe(){if(!hwOn())return;
   if(busy||!$('pop').hidden){setTimeout(hwMaybe,1500);return}_hwAuto=1;hwIntro()}
 function hwIntro(){const st=hwLoad(),left=HW_PLAYS-st.plays;if($('hwBtn'))$('hwBtn').remove(); /* 視窗打開時角落的南瓜先收起來，不要蓋住 */
   card(`<div class="hwbig">🎃</div><h2>Trick or Treat！</h2><p style="margin:0">萬聖節限定，只有今天才玩得到</p>
-    <div class="hwrule">🎃 點南瓜拿聖誕禮物<br>🎀 禮物南瓜 +2、✨ 金南瓜 +5<br>🪙 點紅利金幣拿紅利點數（最多 ${HW_BCAP} 點）<br>💣 點到炸彈，禮物和紅利全部歸零！<br>🏆 可以玩 ${HW_PLAYS} 次，算最高的那次</div>
+    <div class="hwrule">🎃 點南瓜拿聖誕禮物<br>🎀 禮物南瓜 +2、✨ 金南瓜 +5<br>🪙 點紅利金幣拿紅利點數<br>💣 點到炸彈，禮物和紅利全部歸零！<br>🏆 可以玩 ${HW_PLAYS} 次，算最高的那次</div>
     ${st.plays?`<p style="margin:0 0 8px">目前最高 🎁 <b>${st.best}</b>・🪙 <b>${st.bbest}</b> 點，還可以玩 <b>${left}</b> 次</p>`:''}
     <div class="acts"><button type="button" class="btn ghost" id="hwNo">晚點再玩</button><button type="button" class="btn red" id="hwGo">開始（還有 ${left} 次）</button></div>`);
   $('hwNo').onclick=()=>{$('pop').hidden=true;hwBtn()};
@@ -4689,7 +4689,7 @@ function hwPlay(){return new Promise(res=>{MGN++;const gone=MGS();
   cv.addEventListener('pointerdown',e=>{if(done)return;const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
     let hit=null,bd=S*.75;items.forEach(it=>{const d=Math.hypot(it.x-px,it.y-py);if(!it.hit&&d<bd){bd=d;hit=it}});if(!hit)return;hit.hit=true;
     if(hit.k==='bomb'){gift=0;bon=0;boom=true;flash=1;shake=.4;fx.push({x:hit.x,y:hit.y,t:'💥 全部歸零！',c:'#ff5a4a',a:1});sfx('thunk')}
-    else if(hit.b){bon=Math.min(HW_BCAP,bon+hit.b);boom=false;fx.push({x:hit.x,y:hit.y,t:bon>=HW_BCAP&&hit.b?`紅利 +${hit.b}（滿了）`:`紅利 +${hit.b}`,c:'#ffd447',a:1});sfx('sparkle')}
+    else if(hit.b){bon=Math.min(HW_BCAP,bon+hit.b);boom=false;fx.push({x:hit.x,y:hit.y,t:`紅利 +${hit.b}`,c:'#ffd447',a:1});sfx('sparkle')}
     else{gift+=hit.g;boom=false;fx.push({x:hit.x,y:hit.y,t:`🎁 +${hit.g}`,c:hit.k==='gold'?'#ffd447':'#fff',a:1});sfx(hit.k==='gold'?'sparkle':'pop')}
     hudUp()});
   const pick=el=>{if(Math.random()<.15+el*.009)return{k:'bomb'};let r=Math.random()*HW_KINDS.reduce((a,o)=>a+o.w,0);for(const o of HW_KINDS){if((r-=o.w)<0)return Object.assign({},o)}return Object.assign({},HW_KINDS[0])};
@@ -5134,7 +5134,7 @@ async function gotOrnament(i,title){
     confetti(60);await xmasFlush();const pk=((XW&&XW.ornPick)||{gift:5,point:3,ticket:'畫布升級券'});
     const pick=await popup('giftbig','四個吊飾集滿了！',`三選一：禮物可以繼續玩遊戲；紅利點數和畫布升級券是真的，每人每週可以領一次。`,[{t:`${pk.gift} 個禮物`,v:'gift',cls:'ghost'},{t:`紅利 ${pk.point} 點`,v:'point',cls:'red'},{t:pk.ticket||'畫布升級券',v:'ticket',cls:'red'}]);
     try{const j=await xcall('/xmas/claim',{kind:'orn',pick});hud();const g=j.claimRes.got;
-      await popup('giftbig',g.pick==='point'?`領到紅利 ${g.pts} 點！`:g.pick==='ticket'?`領到${g.nm}！`:`拿到 ${g.gift} 個禮物！`,g.pick==='gift'?(g.noPts?'今天的紅利送完了，改送禮物，可以拿去幫聖誕樹點燈。吊飾已清空，可以再集一輪。':j.claimRes.firstOnly?'紅利和票券每週只能領一次，這次改送禮物，下週一再來換。吊飾已清空，可以再集一輪。':'吊飾已清空，可以再集一輪。'):'已經幫你存進會員資料。吊飾已清空，可以再集一輪，不過紅利和票券每人只能領一次，之後再集滿只能換禮物。')}
+      await popup('giftbig',g.pick==='point'?`領到紅利 ${g.pts} 點！`:g.pick==='ticket'?`領到${g.nm}！`:`拿到 ${g.gift} 個禮物！`,g.pick==='gift'?(g.noPts?'這次送你禮物，可以拿去幫聖誕樹點燈。吊飾已清空，可以再集一輪。':j.claimRes.firstOnly?'紅利和票券每週只能領一次，這次改送禮物，下週一再來換。吊飾已清空，可以再集一輪。':'吊飾已清空，可以再集一輪。'):'已經幫你存進會員資料。吊飾已清空，可以再集一輪，不過紅利和票券每人只能領一次，之後再集滿只能換禮物。')}
     catch(e){toast(e.message||'領取失敗，稍後再試')}
     return}
   if(n===4){confetti(60);await popup('giftbig','四個吊飾集滿了！','這裡會放集滿的大獎，內容還在規劃。吊飾清空，可以再集一輪。');G.orn=[false,false,false,false];hud()}
@@ -5486,9 +5486,9 @@ $('reset').addEventListener('click',()=>{if(busy)return;const keep={avatar:G.ava
 addEventListener('keydown',e=>{if(e.code==='Space'&&$('pop').hidden&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();G.phase==='oct'?spin():doRoll()}});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
-<script src="sled.js?v=20261111c"></script>
+<script src="sled.js?v=20261228a"></script>
 <script src="jump3d.js?v=20261112n"></script>
-<script src="jump.js?v=20261113a"></script>
+<script src="jump.js?v=20261228a"></script>
 <script>
 /* ══ 十月黑熊扭蛋（2026-09-30）══════════════════════════════
    預約頁首頁最上面的「十月黑熊扭蛋」卡片點下去才會載入這支，平常不佔頁面載入時間。
@@ -6049,9 +6049,9 @@ function render(anim){
     '<button class="gc-go" id="gcTo3D">🏡 去作品小屋蓋房子</button><button class="gc-go" id="gcGo">轉一下 🎨</button><div class="gc-hint" id="gcHint"></div></div>' +
     '<details class="gc-sec gc-fold" open><summary><div class="gc-sh"><h2>本月獎品</h2><small>大獎限量，抽完就沒了</small></div></summary>' + pool() + '</details>' +
     '<ul class="gc-rules"><li>活動期間 ' + md(st.start) + '～' + md(st.end) + '，每天可以轉一次；當天有來上課、用線上預約系統約課、答對藝術小問答、翻牌配對過關，各多一次，一天最多 ' + (st.maxDaily || 5) + ' 次。</li>' +
-    '<li>每天最多中 ' + (st.bonusDaily || 2) + ' 次紅利，中滿之後改送' + BU() + '，收進' + BT() + '。</li>' +
+    '<li>紅利是隨機送的，沒中紅利會送' + BU() + '，收進' + BT() + '。</li>' +
     '<li>每轉一次都會多送一隻' + BU() + '；抽到重複的湊滿 3 隻，會自動多送你 1 次扭蛋（每天最多 1 次）。</li>' +
-    '<li>整個活動期間，扭蛋最多拿 ' + st.cap + ' 點紅利（你已經拿了 ' + me.gotBonus + ' 點），拿滿之後改送「月底大抽獎券」' + (me.lottery ? '，你目前有 <b>' + me.lottery + '</b> 張' : '') + '。集章保底送的紅利是額外的，不算在 ' + st.cap + ' 點裡。</li>' +
+    '<li>有時候會送「月底大抽獎券」' + (me.lottery ? '，你目前有 <b>' + me.lottery + '</b> 張' : '') + '。</li>' +
     '<li>抽到的票券請在 ' + md(st.expiry) + ' 前來店出示使用，一次上課限用一張。</li></ul>' +
     bearsHtml() +
     '<div class="gc-cta"><button class="gc-btn pri" id="gcBook">📅 我要預約課程</button><button class="gc-btn sec" id="gcBack">回到島上</button></div>');
@@ -6166,7 +6166,7 @@ function myPrizes(){
     o.prizes.map(function(p){ return '<div class="gc-pr"><span class="ic">🎁</span><span class="nm">' + esc(p.nm) + '<small>' + p.n + ' 名</small></span></div>' }).join("") +
     (o.drawn ? '<div class="gc-pr"><span class="ic">🎉</span><span class="nm">得獎名單<small>' + (o.winners || []).map(function(w){ return esc(w.nm) + '：' + esc(w.who) }).join('<br>') + '</small></span></div>' +
       (o.won ? '<div class="gc-pr"><span class="ic">🏆</span><span class="nm">恭喜你抽中「' + esc(o.won) + '」！<small>' + (/紅利/.test(o.won) ? '紅利已經存進你的帳戶' : md(o.expiry) + ' 前來店領取，下面「我的獎品」也看得到') + '</small></span></div>' : '') :
-    '<div class="gc-pr"><span class="ic">' + (o.mine ? '✅' : 'ℹ️') + '</span><span class="nm">' + (o.mine ? '你有 1 張抽獎券，會自動參加' : '十月扭蛋紅利領滿的家長，每人 1 張抽獎券') +
+    '<div class="gc-pr"><span class="ic">' + (o.mine ? '✅' : 'ℹ️') + '</span><span class="nm">' + (o.mine ? '你有 1 張抽獎券，會自動參加' : '十月扭蛋拿到抽獎券的家長，每人 1 張') +
     '<small>' + (o.mine ? '中獎會用 LINE 通知你' : '每人只有一張，大家中獎機會一樣') + '</small></span></div>') + '</div></div>';
   return oct + '<div class="gc-sec"><div class="gc-sh"><h2>我的獎品</h2><small>' + (ok ? ok + ' 張可使用' : '扭蛋抽到的券會收在這裡') + '</small></div>' +
     '<div class="gc-pool">' + (body || '<div class="gc-empty">還沒有獎品券。<br>扭蛋抽到畫布升級券這類獎品，都會收在這裡。</div>') + '</div></div>';
@@ -6430,10 +6430,10 @@ var afterModal = null;
 function showModal(p){
   var me = spun.state.me, none = p.type === "none";
   $("gcMIc").textContent = p.ic;
-  $("gcMT").textContent = none ? "今天沒中，別灰心" : p.type === "lottery" ? "紅利已經領滿了！" : p.type === "bear" ? "今天的紅利中滿囉！" : "恭喜獲得！";
+  $("gcMT").textContent = none ? "今天沒中，別灰心" : p.type === "lottery" ? "送你一張抽獎券！" : p.type === "bear" ? "送你一隻新朋友！" : "恭喜獲得！";
   $("gcMP").innerHTML = none ? "今天的集章已經幫你蓋好了<br>明天再來試試手氣 🍀"
     : p.type === "ticket" ? '<b style="color:#1E2B4F">' + esc(p.nm) + '</b><br>已放進你的票券，請在 ' + esc(md(p.exp || spun.state.expiry)) + ' 前來店出示使用' + cvTip(p.nm, p.exp || spun.state.expiry) + cpTip(p.kind)
-    : p.type === "bear" ? '今天已經中了 ' + (spun.state.bonusDaily || 2) + ' 次紅利（每天最多 ' + (spun.state.bonusDaily || 2) + ' 次）<br>這次送你一隻' + BU() + '，明天再來拿紅利 🍀'
+    : p.type === "bear" ? '這次送你一隻' + BU() + '，收進' + BT() + ' 🍀'
     : p.type === "lottery" ? '這次送你 <b style="color:#1E2B4F">' + esc(p.nm) + '</b> 一張<br>活動結束後抽出幸運得主'
     : '<b style="color:#1E2B4F">' + esc(p.nm) + '</b> 已存進你的帳戶';
   /* 2026-10-28 改看選品館的價格（伺服器 shopTiers），不再用舊海報兌換表；沒開店／舊伺服器就只說去選品館 */

@@ -64,7 +64,7 @@
       <ul class="jpgrid">
         <li><i>👆</i><span>左右滑換跑道<br><small>往上滑跳，最多連跳 3 下</small></span></li>
         <li><i>🎁</i><span>禮物 +1<br><small>🧸 +2・⭐ +5 在高處</small></span></li>
-        <li><i>🪙</i><span>金幣・鑽石<br><small>紅利點數，每場最多 ${JP_BCAP} 點</small></span></li>
+        <li><i>🪙</i><span>金幣・鑽石<br><small>撿到就是紅利點數</small></span></li>
         <li><i>🔔</i><span>發光鈴鐺<br><small>5 秒內全部雙倍</small></span></li>
         <li><i>⚠️</i><span>撞到紅圈障礙<br><small>這局就結束</small></span></li>
         <li><i>🎅</i><span>30 秒雪橇空襲<br><small>🎁+10・💣扣半・🌟×2</small></span></li>

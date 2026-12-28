@@ -542,9 +542,9 @@ function render(anim){
     '<div class="gc-sec"><div class="gc-sh"><h2>十月集章</h2><small>已集 ' + st.days.length + ' 天</small></div>' + stamps(anim) + '</div>' +
     '<details class="gc-sec gc-fold" open><summary><div class="gc-sh"><h2>本月獎品</h2><small>大獎限量，抽完就沒了</small></div></summary>' + pool() + '</details>' +
     '<ul class="gc-rules"><li>活動期間 ' + md(st.start) + '～' + md(st.end) + '，每天可以轉一次；當天有來上課、用線上預約系統約課、答對藝術小問答、翻牌配對過關，各多一次，一天最多 ' + (st.maxDaily || 5) + ' 次。</li>' +
-    '<li>每天最多中 ' + (st.bonusDaily || 2) + ' 次紅利，中滿之後改送' + BU() + '，收進' + BT() + '。</li>' +
+    '<li>紅利是隨機送的，沒中紅利會送' + BU() + '，收進' + BT() + '。</li>' +
     '<li>每轉一次都會多送一隻' + BU() + '；抽到重複的湊滿 3 隻，會自動多送你 1 次扭蛋（每天最多 1 次）。</li>' +
-    '<li>整個活動期間，扭蛋最多拿 ' + st.cap + ' 點紅利（你已經拿了 ' + me.gotBonus + ' 點），拿滿之後改送「月底大抽獎券」' + (me.lottery ? '，你目前有 <b>' + me.lottery + '</b> 張' : '') + '。集章保底送的紅利是額外的，不算在 ' + st.cap + ' 點裡。</li>' +
+    '<li>有時候會送「月底大抽獎券」' + (me.lottery ? '，你目前有 <b>' + me.lottery + '</b> 張' : '') + '。</li>' +
     '<li>抽到的票券請在 ' + md(st.expiry) + ' 前來店出示使用，一次上課限用一張。</li></ul>' +
     '<div class="gc-cta"><button class="gc-btn pri" id="gcBook">📅 我要預約課程</button><button class="gc-btn sec" id="gcBack">回預約頁</button></div>');
   ov.classList.toggle("hw", !!st.halloween);
@@ -656,7 +656,7 @@ function myPrizes(){
     o.prizes.map(function(p){ return '<div class="gc-pr"><span class="ic">🎁</span><span class="nm">' + esc(p.nm) + '<small>' + p.n + ' 名</small></span></div>' }).join("") +
     (o.drawn ? '<div class="gc-pr"><span class="ic">🎉</span><span class="nm">得獎名單<small>' + (o.winners || []).map(function(w){ return esc(w.nm) + '：' + esc(w.who) }).join('<br>') + '</small></span></div>' +
       (o.won ? '<div class="gc-pr"><span class="ic">🏆</span><span class="nm">恭喜你抽中「' + esc(o.won) + '」！<small>' + (/紅利/.test(o.won) ? '紅利已經存進你的帳戶' : md(o.expiry) + ' 前來店領取，下面「我的獎品」也看得到') + '</small></span></div>' : '') :
-    '<div class="gc-pr"><span class="ic">' + (o.mine ? '✅' : 'ℹ️') + '</span><span class="nm">' + (o.mine ? '你有 1 張抽獎券，會自動參加' : '十月扭蛋紅利領滿的家長，每人 1 張抽獎券') +
+    '<div class="gc-pr"><span class="ic">' + (o.mine ? '✅' : 'ℹ️') + '</span><span class="nm">' + (o.mine ? '你有 1 張抽獎券，會自動參加' : '十月扭蛋拿到抽獎券的家長，每人 1 張') +
     '<small>' + (o.mine ? '中獎會用 LINE 通知你' : '每人只有一張，大家中獎機會一樣') + '</small></span></div>') + '</div></div>';
   return oct + '<div class="gc-sec"><div class="gc-sh"><h2>我的獎品</h2><small>' + (ok ? ok + ' 張可使用' : '扭蛋抽到的券會收在這裡') + '</small></div>' +
     '<div class="gc-pool">' + (body || '<div class="gc-empty">還沒有獎品券。<br>扭蛋抽到畫布升級券這類獎品，都會收在這裡。</div>') + '</div></div>';
@@ -919,10 +919,10 @@ var afterModal = null;
 function showModal(p){
   var me = spun.state.me, none = p.type === "none";
   $("gcMIc").textContent = p.ic;
-  $("gcMT").textContent = none ? "今天沒中，別灰心" : p.type === "lottery" ? "紅利已經領滿了！" : p.type === "bear" ? "今天的紅利中滿囉！" : "恭喜獲得！";
+  $("gcMT").textContent = none ? "今天沒中，別灰心" : p.type === "lottery" ? "送你一張抽獎券！" : p.type === "bear" ? "送你一隻新朋友！" : "恭喜獲得！";
   $("gcMP").innerHTML = none ? "今天的集章已經幫你蓋好了<br>明天再來試試手氣 🍀"
     : p.type === "ticket" ? '<b style="color:#1E2B4F">' + esc(p.nm) + '</b><br>已放進你的票券，請在 ' + esc(md(p.exp || spun.state.expiry)) + ' 前來店出示使用' + cvTip(p.nm, p.exp || spun.state.expiry) + cpTip(p.kind)
-    : p.type === "bear" ? '今天已經中了 ' + (spun.state.bonusDaily || 2) + ' 次紅利（每天最多 ' + (spun.state.bonusDaily || 2) + ' 次）<br>這次送你一隻' + BU() + '，明天再來拿紅利 🍀'
+    : p.type === "bear" ? '這次送你一隻' + BU() + '，收進' + BT() + ' 🍀'
     : p.type === "lottery" ? '這次送你 <b style="color:#1E2B4F">' + esc(p.nm) + '</b> 一張<br>活動結束後抽出幸運得主'
     : '<b style="color:#1E2B4F">' + esc(p.nm) + '</b> 已存進你的帳戶';
   /* 2026-10-28 改看選品館的價格（伺服器 shopTiers），不再用舊海報兌換表；沒開店／舊伺服器就只說去選品館 */

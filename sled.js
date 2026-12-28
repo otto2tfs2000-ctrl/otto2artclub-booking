@@ -41,7 +41,7 @@
 
   function intro(){const st=load();if(q('slBtn'))q('slBtn').remove();
     card(`<div class="hwbig">🛷</div><h2>雙 11 限定｜雪橇丟禮物</h2><p style="margin:0">只到今晚 12 點，不限次數</p>
-      <div class="hwrule">🎁 點禮物累積分數（🧸 +2、⭐ +5）<br>🪙 金幣、鑽石是紅利點數（今天最多 ${SL_BCAP} 點）<br>🔔 點到鈴鐺，5 秒內全部雙倍<br>💣 點到炸彈，這一局全部歸零<br>🏆 玩完按「送出成績」，比榜上高就蓋過去</div>
+      <div class="hwrule">🎁 點禮物累積分數（🧸 +2、⭐ +5）<br>🪙 金幣、鑽石是紅利點數<br>🔔 點到鈴鐺，5 秒內全部雙倍<br>💣 點到炸彈，這一局全部歸零<br>🏆 玩完按「送出成績」，比榜上高就蓋過去</div>
       <div class="slprize">${PRIZE}</div>
       ${st.top?`<p style="margin:0 0 8px">你在榜上的成績 🎁 <b>${st.top}</b></p>`:''}
       <div class="acts"><button type="button" class="btn ghost" id="slNo">晚點再玩</button><button type="button" class="btn ghost" id="slRk">排行榜</button><button type="button" class="btn red" id="slGo">開始</button></div>`);
