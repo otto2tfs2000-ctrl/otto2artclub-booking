@@ -220,8 +220,9 @@ const edge=(a,b,ra,rb)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),g=l
 /* 島名牌子：直式隸書（隸變-繁），字先畫成圖 cny-art/signs.webp，每支手機看到的都一樣。大小固定，不會拉近就變大 */
 const SIGN_H={"廣場・大樹": 324, "選品館": 232, "過年老街": 298, "吉祥物島": 298, "萬神殿": 232, "遊戲島": 232, "天宮": 166},signs=[],signPx=.27;
 const signImg=new Promise(ok=>{const i=new Image;i.onload=()=>ok(i);i.src='cny-art/signs.webp?v=20261217a'});
+const fishImg=new Promise(ok=>{const i=new Image;i.onload=()=>ok(i);i.src='cny-art/sign-fish.webp?v=20261228a'});SIGN_H['金魚島']=232;
 function sign(t,x,y,z){const m=new T.Sprite(new T.SpriteMaterial({depthTest:false,sizeAttenuation:false,transparent:true,fog:false,opacity:0})),h=SIGN_H[t],n=Object.keys(SIGN_H).indexOf(t);m.center.set(.5,0);m.position.set(x,y,z);m.renderOrder=9;m.userData.h=h;sc.add(m);labs.push(m);signs.push(m);
-  signImg.then(i=>{const c=document.createElement('canvas');c.width=96;c.height=h;c.getContext('2d').drawImage(i,-96*n,0);const q=new T.CanvasTexture(c);q.generateMipmaps=false;q.minFilter=T.LinearFilter;m.material.map=q;m.material.opacity=1;m.material.needsUpdate=true});return m}
+  (t==='金魚島'?fishImg:signImg).then(i=>{const c=document.createElement('canvas');c.width=96;c.height=h;c.getContext('2d').drawImage(i,t==='金魚島'?0:-96*n,0);const q=new T.CanvasTexture(c);q.generateMipmaps=false;q.minFilter=T.LinearFilter;m.material.map=q;m.material.opacity=1;m.material.needsUpdate=true});return m}
 function label(t,x,y,z,w=7){const m=new T.Sprite(new T.SpriteMaterial({fog:false,map:cvs(512,128,(q,W,H)=>{q.fillStyle='rgba(251,246,236,.95)';q.beginPath();q.roundRect?q.roundRect(8,8,W-16,H-16,40):q.rect(8,8,W-16,H-16);q.fill();q.strokeStyle='#c4553b';q.lineWidth=6;q.stroke();q.fillStyle='#c4553b';q.font=`700 60px ${KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText(t,W/2,H/2+4)}),depthTest:false}));m.scale.set(w,w/4,1);m.position.set(x,y,z);m.renderOrder=9;sc.add(m);labs.push(m);return m}
 const hitCyl=(r,h,x,y,z,ud)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,h,12),new T.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);m.userData=ud;sc.add(m);hits.push(m)};
 await rest();
@@ -312,12 +313,32 @@ const ring=[],outer=[],rows=[];
 for(let j=0;j<15;j++){const a=j/15*PI*2+PI/5,p=[Math.sin(a)*R1,Math.cos(a)*R1];if(j%3===0)ring.push({p,r:SR,y:H});else if(HOMES[homes.length]){await rest();islet(homes.length,...p);ring.push({p,r:homes[homes.length-1].r})}}
 /* 內圈 10 家，再來一圈一圈往外：每圈放得下幾家就放幾家，家多了島就自己往外長 */
 let RX=R1;for(let R2=24.4,i=homes.length;i<HOMES.length;R2+=7.2){const n=Math.min(Math.floor(2*PI*R2/6.4),HOMES.length-i);RX=R2;const row=[];rows.push(row);for(let q=0;q<n;q++,i++){const a=(q+.5)/n*PI*2+PI/5,p=[Math.sin(a)*R2,Math.cos(a)*R2];await rest();islet(i,...p);row.push({p,r:homes[homes.length-1].r});outer.push(row[q])}}
+/* 金魚島（12-28 大熊）：玻璃水池一階一階排下來，上面是紫藤棚。放在最外圈再出去一點，住家變多時會自己往外讓 */
+const fishO={k:null,p:null,r:3.7,y:0,kind:'spot',fs:[]};
+{await rest();const a=-1.02,R3=RX+8.6,x=Math.sin(a)*R3,z=Math.cos(a)*R3,k=kit(0),G=new T.Group();fishO.p=[x,z];const ry=a;
+ k.at(x,0,z,0,1,k=>land(k,3.7,0,5.3,x,z,(u,v)=>Math.hypot(u,v)>3));
+ const PO=[[-1.25,2.55,-1.1,.98],[.35,2.0,-.75,.92],[1.45,1.42,.1,.9],[.25,.95,.85,.95],[-1.2,1.5,.55,.84]],gm=new T.MeshToonMaterial({color:0x35b4c8,transparent:true,opacity:.34,depthWrite:false,emissive:0x1f9fb4,emissiveIntensity:.25}),wm=new T.MeshToonMaterial({color:0x5fd0dd,transparent:true,opacity:.42,depthWrite:false,emissive:0x2fb0c2,emissiveIntensity:.25});gm.userData.glow=wm.userData.glow=1;gm.userData.gi=wm.userData.gi=.6;glows.add(gm);glows.add(wm);
+ k.at(x,0,z,ry,1,k=>{PO.forEach(([u,h,v,q],j)=>{k.a(cyl(.16,.2,h-.55,8),0xe7e2d6,u,(h-.55)/2+.15,v,{line:0}).a(cyl(q*.5,.16,.14,16),0xe7e2d6,u,h-.6,v,{line:0});
+   if(j===3||j===1)k.a(cyl(.26,.26,.03,12),0x5e9a4c,u+q*.45,h+.02,v+.2,{line:0}).a(sph(.1,8,6),0xfbe3ec,u+q*.45,h+.08,v+.2,{s:[1,.7,1],line:0})});
+  /* 紫藤棚：四根木柱、橫木、一串一串的花 */
+  [[-2.35,-1.9],[2.35,-1.9],[-2.35,1.3],[2.35,1.3]].forEach(([u,v])=>k.a(cyl(.08,.1,4.3,7),0x7a5236,u,2.3,v,{line:0}));[-1.9,-.3,1.3].forEach(v=>k.a(rbox(5.3,.1,.14,.03),0x8a5f40,0,4.45,v,{line:0}));for(let j=0;j<6;j++)k.a(rbox(.1,.09,3.9,.03),0x8a5f40,-2.3+j*.92,4.55,-.3,{line:0});
+  for(let j=0;j<74;j++){const u=-2.5+rnd()*5,v=-2.1+rnd()*3.7,l=.4+rnd()*.8;k.a(new T.ConeGeometry(.13,l,6),[0xb79be0,0x9c7bd2,0xd2bdf0][j%3],u,4.42-l/2,v,{r:[PI,0,0],line:0});if(j%2)k.a(leaf(.26,j),[0x86a94e,0x9dbb5c][j>>1&1],u+.1,4.6,v,{s:[1.3,.5,1.3],line:0})}
+  for(let j=0;j<5;j++)k.a(cyl(.2,.23,.06,9),0xe9dcc0,Math.sin(j*1.3)*.15,.2,1.95+j*.36,{line:0})});
+ G.add(k.done());await rest();sc.add(bake(G));
+ PO.forEach(([u,h,v,q])=>{const [X,,Z]=W(x,z,ry,u,0,v),g=new T.Mesh(new T.CylinderGeometry(q,q*.86,.62,24,1,true),gm),w=new T.Mesh(new T.CircleGeometry(q*.98,24),wm);g.position.set(X,h-.3,Z);g.renderOrder=5;w.rotation.x=-PI/2;w.position.set(X,h-.04,Z);w.renderOrder=6;sc.add(g,w)});
+ /* 池子裡的金魚：小小的，一池兩隻 */
+ {const b=kit(0);b.a(sph(.17,9,7),0xf0531c,0,0,0,{s:[1.25,.9,.8],line:0}).a(sph(.1,8,6),0xfff1e2,.1,-.05,0,{s:[1,.8,.8],line:0}).a(new T.ConeGeometry(.17,.34,6),0xff8a4a,-.32,.02,0,{r:[0,0,-PI/2],s:[1,1,.35],line:0}).a(sph(.025,5,4),0x2a1a18,.15,.04,.1,{line:0}).a(sph(.025,5,4),0x2a1a18,.15,.04,-.1,{line:0});const m=bake(b.done());m.traverse(o=>{o.castShadow=false;o.renderOrder=4});PO.forEach(([u,h,v,q],j)=>{for(let i=0;i<2;i++){const g=new T.Group();g.add(m.clone());const[X,,Z]=W(x,z,ry,u,0,v);sc.add(g);fishO.fs.push({g,x:X,z:Z,y:h-.32+(i-.5)*.16,q:q*.52,ph:j*1.7+i*3.1,v:(i?-1:1)*(.55+j*.05)})}})}
+ for(const[u,v]of[[-2.9,1.7],[2.9,1.7],[0,-2.9]]){const q=W(x,z,ry,u,1.5,v);lampW([q[0],q[1],q[2],.2])}
+ sign('金魚島',x,5.1,z);hitCyl(3.9,6,x,2.6,z,{fish:1,top:5});await rest()}
+const fishT=t=>{if(dist>70&&!goal.x)return;for(const o of fishO.fs){const a=t/1000*o.v+o.ph;o.g.position.set(o.x+Math.sin(a)*o.q,o.y+Math.sin(t/900+o.ph)*.04,o.z+Math.cos(a)*o.q);o.g.rotation.y=a+(o.v>0?0:PI)+Math.sin(t/160+o.ph)*.12}};
+function openFish(){const[x,z]=fishO.p;go(x,z,15,4.4);goal.y=2.4;goal.p=.42;yaw=Math.atan2(x,z)+.35;card('<h2>金魚島</h2><span>把你畫的金魚拍下來，牠就會變立體，跟大家的魚一起游。</span>',[['進金魚島',to('goldfish.html'),1],['回全景',home]]);resize()}
 /* 每蓋一座橋就記下兩邊是哪座島，藝術家照著走 */
 const br=kit(0),hubN={p:[0,0],r:HUB,y:0,kind:'hub',to:[]},join=(a,b)=>{const e=edge(a.p,b.p,a.r,b.r);bridge(br,...e,a.y||0,b.y||0);a.to.push({n:b,e});b.to.push({n:a,e:[e[2],e[3],e[0],e[1]]})};
 ring.concat(outer).forEach(o=>{o.to=[];o.kind=o.y?'spot':'home'});
 ring.forEach((o,j)=>{join(o,ring[(j+1)%ring.length]);if(j%3===1)join(hubN,o)});
 outer.forEach((o,i)=>{let best=ring[0],bd=1e9;ring.forEach(q=>{const d=Math.hypot(o.p[0]-q.p[0],o.p[1]-q.p[1]);if(d<bd){bd=d;best=q}});if(i%2===0&&bd<11)join(best,o);const q=outer[(i+1)%outer.length];if(i%3!==2&&Math.hypot(o.p[0]-q.p[0],o.p[1]-q.p[1])<9.5)join(o,q)});
 /* 第三圈以後離中間遠：每座都接到前一圈最近的那家，才走得過去 */
+{const near=[...outer,...ring].reduce((a,b)=>Math.hypot(a.p[0]-fishO.p[0],a.p[1]-fishO.p[1])<=Math.hypot(b.p[0]-fishO.p[0],b.p[1]-fishO.p[1])?a:b);bridge(br,...edge(near.p,fishO.p,near.r,fishO.r),near.y||0,0)}   /* 金魚島接到最近的一座 */
 rows.slice(1).forEach((row,j)=>row.forEach(o=>join(rows[j].reduce((a,b)=>Math.hypot(a.p[0]-o.p[0],a.p[1]-o.p[1])<=Math.hypot(b.p[0]-o.p[0],b.p[1]-o.p[1])?a:b),o)));
 await rest();const brG=br.done();await rest();sc.add(bake(brG));await rest();
 const AR=CnyArtists({T,sc,gl,nodes:[hubN,...ring,...outer]});
@@ -341,11 +362,11 @@ const glowT=cvs(64,64,q=>{const g=q.createRadialGradient(32,32,0,32,32,32);g.add
 const halo=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(lamps.flatMap(p=>p.slice(0,3)),3)),new T.PointsMaterial({map:glowT,size:2.3,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.7}));halo.frustumCulled=false;halo.renderOrder=4;halo.visible=false;sc.add(halo);
 await rest();
 /* 小船：在外海繞著小鎮划；祥雲：飄在最外圈 */
-const boats=[0,1,2,3].map(i=>{const g=new T.Group(),q=P0.item('boat').clone();g.add(q);const p=P0.person('lamp');p.scale.setScalar(.6);p.position.set(.1,.15,0);g.add(p);const b=bake(g),o=new T.Group();b.traverse(m=>{m.castShadow=false});o.add(b);o.scale.setScalar(1.5);sc.add(o);return{o,a:i*PI/2+.5,r:RX+5+(i%2)*1.6}});
-const drift=[...Array(9)].map((_,i)=>{const c=CnyCloud({s:2.2+(i%3)*.8,lite:true}),a=i/9*PI*2;sc.add(c);return{c,a,r:RX+10+(i%3)*2.5,y:.2+(i%2)*1.3}});
+const boats=[0,1,2,3].map(i=>{const g=new T.Group(),q=P0.item('boat').clone();g.add(q);const p=P0.person('lamp');p.scale.setScalar(.6);p.position.set(.1,.15,0);g.add(p);const b=bake(g),o=new T.Group();b.traverse(m=>{m.castShadow=false});o.add(b);o.scale.setScalar(1.5);sc.add(o);return{o,a:i*PI/2+.5,r:RX+14+(i%2)*1.6}/* 讓開金魚島 */});
+const drift=[...Array(9)].map((_,i)=>{const c=CnyCloud({s:2.2+(i%3)*.8,lite:true}),a=i/9*PI*2;sc.add(c);return{c,a,r:RX+18+(i%3)*2.5,y:.2+(i%2)*1.3}});
 /* 水上蓮葉＋蓮花燈 */
 const lotusM=new T.MeshToonMaterial({color:0xf6d8e2,emissive:0xff7a2a,emissiveIntensity:0});
-{const isl=[[0,0,HUB+.8]].concat(homes.map(h=>[h.x,h.z,h.r*1.15]),spotPos.map(([x,z])=>[x,z,SR+.4])),pts=[];let n=0;
+{const isl=[[0,0,HUB+.8]].concat(homes.map(h=>[h.x,h.z,h.r*1.15]),spotPos.map(([x,z])=>[x,z,SR+.4]),[[...fishO.p,4.2]]),pts=[];let n=0;
   while(pts.length<70&&n++<6000){const a=rnd()*PI*2,d=8+rnd()*(RX-2);const x=Math.sin(a)*d,z=Math.cos(a)*d;if(isl.every(([ix,iz,r])=>Math.hypot(ix-x,iz-z)>r+.4))pts.push([x,z])}
   const PD=new T.InstancedMesh(new T.CylinderGeometry(.4,.4,.03,14,1,false,.3,PI*2-.3),new T.MeshToonMaterial({color:0x587538}),pts.length),LT=new T.InstancedMesh(new T.ConeGeometry(.2,.26,6),lotusM,pts.length);
   pts.forEach(([x,z],i)=>{mt.makeRotationY(i).setPosition(x,-.87,z);PD.setMatrixAt(i,mt);mt.makeRotationX(PI).setPosition(x+.1,-.72,z);LT.setMatrixAt(i,mt)});LT.count=Math.floor(pts.length/2);sc.add(PD,LT)}
@@ -402,7 +423,7 @@ let TOWN='過年小鎮';const setTown=n=>{if(typeof n!=='string'||!n||n.length>1
 try{setTown(localStorage.getItem('otto2-town'))}catch(e){}
 Cover.town.then(n=>{if(!n||n===TOWN)return;setTown(n);try{localStorage.setItem('otto2-town',TOWN)}catch(e){}if($('nw').open&&!nwI)nwShow()});
 /* 加碼遊戲：要多一款就多一行 */
-const BNS=[['cny-art/race.webp?v=3','畫框大賽車','開哪台跑完送哪台','cny-games.html?g=race'],['cny-art/run.webp?v=3','貔貅跳跳','帶著貔貅跳，撿元寶','cny-games.html?g=jump'],['cny-art/loto.webp?v=3','貔貅開好運','除夕到初五，每晚開獎','cny-lotto.html']];
+const BNS=[['cny-art/race.webp?v=3','畫框大賽車','開哪台跑完送哪台','cny-games.html?g=race'],['cny-art/run.webp?v=3','貔貅跳跳','帶著貔貅跳，撿元寶','cny-games.html?g=jump'],['cny-art/loto.webp?v=3','貔貅開好運','除夕到初五，每晚開獎','cny-lotto.html'],['cny-art/fish.webp?v=1','金魚島','拍下你畫的金魚，牠就會游','goldfish.html']];
 $('bg').querySelector('.bd').innerHTML=BNS.map(([i,n,t,u])=>`<a href="${u}"><img src="${i}" alt=""><span><b>${n}</b><small>${t}</small></span></a>`).join('');$('bg').onclick=e=>{if(e.target===$('bg')||e.target.tagName==='BUTTON')$('bg').close()};
 /* 外面那一排：要改就改這裡 */
 const DK=[['b_isle','我的小島',()=>CnyCover.go('my-island-sketch.html')],['b_game','加碼遊戲',()=>$('bg').showModal()],['b_street','老街走走',()=>CnyCover.go('gacha-cny-sketch.html')],['b_tree','大樹相簿',()=>CnyWall.album(ALBUM)]],
@@ -454,6 +475,7 @@ function tap(e){if(!goal.x&&!goal.z&&gf.hit(e.clientX,e.clientY)){if(gf.busy||gg
   const h=ray.intersectObjects(hits)[0];if(h)open(h.object)}
 function open(o){const u=o.userData,p=o.position;
   if(u.sky){go(0,.01,34);goal.y=14;goal.p=.3;card('<h2>天宮</h2>跟虎爺求一支<b>今天的開運籤</b>，還送你一樣小島擺設。一天一支，誰都能上來。',[['上天宮',to('cny-sky-sketch.html'),1],['回全景',home]]);return resize()}
+  if(u.fish)return openFish();
   if(u.spot==='hub'){go(0,.01,33);goal.p=.5;goal.y=3.6;card('<h2>廣場・大樹</h2>上課的照片都在<b>大樹相簿</b>裡，梵谷、莫內這些<b>藝術家</b>在樹下畫畫，也會走去大家的小島逛逛。',[['看大樹相簿',()=>CnyWall.album(ALBUM),1],['找藝術家',()=>openArt(Math.random()*AR.ppl.length|0)],['回全景',home]]);return resize()}
   if(u.spot!=null){const o=SPOTS[u.spot];go(p.x,p.z,21,SR+.5);goal.p=.62;goal.y=2.2;yaw=clearYaw(p,21,5);card(`<h2>${o.n}</h2>${o.d}`,o.go.map(([t,u])=>[t,to(u),1]).concat([['回全景',home]]));return resize()}
   visit(u.i)}
@@ -488,7 +510,7 @@ const dkV=new T.Vector3();function dkHide(dt){const on=$('card').classList.conta
  try{draw();await done()}catch(e){console.warn(e)}resize()}
 let last=performance.now(),introT=0;
 const fpsGo=CnyFps(R,resize);(function loop(t){requestAnimationFrame(loop);if(!fpsGo(t,drag||pinch||Math.abs(goal.d-dist)>.3))return;const dt=Math.min(.05,(t-last)/1000);last=t;if(auto)yaw+=dt*.05;$('top').style.opacity=goal.x||goal.z?0:1-dimA;waterU.t.value=t/1000;waterU.d.value=dist;walkers.forEach(o=>{o.a+=o.v*dt;const w=t/170+o.ph;o.g.position.set(Math.sin(o.a)*o.q,.2+Math.abs(Math.sin(w))*.05,Math.cos(o.a)*o.q);o.g.rotation.set(0,o.a+(o.v>0?PI/2:-PI/2),Math.sin(w)*.05)});boats.forEach(o=>{o.a+=dt*.02;o.o.position.set(Math.sin(o.a)*o.r,-.88+Math.sin(t/900+o.a*9)*.05,Math.cos(o.a)*o.r);o.o.rotation.y=o.a+PI/2+PI/2});drift.forEach(o=>{o.a+=dt*.006;o.c.position.set(Math.sin(o.a)*o.r,o.y+Math.sin(t/2600+o.r)*.3,Math.cos(o.a)*o.r);o.c.rotation.y=yaw});dkHide(dt);skyG.position.y=14.5+Math.sin(t/1500)*.15;skyG.rotation.y=yaw*1;pixiu.forEach(o=>{o.g.position.y=o.y+Math.max(0,Math.sin(t/1100+o.ph)-.75)*1.4});yards.forEach(o=>{o[2].visible=Math.hypot(cam.position.x-o[0],cam.position.y,cam.position.z-o[1])<dist*.95+12});hpT(t);wxT(dt,t);gf.tick(dt,t);runT(dt,t);AR.tick(dt,t,cam);if(drag||goal.x||goal.z)gf.hide();if(!wxTo)fwT(dt,t);tags.forEach((l,i)=>l.visible=i===sel&&dist<45);
-  pets.forEach(o=>{const q=t/1000+o.ph;if(o.far){const c=Math.hypot(cam.position.x-o.ox,cam.position.y,cam.position.z-o.oz)<24;if(c&&o.near)o.near();if(o.hi){o.hi.visible=c;o.far.visible=!c}}o.m.position.set(o.ox+Math.sin(q*.5)*.3,H+.2+(o.frog?Math.max(0,Math.sin(q*3))*.25:Math.abs(Math.sin(q*4))*.04),o.oz+Math.cos(q*.4)*.3)});
+  fishT(t);pets.forEach(o=>{const q=t/1000+o.ph;if(o.far){const c=Math.hypot(cam.position.x-o.ox,cam.position.y,cam.position.z-o.oz)<24;if(c&&o.near)o.near();if(o.hi){o.hi.visible=c;o.far.visible=!c}}o.m.position.set(o.ox+Math.sin(q*.5)*.3,H+.2+(o.frog?Math.max(0,Math.sin(q*3))*.25:Math.abs(Math.sin(q*4))*.04),o.oz+Math.cos(q*.4)*.3)});
   const k=1-Math.exp(-dt*(introT>0&&!drag?1.15:3));introT-=dt;tx+=(goal.x-tx)*k;tz+=(goal.z-tz)*k;ty+=((goal.y||1)-ty)*k;dist+=(goal.d-dist)*k;pitch+=(goal.p-pitch)*k;
   cam.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*dist,ty-1+Math.sin(pitch)*dist,tz+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(tx,ty,tz);
   /* 全景不暗；放大到一半開始暗。點了島就以那座島的距離為準，縮小回去會自己亮回來 */
