@@ -72,7 +72,7 @@ button:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="cny-bag.js?v=20261228a"></script>
+<script src="cny-bag.js?v=20261228b"></script>
 <script src="island-items.js?v=20261226d"></script>
 <script src="cny-props.js?v=20261226d"></script>
 <script src="cny-folk.js?v=20261226d"></script>
@@ -285,14 +285,14 @@ const IT=IslandItems(L,300),{ITEMS,CATS,GIFTS,thumbOf}=IT,{get:gifts,boss:takeGi
 /* 手機太慢：先降畫質，還是慢就收掉一半路人；沒人碰的時候每秒 30 格就好（跟小鎮、小島同一支） */
 const fpsGo=CnyFps(R,()=>R.setSize(innerWidth,innerHeight,false),1.1,()=>town.thin());
 const street=[[-5.5,3,-8.6],[5.5,3,-8.6],[-11,3,-.6],[11,3,-.6]].map(p=>{const l=new T.PointLight(0xffb066,0,7.2,1.1);l.position.set(...p);sc.add(l);return l});   /* 攤子街的暖光：放外圍、照不到中間的貔貅（會過白） */
-/* ── 撈金魚攤（12-28 大熊：老街要跟金魚有關係）：點攤子或招牌就到金魚島；隔幾秒有一隻金魚從水裡跳起來 ── */
+/* ── 撈金魚攤（12-28 大熊：老街要跟金魚有關係）：點攤子或招牌就開始撈（cny-games 的 scoop），撈完再帶去金魚島；隔幾秒有一隻金魚從水裡跳起來 ── */
 const stall=(()=>{const g=new T.Group(),S=1.3;g.position.set(4.25,.16,-6.9);g.rotation.y=-.15;const it=ITEMS.fish.make();it.scale.setScalar(S);g.add(it);sc.add(g);
   const k=kit(.012);k.a(sph(.1,12,9),0xff6a2a,0,0,0,{s:[1.4,1,.85]}).a(sph(.07,9,7),0xfff3e4,.05,-.04,0,{s:[1.3,.8,.9],line:0}).a(new T.ConeGeometry(.12,.2,8),0xff9450,-.2,.02,0,{r:[0,0,-PI/2],s:[1,1,.4]});[-1,1].forEach(v=>k.a(sph(.02,6,5),0x2a1a18,.1,.03,v*.07,{line:0}));const f=k.done();f.scale.setScalar(1.7);f.visible=false;g.add(f);
   const tex=L.cvs(360,150,(q,W,H)=>{q.lineWidth=8;q.strokeStyle='#3b2a20';q.fillStyle='#fff6e2';q.beginPath();q.roundRect(8,8,W-16,104,34);q.fill();q.stroke();q.beginPath();q.moveTo(W/2-22,108);q.lineTo(W/2,142);q.lineTo(W/2+22,108);q.fill();q.beginPath();q.moveTo(W/2-22,112);q.lineTo(W/2,142);q.lineTo(W/2+22,112);q.stroke();q.fillStyle='#c8362a';q.font='900 66px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('撈金魚',W/2,62)});
   const s=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,fog:false}));s.scale.set(1.9,.79,1);s.position.set(0,3.55,0);g.add(s);
   const h=new T.Mesh(new T.BoxGeometry(2.3,2.9,1.7),new T.MeshBasicMaterial({visible:false}));h.position.set(0,1.45,.1);g.add(h);
   return{hits:[h,s],tick(t){s.position.y=3.55+Math.sin(t/620)*.07;const c=t/1000%3.6,u=c/.95;f.visible=u<1;if(u<1){f.position.set(-.55+u*1.05,.42+Math.sin(u*PI)*1.05,.3);f.rotation.z=(.5-u)*2}}}})();
-let leaving=false;addEventListener('pageshow',()=>{leaving=false});const toFish=()=>{if(leaving||spin||walking||asking||show||$('env').classList.contains('on'))return;leaving=true;const u='goldfish.html';window.CnyCover?CnyCover.go(u):location.href=u};
+let leaving=false;addEventListener('pageshow',()=>{leaving=false});const toScoop=()=>{if(leaving||spin||walking||asking||show||$('env').classList.contains('on'))return;leaving=true;const u='cny-games.html?g=scoop';window.CnyCover?CnyCover.go(u):location.href=u};
 /* ── 老街點燈：規則照聖誕樹（全店累積、五段門檻），試玩一次點 75 盞、重新整理就重來。有登入就用雲端的（lampC）：真的全店總數，盞數、獎勵照過年後台 ── */
 const STEP=[150,400,700,1050,1500],LOOK=[0,.38,-.38,1.05,-1.05];let tot=75,shown=75,gyaw=null,lampC=null;
 const lvl=(v=shown)=>{const i=STEP.findIndex(s=>v<s);return i<0?5:i+(v-(STEP[i-1]||0))/(STEP[i]-(STEP[i-1]||0))};
@@ -405,7 +405,7 @@ async function landed2(){const r0=me.rotation.y,q=yaw-r0,e=Math.atan2(Math.sin(q
   if(k==='again')return tell('踩到<b>再擲</b>，再擲一次骰子吧！');
   if(k==='gacha'){const ok=!cloud||cloud.spin&&cloud.spin.left>0;tell(ok?'踩到<b>扭蛋機</b>，馬上扭一顆！':'踩到<b>扭蛋機</b>，今天的已經扭完了。');if(ok)setTimeout(go,500);return}
   if(k==='start')return tell('回到<b>起點</b>，走完一圈了！');
-  if(k==='lot')return tell('踩到<b>空地</b>，旁邊有人在<b>撈金魚</b>！','goldfish.html');
+  if(k==='lot')return tell('踩到<b>空地</b>，旁邊有人在<b>撈金魚</b>！','cny-games.html?g=scoop');
   tell(/^(big|bell|star|sock|santa)$/.test(k)?`踩到<b>${t.lbl}</b>！${cloud&&cloud.god&&cloud.god.night&&godLeft>0?'財神爺正在發紅包，<b>點天上的他</b>。':'<b>晚上 5 點後</b>來點財神爺，有機會拿紅利。'}`:`踩到<b>${t.lbl}</b>，歇一下，再擲一次吧。`)}
 $('roll').onclick=async()=>{if(walking||!meOk||spin||asking||$('env').classList.contains('on'))return;walking=true;$('roll').disabled=true;look();
   const n=1+(Math.random()*6|0),[x,y,z]=UPQ[n],E=new T.Vector3(),F=new T.Vector3();die.visible=true;
@@ -418,7 +418,7 @@ addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.poi
   if(!drag)return;yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(.02,Math.min(1.2,pitch+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});
 /* 沒有拖曳的輕點：點到橘貔貅就扭 */
 const ray=new T.Raycaster();cv.addEventListener('pointerup',e=>{if(show||pts.size!==1||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>10)return;if(gf.hit(e.clientX,e.clientY))return godTap();const hk=hitKeeper(e.clientX,e.clientY);if(hk)return meet(hk.k);ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);const hit=ray.intersectObjects([orange.g,...blues.map(b=>b.g),...stall.hits],true)[0];if(!hit)return;   /* 擋在前面的先算：貔貅後面的攤子點不到 */
-  if(stall.hits.includes(hit.object))return toFish();if(ray.intersectObject(orange.g,true).length)go()});
+  if(stall.hits.includes(hit.object))return toScoop();if(ray.intersectObject(orange.g,true).length)go()});
 addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0}});
 cv.addEventListener('wheel',e=>{gd=Math.max(6,Math.min(40,gd*(1+e.deltaY*.001)))},{passive:true});
 let oy=null;const farD=()=>Math.max(14,20.5/Math.min(1,innerWidth/innerHeight*1.6));
@@ -433,6 +433,6 @@ let last=performance.now();const up=new T.Vector3(0,.32,0);
   dist+=(gd-dist)*Math.min(1,dt*4);fx+=((follow?1:0)-fx)*Math.min(1,dt*3.5);{const P=pitch+(.88+.4*Math.max(0,Math.min(1,-me.position.z/3))-pitch)*fx,D=dist+(13-dist)*fx,x=me.position.x*fx,z=me.position.z*fx;cam.position.set(x+Math.sin(yaw)*Math.cos(P)*D,Math.sin(P)*D+2.2-1.6*fx,z+Math.cos(yaw)*Math.cos(P)*D);cam.lookAt(x,2.75-1.9*fx,z)}
   cam.updateMatrixWorld();gf.tick(dt,t);R.render(sc,cam);chat(dt)})(last);
 </script>
-<script src="cny-nav.js?v=20261228b"></script>
+<script src="cny-nav.js?v=20261228c"></script>
 </body>
 </html>

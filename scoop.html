@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex">
+<title>撈金魚・OTTO2</title>
+<!-- 撈金魚（2026-12-28 大熊）：老街「撈金魚」攤和遊戲島都進這裡，放在 cny-games.html 的框裡玩（?g=scoop），單獨打開會轉過去。
+     撈的是 金魚島 大家畫的魚（/goldfish/list），不夠就用示範的補。魚的畫法跟 goldfish.html 同一套，模型是縮小版 goldfish/s/。
+     這個檔案是組出來的：/home/claude 的 build_scoop.py；手感都在下面「手感」那一段 -->
+<link rel="preload" href="font/core.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="cny-font.css?v=20261219b"><script src="cny-font.js?v=20261219a"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#2a1410;font-family:"Otto Play","PingFang TC","Noto Sans TC",sans-serif;color:#2b2320;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#st{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 9px);display:flex;gap:8px;font-size:17px;pointer-events:none}
+#st span{display:flex;align-items:center;gap:5px;min-height:38px;background:#fffaf2;border:2.5px solid #2b2320;border-radius:99px;padding:3px 13px;box-shadow:0 3px 0 #2b2320}#st b{font-weight:400;font-size:23px;color:#c23e32;font-variant-numeric:tabular-nums}
+#st i{width:19px;height:19px;border-radius:50%;border:3px solid #d8483a;background:#fff}#st i.off{border-color:#c9bba6;background:repeating-linear-gradient(45deg,#fff 0 3px,#d9cdb9 3px 5px)}
+#say{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translate(-50%,-6px);width:max-content;max-width:88vw;background:#fffaf2;border:2.5px solid #2b2320;border-radius:18px;padding:8px 16px;font-size:18px;line-height:1.4;text-align:center;box-shadow:0 4px 0 #2b2320;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none}#say.on{opacity:1;transform:translate(-50%,0)}#say b{font-weight:400;color:#c23e32}
+@media (max-width:359px){#st{left:6px;gap:5px;font-size:14px}#st span{min-height:34px;padding:2px 8px;gap:3px}#st b{font-size:19px}#st i{width:14px;height:14px;border-width:2.5px}}
+#wait{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;color:#ffe9c4;font-size:19px;text-align:center;background:#2a1410}#wait[hidden]{display:none}#wait button{font:inherit;min-height:48px;padding:0 24px;border-radius:99px;border:2.5px solid #2b2320;background:#fffaf2;color:#2b2320}
+</style></head><body><canvas id="c" aria-label="撈金魚：按住水面放下紙網，慢慢靠近金魚，放手撈起來"></canvas>
+<div id="st"><span>撈到 <b id="n">0</b> 隻</span><span id="nets" role="img" aria-label="還有 3 支紙網"><i></i><i></i><i></i></span></div><div id="say" role="status"></div><div id="wait">金魚正在游過來…</div>
+<script>if(parent===window)location.replace('cny-games.html?g=scoop');
+window.GF_API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?(window.GF_TEST||'http://localhost:8140'):'https://otto2-notify-production.up.railway.app'</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(async()=>{const $=i=>document.getElementById(i),D='goldfish/s/',KEY=['red','tri','tele','oranda','ranchu'],tell=m=>parent.postMessage({scoop:1,...m},location.origin),fx=k=>tell({sfx:k});
+const oops=t=>{$('wait').hidden=false;$('wait').textContent=t;const b=document.createElement('button');b.textContent='再試一次';b.onclick=()=>location.reload();$('wait').append(b)};
+if(!window.THREE)return oops('畫面沒有載入，請檢查網路');
+const pull=async(u,n=2)=>{try{const a=await fetch(u);if(!a.ok)throw 0;return await a.json()}catch(e){if(!n)throw e;await new Promise(r=>setTimeout(r,900));return pull(u,n-1)}};
+/* 大家畫的魚：最多等 4 秒，等不到就先用示範的 */
+const people=(async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);try{const j=await(await fetch(GF_API+'/goldfish/list',{signal:c.signal})).json();return(j.list||[]).filter(p=>p&&p.t&&V0(p.b))}catch(e){return[]}finally{clearTimeout(t)}})();function V0(b){return Number.isInteger(b)&&b>=0&&b<6}
+let BODY;try{BODY=await Promise.all(KEY.map(k=>pull(D+k+'.json')))}catch(e){return oops('金魚沒有載入，請檢查網路')}
+let R;try{R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'low-power'})}catch(e){return oops('這支手機開不了 3D，換一個瀏覽器試試')}
+R.outputColorSpace=THREE.LinearSRGBColorSpace;THREE.ColorManagement.enabled=false;
+const T={value:0},FOG=`vec3 water(float y){return mix(vec3(.018,.15,.19),vec3(.13,.52,.56),smoothstep(-4.,6.,y));}
+ vec3 fogit(vec3 c,vec3 w,float d){return mix(c,water(w.y),clamp(1.-exp(-pow(d*.045,2.)),0.,1.));}`,
+CAU=`float cau(vec2 p,float t){float v=0.;for(int i=0;i<3;i++){float f=float(i);p+=vec2(sin(p.y*1.3+t*.7+f),cos(p.x*1.4-t*.6+f*2.));v+=abs(sin(p.x+f)*cos(p.y-f));}return pow(1.-v/3.,4.);}`;
+// ===== five goldfish bodies. Every breed is one closed body + eyes + mouth + fins that move separately =====
+// atlas: body skin | tail skin / dorsal skin | small-fin skin
+const lerp=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+const g1=(x,c,w)=>Math.exp(-Math.pow((x-c)/w,2));
+// profile rows: s, top, bottom, half width
+const P0=[[0,0,0,0],[.02,.17,-.19,.155],[.06,.32,-.3,.27],[.14,.49,-.42,.385],[.24,.58,-.51,.44],[.33,.61,-.59,.465],[.46,.68,-.7,.55],[.58,.65,-.72,.55],[.7,.51,-.62,.43],[.81,.34,-.42,.265],[.91,.22,-.225,.145],[1,.155,-.125,.08]];
+const PR=[[0,0,0,0],[.02,.19,-.2,.18],[.06,.34,-.32,.31],[.14,.5,-.45,.43],[.24,.59,-.55,.49],[.33,.64,-.62,.52],[.46,.69,-.67,.56],[.58,.67,-.68,.55],[.7,.58,-.62,.47],[.81,.42,-.5,.35],[.91,.25,-.36,.23],[1,.1,-.25,.14]];
+const PT=[[0,0,0,0],[.02,.13,-.15,.14],[.06,.25,-.25,.25],[.14,.38,-.37,.36],[.24,.5,-.49,.43],[.33,.6,-.6,.49],[.46,.7,-.73,.58],[.58,.67,-.75,.57],[.7,.51,-.63,.43],[.81,.33,-.42,.265],[.91,.22,-.225,.145],[1,.155,-.125,.08]];
+// wen: [cap swell, cheek swell, bump height, bumps per unit]; tail(a) -> direction, length
+const veil=(a0,a1,o0,o1)=>a=>{const an=(a0+(a1-a0)*a)*Math.PI/180;return[-Math.cos(an),Math.sin(an),o0+o1*a];};
+const V=[
+ {n:'紅長尾',d:'頭圓身短，長鰭像薄紗',P:P0,w:1,wen:[0,0,0,1],big:1.3,dors:[.5,.87,1.0,.42],tail:veil(66,-88,.1,.74),tl:a=>1.42*(.92+.36*g1(a,.12,.17)+.5*g1(a,.8,.22)),dr:.3,ruf:1.5,pec:.86,pel:.72,an:.66,eye:.088,ring:[.32,.12,.04],pear:0},
+ {n:'三色蝴蝶尾',d:'從上往下看，尾巴像展翅的蝴蝶',P:P0,w:1,wen:[0,0,0,1],big:1.3,dors:[.51,.85,.82,.5],tail:a=>[-(1-1.22*a),.36-.70*a,.12+1.3*Math.pow(a,.8)],tl:a=>1.5*(.94+.16*g1(a,.1,.14)+.2*g1(a,.62,.28)),dr:.1,ruf:1.1,pec:.68,pel:.5,an:.46,eye:.066,ring:[.12,.07,.04],pear:1},
+ {n:'龍睛',d:'兩顆凸出來的大眼睛，尾鰭又長又飄',P:PT,w:1,wen:[0,0,0,1],big:1.28,dors:[.5,.86,1.05,.5],tail:veil(72,-96,.14,.95),tl:a=>1.5*(.86+.42*g1(a,.1,.15)+.24*g1(a,.48,.1)+.5*g1(a,.86,.17)),dr:.36,ruf:1.9,pec:.72,pel:.72,an:.68,tele:.205,ring:[.62,.3,.12],pear:.15},
+ {n:'紅白獅頭',d:'頭頂一球球肉瘤，像小獅子',P:P0,w:1,snout:.06,wen:[0,0,0,1],big:1.45,dors:[.51,.87,.84,.34],tail:veil(60,-66,.08,.52),tl:a=>1.16*(.84+.5*g1(a,.1,.2)+.44*g1(a,.84,.24)),dr:.1,ruf:.8,pec:.58,pel:.5,an:.62,eye:.074,ring:[.14,.08,.05],pear:.25},
+ {n:'蘭壽',d:'沒有背鰭，背是一道圓弧',P:PR,w:1.04,reach:.05,snout:.15,wen:[0,0,0,1],big:1.75,dors:null,tail:veil(54,-66,.14,.8),tl:a=>.82*(.92+.2*g1(a,.12,.2)+.24*g1(a,.8,.25)),dr:.04,ruf:.6,pec:.5,pel:.44,an:.42,eye:.092,ring:[.95,.5,.08],pear:.1}];
+// telescope head on a butterfly tail: the sixth breed, shares the telescope body
+V.push({...V[2],n:'龍睛蝶尾',d:'龍睛的凸眼，配蝴蝶展開的尾巴',big:1.3,dors:[.5,.86,.85,.5],tail:V[1].tail,tl:V[1].tl,dr:.1,ruf:1.2,pear:1});
+const BI=b=>b===5?2:b;V.forEach((v,i)=>v.P=BODY[BI(i)].P);
+function prof(PF,s){ // smooth interpolation in sqrt space so the snout stays round
+ const q=Math.sqrt(s),X=PF.X||(PF.X=PF.map(p=>Math.sqrt(p[0])));let i=0;while(i<PF.length-2&&q>X[i+1])i++;
+ const h=X[i+1]-X[i],t=(q-X[i])/h,o=[];
+ for(let k=1;k<4;k++){const m=j=>j<=0?(PF[1][k]-PF[0][k])/(X[1]-X[0]):j>=PF.length-1?(PF[j][k]-PF[j-1][k])/(X[j]-X[j-1]):(PF[j+1][k]-PF[j-1][k])/(X[j+1]-X[j-1]);
+  const a=PF[i][k],b=PF[i+1][k],t2=t*t,t3=t2*t;o.push((2*t3-3*t2+1)*a+(t3-2*t2+t)*h*m(i)+(3*t2-2*t3)*b+(t3-t2)*h*m(i+1));}
+ return o;}
+const BL=1.75,bx=s=>.95-s*BL,hs=(x,y,z)=>{const v=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5;return v-Math.floor(v);};
+// rounded cells packed over the skin: 1 on top of a bump, 0 in the crease
+function cells(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);let a=9,b=9;
+ for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(let k=-1;k<2;k++){const p=X+i,q=Y+j,r=Z+k,dx=p+.15+.7*hs(p,q,r)-x,dy=q+.15+.7*hs(q,r,p+5)-y,dz=r+.15+.7*hs(r,p,q+9)-z,d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d<a){b=a;a=d;}else if(d<b)b=d;}
+ return Math.pow(Math.min(1,(b-a)*1.9),.55);}
+const ES=.165,ET=1.27; // eye spot on the skin
+function bodyAt(B,s,th,side,out){const[t,b,w0]=prof(B.P,s),w=w0*B.w,yc=(t+b)/2,h=(t-b)/2,sn=Math.sin(th),cs=Math.cos(th);
+ let y=yc+h*cs,z=w*Math.pow(sn,.92),x=bx(s);
+ const[ca,ck,bh,bf]=B.wen,back=.35+.03*Math.cos(th*2);
+ const bk=back+(B.reach||0),top=sst(.03,.15,s)*(1-sst(bk-.19,bk+.07,s))*(1-sst(1.05,1.65,th)),chk=sst(.06,.17,s)*(1-sst(bk-.17,bk+.04,s))*sst(.9,1.4,th)*(1-sst(2.1,2.8,th));
+ const eye=1||1-Math.exp(-(Math.pow((s-ES)/.05,2)+Math.pow((th-ET)/.26,2)));
+ const bm=1-sst(bk-.05,bk+.03,s),m=Math.max(sst(.05,.13,s)*bm*(1-sst(1.05,1.65,th)),sst(.07,.16,s)*bm*sst(.9,1.4,th)*(1-sst(2.1,2.8,th))*Math.min(1,ck*9)),c=m>.001?cells(x*bf+9,y*bf+9,z*bf+9):0;
+ let g=(ca*top+ck*chk)*(.55+.45*eye)+bh*m*c*(.05+.95*eye);
+ const gx=.345+.05*(1-Math.pow(cs*1.05+.12,2)),gd=g1(s,gx,.012)*sst(.25,.6,sn);
+ const l=Math.hypot((y-yc)/(h||1)/(h||1),z/(w||1)/(w||1))||1,ny=(y-yc)/((h||1)**2)/(l),nz=z/((w||1)**2)/(l);
+ y+=ny*g;z+=nz*g;x+=g*.35*sst(.2,.05,1-s)*0+g*.5*(1-sst(.0,.16,s));x+=(B.snout||0)*(1-sst(0,.085,s));
+ if(out){out[0]=c;out[1]=m*Math.min(1,bh*18);}
+ return[x,y,side*z];}
+function makeFish(B,R,q){
+ const P=[],U=[],X=[],H=[],Lm=[],Ib=[],If=[];let I=Ib,lm=[0,0];
+ const put=(p,u,v,k,r,a,s,h)=>{P.push(p[0],p[1],p[2]);U.push(u,1-v);X.push(k,r,a,s);H.push(h[0],h[1],h[2]);Lm.push(lm[0],lm[1]);return P.length/3-1;};
+ const O=[0,0,0];
+ const sheet=(na,nb,fn,flip)=>{const o=P.length/3;for(let i=0;i<=na;i++)for(let j=0;j<=nb;j++)fn(i/na,j/nb);
+  for(let i=0;i<na;i++)for(let j=0;j<nb;j++){const a=o+i*(nb+1)+j,b=a+1,c=a+nb+1,d=c+1;flip?I.push(a,c,b,b,c,d):I.push(a,b,c,b,d,c);}};
+ I=If;
+ // twin tail: two lobes joined along the top edge
+ const rt=prof(B.P,.965),ty=(rt[0]+rt[1])/2;
+ const Rp=a=>{if(!R)return B.big;const i=a*(R.length-1),k=Math.min(R.length-2,i|0);return .82+.18*lerp(R[k],R[k+1],i-k);};
+ for(const side of[1,-1])sheet(Math.round(84*q),Math.round(40*q),(a,r)=>{const L=B.tl(a)*Rp(a)*r,h=[bx(.965),ty+.09*(1-2*a),0],D0=B.tail(a),D=[D0[0]*(1+.10*r),D0[1]*(1.10-.34*r*r),D0[2]*(1.12-.32*r)],l=Math.hypot(...D0);
+   const rf=(.55+.45*B.ruf)*(.03*r*Math.sin(a*19+1)+.075*r*r*Math.sin(a*12.5+r*2.2)+.04*r*r*r*Math.sin(a*29-r*4))*sst(0,.12,a);
+   const n=[D[2]/l,0,-D[0]/l]; // ruffles push the sheet sideways
+   put([h[0]+D[0]/l*L-.02+n[0]*rf*.6,h[1]+D[1]/l*L-B.dr*r*r+(B.pear>.9?rf*1.1:0),side*(D[2]/l*L*sst(0,.05,a+.02)*(1-.1*r)+Math.abs(n[2])*rf+.012*sst(0,.1,a))],.5+(.01+.98*a)*.5,(.03+.955*r)*.5,1,r,a,side,h);},side>0);
+ if(B.dors){const[s0,s1,dh,pw]=B.dors;sheet(Math.round(40*q),Math.round(20*q),(a,r)=>{const s=lerp(s0,s1,a),t=bodyAt(B,s,0,1),h=[t[0],t[1]-.03,0],ht=dh*Math.pow(1-a,pw)*(.5+.5*sst(0,.14,a))+.15*a;
+   put([h[0]-r*ht*(.34+.6*a)-.09*r*r*dh,h[1]+r*ht,B.ruf*(.016*r*Math.sin(a*30)+.03*r*r*Math.sin(a*9+1))],(.01+.98*a)*.5,.5+(.03+.95*r)*.5,2,r,a,1,h);},false);}
+ const fan=(kind,s,th,len,a0,a1,spread,wid,ua,ub)=>{for(const side of[1,-1])sheet(Math.round(24*q),Math.round(16*q),(a,r)=>{const c=bodyAt(B,s,th,side),an=lerp(a0,a1,a)*Math.PI/180,rx=(a-.5)*wid,h=[c[0]-rx,c[1]+.02,c[2]*.93];
+   const L=len*r*(.72+.34*Math.sin(Math.PI*Math.min(1,a*1.15+.12)));
+   put([h[0]-Math.cos(an)*L,h[1]+Math.sin(an)*L,h[2]+side*(L*spread+B.ruf*(.012*r*Math.sin(a*26)+.03*r*r*Math.sin(a*8)))],.5+lerp(ua,ub,a)*.5,.5+(.1+.88*r)*.5,kind,r,a,side,h);},side>0);};
+ fan(3,.545,2.05,B.pec,8,-62,.66,.1,.2,.5);
+ fan(5,.66,2.72,B.pel,-38,-92,.36,.14,.45,.75);
+ fan(6,B.dors?.87:.89,2.75,B.an,-18,-72,.3,.1,.62,.9);
+ const g=new THREE.BufferGeometry(),at=(n,a,k)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,k));
+ at('position',P,3);at('uv',U,2);at('inf',X,4);at('hin',H,3);at('lm',Lm,2);g.setIndex(Ib.concat(If));g.computeVertexNormals();
+return g;}
+const BUMP='1.0';
+const vs=`uniform float T,ph,bend,eat,fl;uniform vec4 lag;attribute vec2 st;varying vec2 vs2;varying float vdz;attribute vec4 inf;attribute vec3 hin;attribute vec2 lm;varying vec2 v,vl;varying vec3 n,w,e,op;varying float d;varying vec4 fi;
+vec3 ry(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}
+vec3 rx(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);}
+void main(){v=uv;vl=lm;fi=inf;op=position;vec3 p=position,m=normal;float k=inf.x,r=inf.y,a=inf.z,s=inf.w,t=ph;
+ if(k>.5&&k<1.5){ // tail: opens and closes, and the tip trails the root
+  float q=r*r,c=r*r*r,g=T*.9+fl;
+  float o=.20*sin(t*.42-r*1.8)-.06-.10*q;p.z=hin.z+(p.z-hin.z)*(1.+o*r);
+  float w1=sin(t*.85-3.4*r-1.+a*1.1*s),w2=sin(g*1.15-4.6*r+a*6.5+s*1.3),w3=sin(g*1.9-7.*r+a*13.+s*2.);
+  p.z+=q*.30*w1+q*.15*w2+c*.075*w3;
+  p.y+=q*(.13*sin(t*.55-2.8*r+a*3.2)+.09*sin(g*.8-4.*r+a*8.))-.16*c;
+  p.x+=q*(.10*sin(g*.9-3.*r+a*5.)+.10*abs(w1))+c*.05*w3;
+  p.z+=mix(lag.x,lag.y,r)*q*1.05;p.y+=mix(lag.z,lag.w,r)*q*.95; // the far edge remembers where the body was
+ }else if(k>1.5&&k<2.5){p.z+=r*r*(.15*sin(t*.55+p.x*2.6-r*2.4)+.06*sin(T*1.6+fl+a*9.-r*4.)+lag.x*.35);p.y-=r*.07*(.5+.5*sin(T*.7+fl))+r*.1*min(1.,abs(bend)*1.5);p.x-=r*.05*sin(T*.7+fl);
+ }else if(k>2.5&&k<3.5){ // pectorals scull, left and right out of step
+  float q=t*.82+s*.9+fl;vec3 h=p-hin;h=rx(h,s*(.44*sin(q-r*2.3)+.08));float b=s*(.38*cos(q-r*1.3)-.1+s*bend*.5);h=ry(h,b);m=ry(m,b);p=hin+h;
+ }else if(k>4.5&&k<6.5){float q=t*.6+k+s*.5;vec3 h=p-hin;h=rx(h,s*(.26*sin(q-r*2.6)));h=ry(h,.16*sin(t*.8-r*1.6+k));p=hin+h;
+ }else if(k>7.5){float o=.72+.2*sin(T*2.3+fl)+eat*.75;p=hin+(p-hin)*vec3(1.,o,.9+.12*o);}
+ float u=max(0.,(.95-p.x)/1.75),ub=min(u,2.);
+ float A=.012+.105*u*u/(1.+.35*u*u);const float K=2.7;
+ float o=A*sin(K*u-t)+bend*ub*ub*.34,dz=-(A*K*cos(K*u-t)+.18*u*sin(K*u-t)+bend*.68*ub)/1.75;
+ vs2=st;vdz=dz;p.z+=o;m=normalize(vec3(m.x-dz*m.z,m.y,m.z+dz*m.x));
+ vec4 q=modelMatrix*vec4(p,1.);w=q.xyz;n=mat3(modelMatrix)*m;e=cameraPosition-w;vec4 z=viewMatrix*q;d=-z.z;gl_Position=projectionMatrix*z;}`;
+const fs=`uniform sampler2D C;uniform float T,fk,pear,tel,day;uniform vec3 lt;uniform vec3 ringc;varying vec2 v,vl;varying vec3 n,w,e,op;varying float d;varying vec4 fi;${FOG}${CAU}
+float ns(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(fract(sin(i*91.7)*437.5),fract(sin((i+1.)*91.7)*437.5),f);}
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+// overlapping scales: x=height, y=id. each scale is lifted at its rear edge and tucked under the one in front
+vec2 scale(vec2 q){vec2 g=vec2(q.x*18.,q.y*19.);float b=floor(g.x*2.);
+ for(int i=0;i<4;i++){float cx=b-1.+float(i),o=mod(cx,2.)*.5,cy=floor(g.y-o)+.5+o;vec2 f=vec2(g.x-cx*.5,g.y-cy)/.6;float d=length(f);
+  if(d<1.)return vec2(.42+.40*f.x-.30*smoothstep(.72,1.,d),h2(vec2(cx,cy)));}
+ return vec2(.1,.5);}
+float lum(vec3 c){return dot(c,vec3(.35,.5,.15));}
+float paint(vec2 u){return lum(texture2D(C,u,.3).rgb)-lum(texture2D(C,u,4.).rgb);}
+float body(float s){return smoothstep(.36,.41,s)*(1.-smoothstep(.93,1.,s));}
+float H(vec2 u,vec2 q,float k,float lod){
+ float h=paint(u)*(k<.5?.050:.030);
+ if(lod<.02)return h;
+ if(k<.5){float b=body(q.x);if(b>0.)h+=lod*b*scale(q).x*(.036+.03*pear);}
+ else if(k<6.5){float x=q.y*(k<1.5?46.:k<2.5?22.:15.);h+=lod*.027*pow(abs(sin(x*3.14159)),5.)*(1.-.5*q.x)+lod*.004*sin(q.x*60.+sin(x)*2.);}
+ return h;}
+void main(){float k=floor(fi.x+.5),r=fi.y,a=fi.z,al=1.;vec3 c=texture2D(C,v).rgb,m=normalize(n),E=normalize(e),L=normalize(vec3(.25,1.,.55));
+ bool fin=k>.5&&k<6.5;if(!gl_FrontFacing)m=-m;
+ if(fin){vec3 gn=normalize(cross(dFdx(w),dFdy(w)));if(dot(gn,E)<0.)gn=-gn;if(dot(m,E)<0.)m=-m;m=normalize(mix(m,gn,.6));}
+ vec2 q=vec2(r,a);float lod=1.;
+ {vec2 q1=dFdx(q),q2=dFdy(q),u1=dFdx(v),u2=dFdy(v);vec3 px=dFdx(w),py=dFdy(w);
+  float fw=fin?max(length(q1),length(q2))*46.:max(length(q1),length(q2))*19.;lod=1.-smoothstep(.28,.75,fw);
+  if(k<6.5){float h0=H(v,q,k,lod),hx=H(v+u1,q+q1,k,lod)-h0,hy=H(v+u2,q+q2,k,lod)-h0;
+   vec3 R1=cross(py,m),R2=cross(m,px);float D=dot(px,R1);vec3 G=sign(D)*(hx*R1+hy*R2);
+   vec3 mm=abs(D)*m-G*1.0;m=normalize(mix(m,normalize(mm),.92));}}float gl=.1,sh=26.;
+ if(fin){float x=a*(k<1.5?46.:k<2.5?22.:15.);float ed=1.-.045*ns(x*.33)-.02*ns(x*.9)-.005*abs(fract(x)-.5)*2.;if(r>ed)discard;
+  float rf=1.-smoothstep(.18,.5,fwidth(x));float ray=mix(.25,pow(abs(sin(x*3.14159)),10.),rf);c*=mix(1.,.80,ray*smoothstep(.05,.3,r));float wh=smoothstep(.55,.9,min(c.g,c.b)),mem=smoothstep(.02,.45,r)*mix(.35,1.,wh);
+  float st=ns(a*(k<1.5?23.:9.)+3.)*.6+ns(a*(k<1.5?71.:31.))*.4;al=mix(.97,mix(.34,.62,st),mem);al=min(1.,al+ray*.34*mem)*(1.-.55*smoothstep(ed-.10,ed,r));
+  gl=.05;}
+ else if(k<.5){vec2 sc=scale(q);float b=body(r)*lod;
+  c*=1.+b*(.2*(sc.y-.5)-.30*smoothstep(.34,.12,sc.x));c+=b*vec3(.09,.06,.03)*smoothstep(.42,.66,sc.x);
+  c+=b*pear*.10*smoothstep(.3,.6,sc.x);float cr=1.-smoothstep(.12,.8,vl.x);c*=mix(vec3(1.),vec3(.62,.42,.40),vl.y*cr);c+=vl.y*(1.-cr)*vec3(.07,.045,.035);gl=.30+.25*b*sc.y+.18*vl.y;sh=34.;}
+ else if(k<7.5){float t=r,p=tel>.5?.90:.70,ri=tel>.5?.80:.46;vec3 sk=c*(.92+.08*smoothstep(-.4,.6,t));
+  c=mix(sk*.8,ringc*(.7+.5*smoothstep(ri,p,t)),smoothstep(ri-.05,ri,t));c=mix(c,vec3(.015,.012,.016),smoothstep(p-.02,p,t));if(tel<.5)c=mix(vec3(.10,.05,.04),c,smoothstep(.2,.46,t));gl=t>ri?.9:.45;sh=t>ri?80.:30.;}
+ else if(k>8.5)c=vec3(.16,.03,.04);
+ float df=dot(m,L),l=df*.5+.5;vec3 o=c*(fin?.44+.74*l:.40+.78*l);
+ if(fin)o+=c*(.05+.14*max(0.,-df));
+ o+=vec3(.5,.6,.45)*(.35+.65*fk)*c*cau(w.xz*1.3+w.y*.5,T)*smoothstep(-.1,.8,m.y);
+ o+=vec3(.35,.6,.6)*pow(1.-abs(dot(m,E)),3.)*(fin?.08:.3);
+ o+=gl*pow(max(0.,dot(m,normalize(E+L))),sh);
+ if(k>6.5&&k<7.5)o+=smoothstep(.985,.995,dot(m,normalize(E+vec3(-.25,.55,.1))))*.9;
+ o=mix(o,fogit(o,w,d),fk);gl_FragColor=vec4(o*day*lt,al);}`;
+// ===== fish instances =====
+const TL=new THREE.TextureLoader(),PEND=[],tex=u=>{let ok;PEND.push(new Promise(r=>ok=r));const get=n=>TL.load(u,x=>{t.image=x.image;t.needsUpdate=true;ok(1);},undefined,()=>n?setTimeout(()=>get(n-1),900):ok(0));const t=new THREE.Texture();get(2);t.anisotropy=8;t.colorSpace=THREE.NoColorSpace;return t;};
+const flat=u=>{const t=tex(u);t.flipY=false;return t;};
+const SK=KEY.map(k=>tex(D+'f_'+k+'.jpg')),BC=KEY.map(k=>flat(D+k+'_c.webp')),BN=KEY.map(k=>flat(D+k+'_n.webp'));
+// body: sculpted model, its own colour and a normal map baked from the million-face original
+const bfs=`uniform sampler2D C,BC,BN;uniform float T,fk,day,skin;uniform vec3 lt;uniform vec3 eyep;uniform mat4 modelMatrix;varying vec2 v,vs2;varying vec3 n,w,e,op;varying float d,vdz;${FOG}${CAU}
+void main(){vec3 E=normalize(e),L=normalize(vec3(.25,1.,.55));vec3 m=normalize(texture2D(BN,v).xyz*2.-1.);
+ m=normalize(vec3(m.x-vdz*m.z,m.y,m.z+vdz*m.x));m=normalize(mat3(modelMatrix)*m);
+ vec3 N0=normalize(n),D=m-N0,bk=normalize(mat3(modelMatrix)*vec3(-1.,0.,0.));float dl=length(D),sd=dot(D,bk);
+ vec3 c=texture2D(BC,v).rgb;float ed=distance(vec3(op.xy,abs(op.z)),eyep),eye=1.-smoothstep(TEL,TEL+.03,ed);
+ float bd=(1.-smoothstep(-.02,.20,op.x))*(1.-eye);m=normalize(N0+D*mix(1.12,mix(2.3,1.25,smoothstep(.45,1.,dl)),bd));
+ vec3 pc=texture2D(C,vec2((.012+.965*vs2.x)*.5,1.-(.015+.97*vs2.y)*.5)).rgb;
+ float lum=dot(c,vec3(.3,.5,.2));vec3 rc=texture2D(C,vec2(.75,.97)).rgb;pc*=mix(1.,smoothstep(-.1,.75,lum),mix(.24,.42,1.-smoothstep(-.02,.20,op.x)));c=mix(c,pc,skin*(1.-eye));c=mix(c,rc,smoothstep(-.64,-.77,op.x));
+ float cut=smoothstep(.05,.42,sd)*bd*(1.-.6*smoothstep(.6,1.1,dl)),up=smoothstep(.04,.30,-sd)*bd;c*=mix(vec3(1.),vec3(.52,.40,.38),cut*.85);c+=vec3(.10,.085,.06)*up*(.4+c);
+ float l=dot(m,L)*.5+.5;vec3 o=c*mix(.33+.81*l,.27+.90*l,bd);
+ o+=c*vec3(1.,.55,.35)*.10*pow(1.-max(0.,dot(m,E)),2.);
+ o+=vec3(.5,.6,.45)*(.35+.65*fk)*c*cau(w.xz*1.3+w.y*.5,T)*smoothstep(-.1,.8,m.y);
+ vec3 H=normalize(E+L);float nh=max(0.,dot(m,H));o+=mix(.20*pow(nh,20.)+.34*pow(nh,70.),.95*pow(nh,150.),eye)*vec3(1.,.97,.9);
+ o+=vec3(.35,.6,.6)*pow(1.-max(0.,dot(m,E)),4.)*.22;
+ o=mix(o,fogit(o,w,d),fk);gl_FragColor=vec4(o*day*lt,1.);}`;
+const bin=(a,T)=>{const x=Uint8Array.from(atob(a),c=>c.charCodeAt(0));return new T(x.buffer);};
+const BG={};function bodyGeo(b,lod){const id=b+'_'+lod;if(BG[id])return BG[id];const L=BODY[BI(b)]['l'+lod],g=new THREE.BufferGeometry(),q=bin(L.p,Int16Array),f=new Float32Array(q.length);for(let i=0;i<q.length;i++)f[i]=q[i]/32767*1.6;
+ g.setAttribute('position',new THREE.BufferAttribute(f,3));g.setAttribute('uv',new THREE.BufferAttribute(bin(L.u,Uint16Array),2,true));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(bin(L.n,Int8Array)).map(v=>v/127),3));g.setAttribute('st',new THREE.BufferAttribute(bin(L.s,Uint16Array),2,true));g.setIndex(new THREE.BufferAttribute(bin(L.i,Uint16Array),1));
+ const n=f.length/3,inf=new Float32Array(n*4),z=new Float32Array(n*3);g.setAttribute('inf',new THREE.BufferAttribute(inf,4));g.setAttribute('hin',new THREE.BufferAttribute(z,3));g.setAttribute('lm',new THREE.BufferAttribute(new Float32Array(n*2),2));return BG[id]=g;}
+const GC={};const geoOf=(b,lod)=>GC[b+'_'+lod]||(GC[b+'_'+lod]=makeFish(V[b],null,[1,.55,.3][lod]));
+const ONE={value:new THREE.Vector3(1,1,1)};
+function mkFish(b,lod,skin,fk,lt=ONE){const B=V[b],u={T,ph:{value:Math.random()*6},bend:{value:0},lag:{value:new THREE.Vector4()},eat:{value:0},fl:{value:Math.random()*6},C:{value:skin||SK[BI(b)]},fk:{value:fk},pear:{value:0},tel:{value:0},ringc:{value:new THREE.Vector3()},day:{value:1},BC:{value:BC[BI(b)]},BN:{value:BN[BI(b)]},skin:{value:skin?1:0},lt,eyep:{value:new THREE.Vector3(...BODY[BI(b)].eye)}};
+ const o=new THREE.Mesh(geoOf(b,lod),new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u,side:THREE.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:lod===2}));
+ const m=new THREE.Mesh(bodyGeo(b,lod),new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:bfs.replaceAll('TEL',BI(b)===2?'(skin>.5?.115:.235)':'.105'),uniforms:u}));m.frustumCulled=false;o.add(m);
+ o.frustumCulled=false;o.rotation.order='YZX';return{o,u,b,yaw:0,pitch:0,sp:.4,p:new THREE.Vector3()};}
+
+// ===== 木盆 =====
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.1,80),FY=-1.15;
+const LT={value:V3(1.1,1.06,1)},RIP=[...Array(5)].map(()=>new THREE.Vector4(0,0,-99,0));let ri=0;const ripple=(x,z,a=1)=>RIP[ri=(ri+1)%5].set(x,z,T.value,a);
+const mat=(v,f,u={},p={})=>new THREE.ShaderMaterial({vertexShader:v,fragmentShader:f,uniforms:{T,...u},...p}),VS=`varying vec3 w,n;varying vec2 v;void main(){v=uv;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*q;}`,HD=`varying vec3 w,n;varying vec2 v;uniform float T;`;
+let HX=2.3,HZ=3.5;const hf={value:new THREE.Vector2()},CR=.75;
+const sdr=(x,z,m=0)=>{const a=Math.abs(x)-HX+m+CR,b=Math.abs(z)-HZ+m+CR;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-CR};
+const RR=(hx,hz,r)=>{const s=new THREE.Shape();s.moveTo(-hx+r,-hz);s.lineTo(hx-r,-hz);s.absarc(hx-r,-hz+r,r,-Math.PI/2,0);s.lineTo(hx,hz-r);s.absarc(hx-r,hz-r,r,0,Math.PI/2);s.lineTo(-hx+r,hz);s.absarc(-hx+r,hz-r,r,Math.PI/2,Math.PI);s.lineTo(-hx,-hz+r);s.absarc(-hx+r,-hz+r,r,Math.PI,Math.PI*1.5);return s};
+const flatG=(s,y,o)=>{const g=o?new THREE.ExtrudeGeometry(s,o):new THREE.ShapeGeometry(s,14);g.rotateX(-Math.PI/2);g.translate(0,y,0);return g};
+const NOI=`float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}`;
+const wood=mat(VS,HD+NOI+`uniform vec2 hf;void main(){vec3 m=normalize(n);bool side=abs(m.y)<.5;vec2 p=side?vec2(w.x+w.z,w.y*1.0):(abs(w.x)/hf.x>abs(w.z)/hf.y?w.zx:w.xz);
+ float g=vn(vec2(p.x*1.6,p.y*22.))*.6+vn(vec2(p.x*5.,p.y*60.))*.4;vec3 c=mix(vec3(.55,.32,.16),vec3(.80,.55,.31),g);c*=.93+.07*step(.03,fract(p.x*.62));
+ float l=.50+.5*max(0.,dot(m,normalize(vec3(-.35,1.,.4))));c*=l;c*=side?.8:1.;c+=vec3(.20,.09,.02)*smoothstep(3.5,0.,length(w.xz-vec2(-hf.x,-hf.y)));gl_FragColor=vec4(c,1.);}`,{hf});
+const floorM=mat(VS,HD+CAU+`uniform vec2 hf;void main(){vec2 q=abs(w.xz)/hf;float e=max(q.x,q.y);vec3 c=mix(vec3(.30,.68,.74),vec3(.12,.40,.50),smoothstep(.45,1.05,e));c*=.96+.04*step(.03,fract(w.x*1.1));c+=vec3(.55,.62,.5)*.34*cau(w.xz*.95,T*.8);gl_FragColor=vec4(c,1.);}`,{hf});
+const wallM=mat(VS,HD+CAU+`void main(){vec3 c=mix(vec3(.10,.33,.42),vec3(.34,.66,.70),smoothstep(-1.15,.1,w.y));c*=.72+.28*max(0.,dot(normalize(n),normalize(vec3(.3,.4,1.))));c+=.12*cau(vec2(w.x+w.z,w.y)*1.4,T);gl_FragColor=vec4(c,1.);}`,{},{side:THREE.DoubleSide});
+/* 水面：水波、天上燈籠的倒影、撈起來的漣漪 */
+const waterM=mat(VS,HD+NOI+`uniform vec4 rp[5];uniform float dy;float hh(vec2 p){float h=.5*vn(p*1.7+vec2(T*.35,T*.2))+.28*vn(p*3.6-vec2(T*.4,-T*.3));for(int i=0;i<5;i++){float a=T-rp[i].z,d=length(p-rp[i].xy);if(a<2.4)h+=rp[i].w*.55*sin(d*15.-a*11.)*exp(-a*1.7)*smoothstep(a*2.2+.15,a*2.2-.35,d)*exp(-d*.7);}return h;}
+ void main(){vec2 p=w.xz;float e=.035,h=hh(p);vec2 g=vec2(hh(p+vec2(e,0.))-h,hh(p+vec2(0.,e))-h)/e;vec3 m=normalize(vec3(-g.x*.16,1.,-g.y*.16)),E=normalize(cameraPosition-w),r=reflect(-E,m);
+ vec2 s=r.xz/max(.2,r.y)*3.+p;float la=0.;vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(float(i)*2.3-3.6+sin(T*.4+float(i))*.1,-3.5+1.2*mod(float(i),2.));float q=smoothstep(.62,.12,length((s-o)*vec2(1.,.8)));la+=q;c+=q*vec3(1.,.55,.22);}
+ float sp=pow(max(0.,dot(m,normalize(E+normalize(vec3(-.5,1.2,-.5))))),260.);float cr=smoothstep(.32,.75,length(g)*.42);vec3 k=vec3(.62,.86,.88)*.16*cr+c*.40+vec3(1.,.95,.85)*sp*.7;gl_FragColor=vec4(vec3(.16,.50,.56)*.13+k,clamp(.13+la*.12+sp*.4,0.,.8));}`,{rp:{value:RIP}},{transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor});
+/* 攤子的桌布 */
+const cloth=new THREE.Mesh(new THREE.PlaneGeometry(40,40),mat(VS,HD+NOI+`void main(){vec2 p=w.xz;vec2 q=p*1.05;q.y*=1.9;float r=mod(floor(q.y),2.);vec2 f=vec2(fract(q.x*.55+r*.5)-.5,fract(q.y));float d=length(f*vec2(1.8,1.)-vec2(0.,.0));float a=smoothstep(.05,.0,abs(d-.85))+smoothstep(.05,.0,abs(d-.58))+smoothstep(.05,.0,abs(d-.31));vec3 c=mix(vec3(.46,.09,.07),vec3(.66,.22,.13),a*.55*step(d,.92));c*=.86+.14*vn(p*50.);c*=mix(1.15,.45,smoothstep(1.5,7.5,length(p-vec2(-1.,-1.5))));gl_FragColor=vec4(c,1.);}`));cloth.rotation.x=-Math.PI/2;cloth.position.y=-1.25;S.add(cloth);
+let tub=null,water=null;function build(){if(tub){S.remove(tub);tub.traverse(o=>o.geometry&&o.geometry.dispose())}tub=new THREE.Group();hf.value.set(HX,HZ);const add=(g,m,o)=>{const k=new THREE.Mesh(g,m);k.renderOrder=o||0;tub.add(k);return k};
+ const rim=RR(HX+.34,HZ+.34,CR+.3);rim.holes.push(RR(HX,HZ,CR));add(flatG(rim,-1.2,{depth:1.36,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelSegments:3,curveSegments:12}),wood);
+ add(flatG(RR(HX+.02,HZ+.02,CR),FY),floorM);const w=RR(HX-.03,HZ-.03,CR),pt=w.getPoints(12),P=[],N=[],I=[];pt.forEach((p,i)=>{const a=pt[(i+1)%pt.length],b=pt[(i-1+pt.length)%pt.length],dx=a.x-b.x,dz=a.y-b.y,l=Math.hypot(dx,dz)||1;for(const y of[FY,.08]){P.push(p.x,y,-p.y);N.push(-dz/l,0,-dx/l)}if(i<pt.length-1){const o=i*2;I.push(o,o+1,o+2,o+2,o+1,o+3)}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(I);add(g,wallM);
+ water=add(flatG(RR(HX+.01,HZ+.01,CR),0),waterM,20);S.add(tub)}
+/* 影子：一片軟軟的黑 */
+const SG=new THREE.PlaneGeometry(1,1);SG.rotateX(-Math.PI/2);const shadow=(o=1)=>{const m=new THREE.Mesh(SG,mat(VS,`varying vec2 v;uniform float a;void main(){float d=length(v-.5)*2.;gl_FragColor=vec4(.01,.10,.14,a*smoothstep(1.,.1,d));}`,{a:{value:.42}},{transparent:true,depthWrite:false}));m.renderOrder=o;S.add(m);return m};
+/* 裝魚的：荷葉邊玻璃金魚缸（12-28 大熊：白瓷碗很像在吃生魚片） */
+const bowl=new THREE.Group();{const GV=`varying vec3 w,n,p;uniform float T;void main(){p=position;float a=atan(p.z,p.x),k=smoothstep(.80,1.12,p.y);vec3 q=position;q.xz*=1.+k*.045*sin(a*10.);q.y+=k*.06*sin(a*10.+1.2);vec4 g=modelMatrix*vec4(q,1.);w=g.xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*g;}`,
+ pr=[[0,0],[.55,.01],[.86,.16],[1.0,.45],[.96,.72],[.84,.88],[.88,.98],[1.04,1.10]].map(p=>new THREE.Vector2(...p)),cv2=new THREE.SplineCurve(pr).getPoints(40),
+ glass=new THREE.Mesh(new THREE.LatheGeometry(cv2,108),new THREE.ShaderMaterial({vertexShader:GV,fragmentShader:`varying vec3 w,n,p;uniform float T;void main(){vec3 m=normalize(n),E=normalize(cameraPosition-w);if(dot(m,E)<0.)m=-m;float f=pow(1.-dot(m,E),2.2),b=smoothstep(.93,1.10,p.y);float s=pow(max(0.,dot(m,normalize(E+normalize(vec3(-.5,1.2,-.4))))),70.),s2=pow(max(0.,dot(m,normalize(E+normalize(vec3(.9,.7,.5))))),40.);
+  vec3 c=mix(vec3(.70,.90,.95),vec3(.10,.38,.86),b)*(.35+.65*b);float a=clamp(.10+.55*f+.45*b,0.,.8);c=c*a+vec3(.75,.92,1.)*f*.35+vec3(1.)*(s*.9+s2*.4);gl_FragColor=vec4(c,clamp(a+s*.6,0.,1.));}`,uniforms:{T},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor})),
+ bot=new THREE.Mesh(new THREE.CircleGeometry(.94,48),mat(VS,HD+CAU+`void main(){float d=length(v-.5)*2.;vec3 c=mix(vec3(.34,.74,.80),vec3(.10,.38,.50),smoothstep(.2,1.,d));c+=vec3(.55,.62,.5)*.4*cau(w.xz*1.5,T);gl_FragColor=vec4(c,1.);}`)),
+ top=new THREE.Mesh(new THREE.CircleGeometry(.90,48),mat(VS,HD+NOI+`void main(){vec2 q=w.xz*3.;float h=vn(q+T*.5)+.5*vn(q*2.1-T*.4);float l=smoothstep(.06,.0,abs(h-.78));float d=length(v-.5)*2.;gl_FragColor=vec4(vec3(.16,.50,.56)*.12+vec3(.8,.95,1.)*(.20*l+.35*smoothstep(.93,.98,d)),.14+.12*l);}`,{},{transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor}));
+ bot.rotation.x=top.rotation.x=-Math.PI/2;bot.position.y=.10;top.position.y=.74;top.renderOrder=23;glass.renderOrder=24;const sh=shadow(1);S.remove(sh);sh.scale.set(2.9,1,2.7);sh.position.set(.3,(FY+.44)/.8,.3);sh.material.uniforms.a.value=.6;bowl.add(sh,bot,glass,top);S.add(bowl)}
+
+/* 缸子浮在盆子的右下角：魚和紙網都繞開 */
+const BS=.8,BR=.84;bowl.scale.setScalar(BS);const off=(o,rad)=>{const dx=o.x-bowl.position.x,dz=o.z-bowl.position.z,R0=BR+rad;if(dx*dx+dz*dz>=R0*R0)return false;let a=dx-.35,b=dz-.35;const l=Math.hypot(a,b)||1;a/=l;b/=l;o.x=bowl.position.x+a*R0;o.z=bowl.position.z+b*R0;return true};
+// ===== 紙網（ポイ） =====
+const NR=.74,net=new THREE.Group(),paper=mat(VS,HD+NOI+`uniform float wet,tear,seed;void main(){vec2 p=(v-.5)*2.;float d=length(p);if(d>1.)discard;float a=atan(p.y,p.x);float n=vn(p*2.6+seed)*.65+vn(p*7.+seed)*.35;
+ float edge=tear*1.25-.12;float hole=n*.55+.45*d;if(tear>.01&&hole<edge)discard;float rim=tear>.01?smoothstep(edge+.09,edge,hole):0.;float fib=.92+.08*vn(p*vec2(38.,11.));
+ float cr=wet>.45?smoothstep(.035,.0,abs(vn(p*3.2+seed+9.)-.5))*smoothstep(.45,1.,wet):0.;vec3 c=mix(vec3(1.,.985,.94),vec3(.70,.86,.88),wet*.8)*fib;c*=1.-.35*rim-.38*cr;gl_FragColor=vec4(c,mix(.93,.50,wet)+.2*cr);}`,{wet:{value:0},tear:{value:0},seed:{value:0}},{transparent:true,side:THREE.DoubleSide,depthWrite:false}),PU=paper.uniforms;
+{const ring=mat(VS,HD+`void main(){float l=.55+.5*max(0.,dot(normalize(n),normalize(vec3(-.35,1.,.4))));gl_FragColor=vec4(vec3(.90,.24,.20)*l+.08,1.);}`),a=new THREE.Mesh(new THREE.TorusGeometry(NR,.05,10,56),ring);a.rotation.x=Math.PI/2;const h=new THREE.Mesh(new THREE.CapsuleGeometry(.065,1.25,6,12),ring);h.rotation.x=Math.PI/2;h.position.z=NR+.66;const pp=new THREE.Mesh(new THREE.CircleGeometry(NR,48),paper);pp.rotation.x=-Math.PI/2;pp.renderOrder=3;pp.position.y=.01;net.add(a,h,pp);S.add(net)}
+const netS=shadow(1);
+
+// ===== 魚 =====
+const small=u=>String(u).replace('/image/upload/f_auto,q_auto/','/image/upload/w_448,f_auto,q_auto/'),netTex=u=>{const t=new THREE.Texture();t.colorSpace=THREE.NoColorSpace;t.anisotropy=4;const go=n=>new THREE.TextureLoader().load(u,x=>{t.image=x.image;t.needsUpdate=true;t.ok=1},undefined,()=>n?setTimeout(()=>go(n-1),1500):0);go(2);return t};
+const NM=['紅長尾','三色蝴蝶尾','龍睛','紅白獅頭','蘭壽','龍睛蝶尾'],C0='goldfish/c_';
+const DEMO=[...[0,1,2,3,4].map(b=>({b,p:C0+b+'_0.webp'})),{b:1,s:'pc',p:C0+'1_1.webp'},{b:1,s:'pd',p:C0+'1_2.webp'},{b:3,s:'pa',p:C0+'3_3.webp'},{b:3,s:'pb',p:C0+'3_4.webp'},{b:3,s:'r02',p:C0+'3_6.webp'},{b:3,s:'r05',p:C0+'3_9.webp'},{b:5,s:'r08',p:C0+'5_12.webp'},{b:0,s:'r11',p:C0+'0_15.webp'}].map(d=>({...d,n:NM[d.b]}));
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* 大家畫的先出來（每場換一批），最多佔九成，不夠用示範的補；一直撈就一直接著游進來 */
+const PPL=await people,queue=[];const fill=()=>{const own=mix(PPL),de=mix(DEMO);while(own.length||de.length){for(let i=0;i<4&&own.length;i++)queue.push({...own.pop(),who:1});if(de.length)queue.push(de.pop());if(!own.length&&PPL.length>=12)break}};
+const TXC={},skinOf=d=>{const u=d.who?small(d.t):d.s?D+d.s+'.jpg':null;return u?TXC[u]||(TXC[u]=netTex(u)):null};
+/* ── 手感：要調難度改這裡 ──
+   STR 一支紙網的力氣；SOAK 泡水每秒掉多少；DRAG 拖得越快掉越多；LIFT 撈起來一次掉多少（空的／每隻乘重量） */
+const NF=16,STR=100,SOAK=5.5,DRAG=4.2,EMPTY=3,WGT=s=>14+Math.max(0,(s-.27)/.17)*30,CALM=2.3;
+const fish=[],caught=[];let str=STR,nets=3,state='load',tries=0;
+function spawn(first){if(!queue.length)fill();const d=queue.shift(),sk=skinOf(d),f=mkFish(d.b,2,sk,0,LT),s=.27+Math.pow(Math.random(),1.5)*.17;f.d=d;f.s=s;f.o.scale.setScalar(s);f.r0=Math.random()*9;f.y=-.30-s*.75-Math.random()*.14;f.sp=.35;f.sc=0;f.wa=0;
+ if(sk&&!sk.ok){f.u.C.value=SK[BI(d.b)];f.u.skin.value=0;f.wt=sk}
+ const a=Math.random()*6.28,k=first?Math.sqrt(Math.random())*.8:.86;f.p.set(Math.cos(a)*(HX-.5)*k,f.y,Math.sin(a)*(HZ-.5)*k);f.yaw=first?Math.random()*6.28:Math.atan2(f.p.z,-f.p.x);f.in=first?1:0;f.sh=shadow(1);f.o.traverse(m=>m.renderOrder=2);S.add(f.o);fish.push(f)}
+const kill=f=>{S.remove(f.o,f.sh);f.sh.material.dispose();f.o.traverse(m=>m.material&&m.material.dispose())};
+const N={x:0,z:0,tx:0,tz:0,y:1.1,v:0,down:false,vis:0,ry:0},trail=(f,dt,yr)=>{const L=f.u.lag.value;L.x+=(yr-L.x)*Math.min(1,dt*2.6);L.y+=(L.x*1.25-L.y)*Math.min(1,dt*1.25)};
+function swim(dt){for(let i=0;i<fish.length;i++){const f=fish[i];if(f.wt&&f.wt.ok){f.u.C.value=f.wt;f.u.skin.value=1;f.wt=null}
+ if(f.fly){flyStep(f,dt);continue}
+ f.in=Math.min(1,f.in+dt*1.2);f.wa+=(Math.random()-.5)*dt*5;f.wa*=1-dt*.5;let hx=Math.cos(f.yaw),hz=-Math.sin(f.yaw),tx=hx+Math.sin(f.wa+T.value*.23+f.r0)*-hz*.5,tz=hz+Math.sin(f.wa+T.value*.23+f.r0)*hx*.5;
+ const ax=f.p.x+hx*.7,az=f.p.z+hz*.7,e=sdr(ax,az,.3+f.s*.7);if(e>-.5){const E=.05,gx=sdr(ax+E,az)-sdr(ax-E,az),gz=sdr(ax,az+E)-sdr(ax,az-E),l=Math.hypot(gx,gz)||1,k=(e+.5)*3;tx-=gx/l*k;tz-=gz/l*k}
+ {const dx=f.p.x-bowl.position.x,dz=f.p.z-bowl.position.z,q=Math.hypot(dx,dz)+.001,m=BR+.95;if(q<m){const k=(m-q)*3;tx+=(dx/q-.4)*k;tz+=(dz/q-.4)*k}}
+ for(const g of fish)if(g!==f&&!g.fly){const dx=f.p.x-g.p.x,dz=f.p.z-g.p.z,q=Math.hypot(dx,dz)+.001;if(q<.85){tx+=dx/q*(.85-q)*1.6;tz+=dz/q*(.85-q)*1.6}}
+ /* 網子在水裡：慢慢來牠不理，衝太快就逃 */
+ if(N.down&&state==='play'){const dx=f.p.x-N.x,dz=f.p.z-N.z,q=Math.hypot(dx,dz)+.001,r=NR+.35+Math.min(1.5,Math.max(0,N.v-CALM)*.55);if(N.v>CALM&&q<r){f.sc=Math.max(f.sc,.3+.1*Math.min(5,N.v-CALM));f.fx=dx/q;f.fz=dz/q}}
+ f.sc=Math.max(0,f.sc-dt);if(f.sc>0){tx+=f.fx*4*Math.min(1,f.sc*2);tz+=f.fz*4*Math.min(1,f.sc*2)}
+ const d=wrap(Math.atan2(-tz,tx)-f.yaw),rt=clamp(d*(f.sc>0?6:2),f.sc>0?-5:-1.6,f.sc>0?5:1.6);f.yaw+=rt*dt;const v=f.sc>0?2.1:.42+.18*Math.sin(T.value*.6+f.r0*3);f.sp+=(v-f.sp)*Math.min(1,dt*(f.sc>0?7:1.6));
+ f.p.x+=Math.cos(f.yaw)*f.sp*dt;f.p.z-=Math.sin(f.yaw)*f.sp*dt;const o=sdr(f.p.x,f.p.z,.12+f.s*1.25);if(o>0){const l=.02,gx=sdr(f.p.x+l,f.p.z)-sdr(f.p.x-l,f.p.z),gz=sdr(f.p.x,f.p.z+l)-sdr(f.p.x,f.p.z-l),q=Math.hypot(gx,gz)||1;f.p.x-=gx/q*o;f.p.z-=gz/q*o}off(f.p,f.s*.9);
+ f.p.y=f.y+.04*Math.sin(T.value*.9+f.r0);f.u.bend.value+=(rt*.4-f.u.bend.value)*Math.min(1,dt*5);f.u.ph.value+=dt*(2.6+f.sp*4.2)/Math.sqrt(f.s);trail(f,dt,rt*.4);
+ f.o.position.copy(f.p);f.o.scale.setScalar(f.s*f.in);f.o.rotation.set(-.55*Math.cos(f.yaw),f.yaw,0);f.sh.visible=true;f.sh.position.set(f.p.x+.10,FY+.012,f.p.z+.12);f.sh.scale.set(3.1*f.s,1,1.35*f.s);f.sh.rotation.y=f.yaw;f.sh.material.uniforms.a.value=.42*f.in}}
+/* 撈起來：跟著網子離水、掙扎一下，再跳進碗裡 */
+const BP=V3(0,0,0);function flyStep(f,dt){f.fly+=dt;const t=f.fly,a=.42,b=.62;f.sh.visible=false;f.u.ph.value+=dt*16;f.u.bend.value=Math.sin(t*22)*.7;if(t<a){const k=t/a;f.p.set(N.x+f.ox,-.4+1.45*k*k*(3-2*k),N.z+f.oz);f.from=f.p.clone()}else{const k=Math.min(1,(t-a)/b);f.p.lerpVectors(f.from,BP,k);f.p.y+=Math.sin(k*Math.PI)*1.1;if(k>=1){fish.splice(fish.indexOf(f),1);land(f);return}}f.o.position.copy(f.p);f.o.rotation.set(-.8+Math.sin(t*20)*.25,f.yaw,0);f.o.traverse(m=>m.renderOrder=30)}
+const inBowl=[];function land(f){f.fly=0;fx('pop');f.o.scale.setScalar(f.bs=Math.min(.2,f.s*.55));f.o.traverse(m=>m.renderOrder=22);f.ba=inBowl.length?inBowl[inBowl.length-1].ba+2.4:0;inBowl.push(f);if(inBowl.length>5)kill(inBowl.shift())}
+function stir(dt){inBowl.forEach((f,i)=>{f.ba+=dt*.55;const r=.44-.13*(i%3),y=.34+.12*(i%3);f.o.position.set(bowl.position.x+Math.cos(f.ba)*r*BS,bowl.position.y+y*BS,bowl.position.z+Math.sin(f.ba)*r*BS);f.yaw=-f.ba-Math.PI/2;f.o.rotation.set(-.55*Math.cos(f.yaw),f.yaw,0);f.u.bend.value=-.9;f.u.ph.value+=dt*5})}
+
+// ===== 玩 =====
+let sayT=0;const say=(h,ms=1900,name)=>{const e=$('say');e.innerHTML=h;const b=e.querySelector('[data-n]');if(b)b.textContent=name;e.classList.add('on');clearTimeout(sayT);if(ms)sayT=setTimeout(()=>e.classList.remove('on'),ms)};
+const hud=()=>{$('n').textContent=caught.length;[...$('nets').children].forEach((e,i)=>e.classList.toggle('off',i>=nets));$('nets').setAttribute('aria-label',`還有 ${nets} 支紙網`)};
+function fresh(){str=STR;PU.wet.value=0;PU.tear.value=0;PU.seed.value=Math.random()*50;N.y=1.6;N.x=N.tx=0;N.z=N.tz=HZ*.35;state='play'}
+function rip(){if(state!=='play')return;state='rip';N.down=false;held=null;nets--;hud();fx('thunk');PU.wet.value=1;let k=0;const w=setInterval(()=>{PU.tear.value=Math.min(1,++k/9);if(k>=9)clearInterval(w)},40);ripple(N.x,N.z,1);fish.forEach(f=>{if(!f.fly&&Math.hypot(f.p.x-N.x,f.p.z-N.z)<1.6){f.sc=1;const l=Math.hypot(f.p.x-N.x,f.p.z-N.z)+.01;f.fx=(f.p.x-N.x)/l;f.fz=(f.p.z-N.z)/l}});
+ say(nets?`紙網破了！還有 <b>${nets}</b> 支`:'紙網都破了！',nets?1500:0);setTimeout(()=>nets?fresh():end(),nets?1300:1700)}
+function end(){if(state==='end')return;state='end';fx('chime');tell({done:1,got:caught.map(d=>({n:String(d.n||''),b:d.b,p:String(d.p||''),who:d.who?1:0}))})}
+function lift(){if(!N.down)return;N.down=false;if(state!=='play')return;tries++;ripple(N.x,N.z,.9);const deep=N.y<-.5,near=fish.filter(f=>!f.fly&&Math.hypot(f.p.x-N.x,f.p.z-N.z)<NR).length,got=!deep?[]:fish.filter(f=>!f.fly&&f.in>.7&&f.sc<=0&&/* 嚇到的魚撈不到，要等牠平靜 */Math.hypot(f.p.x-N.x,f.p.z-N.z)<NR*.86).sort((a,b)=>Math.hypot(a.p.x-N.x,a.p.z-N.z)-Math.hypot(b.p.x-N.x,b.p.z-N.z)),load=got.reduce((a,f)=>a+WGT(f.s),0);
+ if(!got.length){str-=EMPTY;fx('tick');if(str<=0)return rip();if(near)say(deep?'牠嚇到了！靠近的時候<b>慢一點</b>':'紙網還沒下水，<b>按住</b>再等一下',1500);else if(tries<4)say('等魚游到紙網上面，再放手');return}
+ if(load>str){rip();return say(got.length>1?`一次 ${got.length} 隻太重，紙網破了！`:'牠太重，紙網撐不住了！',nets?1600:0)}
+ str-=load*.62;fx('sparkle');got.forEach(f=>{f.fly=.001;f.ox=f.p.x-N.x;f.oz=f.p.z-N.z;caught.push(f.d)});hud();const d=got[0].d;
+ say(got.length>1?`一次撈到 <b>${got.length}</b> 隻！`:d.who?'撈到 <b data-n></b>！是大家畫的魚':'撈到一隻 <b data-n></b>！',2100,d.n);got.forEach((_,i)=>setTimeout(()=>state!=='end'&&spawn(0),1500+i*900))}
+const ray=new THREE.Raycaster(),PL=new THREE.Plane(V3(0,1,0),0),hit=V3(0,0,0),m2=new THREE.Vector2();let held=null;
+const aim=(e,press)=>{m2.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(m2,cam);if(!ray.ray.intersectPlane(PL,hit)||press&&sdr(hit.x,hit.z-.9)>.9)return false;const k=NR*.72;let x=clamp(hit.x,-HX+k,HX-k),z=clamp(hit.z-1.25,-HZ+k,HZ-k);const o=sdr(x,z,k*.8);if(o>0){const l=Math.hypot(x,z)||1;x-=x/l*o;z-=z/l*o}const q0={x,z};if(off(q0,NR*.9)){x=q0.x;z=q0.z}N.tx=x;N.tz=z;return true};
+const cv=$('c');cv.addEventListener('pointerdown',e=>{if(state!=='play'||held!==null||e.button||!aim(e,1))return;held=e.pointerId;try{cv.setPointerCapture(held)}catch(_){}N.x=N.tx;N.z=N.tz;N.down=true;N.v=0;N.y=Math.min(N.y,.5);fx('tick');ripple(N.x,N.z,.5);$('say').classList.remove('on');
+ fish.forEach(f=>{const dx=f.p.x-N.x,dz=f.p.z-N.z,q=Math.hypot(dx,dz)+.01;if(!f.fly&&q<NR+.25){f.sc=.55;f.fx=dx/q;f.fz=dz/q}})});   /* 直接往魚頭上蓋，牠會嚇跑 */
+addEventListener('pointermove',e=>{if(e.pointerId===held)aim(e)});addEventListener('pointerup',e=>{if(e.pointerId===held){held=null;lift()}});
+/* 手指被系統搶走（來電、切到 LINE）：不算撈，網子拿起來就好 */
+const drop=()=>{held=null;N.down=false};addEventListener('pointercancel',e=>{if(e.pointerId===held)drop()});addEventListener('blur',drop);document.addEventListener('visibilitychange',()=>{if(document.hidden)drop()});
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});addEventListener('contextmenu',e=>e.preventDefault());
+function stepNet(dt){const px=N.x,pz=N.z,k=Math.min(1,dt*13);N.x+=(N.tx-N.x)*k;N.z+=(N.tz-N.z)*k;N.v+=(Math.hypot(N.x-px,N.z-pz)/Math.max(dt,.001)-N.v)*Math.min(1,dt*12);N.y+=((N.down?-.80:state==='rip'?.5:1.05)-N.y)*Math.min(1,dt*(N.down?16:9));net.position.set(N.x,N.y,N.z);net.rotation.x=N.down?0:-.12;net.rotation.z=clamp((N.tx-N.x)*.35,-.3,.3);net.visible=state!=='end'&&state!=='load';
+ net.children.forEach((m,i)=>m.renderOrder=N.y>0?(i===2?27:26):1);netS.visible=net.visible&&state!=='rip';netS.position.set(N.x+.18,N.y>0?.02:FY+.014,N.z+.2);netS.scale.set(NR*2.5,1,NR*2.5);netS.renderOrder=N.y>0?21:1;netS.material.uniforms.a.value=N.y>0?.16:.26;
+ if(N.down&&state==='play'){str-=dt*(SOAK+DRAG*Math.max(0,N.v-.5));if(str<=0)rip()}PU.wet.value+=((state==='rip'?1:1-Math.max(0,str)/STR)-PU.wet.value)*Math.min(1,dt*6)}
+/* 畫面大小：直的盆子上下拉到底、橫的左右拉到底；一種一種試，挑剛好塞滿的 */
+const EL=1.2,pj=V3(0,0,0);let wide=null;function fit(){const w=innerWidth,h=innerHeight||1,L=w>h,ox=HX,oz=HZ,top=L?16:64,bot=h-(L?8:14);cam.aspect=w/h;cam.updateProjectionMatrix();
+ const at=(x,y,z)=>{pj.set(x,y,z).project(cam);return[(pj.x+1)/2*w,(1-pj.y)/2*h]},put=(d,cz)=>{cam.position.set(0,Math.sin(EL)*d,cz+Math.cos(EL)*d);cam.lookAt(0,0,cz);cam.updateMatrixWorld()};
+ const seat=(hx,hz,d)=>{let a=-6,b=6;for(let i=0;i<18;i++){const m=(a+b)/2;put(d,m);at(0,-1.25,hz+.45)[1]>bot?a=m:b=m}put(d,b)},
+ full=(hx,hz)=>{let a=4,b=60;for(let i=0;i<18;i++){const m=(a+b)/2;seat(hx,hz,m);at(hx+.44,.2,hz+.42)[0]>w-2?a=m:b=m}seat(hx,hz,b);return b},ok=hz=>at(0,.2,-hz-.42)[1]>=top;
+ let hx,hz,d;if(L){hz=2.1;for(hx=3.2;hx<8;hx+=.1){d=full(hx,hz);if(ok(hz))break}}else{hx=2.3;for(hz=5.8;hz>2.9;hz-=.1){d=full(hx,hz);if(ok(hz))break}for(let i=0;i<60&&!ok(hz);i++)seat(hx,hz,d*=1.03)}
+ if(Math.abs(hx-HX)+Math.abs(hz-HZ)>.05||!tub){HX=hx;HZ=hz;build();fish.forEach(f=>{f.p.x*=HX/ox;f.p.z*=HZ/oz});const q=NR*.72;for(const[a,m,H]of[['x',HX/ox,HX],['tx',HX/ox,HX],['z',HZ/oz,HZ],['tz',HZ/oz,HZ]])N[a]=clamp(N[a]*m,-H+q,H-q)}
+ bowl.position.set(HX-1.02,-.42,HZ-1.05);BP.set(bowl.position.x,.1,bowl.position.z);R.setPixelRatio(Math.min(devicePixelRatio||1,DPR));R.setSize(w,h,false)}
+let DPR=2;fit();addEventListener('resize',fit);
+for(let i=0;i<NF;i++)spawn(1);
+let last=0,slow=0,fr=0;const tick=(dt)=>{T.value+=dt;stepNet(dt);swim(dt);stir(dt)};
+const loop=t=>{requestAnimationFrame(loop);if(document.hidden)return;const raw=(t-last)/1000;last=t;tick(clamp(raw,0,.05));R.render(S,cam);if(++fr>20&&raw<.3){slow+=raw>.03?1:-1;slow=Math.max(0,slow);if(slow>50&&DPR>1.1){DPR=DPR>1.5?1.5:1;slow=0;fit()}}};
+await Promise.race([Promise.all(PEND),new Promise(r=>setTimeout(r,9000))]);$('wait').hidden=true;hud();fresh();say('<b>按住</b>慢慢靠近，魚在網上就<b>放手</b>',5200);tell({ready:1});
+if(window.STOP){window.DBG={tick,draw:()=>R.render(S,cam),N,fish,inBowl,caught,out:p=>sdr(p.x,p.z)>0||Math.hypot(p.x-bowl.position.x,p.z-bowl.position.z)<BR*.8,get state(){return state},get str(){return str},set str(v){str=v},get nets(){return nets},cam,R,spawn,reset(){caught.length=0;nets=3;state='play';fresh()},press(x,z){N.x=N.tx=x;N.z=N.tz=z;N.down=true;N.v=0;fish.forEach(f=>{const q=Math.hypot(f.p.x-x,f.p.z-z)+.01;if(q<NR+.25){f.sc=.55;f.fx=(f.p.x-x)/q;f.fz=(f.p.z-z)/q}})},lift,adv(d){tick(d);if(state==='rip'&&nets)fresh()}}}else requestAnimationFrame(loop);
+})().catch(e=>{console.error(e);const w=document.getElementById('wait');w.hidden=false;w.textContent='金魚沒有載入，按右上角「不玩了」再進來一次'});
+</script></body></html>
