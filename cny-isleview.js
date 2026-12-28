@@ -68,16 +68,19 @@ const hills=[];for(let i=0;i<22;i++){const k=geo(),a=i/22*PI*2,R=i%2?84:98;k.a(n
 const lampM=new T.MeshBasicMaterial({color:0xd8432f,fog:false}),wakeM=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.22,depthWrite:false,fog:false});
 const wakeG=new T.BufferGeometry();wakeG.setAttribute('position',new T.Float32BufferAttribute([-.8,0,.3,-2.1,0,.78,-1.9,0,.6,-.8,0,-.3,-1.9,0,-.6,-2.1,0,-.78],3));
 const toonB=L.G.toon.clone();toonB.userData={};toonB.emissive=new T.Color(0x000000);   /* 晚上船頭的燈照著船夫，不會黑成一團 */
-const boats=[0,1,2,3].map(i=>{const o=new T.Group(),b=new T.Group(),k=kit(.02),s=new T.Shape();s.moveTo(-1.15,0);s.quadraticCurveTo(-.9,.36,-.2,.4);s.quadraticCurveTo(.7,.38,1.3,0);s.quadraticCurveTo(.7,-.38,-.2,-.4);s.quadraticCurveTo(-.9,-.36,-1.15,0);
+const mkBoat=i=>{const o=new T.Group(),b=new T.Group(),k=kit(.02),s=new T.Shape();s.moveTo(-1.15,0);s.quadraticCurveTo(-.9,.36,-.2,.4);s.quadraticCurveTo(.7,.38,1.3,0);s.quadraticCurveTo(.7,-.38,-.2,-.4);s.quadraticCurveTo(-.9,-.36,-1.15,0);
  const ex=d=>new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2,curveSegments:10});
- k.a(ex(.26),[0x8a5636,0x9c4a34,0x6f5a48,0x8a5636][i],0,-.06,0,{r:[-PI/2,0,0],b:0x5a3520}).a(ex(.02),0xc79a68,0,.24,0,{r:[-PI/2,0,0],s:[.85,.78,1],line:0});
+ k.a(ex(.26),[0x8a5636,0x9c4a34,0x6f5a48,0x8a5636,0xc4472f][i],0,-.06,0,{r:[-PI/2,0,0],b:0x5a3520}).a(ex(.02),0xc79a68,0,.24,0,{r:[-PI/2,0,0],s:[.85,.78,1],line:0});
  k.a(new T.CylinderGeometry(.42,.42,.95,16,1,false,-PI/2,PI),0xd2ae72,.12,.28,0,{r:[0,0,PI/2],s:[1,1,.9],b:0xb08a50});[-.36,.12,.6].forEach(x=>k.a(new T.TorusGeometry(.43,.022,5,16,PI),0x8a6238,x,.28,0,{r:[0,PI/2,0],s:[.9,1,1],line:0}));
- k.a(cyl(.02,.02,.75,6),0x6b4a2c,1.02,.55,0);b.add(k.done());
+ k.a(cyl(.02,.02,.75,6),0x6b4a2c,1.02,.55,0);
+ /* 4：客人自己從「佈置庭院」放下水的，朱紅船身、篷上插一面小旗，認得出是自己的 */
+ if(i===4){const g=new T.Shape();g.moveTo(0,0);g.lineTo(-.5,.13);g.lineTo(0,.3);k.a(cyl(.018,.018,.72,6),0x6b4a2c,.12,1.02,0).a(new T.ExtrudeGeometry(g,{depth:.02,bevelEnabled:false}),0xf0b83c,.11,1.06,-.01)}
+ b.add(k.done());
  const la=new T.Mesh(new T.SphereGeometry(.12,10,8),lampM);la.scale.y=1.2;la.position.set(1.02,.98,0);b.add(la);const hp=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([1.02,.98,0],3)),haloM);b.add(hp);
- const man=new T.Group(),q=kit(.016),co=[0x3f6fa3,0x4f8a6a,0xc9763a,0xb0453a][i];[-.08,.08].forEach(z=>q.a(cyl(.055,.06,.3,8),0x3b3f58,0,.15,z));q.a(cyl(.11,.19,.46,12),co,0,.5,0).a(cyl(.2,.2,.05,12),0xe8d3a0,0,.34,0,{line:0}).a(sph(.145,12,9),0xf0c9a0,0,.84,0).a(new T.ConeGeometry(.33,.2,18),0xdcb870,0,1.0,0,{b:0xb98f4c});
+ const man=new T.Group(),q=kit(.016),co=[0x3f6fa3,0x4f8a6a,0xc9763a,0xb0453a,0x2f5d9c][i];[-.08,.08].forEach(z=>q.a(cyl(.055,.06,.3,8),0x3b3f58,0,.15,z));q.a(cyl(.11,.19,.46,12),co,0,.5,0).a(cyl(.2,.2,.05,12),0xe8d3a0,0,.34,0,{line:0}).a(sph(.145,12,9),0xf0c9a0,0,.84,0).a(new T.ConeGeometry(.33,.2,18),0xdcb870,0,1.0,0,{b:0xb98f4c});
  q.a(cyl(.04,.045,.34,7),co,.14,.6,.13,{r:[0,.5,-1.15]}).a(cyl(.04,.045,.34,7),co,.14,.52,-.1,{r:[0,-.5,-1.2]});man.add(q.done());
  const pole=new T.Group(),pq=kit(.012);pq.a(cyl(.025,.03,2.5,6),0xcfa95e,0,-.52,0);pole.add(pq.done());pole.position.set(.3,.62,.1);man.add(pole);man.position.set(-.72,.26,0);b.add(man);b.traverse(m=>{m.castShadow=false;if(m.material===L.G.toon)m.material=toonB});
- const wk=new T.Mesh(wakeG,wakeM);wk.material.side=T.DoubleSide;wk.position.y=.08;o.add(b,wk);o.scale.setScalar(1.6);sc.add(o);return{o,b,man,pole,a:[2.75,4.4,5.85,PIER][i],ph:i*2.1,moor:i===3,wk}});
+ const wk=new T.Mesh(wakeG,wakeM);wk.material.side=T.DoubleSide;wk.position.y=.08;o.add(b,wk);o.scale.setScalar(1.6);sc.add(o);return{o,b,man,pole,a:[2.75,4.4,5.85,PIER][i],ph:i*2.1,moor:i===3,wk,s:1}},boats=[0,1,2,3].map(mkBoat);
 /* 天燈：晚上從主島慢慢飄上去 */
 const skyM=new T.MeshBasicMaterial({color:0xffc46a,fog:false}),sky=[...Array(7)].map((_,i)=>{const o=new T.Group();o.add(new T.Mesh(new T.CylinderGeometry(.34,.25,.62,10),skyM),new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([0,0,0],3)),haloM));sc.add(o);return{o,p:i/7,x:((i*5)%7-3)*2.4,z:((i*3)%7-3)*1.6}});
 let isles=[],ring=0,mp=[0,0];
@@ -89,9 +92,14 @@ function build(r){isles.forEach(g=>{sc.remove(g);g.traverse(o=>o.geometry&&o.geo
  const g=k.done();sc.add(g);g.userData.q=0;isles.push(g)}
 function night(n){toonB.emissive.setHex(n?0x4a2f1c:0);U.n.value=n?1:0;haloM.opacity=n?.5:0;lampM.color.setHex(n?0xffa24a:0xd8432f);wakeM.opacity=n?.13:.3;sky.forEach(s=>s.o.visible=n)}
 const near=(g,c,m)=>Math.hypot(g.position.x-c.x,g.position.z-c.z)<m;
+/* 客人的小木船：跟其他船走同一圈、同樣快，所以不會相撞。放在最空、又不會躲在橋後面的地方；grow：剛下水，從小變大 */
+function launch(grow){const on=boats.filter(b=>!b.moor),d=(a,m)=>Math.abs(Math.atan2(Math.sin(a-m),Math.cos(a-m)));let best=0,bs=-1;
+ for(let i=0;i<120;i++){const a=i/120*PI*2,q=Math.min(...on.map(b=>d(a,b.a)))-(Math.min(d(a,0),d(a,MA))<.3?.35:0);if(q>bs){bs=q;best=a}}
+ const b=mkBoat(4);b.a=best;b.ph=best*3;b.s=grow?.01:1;b.o.scale.setScalar(1.6*f*b.s);boats.push(b);b.o.userData.a=best;return b.o}
+function dock(o){const i=boats.findIndex(b=>b.o===o);if(i<0)return;boats.splice(i,1);sc.remove(o);o.traverse(m=>m.geometry&&m.geometry!==wakeG&&m.geometry.dispose())}
 function tick(dt,t,cam){U.t.value=t/1000;const c=cam.position;
  hills.forEach(g=>g.visible=g.position.x*c.x+g.position.z*c.z<0);isles.forEach(g=>{if(g.userData.q)g.visible=!near(g,c,g.userData.q+8)});   /* 鏡頭快撞到的島先收起來，才不會擋住自己的小島 */
- boats.forEach(b=>{if(b.moor)b.wk.visible=false;else b.a+=dt*.055;const[x,z]=dir(b.a,b.moor?pr:ring),w=t/1000*1.5+b.ph;b.o.position.set(x,WY+Math.sin(w*.8)*.04,z);b.o.rotation.y=b.a;b.b.rotation.x=Math.sin(w*.7)*.035;const g=b.moor?.12:1;   /* 靠在碼頭的那艘只輕輕晃，船夫在等人 */
+ boats.forEach(b=>{if(b.moor)b.wk.visible=false;else b.a+=dt*.055;const[x,z]=dir(b.a,b.moor?pr:ring),w=t/1000*1.5+b.ph;b.o.position.set(x,WY+Math.sin(w*.8)*.04,z);b.o.rotation.y=b.a;b.b.rotation.x=Math.sin(w*.7)*.035;if(b.s<1)b.o.scale.setScalar(1.6*f*(b.s=Math.min(1,b.s+dt*1.6)));const g=b.moor?.12:1;   /* 靠在碼頭的那艘只輕輕晃，船夫在等人 */
   b.man.rotation.z=-.06*g-Math.sin(w)*.1*g;b.pole.rotation.z=-.3*g+Math.sin(w)*.24*g;b.o.visible=!near(b.o,c,5)});
  if(U.n.value)sky.forEach(s=>{s.p=(s.p+dt*.012)%1;const p=s.p;s.o.position.set(mp[0]+s.x*f+Math.sin(p*9+s.x)*.8,(5+p*15)*f,mp[1]+s.z*f);s.o.visible=s.o.position.distanceTo(c)>26;s.o.scale.setScalar(f*Math.min(1,p*8,(1-p)*8)+.001)})}
-return{build,night,tick,boats,PIER}};
+return{build,night,tick,boats,PIER,launch,dock}};
