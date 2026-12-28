@@ -236,22 +236,20 @@ await rest();
 const LEAF=[0x6d8f4a,0x7fa055,0x93b25f,0xabc46c];hub.a(cyl(1.75,1.95,.42,28),0xe6d3ac,0,.38,0,{b:0xb59c76}).a(cyl(1.55,1.55,.06,28),0x7a5a3a,0,.6,0,{line:0});
 hub.a(cyl(.5,.95,2.2,10),0x8a5a38,0,1.6,0,{b:0x5f3c25}).a(cyl(.36,.52,1.6,9),0x8a5a38,.12,3.3,0,{r:[0,0,-.12]});for(let i=0;i<7;i++){const a=i/7*PI*2;hub.a(new T.ConeGeometry(.34,1.5,6),0x7a4e31,Math.sin(a)*.85,.8,Math.cos(a)*.85,{r:[Math.cos(a)*1.05,0,-Math.sin(a)*1.05],line:0}).a(cyl(.12,.26,2.6,7),0x84563a,Math.sin(a)*1.05,4,Math.cos(a)*1.05,{r:[Math.cos(a)*.75,0,-Math.sin(a)*.75],line:0})}
 const crown=[],GA=1.5,gs=Math.sin(GA),gc=Math.cos(GA),GP=(f,y,d)=>[f*gs+d*gc,y,f*gc-d*gs];   /* 羊面向哪邊；GP(往前,高,往側) 換成島上的位置 */
-/* 羊年（12-28 大熊：只要上半身，跟大樹融合）：下面留原本圓圓的大樹冠，羊的背、胸、脖子、頭從樹裡長出來，沒有腳、沒有五官。
-   [往前,高,往側,半徑] 一串一串連起來，外面再長一圈小葉團 */
-{const tint=(y,k)=>Math.max(0,Math.min(3,(y>7.6?3:y>5.9?2:1)+k)),
- ball=(x,y,z,e,ci,n)=>{hub.a(leaf(e,x*3+y*5+z,1),LEAF[ci],x,y,z,{s:[1,.92,1],b:LEAF[Math.max(0,ci-1)],line:0});seed(x,y,z,e*1.02,.92,n,[LEAF[ci],LEAF[Math.min(3,ci+1)],0xc2d67c],.12+Math.min(.11,e*.13))},
- run=(pts,{step=.8,puff=0}={})=>{for(let i=1;i<pts.length;i++){const A=pts[i-1],B=pts[i],l=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),m=Math.max(1,Math.round(l/(step*Math.min(A[3],B[3]))));for(let j=i>1?1:0;j<=m;j++){const[f,y,d,e]=A.map((v,q)=>v+(B[q]-v)*j/m),[x,Y,z]=GP(f,y,d);ball(x,Y,z,e*(.95+rnd()*.1),tint(y,0),Math.round(12+e*e*30));
-   for(let p=0;p<puff;p++){const v=1-(p+.5)/puff*1.8,q=Math.sqrt(1-v*v),u=p*2.4+j+i*2;ball(x+Math.cos(u)*q*e*.66,Y+v*e*.62,z+Math.sin(u)*q*e*.66,e*(.42+rnd()*.12),tint(Y+v*e*.8,p%3===0?1:0),20)}}}};
- /* 大樹冠：原本那幾層，往上慢慢收 */
- [[3.85,2.95,12,.95],[4.65,3.15,13,1.05],[5.35,2.35,10,1]].forEach(([y,q,n,r],j)=>{for(let i=0;i<n;i++){const a=(i+j*.5)/n*PI*2,e=r*(.85+.35*rnd()),Q=q*(.92+.16*rnd()),x=Math.sin(a)*Q,z=Math.cos(a)*Q,Y=y+(rnd()-.5)*.5;ball(x,Y,z,e,j===0?0:i%3===0?1:j>1?1:0,56);
-  if((i+j)%2)crown.push([a,Q+e*1.02,Y-.1]);for(let b=0;b<3;b++){const u=a+(rnd()-.5)*.5,v=rnd()*1.1;blooms.push([x+Math.sin(u)*e*Math.cos(v)*1.02,Y+Math.sin(v)*e*.82-.05,z+Math.cos(u)*e*Math.cos(v)*1.02,1.3])}}});hub.a(leaf(2.4,3,1),LEAF[0],0,4.3,0,{line:0});
- /* 背從樹冠後面慢慢隆起，接到胸口、脖子 */
- run([[-2.1,5.75,0,1],[-1.1,6.4,0,1.2],[0,6.75,0,1.3],[.95,7,0,1.4]],{puff:7,step:.9});run([[1.15,8,0,1],[1.38,8.75,0,.78],[1.45,9.3,0,.7]],{puff:5});
- /* 胸口和肩膀往下散開，融進樹冠 */run([[1.75,7,0,1.05],[2.1,6.1,0,1.05]],{puff:5});
- /* 頭抬高、鬍子 */run([[1.5,9.95,0,.86],[2.12,9.9,0,.66],[2.6,9.84,0,.5]],{step:.5});run([[2.3,9.2,0,.32],[2.25,8.6,0,.17]],{step:.7});
- [-1,1].forEach(v=>{run([[.95,6.75,v*.95,1],[1.75,5.8,v*1.1,.85]],{puff:4});
-  /* 耳朵 */run([[1.35,9.85,v*.9,.3],[1.2,9.6,v*1.4,.18]]);
-  /* 彎角：葉子剪的，顏色深一階才看得出來 */const c=new T.CatmullRomCurve3([[1.5,10.55,.36],[1.2,11.15,.5],[.5,11.3,.72],[-.1,10.8,.96],[-.1,10.05,1.16],[.4,9.62,1.32]].map(([f,y,d])=>new T.Vector3(...GP(f,y,d*v))));for(let i=0;i<19;i++){const t=i/18,p=c.getPoint(t),e=.43-.25*t;hub.a(leaf(e,i+v,1),i%2?0x4d7036:0x5c8040,p.x,p.y,p.z,{b:0x3f5f2c,line:0});seed(p.x,p.y,p.z,e*1.02,1,10,[0x5c8040,0x6d8f4a,0x86a854],.13)}})}
+/* 羊年（12-28 大熊：只要上半身，跟大樹融合；像站出來，但不真的做腳，用陰影呈現）：
+   整棵樹冠＋羊先在電腦上雕成一個完整的表面、算好陰影，存成 cny-art/goat.bin。沒有腳，前腿、肚線、後腿是樹冠上的淺浮雕。
+   檔案：頂點數、三角形數、座標（1/2500）、法線、顏色、三角形；座標是 [往前,高,往側] */
+{/* 8 秒沒下載完、或下載到壞的檔案，就先種一棵圓的樹，不要拖住整個小鎮 */
+ const ab=await Promise.race([fetch('cny-art/goat.bin?v=20261228a').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b||b.byteLength<8)return null;const[n,m]=new Uint32Array(b,0,2);return b.byteLength===Math.ceil((8+n*12)/4)*4+m*6?b:null}).catch(()=>null),new Promise(ok=>setTimeout(()=>ok(null),8000))]);
+ if(ab){const[n,m]=new Uint32Array(ab,0,2),p=new Int16Array(ab,8,n*3),nr=new Int8Array(ab,8+n*6,n*3),co=new Uint8Array(ab,8+n*9,n*3),ix=new Uint16Array(ab,Math.ceil((8+n*12)/4)*4,m*3),P=new Float32Array(m*9),N=new Float32Array(m*9),C=new Float32Array(m*9);
+  const at=(A,k,q)=>GP(A[k*3]/q,A[k*3+1]/q,A[k*3+2]/q);
+  for(let i=0;i<m*3;i++){const k=ix[i-i%3+(3-i%3)%3];P.set(at(p,k,2500),i*3);N.set(at(nr,k,127),i*3);for(let j=0;j<3;j++)C[i*3+j]=co[k*3+j]/255}
+  const g=new T.BufferGeometry();[['position',P],['normal',N],['color',C]].forEach(([k,A])=>g.setAttribute(k,new T.BufferAttribute(A,3)));let mt0;kit(0).a(sph(.1),0xffffff,0,0,0,{line:0}).done().traverse(o=>{if(o.isMesh&&o.material.vertexColors)mt0=o.material});hubG.add(new T.Mesh(g,mt0));
+  /* 外面再撒一層細葉，顏色跟著底下的深淺；角不撒 */
+  const c=new T.Color();for(let i=0;i<6500;i++){const k=ix[(rnd()*m|0)*3+(i%3)],q=at(p,k,2500);if(q[1]>9.9)continue;const l=.86+rnd()*.62;c.setRGB(...[0,1,2].map(j=>Math.min(1,co[k*3+j]/255*l)));sprigs.push([...q,at(nr,k,127),c.getHex(),.07+rnd()*.1,rnd()*6])}}
+ else for(let i=0;i<22;i++){const a=i*2.4,q=i<14?2.7:1.5;hub.a(leaf(1.15,i,1),LEAF[i%3],Math.sin(a)*q,4+(i%4)*.45+(i<14?0:1.6),Math.cos(a)*q,{b:LEAF[0],line:0})}   /* 萬一檔案沒載到，至少還有一棵圓的樹 */
+ for(let i=0;i<9;i++){const a=(i+.5)/9*PI*2;crown.push([a,3.25,3.75])}
+}
 s=627045725;   /* 亂數接回原本那棵樹用完的位置，後面的小島才不會變樣 */
 crown.forEach(([a,q,y])=>lampW([Math.sin(a)*q,y-.2,Math.cos(a)*q,.27]));
 /* 從樹上拉到柱子的燈籠串 */
