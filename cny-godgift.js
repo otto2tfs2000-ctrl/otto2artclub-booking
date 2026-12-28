@@ -1,8 +1,8 @@
 /* 財神爺當場發紅包（2026-12-26 大熊：小鎮天上、天宮、老街，在哪裡點到就在哪裡直接給，不用跑來跑去）。
    幾點能領、一晚幾次、抽到什麼都由伺服器 /cny/god 決定，三個地方共用同一份次數；沒登入就記在這支手機。
    用法：const gg=CnyGodGift({items:()=>IslandItems(...),cloud:()=>CnyBag.sync() 的結果,say:講一句話,night:()=>試玩算不算晚上});gg.take(收到獎品後怎麼演 open=>…)
-   試玩的獎項 P：[名稱,機率,圖]，跟後台預設一樣；沒名稱＝小島擺設 */
-window.CnyGodGift=(()=>{const P=[[null,68],['紅利 1 點',18,'coin'],['紅利 2 點',7,'coin'],['帶新朋友來，新朋友折 $100',3,'tkt'],['畫布升級券（限選圖繪畫）',2,'easel'],['8 號畫布一塊（限選圖繪畫）',1,'easel'],['10 號畫布一塊（限選圖繪畫）',1,'easel']],PER=2,K='otto2-cny-god';
+   試玩的獎項 P：[名稱,機率,圖]，跟後台給非會員的一樣；沒名稱＝小島擺設 */
+window.CnyGodGift=(()=>{const P=[[null,80.5],['紅利 1 點',9,'coin'],['紅利 2 點',3.5,'coin'],['課程折 $100（上過體驗課才能用，不和優惠價併用）',2,'tkt'],['課程折 $50（上過體驗課才能用，不和優惠價併用）',4,'tkt'],['畫布升級券（限選圖繪畫）',1,'easel']],PER=2,K='otto2-cny-god';
 const eve=()=>new Date(Date.now()+2*36e5).toISOString().slice(0,10),   /* 台灣早上 6 點換一晚 */
  used=()=>{try{const o=JSON.parse(localStorage.getItem(K));return o&&o.d===eve()?o.n:0}catch(e){return 0}},left=()=>Math.max(0,PER-used()),use=()=>{try{localStorage.setItem(K,JSON.stringify({d:eve(),n:used()+1}))}catch(e){}},
  roll=()=>{let w=Math.random()*P.reduce((a,p)=>a+p[1],0);return P.find(p=>(w-=p[1])<0)||P[0]},isNight=()=>{const h=(new Date().getUTCHours()+8)%24;return h>=17||h<6};

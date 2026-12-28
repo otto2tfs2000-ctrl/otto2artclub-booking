@@ -80,7 +80,7 @@ async function play(root,{bcap=3,sfx=()=>{},gone=()=>false}={}){
     if(I.boost){boost=BOOST;say(o.x,o.y,'加速！紅包雙倍 5 秒','#9be7ff',1.4);return sfx('toot')}
     if(I.dbl){dbl=DBL;say(o.x,o.y,'雙倍 5 秒！','#ffd85e',1.3);return sfx('chime')}
     if(I.g){gift+=I.g*m;say(o.x,o.y,'+'+I.g*m,m>1||I.g>=5?'#ffd85e':'#fff');sfx(I.g>=5?'sparkle':'pop')}
-    if(I.b){const b0=bon;bon=Math.min(bcap,bon+I.b*m);const g=bon-b0;say(o.x,o.y,g?`紅利 +${g}${bon>=bcap?'（滿了）':''}`:'紅利滿了','#ffd85e');sfx('sparkle')}hud()};
+    if(I.b){const b0=bon;bon=Math.min(bcap,bon+I.b*m);const g=bon-b0;say(o.x,o.y,g?`紅利 +${g}`:'發財！','#ffd85e');sfx('sparkle')}hud()};
   const loop=(list,w,sp,y,h)=>{const per=list.length*w;for(let i=0;i<list.length;i++){const a=((i*w-scroll*sp)%per+per)%per;for(const q of[a,a-per])if(q<W&&q>-w)x.drawImage(list[i],q,y,w+.5,h)}};
   const farL=Array(Math.ceil(W/(320*U))+1).fill(farS),houseL=[];while(houseL.length*150*U<W+150*U*2||houseL.length<5)houseL.push(...houses);
   function draw(dt){x.setTransform(DP,0,0,DP,0,0);x.save();if(shake>0){shake-=dt;x.translate((Math.random()-.5)*12,(Math.random()-.5)*12)}

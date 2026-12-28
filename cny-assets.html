@@ -77,13 +77,13 @@ dialog div{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog img
 <script src="island-items.js?v=20261226d"></script>
 <script>
 /* 我的資產：登入的人讀伺服器（/cny/assets）；沒登入顯示示範數字，畫面上會寫明 */
-(async()=>{const FREE={date:'2027-02-20',winners:1,perClass:1,perPlan:3,weekday:true},SAMPLE={bonus:12,tickets:4,free:FREE,coupons:[{nm:'帶新朋友來，新朋友折 $100',exp:'2027-03-31',qty:1}]};
+(async()=>{const FREE={date:'2027-02-20',winners:1,perClass:1,perPlan:3,weekday:true,min:50},SAMPLE={bonus:12,tickets:4,free:FREE,coupons:[{nm:'課程折 $100（上過體驗課才能用，不和優惠價併用）',exp:'2027-03-31',qty:1}]};
 const st=await CnyBag.sync(),A=st?await CnyBag.call('/cny/assets').catch(e=>({err:e.message})):SAMPLE,bad=A.err,D=bad?{bonus:'－',tickets:0,coupons:[],free:null}:A,E=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 const DEMO={bonus:D.bonus,tickets:D.tickets,coupons:D.coupons.map(c=>[(c.nm.match(/\$\d+/)||[''])[0],E(c.nm)+(c.qty>1?` ×${c.qty}`:''),c.exp?'可以用到 '+E(c.exp).replace(/-/g,'/'):'沒有期限',/升級|畫布/.test(c.nm)?'easel':'hongbao'])};
 const $=i=>document.getElementById(i),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 $('nB').textContent=DEMO.bonus;$('nB2').textContent=DEMO.bonus+' 點';$('nT').textContent=DEMO.tickets;$('nC').textContent=DEMO.coupons.length;
 if(!st||bad||A.sim){$('demo').hidden=false;$('demo').textContent=bad||(st?'員工測試：擺設是測試紀錄，紅利和券是真的。':'這是示範數字，從 LINE 打開就會看到你自己的。')}
-if(D.free){const f=D.free,[,m,d]=f.date.split('-');$('dD').textContent=`${+m} 月 ${+d} 日開獎`;$('dC').textContent=`＋${f.perClass} 張`;$('dP').textContent=`＋${f.perPlan} 張`;$('dW').innerHTML=`抽 ${f.winners} 位，送<b>一堂免費課</b>${f.courses?`（${E(f.courses)}${f.weekday?'，限平日':''}）`:f.weekday?'（指定課程、限平日）':''}。券越多，機會越大。`}else $('draw').hidden=true;
+if(D.free){const f=D.free,[,m,d]=f.date.split('-');$('dD').textContent=`${+m} 月 ${+d} 日開獎`;$('dC').textContent=`＋${f.perClass} 張`;$('dP').textContent=`＋${f.perPlan} 張`;$('dW').innerHTML=`抽 ${f.winners} 位，送<b>一堂免費課</b>${f.courses?`（${E(f.courses)}${f.weekday?'，限平日':''}）`:f.weekday?'（指定課程、限平日）':''}。券越多，機會越大。${f.min?`全部玩家滿 ${f.min} 位就開獎。`:''}`}else $('draw').hidden=true;
 for(let i=1;i<=Math.min(30,DEMO.tickets);i++)$('tks').append(el('div','tk',`<img src="cny-art/${i%2?'t2':'t1'}.webp" alt=""><b>元宵抽獎</b><i></i><span>第 ${i} 張</span>`));
 const IT=IslandItems(NYRoom.lab(),200),{ITEMS,CATS,GIFTS,SKY,TRIO,thumbOf}=IT,own=CnyBag.get().have,ids=Object.keys(ITEMS);
 DEMO.coupons.forEach(([v,t,d,ic])=>$('cps').append(el('div','cp',`<div class="v">${v||`<img alt="" src="${thumbOf(ic)}">`}</div><div><b>${t}</b><small>${d}</small></div>`)));
