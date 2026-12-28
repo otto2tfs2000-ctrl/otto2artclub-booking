@@ -1,6 +1,7 @@
 /* 過年小島的「背包」：有哪些擺設、怎麼拿到。小島、扭蛋台（小鎮）、小遊戲三頁共用，不需要 3D。
    登入的人：全部由伺服器決定、存在雲端（cloud）。沒登入（試玩）：記在這支手機（have），不會帶進雲端 */
 window.CnyBag=(()=>{const KEY='otto2_cny_gifts',START=['hill1','lamp','orange','bed','bench','sheep'],   /* 一開始就有：小山丘＋大熊 12-16 選的五樣 */
+ OPEN='hill2 hill3 candy lstall cstall gui plum maple gold fire lionh stone persiml swing pond'.split(' '),   /* 開局禮（12-28 大熊）：每個類別前三款各一個，跟伺服器 CNY_OPEN 一致；不放進 START，財神爺和扭蛋的名單才不會變 */
  GAME={jump:['lionh','貔貅跳跳'],nian:['fire','抓貔貅'],catch:['gold','接發財旺'],brick:['fwk','打磚頭'],mj:['mjt','麻將發財旺'],riddle:['ridl','猜燈謎']},
  BOSS={cloth:['g_cloth1','g_cloth2','g_cloth3'],tea:['g_tea1','g_tea2','g_tea3'],lantern:['g_lan1','g_lan2','g_lan3'],candy:['g_candy1','g_candy2','g_candy3']};
 /* 加碼遊戲的過年限定（12-25 大熊）：三樣＋最大獎，一人一個，扭蛋、老闆都沒有。順序、天數跟伺服器 CNY_TRIO 一致；要多一款遊戲就多一行 */
@@ -8,7 +9,7 @@ const TRIO={jump:{n:'貔貅跳跳',ids:['gx_jump1','gx_jump2','gx_jump3','gx_jum
  brick:{n:'打磚頭',ids:['gx_brick1','gx_brick2','gx_brick3','gx_brickz'],nm:['祥龍抱龍珠','金磚花窗牆','元寶寶船','祥龍紅磚門'],how:['第一次過關','玩滿 5 天','整疊敲光','三樣集滿']},
  race:{n:'畫框大賽車',ids:['gx_race1','gx_race2','gx_race3','rc_garage'],nm:['年獸搖搖車','鞭炮火箭車','燈籠熱氣球','小車庫'],how:['跑完年獸山路','玩滿 5 天','年獸山路第一名','六台車集滿'],cars:['月亮車','綠橋車','方塊車','蜜蜂車','飛機車','貔貅車']}},TDAYS=5,CARS=TRIO.race.cars.map((n,i)=>'rc_car'+i);
 const today=()=>new Date().toLocaleDateString('sv');
-function raw(){let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}o=o||{};o.have=o.have||{};o.day=o.day||{};if(!o.start){START.forEach(i=>o.have[i]=(o.have[i]||0)+1);o.start=1}return o}
+function raw(){let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}o=o||{};o.have=o.have||{};o.day=o.day||{};if(!o.start){START.forEach(i=>o.have[i]=(o.have[i]||0)+1);o.start=1}if(!o.open){OPEN.forEach(i=>o.have[i]=(o.have[i]||0)+1);o.open=1}return o}
 const put=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));return true}catch(e){return false}};
 /* 拿到一個；who 有給的話，同一個 who 一天只給一次 */
 function gain(id,who){const o=raw();if(who&&o.day[who]===today())return null;o.have[id]=(o.have[id]||0)+1;if(who)o.day[who]=today();return put(o)?id:null}
