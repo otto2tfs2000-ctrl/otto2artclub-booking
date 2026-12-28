@@ -6,7 +6,7 @@
      這個檔案是組出來的：/home/claude 的 build_scoop.py；手感都在下面「手感」那一段 -->
 <link rel="preload" href="font/core.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="cny-font.css?v=20261219b"><script src="cny-font.js?v=20261219a"></script>
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#2a1410;font-family:"Otto Play","PingFang TC","Noto Sans TC",sans-serif;color:#2b2320;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+*{box-sizing:border-box}html,body{margin:0;height:100%;touch-action:none;overflow:hidden;overscroll-behavior:none;background:#2a1410;font-family:"Otto Play","PingFang TC","Noto Sans TC",sans-serif;color:#2b2320;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #st{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 9px);display:flex;gap:8px;font-size:17px;pointer-events:none}
 #st span{display:flex;align-items:center;gap:5px;min-height:38px;background:#fffaf2;border:2.5px solid #2b2320;border-radius:99px;padding:3px 13px;box-shadow:0 3px 0 #2b2320}#st b{font-weight:400;font-size:23px;color:#c23e32;font-variant-numeric:tabular-nums}
@@ -296,7 +296,9 @@ const cv=$('c');cv.addEventListener('pointerdown',e=>{if(state!=='play'||held!==
 addEventListener('pointermove',e=>{if(e.pointerId===held)aim(e)});addEventListener('pointerup',e=>{if(e.pointerId===held){held=null;lift()}});
 /* 手指被系統搶走（來電、切到 LINE）：不算撈，網子拿起來就好 */
 const drop=()=>{held=null;N.down=false};addEventListener('pointercancel',e=>{if(e.pointerId===held)drop()});addEventListener('blur',drop);document.addEventListener('visibilitychange',()=>{if(document.hidden)drop()});
-document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});addEventListener('contextmenu',e=>e.preventDefault());
+/* 12-28 大熊：玩的時候螢幕不要縮小。兩指縮放、點兩下放大、往下拉（LINE 會把視窗縮起來）全部擋掉；按鈕照樣能按 */
+for(const n of['touchstart','touchmove','touchend','gesturestart','gesturechange','dblclick'])document.addEventListener(n,e=>{if(e.cancelable&&!(e.target.closest&&e.target.closest('button')))e.preventDefault()},{passive:false});
+addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});addEventListener('contextmenu',e=>e.preventDefault());
 function stepNet(dt){const px=N.x,pz=N.z,k=Math.min(1,dt*13);N.x+=(N.tx-N.x)*k;N.z+=(N.tz-N.z)*k;N.v+=(Math.hypot(N.x-px,N.z-pz)/Math.max(dt,.001)-N.v)*Math.min(1,dt*12);N.y+=((N.down?-.80:state==='rip'?.5:1.05)-N.y)*Math.min(1,dt*(N.down?16:9));net.position.set(N.x,N.y,N.z);net.rotation.x=N.down?0:-.12;net.rotation.z=clamp((N.tx-N.x)*.35,-.3,.3);net.visible=state!=='end'&&state!=='load';
  net.children.forEach((m,i)=>m.renderOrder=N.y>0?(i===2?27:26):1);netS.visible=net.visible&&state!=='rip';netS.position.set(N.x+.18,N.y>0?.02:FY+.014,N.z+.2);netS.scale.set(NR*2.5,1,NR*2.5);netS.renderOrder=N.y>0?21:1;netS.material.uniforms.a.value=N.y>0?.16:.26;
  if(N.down&&state==='play'){str-=dt*(SOAK+DRAG*Math.max(0,N.v-.5));if(str<=0)rip()}PU.wet.value+=((state==='rip'?1:1-Math.max(0,str)/STR)-PU.wet.value)*Math.min(1,dt*6)}
