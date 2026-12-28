@@ -62,6 +62,7 @@ function RaceNet(G){
    const l=el('label','','選人物'),s=el('select');G.who.forEach((n,i)=>{const o=el('option','',n);o.value=i;o.selected=i==me.w;s.append(o)});s.onchange=()=>{G.setWho(+s.value);api.send({t:'set',w:+s.value,face:G.face()})};l.append(s);add(l);
    const l3=el('label','','場地'),t=el('select');G.tracks.forEach((n,i)=>{const o=el('option','',n);o.value=i;o.selected=i==room.ti;t.append(o)});t.disabled=!host;t.onchange=()=>api.send({t:'track',ti:+t.value});l3.append(t);add(l3);
    const l4=el('label','','你的操作方式'),y=el('select');G.ctl.names.forEach((n,i)=>{const o=el('option','',n);o.value=i;o.selected=i==G.ctl.get();y.append(o)});y.onchange=()=>G.ctl.set(+y.value);l4.append(y);add(l4);
+   {const l5=el('label','','手機怎麼拿'),z=el('select');['直著玩','橫著玩'].forEach((n,i)=>{const o=el('option','',n);o.value=i;o.selected=i==G.ctl.land();z.append(o)});z.onchange=()=>G.ctl.setLand(+z.value);l5.append(z);add(l5)}
    const wait=room.ps.filter(p=>p.id!=room.host&&!p.ok),go=()=>api.send({t:'start',bots:G.bots(room.ps)}),nm=wait.map(p=>p.name).join('、');
    if(host){const g=big(room.ps.length<2?'等朋友進來就能開始':wait.length?'還在等 '+nm:'大家都好了，開始比賽！',go);g.disabled=room.ps.length<2||wait.length>0;bar.append(g);if(room.ps.length>1&&wait.length){const x=el('button','lk','不等了，直接開始');x.onclick=go;bar.append(x)}}
    else{const x=big(me.ok?'✓ 我好了（再按取消）':'我好了',()=>api.send({t:'ok',v:!me.ok}),me.ok?'ok':'');x.setAttribute('aria-pressed',!!me.ok);bar.append(x,el('p','',!me.ok?'選好車和人物，按一下讓房主知道。':wait.length?'還在等 '+nm:'大家都好了，等房主開始。'))}}  /* bar 黏在最下面，名單再長也看得到 */
