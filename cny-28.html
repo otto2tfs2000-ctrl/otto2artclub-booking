@@ -234,25 +234,27 @@ await rest();
 /* 大樹 */
 const LEAF=[0x6d8f4a,0x7fa055,0x93b25f,0xabc46c];hub.a(cyl(1.75,1.95,.42,28),0xe6d3ac,0,.38,0,{b:0xb59c76}).a(cyl(1.55,1.55,.06,28),0x7a5a3a,0,.6,0,{line:0});
 hub.a(cyl(.5,.95,2.2,10),0x8a5a38,0,1.6,0,{b:0x5f3c25}).a(cyl(.36,.52,1.6,9),0x8a5a38,.12,3.3,0,{r:[0,0,-.12]});for(let i=0;i<7;i++){const a=i/7*PI*2;hub.a(new T.ConeGeometry(.34,1.5,6),0x7a4e31,Math.sin(a)*.85,.8,Math.cos(a)*.85,{r:[Math.cos(a)*1.05,0,-Math.sin(a)*1.05],line:0}).a(cyl(.12,.26,2.6,7),0x84563a,Math.sin(a)*1.05,4,Math.cos(a)*1.05,{r:[Math.cos(a)*.75,0,-Math.sin(a)*.75],line:0})}
-const crown=[];
-/* 羊年（12-28 大熊）：大樹修成一隻站在高處、抬頭挺胸的羊。只要形體，不要五官。
-   [往前,高,往側,半徑] 一串一串連起來；GA 是羊面向哪邊 */
-{const GA=1.5,K=1.16,gs=Math.sin(GA),gc=Math.cos(GA),P=(f,y,d)=>[f*gs+d*gc,y,f*gc-d*gs],Q=(f,y,d)=>P(f*K,4.35+(y-4.35)*K,d*K),
- blobL=(f,y,d,e,n,sy=1)=>{const[x,Y,z]=Q(f,y,d),ci=y>7.3?3:y>6.1?2+(n%2):2;e*=K;hub.a(leaf(e,f*3+y*5+d,2),LEAF[ci],x,Y,z,{s:[1,sy,1],b:LEAF[Math.max(0,ci-1)],line:0});seed(x,Y,z,e*1.01,sy,Math.round(26+e*e*46),[LEAF[ci],LEAF[Math.min(3,ci+1)],0xc2d67c],.1+e*.07)},
- run=(pts,step=.62)=>{let n=0;for(let i=1;i<pts.length;i++){const A=pts[i-1],B=pts[i],l=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),k=Math.max(1,Math.round(l/(step*Math.min(A[3],B[3])+.04)));for(let j=i>1?1:0;j<=k;j++){const t=j/k;blobL(...A.map((v,q)=>v+(B[q]-v)*t),n++)}}};
- /* 腳下的樹冠：前高後低，像站在山頭上 */
- [[2.35,13,.95,3.75],[1.35,8,1.05,4.15],[0,1,1.3,4.25]].forEach(([q,n,e,y],j)=>{for(let i=0;i<n;i++){const a=(i+j*.5)/n*PI*2,f=Math.cos(a)*q,d=Math.sin(a)*q,Y=y+f*.24+(rnd()-.5)*.2,[x,,z]=P(f,0,d),ci=j>1?0:i%2;hub.a(leaf(e,i+j*5,1),[0x55763b,0x628544][ci],x,Y,z,{s:[1,.82,1],b:0x48662f,line:0});seed(x,Y,z,e*1.02,.82,54,[0x55763b,0x6d8f4a,0x8dad58],.22);
-  if(!j&&i%2===0)crown.push([Math.atan2(x,z),q+e*.98,Y-.1]);if(!j)for(let b=0;b<3;b++){const u=Math.atan2(x,z)+(rnd()-.5)*.6,v=rnd()*.8;blooms.push([x+Math.sin(u)*e*Math.cos(v)*1.02,Y+Math.sin(v)*e*.82-.05,z+Math.cos(u)*e*Math.cos(v)*1.02,1.3])}}});
+const crown=[],GA=1.5,gs=Math.sin(GA),gc=Math.cos(GA),GP=(f,y,d)=>[f*gs+d*gc,y,f*gc-d*gs];   /* 羊面向哪邊；GP(往前,高,往側) 換成島上的位置 */
+/* 羊年（12-28 大熊：想像自己是修樹的人，把大樹剪成羊）：整個樹冠就是羊，樹幹長進肚子，頭、角、腳都是葉子剪的，沒有五官。
+   [往前,高,往側,半徑] 一串一串連起來，外面再長一圈小葉團，才像樹不像玩偶 */
+{const tint=(y,k)=>Math.max(0,Math.min(3,(y>8.4?3:y>6.6?2:y>4.6?1:0)+k)),
+ ball=(x,y,z,e,ci,n,det=1)=>{hub.a(leaf(e,x*3+y*5+z,det),LEAF[ci],x,y,z,{s:[1,.92,1],b:LEAF[Math.max(0,ci-1)],line:0});seed(x,y,z,e*1.02,.92,n,[LEAF[ci],LEAF[Math.min(3,ci+1)],0xc2d67c],.12+Math.min(.11,e*.13))},
+ run=(pts,{step=.8,puff=0,k=0}={})=>{for(let i=1;i<pts.length;i++){const A=pts[i-1],B=pts[i],l=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),m=Math.max(1,Math.round(l/(step*Math.min(A[3],B[3]))));for(let j=i>1?1:0;j<=m;j++){const[f,y,d,e]=A.map((v,q)=>v+(B[q]-v)*j/m),[x,Y,z]=GP(f,y,d);ball(x,Y,z,e*(.95+rnd()*.1),tint(y,k),Math.round(12+e*e*30));
+   for(let p=0;p<puff;p++){const v=1-(p+.5)/puff*1.8,q=Math.sqrt(1-v*v),u=p*2.4+j+i*2;ball(x+Math.cos(u)*q*e*.66,Y+v*e*.62,z+Math.sin(u)*q*e*.66,e*(.42+rnd()*.12),tint(Y+v*e*.8,p%3===0?1:0),20)}}}};
  /* 身體、脖子、頭、鬍子、尾巴 */
- run([[-1.5,6.6,0,.98],[-.35,6.85,0,.92],[.75,7.35,0,1]]);run([[.95,7.7,0,.84],[1.2,8.45,0,.6],[1.32,9.05,0,.5]]);run([[1.4,9.4,0,.5],[1.8,9.5,0,.38],[2.2,9.6,0,.27]]);run([[1.95,9.2,0,.17],[1.93,8.8,0,.08]]);run([[-2.2,6.95,0,.3],[-2.42,7.4,0,.14]]);
- [-1,1].forEach(v=>{/* 後腿、前腿 */run([[-1.5,6.2,v*.5,.7],[-1.25,5.5,v*.62,.42],[-1.72,4.95,v*.62,.28],[-1.6,4.35,v*.62,.26]]);run([[.95,6.95,v*.52,.62],[1.3,6.15,v*.55,.37],[1.28,5.55,v*.55,.28],[1.4,4.95,v*.55,.27]]);
-  /* 耳朵 */run([[1.2,9.35,v*.5,.17],[1.1,9.22,v*.86,.1]],.5);
-  /* 彎角：往上、往後、再往下捲，用樹枝的顏色，一節一節 */const c=new T.CatmullRomCurve3([[1.36,9.62,.2],[1.2,10.1,.28],[.78,10.28,.4],[.4,10.02,.54],[.34,9.6,.68],[.56,9.32,.8]].map(([f,y,d])=>new T.Vector3(...Q(f,y,d*v))));for(let i=0;i<34;i++){const t=i/33,p=c.getPoint(t);hub.a(sph((.31-.22*t)*(i%3===2?.86:1),10,8),i%3===2?0x6b4428:0x9a6a40,p.x,p.y,p.z,{line:0})}})}
+ run([[-1.75,6.05,0,1.45],[-.3,6.1,0,1.5],[1.15,6.6,0,1.5]],{puff:10,step:.95});run([[1.55,7.5,0,1.08],[1.95,8.55,0,.76],[2.1,9.25,0,.66]],{puff:5});run([[2.25,9.6,0,.62],[2.85,9.62,0,.46],[3.3,9.6,0,.34]],{step:.6});run([[2.85,9.05,0,.24],[2.8,8.6,0,.13]]);run([[-3,6.9,0,.42],[-3.35,7.45,0,.24]]);
+ [-1,1].forEach(v=>{/* 後腿、前腿：垂下來的葉子剪成腿，裡面看得到從樹頭長出來的細枝 */
+  const L1=[[-1.85,5.2,v*.8,.9],[-1.75,4.25,v*.95,.56],[-2.2,3.4,v*.95,.4],[-2.05,2.55,v*.95,.38]],L2=[[1.35,5.6,v*.8,.82],[1.75,4.35,v*.9,.5],[1.72,3.4,v*.9,.4],[1.85,2.55,v*.9,.38]];
+  [L1,L2].forEach(l=>{run(l,{step:.7});const e=l[3],A=new T.Vector3(...GP(Math.sign(e[0])*.7,.7,v*.4)),B=new T.Vector3(...GP(e[0],e[1]-.1,e[2])),D=B.clone().sub(A),q=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),D.clone().normalize())),c=A.clone().add(B).multiplyScalar(.5);hub.a(cyl(.1,.17,D.length(),7),0x84563a,c.x,c.y,c.z,{r:[q.x,q.y,q.z],line:0})});
+  /* 耳朵 */run([[2,9.5,v*.62,.24],[1.88,9.32,v*1.02,.14]]);
+  /* 彎角：也是葉子剪的，顏色深一階才看得出來 */const c=new T.CatmullRomCurve3([[2.2,10.02,.28],[1.95,10.6,.4],[1.3,10.85,.58],[.72,10.45,.78],[.68,9.8,.95],[1.1,9.45,1.08]].map(([f,y,d])=>new T.Vector3(...GP(f,y,d*v))));for(let i=0;i<17;i++){const t=i/16,p=c.getPoint(t),e=.35-.2*t;hub.a(leaf(e,i+v,1),i%2?0x4d7036:0x5c8040,p.x,p.y,p.z,{b:0x3f5f2c,line:0});seed(p.x,p.y,p.z,e*1.02,1,9,[0x5c8040,0x6d8f4a,0x86a854],.12)}
+  /* 掛在肚子兩側的燈籠 */[-2.3,-1.1,.1,1.2,2.1].forEach((f,i)=>{const[x,,z]=GP(f,0,v*(1.42-.12*(i%2)));crown.push([Math.atan2(x,z),Math.hypot(x,z),5.15+(f>1?.35:0)])})});
+ for(let i=0;i<34;i++){const u=rnd()*PI*2,w=rnd()*1.2,f=-2+rnd()*3.6,[x,y,z]=GP(f,6.1+(f>.6?.5:0)+Math.sin(w)*1.6,Math.cos(w)*1.6*Math.sign(Math.sin(u)));blooms.push([x,y,z,1.1])}}
 s=627045725;   /* 亂數接回原本那棵樹用完的位置，後面的小島才不會變樣 */
 crown.forEach(([a,q,y])=>lampW([Math.sin(a)*q,y-.2,Math.cos(a)*q,.27]));
 /* 從樹上拉到柱子的燈籠串 */
 const wire=(g,A,B,n,sag=.7,s=.22)=>{const a=new T.Vector3(...A),b=new T.Vector3(...B),at=t=>a.clone().lerp(b,t).setY(a.y+(b.y-a.y)*t-sag*4*t*(1-t)),q=kit(0);q.a(new T.TubeGeometry(new T.CatmullRomCurve3([0,.25,.5,.75,1].map(at)),10,.022,4),0x6a3a28);g.add(q.done());for(let i=1;i<=n;i++){const p=at(i/(n+1));lampW([p.x,p.y-.28,p.z,s])}};
-for(let i=0;i<10;i++){const a=i/10*PI*2+.2,x=Math.sin(a)*7.9,z=Math.cos(a)*7.9;hub.a(cyl(.06,.09,3,8),0xb8392b,x,1.6,z,{line:0}).a(sph(.13,8,6),0xf0b94a,x,3.15,z,{line:0});wire(hubG,[Math.sin(a)*2.9,4.3,Math.cos(a)*2.9],[x,3.05,z],6)}
+for(let i=0;i<10;i++){const a=i/10*PI*2+.2,x=Math.sin(a)*7.9,z=Math.cos(a)*7.9;hub.a(cyl(.06,.09,3,8),0xb8392b,x,1.6,z,{line:0}).a(sph(.13,8,6),0xf0b94a,x,3.15,z,{line:0});wire(hubG,GP((Math.sin(a)*gs+Math.cos(a)*gc)*2.2,5,(Math.sin(a)*gc-Math.cos(a)*gs)*1.3),[x,3.05,z],6)}
 await rest();hubG.add(hub.done());await rest();
 /* 市集：高高低低、有前有後 */
 {const ST=['lstall','candy','cstall','tea','fruit','cotton','bun','toy','nian','flow','wind','tang'];for(const[i,id]of ST.entries()){await rest();const a=i/12*PI*2+.35+(i%3)*.06,q=5.15+(i%2)*.75;put(hubG,id,Math.sin(a)*q,Math.cos(a)*q,a,1.05)}
@@ -446,7 +448,7 @@ let ggC=null;const gg=CnyGodGift({items:()=>IslandItems(L,300),cloud:()=>ggC||(g
 function tap(e){if(!goal.x&&!goal.z&&gf.hit(e.clientX,e.clientY)){if(gf.busy||gg.busy)return;gf.pause(6);gg.take(open=>gf.give(open));return}
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);
   /* 放大以後才點得到藝術家；隔著大樹的不算 */
-  if(dist<fitD()*.62){const a=ray.intersectObjects(AR.hits)[0];if(a){const p=ray.ray.intersectSphere(new T.Sphere(new T.Vector3(0,4.2,0),3.2),new T.Vector3());if(!p||p.distanceTo(cam.position)>a.distance)return openArt(a.object.userData.artist)}}
+  if(dist<fitD()*.62){const a=ray.intersectObjects(AR.hits)[0];if(a){const p=ray.ray.intersectSphere(new T.Sphere(new T.Vector3(0,6.1,0),2),new T.Vector3());if(!p||p.distanceTo(cam.position)>a.distance)return openArt(a.object.userData.artist)}}
   /* 用鏡頭實際的投影（有往上移），不能只看螢幕中心 */
   const h=ray.intersectObjects(hits)[0];if(h)open(h.object)}
 function open(o){const u=o.userData,p=o.position;
