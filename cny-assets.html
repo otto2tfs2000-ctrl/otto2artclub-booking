@@ -83,7 +83,7 @@ const DEMO={bonus:D.bonus,tickets:D.tickets,coupons:D.coupons.map(c=>[(c.nm.matc
 const $=i=>document.getElementById(i),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 $('nB').textContent=DEMO.bonus;$('nB2').textContent=DEMO.bonus+' 點';$('nT').textContent=DEMO.tickets;$('nC').textContent=DEMO.coupons.length;
 if(!st||bad||A.sim){$('demo').hidden=false;$('demo').textContent=bad||(st?'員工測試：擺設是測試紀錄，紅利和券是真的。':'這是示範數字，從 LINE 打開就會看到你自己的。')}
-if(D.free){const f=D.free,[,m,d]=f.date.split('-');$('dD').textContent=`${+m} 月 ${+d} 日開獎`;$('dC').textContent=`＋${f.perClass} 張`;$('dP').textContent=`＋${f.perPlan} 張`;$('dW').innerHTML=`抽 ${f.winners} 位，送<b>一堂免費課</b>${f.courses?`（${E(f.courses)}${f.weekday?'，限平日':''}）`:f.weekday?'（指定課程、限平日）':''}。券越多，機會越大。在開好運中過大獎的人，這次讓給還沒中過的。${f.min?`全部玩家滿 ${f.min} 位就開獎。`:''}`}else $('draw').hidden=true;
+if(D.free){const f=D.free,[,m,d]=f.date.split('-');$('dD').textContent=`${+m} 月 ${+d} 日開獎`;$('dC').textContent=`＋${f.perClass} 張`;$('dP').textContent=`＋${f.perPlan} 張`;$('dW').innerHTML=`抽 ${f.winners} 位，送<b>一堂免費課</b>${f.courses?`（${E(f.courses)}${f.weekday?'，限平日':''}）`:f.weekday?'（指定課程、限平日）':''}。券越多，機會越大。在開好運中過大獎、或以前玩遊戲中過整堂課程的人，這次讓給還沒中過的。${f.min?`全部玩家滿 ${f.min} 位就開獎。`:''}`}else $('draw').hidden=true;
 for(let i=1;i<=Math.min(30,DEMO.tickets);i++)$('tks').append(el('div','tk',`<img src="cny-art/${i%2?'t2':'t1'}.webp" alt=""><b>元宵抽獎</b><i></i><span>第 ${i} 張</span>`));
 const IT=IslandItems(NYRoom.lab(),200),{ITEMS,CATS,GIFTS,SKY,TRIO,thumbOf}=IT,own=CnyBag.get().have,ids=Object.keys(ITEMS);
 DEMO.coupons.forEach(([v,t,d,ic])=>$('cps').append(el('div','cp',`<div class="v">${v||`<img alt="" src="${thumbOf(ic)}">`}</div><div><b>${t}</b><small>${d}</small></div>`)));
