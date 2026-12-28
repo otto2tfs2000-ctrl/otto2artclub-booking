@@ -1408,15 +1408,16 @@ function giftNote(){
 }
 async function loadBookings(fresh){
   bookedMap={};
+  const who={phone:(customer&&customer.phone)||(myMember&&myMember.phone)||"",userId:lineUser?lineUser.userId:""};   /* 伺服器認人用，回這位客人看得到的名額（2026-12-28） */
   if(isGt()){
-    try{ gtDays=(await api("/liff/guotu",{op:"get"})).days||{} }catch(e){ gtDays={} }   /* 讀不到先當有位，送出時伺服器會再擋 */
+    try{ gtDays=(await api("/liff/guotu",{op:"get",...who})).days||{} }catch(e){ gtDays={} }   /* 讀不到先當有位，送出時伺服器會再擋 */
     return;
   }
   if(FIREBASE_URL){
     /* 伺服器已經算好每個時段幾位（連堂的第二格、取消與逾期都處理過），
        這裡只是把它攤平成 "日期|時段" 的形狀。 */
     try{
-      const j=await api("/liff/slots",fresh?{fresh:true}:{}); /* fresh：送出前最後確認，伺服器不用快取 */
+      const j=await api("/liff/slots",fresh?{fresh:true,...who}:who); /* fresh：送出前最後確認，伺服器不用快取 */
       for(const d in (j.used||{}))
         for(const s in j.used[d])
           bookedMap[d+"|"+s]=j.used[d][s];
