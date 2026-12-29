@@ -603,6 +603,7 @@ const LINE_OA_URL  = "https://line.me/R/ti/p/@otto2artclub";  // ← 換成你�
 const SLOT_MINUTES = 120;
 const CLOSE_TIME   = "18:30";   // 課程最晚結束時間（19:00 收拾完下班）
 const OPEN_TIME    = "09:30";   // 最早可到館時間
+const PM_OPEN      = "13:30";   // 下午最早開始時間：長課也不往前拉到 13:00，老師早上的課還沒下課（2026-12-29）
 const MAX_EARLY    = 30;        // 最多提早幾分鐘到館
 const EARLY_START  = true;      // 長時數課程優先「提早開始」而非佔用下一時段   // 單一時段長度（分鐘），超過需約兩個時段
 const NOTIFY_URL   = "https://otto2-notify-production.up.railway.app";
@@ -1554,7 +1555,7 @@ function planFor(startIdx,list){
   let start=base;
   if(!isEve&&base+mins>myEnd&&EARLY_START){
     const want=Math.min(MAX_EARLY,base+mins-myEnd);
-    const early=Math.max(base-want,prevEnd,toMin(OPEN_TIME));
+    const early=Math.max(base-want,prevEnd,toMin(base>=720?PM_OPEN:OPEN_TIME));
     if(early<base)start=early;
   }
   const end=start+mins;

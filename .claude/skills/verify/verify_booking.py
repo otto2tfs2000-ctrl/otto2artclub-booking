@@ -58,7 +58,8 @@ class Run:
             return J(None)
         if "otto2-notify" in u.netloc:
             b = json.loads(q.post_data or "{}") if q.method == "POST" else {}
-            if path == "/liff/catalog": return J(CATALOG)
+            if path == "/liff/catalog":
+                d = self.opt.get("dur"); return J(dict(CATALOG, rows=[dict(x, dur=d) for x in CATALOG["rows"]]) if d else CATALOG)
             if path == "/liff/slots":
                 if self.opt.get("slots_down"): return J({"ok": False}, 500)
                 return J({"ok": True, "used": {FULLDAY: {SLOT: 17}}})
@@ -151,6 +152,17 @@ def _(b):
 def _(b):
     r = Run(b); r.to_calendar(); must(r.day(TODAY).is_disabled(), "廣告頁可以約當天")
     r.day(FULLDAY).click(); must(r.slot().is_disabled() and "額滿" in r.slot().inner_text(), "約滿的時段還能選"); r.shot("7-額滿")
+
+@check("長課（2.5～4 小時）下午一律 13:30 開始，不會往前拉到 13:00；存進去的時間也對")
+def _(b):
+    for dur, end in (("2.5小時", "16:00"), ("3小時", "16:30"), ("2.5", "16:00"), ("4小時", "17:30")):
+        r = Run(b, dur=dur); r.to_calendar()
+        for d in ("2027/03/12", "2027/03/13", "2027/03/15"):        # 五、六、一
+            r.day(d).click(); t = r.p.locator(".slotrow").inner_text()
+            must("13:00-" not in t and f"13:30-{end}" in t, f"{dur} {d} 時段不對：{t}")
+        if dur == "2.5小時": r.day("2027/03/13").click(); r.shot("9-長課週六時段")
+        r.slot().click(); r.next(); r.p.wait_for_selector("#fName"); r.fill(); r.next(); r.p.wait_for_selector(".done")
+        must(r.writes[0]["actualTime"] == f"13:30-{end}" and not r.writes[0].get("earlyArrival"), f"{dur} 存成 {r.writes[0]['actualTime']}")
 
 @check("沒填電話、電話打錯：不能送出")
 def _(b):
