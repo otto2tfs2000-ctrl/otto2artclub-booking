@@ -58,6 +58,7 @@ const tile='<svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="#2b2320" st
 const rid=async o=>{await cloudOn;const R=cloud&&cloud.riddle,t=CnyBag.today(),from=R?R.from:'2027-02-14';if(R?!R.open:t>='2026-12-27'&&t<from){const[,m,d]=from.split('-');page(`<h1>猜燈謎</h1><div class="big">${CnyMini.rl('#e23c2a','謎')}</div><p>元宵才有的遊戲，<b>${+m} 月 ${+d} 日</b>開始，到時候來猜。</p><button class="red" id="bk">回遊戲島</button>`);$('bk').onclick=hub;return null}
   return CnyMini.riddle(g,{...o,shop:R&&R.q?{q:R.q,done:R.done,ask:async a=>{const j=await CnyBag.call('/cny/riddle',{a});if(!j.right)return{text:j.left?`不對喔，今天還能猜 ${j.left} 次。`:'不對喔，明天再來猜。'};R.done=true;let n=j.prize.nm;if(j.prize.type==='decor')n='小島擺設 '+await thumb(j.prize.id).then(i=>i.n).catch(()=>'一樣');return{right:true,text:`${j.sim?'測試・':''}送你${n}。`}}}:null})};
 const GM={
+ dye:['一路染色','<img alt="" src="cny-art/dye.webp?v=1">','素胚貔貅跑老街，<b>左右拖移動，點一下跳</b>。一路吃顏料把身體染滿，金圈滿了會自動衝。跑到廟口跳上大鼓，<b>第一個咬到春聯的贏</b>。',()=>{CnyCover.go('dye/?t='+Math.floor(Date.now()/6e5));return new Promise(()=>{})}],
  scoop:['撈金魚','<img alt="" src="cny-art/fish.webp?v=1">','按住水面，紙網下水。<b>慢慢靠近</b>，魚游到網子上面就<b>放手</b>撈起來。<br>衝太快魚會跑，泡太久、撈太重紙網會破。一共 3 支網。<br>裡面有大家畫的金魚，撈到會看到牠的名字。',scoop],
  mj:['麻將發財旺',tile,'點牌放進下面的格子，<b>湊滿三張一樣的就會消掉</b>。被壓住的牌要先拿開上面的。格子滿 7 張就結束，全部清光最厲害！'],
  riddle:['猜燈謎',CnyMini.rl('#e23c2a','謎'),'燈籠下面藏著謎語，跟畫畫有關。每天 3 題，<b>答對 2 題就過關</b>。',rid],
@@ -69,7 +70,7 @@ const GM={
 const paint=()=>g.querySelectorAll('canvas[data-k]').forEach(c=>{const k=c.dataset.k,x=c.getContext('2d');if(k==='bear'){c.width=240;c.height=280;x.translate(114,270);x.scale(3,3);CnyJump.bear(x,1.1,0)}else{c.width=c.height=150;x.scale(2.5,2.5);k==='wang'?CnyJump.packet(x,'旺'):CnyJump.ART[k](x)}});
 const page=(h,hub)=>{$('x').hidden=true;g.innerHTML=`<div class="nn ${hub?'hub':''}">${CnyNian.BG}${hub?h:`<div class="box">${h}</div>`}</div>`;paint()};
 /* 12-18 大熊：每天要照顧的（澆水仙、種桂花）放最上面；新遊戲標 NEW，一眼看到 */
-const DAILY=CnyBag.GARDEN?[['花信深處・澆水','plants/narcissus-6.webp','garden.html']]:[],NEW=['scoop','mj','riddle'];
+const DAILY=CnyBag.GARDEN?[['花信深處・澆水','plants/narcissus-6.webp','garden.html']]:[],NEW=['dye','scoop','mj','riddle'];
 /* 主題／加碼遊戲（12-24 大熊）：放最上面、大張。要多一款就加一行：k＝這頁的遊戲，u＝別的頁面，都沒有＝還沒開放（灰的，點了說哪天開） */
 /* 主題遊戲（12-24 大熊）：日期由後台設（/cny/state 的 theme），沒連雲端用這裡的。on＝現在有紅利；打磚頭開始日前不能玩（員工、12/28 前試玩除外） */
 /* 打磚頭：貔貅坐在上面、跳起來才敲得到（nian-demo.html 原版，放進來玩） */
