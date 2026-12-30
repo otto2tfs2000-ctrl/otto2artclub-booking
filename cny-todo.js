@@ -11,7 +11,7 @@ function list(c){const L=B.get(),day=L.day||{},t=B.today(),gf=c&&c.gift||{n:{},g
   ROW(A+'run.webp?v=3','走格子','在老街擲骰子，走完一圈就送','gacha-cny-sketch.html',G('walk')),
   ROW(A+'lot-t.webp?v=5','上天宮求籤','跟虎爺求一支籤就送','cny-sky-sketch.html',G('lot')),
   ROW(A+'race.webp?v=3','畫框大賽車',cars>=B.CARS.length?'六台車都收齊了':`開哪台跑完就送哪台（${cars}／${B.CARS.length}）`,g('race'),cars>=B.CARS.length||(c?tri.race.car===t:((L.tri||{}).race||{}).car===t)),
-  ROW(A+'run.webp?v=3','貔貅跳跳','過關就送',g('jump'),G('jump')),
+  ROW(A+'dye.webp?v=1','貔貅跳跳','過關就送',g('jump'),G('jump')),
   t<='2027-02-10'&&ROW(A+'loto.webp?v=3','貔貅開好運',t<'2027-02-05'?'先選號，除夕到初五每晚開獎':'今晚 8 點開獎，中一色就送','cny-lotto.html',c&&c.loto&&c.loto.used),
   ROW(A+'brick.webp?v=3','打磚頭','過關就送',g('brick'),G('brick')),
   ROW(A+'fish.webp?v=1','撈金魚','玩一場就送',g('scoop'),G('scoop')),

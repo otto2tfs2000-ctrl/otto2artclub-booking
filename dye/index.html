@@ -1,5 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><title>一路染色</title>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>貔貅跳跳</title><script>
+/* 貔貅跳跳的新跑法，放在 cny-games.html?g=jump 裡面玩（?in=1）；直接打開就帶去遊戲島 */
+if(parent===window)location.replace('../cny-games.html?g=jump');
+else{let ok=0,done=0;const say=m=>parent.postMessage({dye:m},location.origin),bad=()=>{if(!ok){ok=1;say('fail')}},K='dyeLost';
+addEventListener('error',e=>{const t=e.target;if(!t||t===window||t.tagName==='SCRIPT')bad()},true);addEventListener('unhandledrejection',bad);
+document.addEventListener('dye-ready',()=>ok=1);document.addEventListener('dye-done',()=>{done=1;try{sessionStorage.removeItem(K)}catch(e){}});
+/* 手機記憶體不夠、畫面掉了：重載一次，再掉就換回原本的跑法；已經跑完就不動，成績早就交出去了 */
+document.addEventListener('webglcontextlost',()=>{if(done)return;let n=1;try{n=+sessionStorage.getItem(K)||0;sessionStorage.setItem(K,n+1)}catch(e){}if(n)return say('fail');say('loading');location.reload()},true)}
+</script><style>#pz{margin-top:52px}#menu p,#menu .how{display:none}</style>
 <meta name="claude:search" content="一路染色 is an original Otto2 3D running game in Traditional Chinese. A small unpainted clay guardian beast runs down a lantern-lit old street, picks up red, yellow and blue paint that shows on its body, grows bigger, bounces off drums onto rooftops and slides back down on cloth. A one-finger race against three other beasts that ends with a leap from a big drum to bite a spring couplet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
@@ -30,7 +38,7 @@ button:focus-visible{outline:3px solid #ffc45e;outline-offset:2px}.go{background
 </style></head><body>
 <canvas id="c" aria-label="一路染色遊戲畫面"></canvas>
 <div id="hud" hidden><div id="row"><div><div id="m" class="big"></div><div id="hp"></div><div id="pal"><span id="lv">素胚</span><div id="bar"><i style="background:#e0452f"></i><i style="background:#f3b52a"></i><i style="background:#2f7fd0"></i></div></div></div><div id="btn"><button id="pz">暫停</button></div></div><div id="prog"><i></i><i></i><i></i><i></i><i></i><i class="me"></i></div><div id="say" class="big" role="status"></div><div id="kmh"></div></div><div id="spl" aria-hidden="true"></div>
-<section id="menu" class="pn"><h1>一路染色</h1><p>四隻素胚貔貅跑過老街。一路吃顏料，腳下金圈滿了就自動衝刺。先到廟口的先上大鼓，咬到春聯的贏！</p><div class="how"><span>左右拖：移動</span><span>點一下：跳</span></div><button class="go" id="go" disabled>搭老街中…</button><a href="../cny-games.html" style="display:block;margin-top:14px;color:inherit;min-height:44px;line-height:44px">回遊戲島</a></section>
+<section id="menu" class="pn"><h1>貔貅跳跳</h1><p>四隻素胚貔貅跑過老街。一路吃顏料，腳下金圈滿了就自動衝刺。先到廟口的先上大鼓，咬到春聯的贏！</p><div class="how"><span>左右拖：移動</span><span>點一下：跳</span></div><button class="go" id="go" disabled>搭老街中…</button></section>
 <section id="over" class="pn" hidden><h2 class="big" id="ot" style="font-size:clamp(28px,8vw,44px)"></h2><ol id="li"></ol><div id="nums"></div><button class="go" id="again">再跑一次</button> <button id="home" style="min-height:56px">回首頁</button></section>
 <section id="paused" class="pn" hidden><h2 class="big" style="font-size:40px">歇一下</h2><p>燈籠還亮著，等你回來。</p><button class="go" id="res">繼續跑</button><div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button id="q">畫質高</button><button id="snd">聲音開</button></div></section>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -388,8 +396,10 @@ function pause(){if(mode=='run'){letgo();show('pause')}}
 function over(){const m=floor(-g.z);$('spl').style.opacity=0;let best=0;const K=g.solo?'dye.best':'dye.high';try{best=+localStorage.getItem(K)||0}catch{}const N=$('nums'),fill=a=>N.innerHTML=a.map(([a,b])=>`<span>${a}<b>${b}</b></span>`).join('');
  if(g.solo){if(m>best)try{localStorage.setItem(K,m)}catch{}$('ot').textContent=m>best&&best?'新紀錄！':m>=600?'整條街都認得你了':m>=250?'染得很漂亮':'再跑一次，會更遠';$('li').innerHTML='';fill([['跑了',m+' 公尺'],['吃到',g.ate+' 滴'],['最遠',max(best,m)+' 公尺']])}
  else{let w=0;try{w=(+localStorage.getItem('dye.win')||0)+(g.rank==1?1:0);localStorage.setItem('dye.win',w)}catch{}$('ot').textContent=g.rank==1?'滿堂彩！春聯是你的':g.podium[0].name+'先咬到春聯了';$('li').innerHTML=g.podium.map((o,i)=>`<li class="${o.me?'me':''}">${i+1}. ${o.me?'你':o.name}</li>`).join('');fill([['跑到廟口','第 '+g.lion.arr],['撞開',g.push+' 次'],['贏過',w+' 場']])}
- ovT=0;show('over')}
+ ovT=0;show('over');if(IN&&!g.solo){$('again').hidden=$('home').hidden=true;tell({ate:g.ate,rank:g.rank,arr:g.lion.arr,sec:floor(g.fin||g.t)});document.dispatchEvent(new Event('dye-done'))}}
 let ovT=0;
+/* 放在遊戲島裡玩：載好自動開跑，跑完把成績交給外面發獎品 */
+const IN=/[?&]in=1/.test(location.search)&&parent!==window,tell=m=>{if(IN)parent.postMessage({dye:m},location.origin)};
 const tap2=(id,f)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f(e)});b.addEventListener('click',e=>{if(!e.detail)f(e)})};
 $('go').onclick=()=>start(false);$('again').onclick=()=>{if(ovT>.7)start()};$('home').onclick=()=>{if(mode=='over'&&ovT<.7)return;reset(false);camK=0;show('menu')};tap2('pz',pause);$('res').onclick=()=>{try{ac?.resume()}catch{}show('run');document.activeElement?.blur()};
 tap2('snd',e=>{mute=!mute;e.currentTarget.textContent=mute?'聲音關':'聲音開';e.currentTarget.blur()});tap2('q',e=>{auto=false;qual(!hi);e.currentTarget.blur()});
@@ -431,5 +441,5 @@ let comp=new EffectComposer(R,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,
 function size(){const d=min(devicePixelRatio||1,hi?1.45:LOW?.9:1.1);R.setPixelRatio(d);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();comp.setPixelRatio(d);comp.setSize(innerWidth,innerHeight)}
 let LOW=0;const qual=h=>{hi=h;$('q').textContent=h?'畫質高':'畫質順';for(const b of B)b.m.r.m.castShadow=h;crowdN=NP;size();if(mode=='pause')draw(.001,clk)};addEventListener('resize',()=>{size();if(mode=='pause')draw(.001,clk)});
 let last=0,clk=0,live=true;function loop(n){if(!live)return;requestAnimationFrame(loop);const raw=(n-last)/1000;last=n;const dt=cl(raw,.001,.05);if(mode=='pause')return;clk+=dt;if(mode=='run'){const k=Math.ceil(dt/.02);for(let i=0;i<k&&mode=='run';i++)step(dt/k);if(auto&&!LOW&&g.t>1&&raw<.4){/* 跟不上就先降畫質，再不行就連影子一起關 */slow=max(0,slow+(raw>.025?1:-.6));if(slow>32){slow=0;if(hi)qual(false);else{LOW=1;key.castShadow=false;qual(false)}}}}draw(dt,clk)}
-reset(false);size();draw(.016,0);R.compile(S,cam);window.game={g,B,over,boost,useItem,giveItem,hurt,lionStart,lionHold,scroll,DY,GR,order,get foes(){return foes},step,draw,start,jump,put,eat,event,drumHit,qual,row,get things(){return things},get paints(){return paints},get mode(){return mode},get drag(){return drag},stop(){live=false},R,lv:lvOf};$('go').disabled=false;$('go').textContent='開跑';requestAnimationFrame(loop);
+reset(false);size();draw(.016,0);R.compile(S,cam);window.game={g,B,over,boost,useItem,giveItem,hurt,lionStart,lionHold,scroll,DY,GR,order,get foes(){return foes},step,draw,start,jump,put,eat,event,drumHit,qual,row,get things(){return things},get paints(){return paints},get mode(){return mode},get drag(){return drag},stop(){live=false},R,lv:lvOf};$('go').disabled=false;$('go').textContent='開跑';if(IN){tell('ready');document.dispatchEvent(new Event('dye-ready'));addEventListener('pointerdown',()=>{try{ac?.resume()}catch{}},true);start(false)}requestAnimationFrame(loop);
 </script></body></html>

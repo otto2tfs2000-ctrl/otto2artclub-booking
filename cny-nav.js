@@ -5,7 +5,7 @@ if(d.home!=='0'){const a=document.createElement('a');const ed=/my-island-sketch\
 a.style.cssText=`position:fixed;left:${d.left||14}px;top:calc(env(safe-area-inset-top,0px) + ${d.top||74}px);z-index:4;display:flex;align-items:center;min-height:36px;padding:0 14px;border-radius:18px;background:#c4553b;color:#fff;font:700 14px "PingFang TC","Noto Sans TC",sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(40,20,10,.25)`;
 document.body.append(a)}
 /* 「今天還能拿」清單：每一頁都有 */
-if(window.CnyBag){const t=document.createElement('script');t.src=new URL('cny-todo.js?v=20261228a',document.currentScript.src).href;document.head.append(t)}
+if(window.CnyBag){const t=document.createElement('script');t.src=new URL('cny-todo.js?v=20261230a',document.currentScript.src).href;document.head.append(t)}
 /* 場景音樂：每一頁都有（12-27） */
 {const t=document.createElement('script');t.src=new URL('cny-bgm.js?v=20261227a',document.currentScript.src).href;document.head.append(t)}
 if(d.bar==='0')return;
