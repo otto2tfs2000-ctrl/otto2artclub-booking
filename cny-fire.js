@@ -115,10 +115,24 @@ const wake=()=>{if(!son()){if(hum)hum.pause();if(!ac)return}else loud();try{if(!
 const ok=(z=0)=>ac&&ac.state==='running'&&son()&&vo<(z>.6?26:12)&&!document.hidden;
 const env=(g,t,a,p,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
 const play=(n,g,t,d)=>{vo++;n.connect(g);n.start(t);n.stop(t+d);n.onended=()=>{vo--;g.disconnect()}};
-const boom=(z,cr)=>{if(!ok(z))return;const t=ac.currentTime+.32,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(70,t+1.3);env(g,t,.008,.7*z,1.8);f.connect(g).connect(out);if(z>.6)g.connect(echo);play(s,f,t,1.95);
- const o=ac.createOscillator(),h=ac.createGain();o.frequency.setValueAtTime(78,t);o.frequency.exponentialRampToValueAtTime(28,t+.8);env(h,t,.006,.85*z,.95);h.connect(out);play(o,h,t,1.05);
- if(cr){const c=ac.createBufferSource(),k=ac.createGain();c.buffer=cb;c.playbackRate.value=rn(1.15,.85);k.gain.value=.2*cr;k.connect(out);play(c,k,t+1.1,1.5)}};
-const whis=d=>{if(!ok())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(rn(760,620),t);o.frequency.linearRampToValueAtTime(rn(1500,1150),t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.028,t+d*.3);g.gain.linearRampToValueAtTime(.0001,t+d);g.connect(out);play(o,g,t,d+.02)};
+/* 12-31 大熊：爆炸聲不要都一樣。每一發的音高、悶亮、快慢都隨機，再照煙火種類加尾音：
+   菊＝沙沙聲、八重＝先咚再啪、冠菊（金柳）＝長長的滋滋聲、千輪＝一串小啪啪、超大玉＝低沉滾雷加遠處回音 */
+let pb=null,zb=null;const tails=()=>{const sr=ac.sampleRate;pb=ac.createBuffer(1,sr*1.5|0,sr);let d=pb.getChannelData(0);for(let n=0;n<26;n++){const p=(.04+Math.random()*.86)*d.length|0,l=sr*rn(.05,.02)|0,g=rn(.9,.35),f=rn(420,170);for(let i=0;i<l*3&&p+i<d.length;i++){const q=i/sr;d[p+i]+=((Math.random()*2-1)*Math.exp(-i/l*2.4)*.7+Math.sin(6.283*f*q)*Math.exp(-i/l*1.6)*.6)*g}}
+  zb=ac.createBuffer(1,sr*2.6|0,sr);d=zb.getChannelData(0);let a=0,lp=0;for(let i=0;i<d.length;i++){if(i%90===0)a=Math.random()<.5?Math.random():a*.4;const w=Math.random()*2-1;lp+=(w-lp)*.35;const t=i/d.length;d[i]=(w-lp)*a*Math.min(1,t*9)*Math.pow(1-t,1.5)}},
+ tail=(b,t,g,rate,hz)=>{if(!ok(1))return;const c=ac.createBufferSource(),f=ac.createBiquadFilter(),k=ac.createGain();c.buffer=b;c.playbackRate.value=rate;f.type='highpass';f.frequency.value=hz;k.gain.value=g;f.connect(k).connect(out);play(c,f,t,b.duration/rate);c.onended=()=>{vo--;k.disconnect();f.disconnect()}},
+ thud=(t,z,p,cut,len)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.playbackRate.value=rn(1.15,.85);f.type='lowpass';f.frequency.setValueAtTime(cut,t);f.frequency.exponentialRampToValueAtTime(70,t+len*.72);env(g,t,rn(.012,.004),.7*z,len);f.connect(g).connect(out);if(z>.6)g.connect(echo);play(s,f,t,len+.15);s.onended=()=>{vo--;g.disconnect()};
+  const o=ac.createOscillator(),h=ac.createGain();o.frequency.setValueAtTime(78*p,t);o.frequency.exponentialRampToValueAtTime(28*p,t+len*.45);env(h,t,.006,.85*z,len*.53);h.connect(out);play(o,h,t,len*.6)};
+const boom=(z,cr,k='')=>{if(!ok(z))return;if(!pb)tails();const t=ac.currentTime+rn(.4,.24),big=z>.95,small=z<.55,p=(big?.72:small?1.5:1)*rn(1.22,.84),cut=(big?620:small?1700:950)*rn(1.35,.75);
+ thud(t,z,p,cut,big?2.3:small?.8:rn(1.9,1.3));
+ if(big){if(ok(1))thud(t+rn(.62,.45),z*.34,p*.8,260,1.7);tail(cb,t+1.1,.24*Math.max(cr,.5),rn(1,.75),500);tail(zb,t+.8,.13,rn(.9,.7),2200);return}
+ if(k==='yae'&&ok(z))thud(t+rn(.26,.15),z*.5,p*1.9,2400,.45);
+ else if(k==='kamuro')tail(zb,t+.35,.34*z,rn(1,.8),2600);
+ else if(k==='senrin')tail(pb,t+.35,.42*z,rn(1.25,.85),160);
+ else if(k==='kiku'&&Math.random()<.75)tail(zb,t+.25,.17*z,rn(1.5,1.1),3200);
+ if(cr&&Math.random()<(k==='kamuro'?1:.45))tail(cb,t+rn(1.2,.7),.22*cr,rn(1.3,.8),400)};
+/* 升空：有的咻咻叫、有的像風、有的會抖 */
+const whis=d=>{if(!ok())return;const t=ac.currentTime,m=Math.random();if(m<.3){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type='bandpass';f.Q.value=5;f.frequency.setValueAtTime(rn(900,600),t);f.frequency.exponentialRampToValueAtTime(rn(3200,2200),t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.09,t+d*.35);g.gain.linearRampToValueAtTime(.0001,t+d);f.connect(g).connect(out);play(s,f,t,Math.min(d+.02,1.95));s.onended=()=>{vo--;g.disconnect()};return}
+ const o=ac.createOscillator(),g=ac.createGain(),a=rn(860,520),b=rn(1650,1050);if(m>.72){const n=14,c=new Float32Array(n*4);for(let i=0;i<c.length;i++){const u=i/(c.length-1);c[i]=(a+(b-a)*u)*(1+.045*Math.sin(u*n*6.283/1.7))}o.frequency.setValueCurveAtTime(c,t,d)}else{o.frequency.setValueAtTime(a,t);o.frequency.linearRampToValueAtTime(b,t+d)}g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(rn(.032,.02),t+d*.3);g.gain.linearRampToValueAtTime(.0001,t+d);g.connect(out);play(o,g,t,d+.02)};
 /* ───── 放一發 ───── */
 const D=130,smoke=[...Array(6)].map(()=>new T.Vector4(0,-1,0,99));let sm=0;const SC=[];
 const dirAt=(x,y)=>{const L=lens.value,nx=x/W*2-1;let ny=1-y/H*2;ny-=L.z*nx*nx*.5*(1-ny);const a=nx*L.x,b=ny*L.y,l=Math.hypot(a,b)||1e-5,t=2*Math.atan(l/2);return F.clone().multiplyScalar(Math.cos(t)).addScaledVector(RT_,a/l*Math.sin(t)).addScaledVector(UP,b/l*Math.sin(t))};
@@ -133,7 +147,7 @@ function launch(d,k,z=.9,quiet,vip,pal){if(!vip){if(live.filter(o=>o.r&&!o.vip).
  for(let i=0;i<9;i++){v.push(rn(1.2,-1.2),rn(-.4,-3),rn(1.2,-1.2));m.push(1,rn(),i?.6:1.5,i?rn(1.2,.5):1)}
  const r=mesh(v,m,{c,s0,mode:1,life:L,trail:.75,wid:1.35,grain:1,c1:col('#ff9238'),c2:col('#ffe2a8')},.3);r.end=L+.3;r.r=1;r.vip=vip;if(!quiet)whis(L);
  r.go=()=>burst(c.clone(),k,z*full(),quiet,vip,pal);return true}
-function burst(c,k,z,quiet,vip,pal){if(k==='mix'||!SHELL[k])k=pick(['yae','yae','kiku','kiku','kamuro','senrin']);SHELL[k](c,z,pal).forEach((o,i)=>{const G=z/40;o.U.g.value*=G;o.U.sink.value*=G;o.U.turb.value*=G;o.lp=i?0:1;o.z=Math.min(1.5,z/60);o.vip=vip});boom(quiet?.3:clamp(z/70,.45,1.15),quiet?0:k==='kamuro'?1:.35);
+function burst(c,k,z,quiet,vip,pal){if(k==='mix'||!SHELL[k])k=pick(['yae','yae','kiku','kiku','kamuro','senrin']);SHELL[k](c,z,pal).forEach((o,i)=>{const G=z/40;o.U.g.value*=G;o.U.sink.value*=G;o.U.turb.value*=G;o.lp=i?0:1;o.z=Math.min(1.5,z/60);o.vip=vip});boom(quiet?.3:clamp(z/70,.45,1.15),quiet?0:k==='kamuro'?1:.35,k);
  puff(c)}
 function puff(c){const d=c.clone().normalize();smoke[sm=(sm+1)%6].set(d.x,d.y,d.z,0);SC[sm]=c.clone();U.lcP.value.copy(c)}
 /* 字：把字畫在小畫布上，每一點就是一顆火花，排在正前方 */
