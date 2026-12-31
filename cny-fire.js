@@ -18,7 +18,7 @@ const S=[0,.02,.05,.1,.16,.23,.31,.4,.5,.6,.7,.8,.9,1],base=(()=>{const a=[],ix=
 /* mode 0 開花、1 升空、2 排字、3 瀑布；dot=1 畫線頭那顆圓圓的光。
    線不是死的：火花離開線頭以後會自己往下沉、被風帶走、亂飄一點（sink、wind、turb），所以線會彎、會散，不會硬 */
 const VS=`precision highp float;attribute vec2 a;attribute vec3 v;attribute vec4 m;attribute vec4 b;uniform vec3 c,s0;uniform float multi,fade;uniform float t,trail,life,k,g,wid,mode,tw,hold,dot1,sink,wind,turb;uniform vec2 res;uniform vec3 lens;varying float s,e,o,sd,u,gr;varying float hot;
-vec4 eye(vec3 w){vec3 n=normalize((viewMatrix*vec4(w,1.)).xyz);if(n.z>.93)return vec4(9.,9.,2.,0.);vec2 p=2.*n.xy/(1.-n.z)/lens.xy;float B=lens.z*p.x*p.x*.5;p.y=p.y<1.?(p.y+B)/(1.+B):p.y;return vec4(p,0.,1.);}
+vec4 eye(vec3 w){vec3 n=(viewMatrix*vec4(w,1.)).xyz;n/=max(length(n),.01);if(n.z>.93)return vec4(9.,9.,2.,0.);vec2 p=2.*n.xy/(1.-n.z)/lens.xy;float B=lens.z*p.x*p.x*.5;p.y=p.y<1.?(p.y+B)/(1.+B):p.y;return vec4(p,0.,1.);}
 vec3 P(float q){
  if(mode>2.5){return c+vec3(v.x,0.,v.z)+vec3(sin(m.y*50.)*.5*q,-v.y*q-g*q*q*.5,0.);}
  if(mode>1.5){float d=max(0.,q-hold);return c+v*(1.-exp(-4.2*q))-vec3(0.,g*d*d,0.);}
@@ -32,13 +32,13 @@ void main(){s=a.x;e=a.y;sd=m.y;float T0=t,L=life*m.x;if(multi>.5)T0=max(t-b.w,0.
  vec2 d=(B.xy-A.xy)*res*step(.5,B.w);float l=length(d);d=l>.0001&&dot1<.5?d/l:vec2(0.,1.);
  /* 每顆星熄的時間不一樣，慢慢收，不是一起關掉 */
  float die=1.-smoothstep(.45+.2*fract(m.y*7.),1.,u),w;
- if(dot1>.5){o=die*(mode>2.5?.8:1.5)*(mode>.5&&mode<1.5?step(T0,life)*1.4:1.);w=wid*m.z*2.1;}
+ if(dot1>.5){o=die*(mode>2.5?.8:1.5)*(mode>.5&&mode<1.5?step(T0,life)*1.4:1.);w=wid*m.z*2.7;}
  else{o=pow(1.-s,1.7)*smoothstep(0.,.05,s+.012)*step(0.,q+.02)*mix(die,sqrt(die),s)*.95;w=wid*m.z*(.85+1.5*s);}
  if(mode>1.5&&mode<2.5){o=(1.-smoothstep(hold+.3,life*m.x,t))*2.6*smoothstep(0.,.25,t)*(.7+.3*sin(t*9.+m.y*40.));w=wid*m.z*2.15;}
  if(mode>.5&&mode<1.5&&dot1<.5)o=pow(1.-s,1.5)*.8*(1.-smoothstep(life,life+.25,t));
  if(mode>2.5)o*=smoothstep(0.,.04,u)*(1.-smoothstep(hold,hold+2.5,t))*step(m.y*L,t);
  o*=mix(1.,step(.5,fract(sin(m.y*91.7+floor(T0*15.+m.y*7.))*437.5))*2.2,tw*smoothstep(.40,.66,u));
- vec3 hv=(viewMatrix*vec4(Q(T0,T0),1.)).xyz;float hl=length(hv);o*=fade*(1.-smoothstep(.45,.75,hv.z/hl))*smoothstep(8.,30.,hl);if(multi>.5)o*=step(b.w,t);
+ vec3 hv=(viewMatrix*vec4(Q(T0,T0),1.)).xyz;float hl=length(hv);o*=fade*(1.-smoothstep(.45,.75,hv.z/max(hl,.01)))*smoothstep(8.,30.,hl);if(multi>.5)o*=step(b.w,t);
  if(A.w<.5){A=vec4(9.,9.,2.,1.);o=0.;}else{A.xy+=vec2(-d.y,d.x)*e*w/res*2.*A.w;if(dot1>.5)A.y+=(1.-2.*s)*w/res.y*2.*A.w;}
  gl_Position=A;}`;
 const FS=`precision highp float;uniform vec3 c1,c2,c3;uniform float dot1,grain;varying float s,e,o,hot,sd,u,gr;
@@ -47,7 +47,7 @@ void main(){vec3 tip=mix(c2,c3,smoothstep(.26,.44,u+sd*.05));vec3 c;float f;
  else{f=max(0.,exp(-e*e*3.6)-.027);c=mix(tip,c1,smoothstep(.0,.30,s));c=mix(c,vec3(1.,.93,.80),clamp(hot*.7,0.,1.));
   /* 火粉：線是一粒一粒的光組成的，越後面越散 */
   float n=fract(sin(floor(gr)*12.989+floor(e*1.6+sd*30.)*78.23)*43758.5),b=fract(gr);f*=mix(1.,(.25+1.9*n*n)*(.55+.9*sin(b*3.14159)),grain*smoothstep(.04,.4,s));}
- gl_FragColor=vec4(c*o*f*1.1,1.);}`;
+ vec3 k=c*o*f*1.1;/* 算壞的點直接丟掉，不然光暈會把它放大成黑色方塊 */if(!(k.r+k.g+k.b<60.)||!(k.r+k.g+k.b>0.))discard;gl_FragColor=vec4(k,1.);}`;
 const fw=new T.Scene(),live=[],add={blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,depthTest:false,depthWrite:false,transparent:true,side:T.DoubleSide};
 const col=h=>{const c=new T.Color(h);return new T.Vector3(c.r,c.g,c.b)};
 const lens={value:new T.Vector3(1,1,.2)};const WIND=1.6;let q=(navigator.deviceMemory||8)<=4?.75:1;   /* 手機跟不上時，每發的線變少 */
@@ -61,15 +61,15 @@ const res={value:new T.Vector2(1,1)};
 const ball=(n,V,z=.035)=>{const v=[],m=[],a0=rn(6),X=rn(6),cx=Math.cos(X),sx=Math.sin(X);for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.39996+a0+rn(.09,-.09),R=V*rn(1+z,1-z),p=Math.cos(a)*r,w=Math.sin(a)*r;v.push(p*R,(y*cx-w*sx)*R,(y*sx+w*cx)*R);m.push(rn(1.12,.8),rn(),rn(1.2,.75),rn(1.15,.75))}return[v,m]};
 const pick=a=>a[Math.random()*a.length|0];
 /* 線的顏色、開花時線頭的顏色、後來變成的顏色 */
-const KIKU=[['#ffb45a','#ff5a3c','#5fd6ff'],['#ffc470','#4c7dff','#ff7ad0'],['#ffb860','#ffd23f','#ff3f5f'],['#ffc98a','#b04dff','#53e6c0'],['#ffbe66','#35d0a0','#ffd04a']],
- CORE=[['#ff3f58','#ffd75a','#4fb4ff'],['#4c7dff','#ff6fc0','#ffe27a'],['#a24dff','#5fe0c8','#ffb03a'],['#2fc4ff','#ffe9a8','#ff4a6a']],VIV=['#ff4a5a','#ffcf3f','#4fd0ff','#b566ff','#4ee0a0','#ff7ac0','#ffa040'];
+const KIKU=[['#ffd9b0','#2f8dff','#7a5cff'],['#ffe6cc','#8a4dff','#3fa0ff'],['#ff8f9a','#ff3f6a','#4f7dff'],['#ffd0a0','#28c4ff','#b04dff'],['#ffc470','#ff7ad0','#4c7dff']],
+ CORE=[['#3a7dff','#ff5fa8','#ffe2b0'],['#8f4dff','#38b8ff','#ff6fc0'],['#ff4a78','#5a7dff','#ffe2b0'],['#22c4ff','#a05cff','#ffd0e0']],VIV=['#ff4a7a','#4fb8ff','#a45cff','#ff7ac0','#5a7dff','#ffc27a'];
 const after=[];   /* 晚一點才開的 */
 /* z＝開花後的半徑（天空單位） */
 const SHELL={
  /* 大菊：金色長線拖著走，線頭在空中變色 */
  kiku(c,z){const[a,b,d]=pick(KIKU);return[mesh(...ball(360*q|0,z*2.3),{c,c1:col(a),c2:col(b),c3:col(d),trail:1.7,life:4.6,g:6.5,sink:3.4,wid:1.35})]},
  /* 八重芯：花裡有花，三層同一個圓心 */
- yae(c,z){const[a,b,d]=pick(CORE),L={k:2.3,g:6,life:4.7,sink:3};return[mesh(...ball(330*q|0,z*2.3),{c,...L,c1:col('#ffbd6a'),c2:col(a),c3:col(b),trail:1.35,wid:1.35}),
+ yae(c,z){const[a,b,d]=pick(CORE),L={k:2.3,g:6,life:4.7,sink:3};return[mesh(...ball(330*q|0,z*2.3),{c,...L,c1:col('#ffd8ae'),c2:col(a),c3:col(b),trail:1.35,wid:1.35}),
   mesh(...ball(150*q|0,z*1.42,.02),{c:c.clone(),...L,c1:col(b),c2:col(b),c3:col(d),trail:.5,wid:1.5,life:4.2,turb:.2}),mesh(...ball(64*q|0,z*.72,.02),{c:c.clone(),...L,c1:col(d),c2:col('#fff0c8'),c3:col(a),trail:.4,wid:1.6,life:3.9,turb:.15})]},
  /* 錦冠：整片金色慢慢垂下來，垂到快碰到水面 */
  kamuro(c,z){return[mesh(...ball(400*q|0,z*1.95,.09),{c,c1:col('#ff9a35'),c2:col('#ffdf96'),c3:col('#ffc257'),trail:3.6,life:8.4,k:1.95,g:19,sink:.7,wid:1.45,tw:1,turb:.35,grain:1},.4)]},
@@ -166,14 +166,17 @@ function skyline(){const c=document.createElement('canvas');c.width=TW;c.height=
   if(o.kid){const k=.42;ln(.05,[-.12,.75],[-.17,.84],[-.085,.9]);ln(.05,[.12,.75],[.17,.84],[.085,.9]);ln(.05,[-.075,.94],[-.085,.76]);ln(.05,[.075,.94],[.085,.76]);x.beginPath();x.ellipse(0,-1.06*s,.08*s,.14*s,0,0,7);x.fill();x.beginPath();x.arc(-.01*s,-1.26*s,.068*s,0,7);x.fill();ln(.036,[.06,1.14],[.13,1.24],[.17,1.37]);ln(.036,[-.06,1.14],[-.14,1.22],[-.17,1.34])}x.restore()};
  for(const o of[-90,0])for(const[a,h,k]of[[-9.6,6.6,{kid:1}],[-7.5,6,{hair:1,sk:1}],[7.2,5.9,{bun:1,sk:1,f:1}],[8.9,3.9,{up:1}],[10.5,6.5,{f:1}],[29,6.4,{up:1,f:1}],[31,5.8,{hair:1,sk:1}],[41,3.6,{}],[42.8,6.3,{f:1}]])man(a*1.25+(o?-60:0),h*1.5,k);
  /* 兩側的大樹往天上長：抬頭看的時候會往中間收 */
- const FC=['#3b1c3c','#4d2543','#2a1534'],tree=(a,s,f)=>{const b=Y(-4.6);x.lineCap='round';const FL=[];const br=(x0,y0,an,l,w,d)=>{const x1=x0+Math.cos(an)*l,y1=y0-Math.sin(an)*l;x.strokeStyle='#1c1534';x.lineWidth=w;x.beginPath();x.moveTo(x0,y0);x.quadraticCurveTo((x0+x1)/2+r(l*.1,-l*.1),(y0+y1)/2+r(l*.05,-l*.05),x1,y1);x.stroke();
-   if(d<4)for(let i=0;i<(d<2?3:2);i++){const u=r(),z=r(6,2.6);FL.push([x0+(x1-x0)*u+r(5,-5),y0+(y1-y0)*u+r(5,-5),z])}
-   if(d<1)return;const n=d>4?2:d>1?3:2;for(let i=0;i<n;i++)br(x1,y1,an+(i-(n-1)/2)*r(.72,.4)+r(.16,-.16)+f*.09,l*r(.86,.66),w*.64,d-1)};
-  br(X(a),b,PI/2+f*.16,165*s,30*s,7);FL.forEach(([p,y,z])=>{x.fillStyle=FC[r()*3|0];for(let j=0;j<5;j++){x.beginPath();x.arc(p+Math.cos(j*1.257)*z,y+Math.sin(j*1.257)*z,z*.7,0,7);x.fill()}})};
- tree(-34,1.62,-.5);tree(35,1.5,.5);tree(-67,1.05,.3);tree(67,1.15,-.3);
- /* 掛在樹之間的燈籠 */
- const str=(a,ea,b,eb,sag,n)=>{x.strokeStyle='#1a1c3c';x.lineWidth=2.5;x.beginPath();const L=[];for(let i=0;i<=30;i++){const u=i/30,p=X(a+(b-a)*u),y=Y(ea+(eb-ea)*u-sag*4*u*(1-u));i?x.lineTo(p,y):x.moveTo(p,y)}x.stroke();for(let i=1;i<n;i++){const u=i/n;lamp(X(a+(b-a)*u),Y(ea+(eb-ea)*u-sag*4*u*(1-u))+13,11)}};
- str(-34,20,-67,17,6,8);str(35,19,67,18,6.5,8);str(-90,14.500,-67,16,2,5);str(67,17,90,14.500,2,5);str(-34,17,35,17,-3.5,15);
+ const FC=['#241437','#3a1c44','#161238'],tree=(a,s,f)=>{const b=Y(-4.6);x.lineCap='round';const FL=[];const br=(x0,y0,an,l,w,d)=>{const x1=x0+Math.cos(an)*l,y1=y0-Math.sin(an)*l;x.strokeStyle='#050720';x.lineWidth=Math.max(1.3,w);x.beginPath();x.moveTo(x0,y0);x.quadraticCurveTo((x0+x1)/2+r(l*.1,-l*.1),(y0+y1)/2+r(l*.05,-l*.05),x1,y1);x.stroke();
+   if(d<3&&r()<.34)for(let i=0;i<1;i++){const u=r(),z=r(6,2.6);FL.push([x0+(x1-x0)*u+r(5,-5),y0+(y1-y0)*u+r(5,-5),z])}
+   if(d<1)return;const n=d>6?2:d>4?3:2;for(let i=0;i<n;i++)br(x1,y1,an+(i-(n-1)/2)*r(.72,.4)+r(.16,-.16)+f*.09,l*r(.86,.66),w*.64,d-1)};
+  br(X(a),b,PI/2+f*.16,150*s,30*s,9);FL.forEach(([p,y,z])=>{x.fillStyle=FC[r()*3|0];for(let j=0;j<5;j++){x.beginPath();x.arc(p+Math.cos(j*1.257)*z,y+Math.sin(j*1.257)*z,z*.7,0,7);x.fill()}})};
+ /* 雪松：一層一層往下垂 */
+ const pine=(a,h)=>{const px=X(a),b=Y(-4.4),H0=h*DG,n=Math.round(h*9);x.lineCap='round';x.strokeStyle='#04061a';x.lineWidth=H0*.022;x.beginPath();x.moveTo(px,b);x.lineTo(px,b-H0);x.stroke();
+  for(let i=0;i<n;i++){const u=Math.pow(i/n,.8),y=b-H0*(1-u*.92),st=.72+.28*Math.abs(Math.sin(u*h*.9)),f=r()<.5?-1:1,L=H0*(.025+.19*Math.pow(u,.9))*st*r(1.1,.45),dy=L*r(.75,.35);
+   x.strokeStyle=r()<.13?'#1b2a5e':r()<.5?'#04061a':'#080d2a';x.lineWidth=H0*r(.016,.007);x.beginPath();x.moveTo(px,y);x.quadraticCurveTo(px+f*L*.55,y+dy*.25,px+f*L,y+dy);x.stroke();
+   for(let k=0;k<3;k++){const v=r(1,.35),q=px+f*L*v,w=y+dy*v*v;x.lineWidth=H0*r(.012,.005);x.beginPath();x.moveTo(q,w);x.lineTo(q+f*L*r(.14,-.02),w+L*r(.26,.1));x.stroke()}}};
+ pine(-15.5,15);pine(17.5,13);pine(-47,24);pine(49,22);pine(-58,17);pine(60,18);pine(-84,20);pine(84,17);
+ tree(-25,1.72,-.35);tree(27,1.62,.35);tree(-68,1.2,.3);tree(69,1.3,-.3);pine(-20.5,25);pine(22.5,21);
  const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;t.generateMipmaps=false;t.minFilter=t.magFilter=T.LinearFilter;t.premultiplyAlpha=true;return t}
 /* 雲、煙用的雜訊，四邊接得起來 */
 function noise(){const n=256,d=new Uint8Array(n*n*4),L=[8,16,32,64].map(z=>({z,g:Float32Array.from({length:z*z},()=>Math.random())})),s=v=>v*v*(3-2*v);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0,a=.53;for(const{z,g}of L){const X=x/n*z,Y=y/n*z,i=X|0,j=Y|0,u=s(X-i),w=s(Y-j),G=(p,q)=>g[(q%z)*z+p%z];v+=a*((G(i,j)*(1-u)+G(i+1,j)*u)*(1-w)+(G(i,j+1)*(1-u)+G(i+1,j+1)*u)*w);a*=.5}const o=(y*n+x)*4;d[o]=d[o+1]=d[o+2]=clamp(v*255,0,255);d[o+3]=255}
@@ -182,23 +185,23 @@ function noise(){const n=256,d=new Uint8Array(n*n*4),L=[8,16,32,64].map(z=>({z,g
 const HF=(()=>{const t=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,depthBuffer:false});try{R.setRenderTarget(t);R.clear();const g=R.getContext(),k=g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE&&!!(g.getExtension('EXT_color_buffer_float')||g.getExtension('EXT_color_buffer_half_float'));R.setRenderTarget(null);t.dispose();while(g.getError());return k}catch(e){return false}})();
 const rt=()=>new T.WebGLRenderTarget(4,4,{type:HF?T.HalfFloatType:T.UnsignedByteType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false}),A=rt(),B1=rt(),B2=rt(),C1=rt(),C2=rt();
 const qs=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1),qm=new T.Mesh(new T.PlaneGeometry(2,2));qm.frustumCulled=false;qs.add(qm);const QV='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
-const bl=new T.ShaderMaterial({uniforms:{m:{value:null},d:{value:new T.Vector2()}},vertexShader:QV,fragmentShader:'precision highp float;varying vec2 u;uniform sampler2D m;uniform vec2 d;void main(){vec3 c=texture2D(m,u).rgb*.227;c+=(texture2D(m,u+d*1.385).rgb+texture2D(m,u-d*1.385).rgb)*.316;c+=(texture2D(m,u+d*3.231).rgb+texture2D(m,u-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}',depthTest:false,depthWrite:false});
+const bl=new T.ShaderMaterial({uniforms:{m:{value:null},d:{value:new T.Vector2()}},vertexShader:QV,fragmentShader:'precision highp float;varying vec2 u;uniform sampler2D m;uniform vec2 d;vec3 G(vec2 p){vec3 c=texture2D(m,p).rgb;return c.r+c.g+c.b<9000.?c:vec3(0.);}void main(){vec3 c=G(u)*.227;c+=(G(u+d*1.385)+G(u-d*1.385))*.316;c+=(G(u+d*3.231)+G(u-d*3.231))*.0703;gl_FragColor=vec4(c,1.);}',depthTest:false,depthWrite:false});
 const U={fw:{value:A.texture},b1:{value:B1.texture},b2:{value:C1.texture},sk:{value:null},nz:{value:null},F:{value:F},X:{value:RT_},Y:{value:UP},tn:lens,t:{value:0},lum:{value:new T.Vector3()},sm:{value:smoke}};
 const comp=new T.ShaderMaterial({uniforms:U,vertexShader:QV,depthTest:false,depthWrite:false,fragmentShader:`precision highp float;varying vec2 u;uniform sampler2D fw,b1,b2,sk,nz;uniform vec3 F,X,Y,lum;uniform vec3 tn;uniform float t;uniform vec4 sm[6];
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-vec4 land(vec3 d){float el=degrees(asin(clamp(d.y,-1.,1.))),az=degrees(atan(d.x,-d.z));float v=(el+12.)/63.;if(v>.998)return vec4(0.);v=max(v,.004);float bk=smoothstep(-.5,-.05,dot(normalize(d.xz),normalize(F.xz)));return texture2D(sk,vec2(az/180.+.5,v))*mix(1.,bk,smoothstep(.2,.4,d.y));}
+vec4 land(vec3 d){float el=degrees(asin(clamp(d.y,-1.,1.))),az=degrees(atan(d.x,-d.z));float v=(el+12.)/63.;if(v>.998)return vec4(0.);v=max(v,.004);float bk=smoothstep(-.5,-.05,dot(d.xz,F.xz)/max(length(d.xz)*length(F.xz),1e-4));return texture2D(sk,vec2(az/180.+.5,v))*mix(1.,bk,smoothstep(.2,.4,d.y));}
 vec3 lit(vec3 c,vec3 g){float w=smoothstep(.55,.9,c.r);return c*mix(.62+min(g*2.4,vec3(1.9)),vec3(1.12),w);}
 void main(){vec2 n=u*2.-1.;n.y-=tn.z*n.x*n.x*.5*(1.-n.y);vec2 pp=n*tn.xy;float pl=length(pp),th=2.*atan(pl*.5);vec3 d=F*cos(th)+(X*pp.x+Y*pp.y)/max(pl,1e-4)*sin(th);float el=d.y;bool wat=el<0.;vec3 r=d;
  vec2 rp=vec2(0.);if(wat){float z=1./max(-el,.012);vec2 q=d.xz*z;rp=vec2(texture2D(nz,q*vec2(.055,.16)+vec2(t*.012,t*.02)).r-.5,texture2D(nz,q*vec2(.09,.31)-vec2(t*.016,t*.027)).r-.5);r.y=-el+abs(rp.y)*.08;r.x+=rp.x*.05;r=normalize(r);}
- float a=max(r.y,0.);vec3 sky=mix(vec3(.105,.060,.200),vec3(.030,.040,.130),smoothstep(0.,.34,a));sky=mix(sky,vec3(.008,.012,.045),smoothstep(.25,.95,a));sky+=vec3(.12,.045,.07)*exp(-a*13.);
- vec3 g,g1,f;if(wat){vec2 q=vec2(u.x+rp.x*.10,clamp(.30+(-el)*3.2+rp.y*.5,0.,1.));g=texture2D(b2,q).rgb;g1=texture2D(b1,q).rgb;f=vec3(0.);}else{g=texture2D(b2,u).rgb;g1=texture2D(b1,u).rgb;f=texture2D(fw,u).rgb;}
- vec2 cp=r.xz/(a+.28);float cl=texture2D(nz,cp*.10+t*.0011).r*.62+texture2D(nz,cp*.27-t*.0016).r*.38;cl=smoothstep(.44,.80,cl);
+ float a=max(r.y,0.);vec3 sky=mix(vec3(.022,.050,.200),vec3(.010,.020,.085),smoothstep(0.,.38,a));sky=mix(sky,vec3(.002,.004,.020),smoothstep(.28,.95,a));sky+=vec3(.030,.10,.38)*exp(-a*6.)+vec3(.16,.035,.14)*exp(-a*22.);
+ vec3 g,g1,f;if(wat){vec2 q=vec2(u.x+rp.x*.10,clamp(.30+(-el)*3.2+rp.y*.5,0.,1.));g=texture2D(b2,q).rgb;g1=texture2D(b1,q).rgb;f=vec3(0.);}else{g=texture2D(b2,u).rgb;g1=texture2D(b1,u).rgb;f=texture2D(fw,u).rgb;if(!(f.r+f.g+f.b<9000.))f=vec3(0.);}
+ vec2 cp=r.xz/(a+.28);float cl=texture2D(nz,cp*.10+t*.0011).r*.62+texture2D(nz,cp*.27-t*.0016).r*.38;float cr=cl+(texture2D(nz,cp*.9+3.).r-.5)*.16;cl=smoothstep(.46,.72,cr);float ed=cl*(1.-cl)*4.;
  vec2 sp=r.xz/(a+.35)*46.;vec2 id=floor(sp),fr=fract(sp)-.5;float hh=h(id);vec2 of=(vec2(h(id+7.1),h(id+3.7))-.5)*.6;float st=smoothstep(.10*fract(hh*57.)+.05,.0,length(fr-of))*step(.86,hh)*(.55+.45*sin(t*(1.+hh*2.)+hh*60.));
  sky+=st*vec3(.75,.82,1.)*(1.-cl)*smoothstep(.02,.25,a)*.8/(1.+dot(lum,vec3(1.2)));
- sky=mix(sky,sky*.8+vec3(.022,.024,.055),cl);
+ sky=mix(sky,sky*.55+vec3(.010,.016,.048),cl)+ed*(vec3(.030,.014,.040)*smoothstep(0.,.25,a)+g*vec3(1.1,.75,.95));
  float dn=0.;for(int i=0;i<6;i++){float ag=sm[i].w;if(ag<11.){vec3 c=normalize(sm[i].xyz+vec3(.006*ag,-.004*ag,0.));float dd=1.-dot(r,c);dn+=exp(-dd*(24./(1.+ag*.34)))*smoothstep(0.,1.2,ag)*(1.-smoothstep(3.,11.,ag));}}
  float sn=texture2D(nz,cp*.55+vec2(t*.006,0.)).r*.6+texture2D(nz,cp*1.3-vec2(t*.008,0.)).r*.4;dn=clamp(dn,0.,1.3)*smoothstep(.30,.72,sn);
- sky+=dn*(vec3(.030,.032,.062)+g*.95)+g*(.36+cl*.95)+g1*.42;
+ sky+=dn*(vec3(.030,.032,.062)+g*.95)+g*(.20+cl*.8)+g1*.34;
  vec4 L=land(r);vec3 gl=lum*.22+g*.5;if(L.a>.002){float up=land(normalize(r+vec3(0.,.007,0.))).a;vec3 lc=lit(L.rgb/max(L.a,.01),gl)+g*(L.a-up)*1.2*step(up,L.a);sky=mix(sky+f*1.0,lc,L.a);f*=1.-L.a;}
  vec3 c=sky+f*1.15;
  if(wat){float fz=1.-smoothstep(0.,.16,-el);c=c*(.55+.3*fz)+vec3(.006,.010,.035);c+=(g*1.5+g1*1.1)*(.35+smoothstep(.0,.22,rp.y+rp.x*.5)*1.4);vec4 N=land(d);vec3 lc=lit(N.rgb/max(N.a,.01),lum*.22+texture2D(b2,vec2(u.x,.45)).rgb*.35);c=mix(c,lc,N.a);}
@@ -209,7 +212,7 @@ const pet=(()=>{const g=new T.BufferGeometry(),p=[];for(let i=0;i<34;i++)p.push(
 /* ───── 尺寸與省力 ───── */
 let pr=Math.min(devicePixelRatio||1,2),kb=0;
 function size(){const w=innerWidth,h=innerHeight;if(!w||!h)return;if(kb&&w===W&&h<H)return;/* 鍵盤跳出來不重算 */W=w;H=h;asp=W/H;const p=Math.min(pr,Math.sqrt(2.3e6/(W*H)));R.setPixelRatio(p);R.setSize(W,H,false);cam.fov=asp<.8?78:asp<1.3?72:60;cam.aspect=asp;cam.updateProjectionMatrix();
- const X=Math.round(W*p),Y=Math.round(H*p);res.value.set(X,Y);A.setSize(X,Y);const s=(a,b,k)=>{const x=Math.max(4,Math.round(X/k)),y=Math.max(4,Math.round(Y/k));a.setSize(x,y);b.setSize(x,y)};s(B1,B2,3);s(C1,C2,11);pet.m.uniforms.h.value=Y;const ty=asp<.8?1.56:asp<1.3?1.3:.98;lens.value.set(ty*asp,ty,asp<1?.15:.05);const hp=2*Math.atan((asp<1?.70:.60)*ty/2);pitch+=hp-P0;P0=hp}
+ const X=Math.round(W*p),Y=Math.round(H*p);res.value.set(X,Y);A.setSize(X,Y);const s=(a,b,k)=>{const x=Math.max(4,Math.round(X/k)),y=Math.max(4,Math.round(Y/k));a.setSize(x,y);b.setSize(x,y)};s(B1,B2,3);s(C1,C2,11);pet.m.uniforms.h.value=Y;const ty=asp<.8?1.12:asp<1.3?1:.8;lens.value.set(ty*asp,ty,asp<.8?-.04:asp<1.3?-.2:-.62);const hp=2*Math.atan((asp<1?.72:.66)*ty/2);pitch+=hp-P0;P0=hp}
 const pass=(m,to)=>{qm.material=m;R.setRenderTarget(to);R.render(qs,qc)},blur=(src,a,b)=>{const x=1/a.width,y=1/a.height;bl.uniforms.m.value=src.texture;bl.uniforms.d.value.set(x,0);pass(bl,b);bl.uniforms.m.value=b.texture;bl.uniforms.d.value.set(0,y);pass(bl,a);bl.uniforms.m.value=a.texture;bl.uniforms.d.value.set(x*1.5,0);pass(bl,b);bl.uniforms.m.value=b.texture;bl.uniforms.d.value.set(0,y*1.5);pass(bl,a)};
 function draw(){const w=pr*H/844*1.02;live.forEach(o=>{o.U.wid.value=(o.w0||(o.w0=o.U.wid.value))*Math.max(.8,w*.72);o.U.t.value=o.t});
  R.setRenderTarget(A);R.setClearColor(0,1);R.clear();R.render(fw,cam);blur(A,B1,B2);blur(B1,C1,C2);pass(comp,null);R.render(pet.s,qc)}
