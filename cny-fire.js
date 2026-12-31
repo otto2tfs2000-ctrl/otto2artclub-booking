@@ -411,7 +411,7 @@ const backO=(v,k=1.7)=>{v=clamp(v,0,1)-1;return 1+(k+1)*v*v*v+k*v*v};
 const team=(x,i,X,Y,z,a,flip)=>{const m=IM.team,h=m.naturalHeight;x.save();x.translate(X,Y);x.rotate(a);if(flip)x.scale(-1,1);x.drawImage(m,i*h+1,0,h-2,h,-z/2,-z,z,z);x.restore()};
 /* u：卡片出現後幾秒。兩位在下面半身往上推，一位從左邊歪著探進來揮手，兩位趴在卡片上緣探頭，不要排一排 */
 const card=(x,vw,vh,o,u,still)=>{if(u<=0)return;const P=paper(o),cx=vw/2,ok1=good('team'),up=1-Math.pow(1-clamp(u/.95,0,1),3),b=still?1:backO((u-1.05)/.5,2.4)*(u>1.05?1:0),v=u>2.6&&!still?Math.pow(Math.max(0,Math.sin((u-2.6)*2.618)),6):0,lift=still?1:b-v*.35,
- off=(1-up)*(P.h+300),cb=vh-70-lift*50+off,ct=cb-P.h+30,sw=(q,k)=>still?0:Math.sin(u*q+k),side=()=>{const e=still?1:backO((u-1.45)/.6,1.3);if(ok1&&(still||u>1.45))team(x,3,vw<800?cx-322-(1-e)*200:cx-268+(1-e)*170,vw<800?cb+6:cb-70,196,(vw<800?.36:-.10)+sw(2.3,1.5)*.04,vw<800)};x.save();
+ off=(1-up)*(P.h+300),cb=vh-70-lift*50+off,ct=cb-P.h+30,sw=(q,k)=>still?0:Math.sin(u*q+k),side=()=>{const e=still?1:backO((u-1.45)/.6,1.3);if(ok1&&(still||u>1.45))team(x,3,vw<800?cx-322-(1-e)*200:cx-326+(1-e)*230,vw<800?cb+6:cb-70,196,(vw<800?.36:-.10)+sw(2.3,1.5)*.04,vw<800)};x.save();
  let g=x.createLinearGradient(0,vh-300,0,vh);g.addColorStop(0,'rgba(8,10,34,0)');g.addColorStop(1,'rgba(8,10,34,.9)');x.globalAlpha=up;x.fillStyle=g;x.fillRect(0,vh-300,vw,300);x.globalAlpha=1;
  /* 寬螢幕沒有邊可以躲，從卡片後面探出來 */if(vw>=800)side();
  x.save();x.translate(cx,cb);x.rotate(still?-.012:-.012+Math.sin(u*2.618)*.008);x.shadowColor='rgba(255,196,96,.55)';x.shadowBlur=still?40:0;x.drawImage(P.c,-P.w/2,-P.h,P.w,P.h);x.shadowBlur=0;
