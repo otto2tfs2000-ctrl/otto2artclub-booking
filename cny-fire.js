@@ -137,7 +137,8 @@ function burst(c,k,z,quiet,vip,pal){if(k==='mix'||!SHELL[k])k=pick(['yae','yae',
  puff(c)}
 function puff(c){const d=c.clone().normalize();smoke[sm=(sm+1)%6].set(d.x,d.y,d.z,0);SC[sm]=c.clone();U.lcP.value.copy(c)}
 /* 字：把字畫在小畫布上，每一點就是一顆火花，排在正前方 */
-function word(s,top=0,hold=2.5,keep=0){s=[...s].slice(0,6);if(!s.length)return;const two=s.length>4&&(asp<.8||job),rows=two?[s.slice(0,Math.ceil(s.length/2)),s.slice(Math.ceil(s.length/2))]:[s],cw=120,wd=r=>r.map(h=>/[\x21-\x7e]/.test(h)?74:cw),sum=l=>l.reduce((a,b)=>a+b,0),mw=Math.max(...rows.map(r=>sum(wd(r)))),c=document.createElement('canvas');c.width=mw;c.height=cw*rows.length*1.05;const x=c.getContext('2d');x.font='700 108px "Otto Play","PingFang TC","Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
+/* 排不下一行才分兩行；2027 不拆開 */const long2=s=>[...s].slice(0,6).reduce((a,h)=>a+(/[\x21-\x7e]/.test(h)?74:120),0)>520;
+function word(s,top=0,hold=2.5,keep=0){const s0=[...s].slice(0,6).join('');s=[...s0];if(!s.length)return;const two=long2(s0)&&(asp<.8||job),at=/^2027/.test(s0)?4:/2027$/.test(s0)?s.length-4:Math.ceil(s.length/2),rows=two?[s.slice(0,at),s.slice(at)]:[s],cw=120,wd=r=>r.map(h=>/[\x21-\x7e]/.test(h)?74:cw),sum=l=>l.reduce((a,b)=>a+b,0),mw=Math.max(...rows.map(r=>sum(wd(r)))),c=document.createElement('canvas');c.width=mw;c.height=cw*rows.length*1.05;const x=c.getContext('2d');x.font='700 108px "Otto Play","PingFang TC","Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
  rows.forEach((r,j)=>{const w=wd(r);let X=(mw-sum(w))/2;r.forEach((ch,i)=>{x.fillText(ch,X+w[i]/2,cw*(j*1.05+.55),w[i]*1.05);X+=w[i]})});
  const im=x.getImageData(0,0,c.width,c.height).data,p=[];const st=4;for(let y=0;y<c.height;y+=st)for(let X=0;X<c.width;X+=st)if(im[(y*c.width+X)*4+3]>130)p.push([X,y]);if(!p.length)return;
  while(p.length>2300)p.splice(Math.random()*p.length|0,1);
@@ -406,14 +407,16 @@ const PC=new WeakMap(),paper=o=>{let P=PC.get(o);if(P)return P;const k=1.5,w=588
  P={c,w,h};PC.set(o,P);return P};
 const backO=(v,k=1.7)=>{v=clamp(v,0,1)-1;return 1+(k+1)*v*v*v+k*v*v};
 /* 一位老師：腳底中間在 (X,Y)、歪 a 度、f 是舉手的格數 0~3 */
-const team=(x,i,f,X,Y,s,a)=>{const m=IM.team,w=m.naturalWidth/4,h=m.naturalHeight/5;x.save();x.translate(X,Y);x.rotate(a);x.drawImage(m,f*w,i*h,w,h,-150*s,-370*s,300*s,370*s);x.restore()};
+const team=(x,i,f,X,Y,s,a)=>{const m=IM.team,w=m.naturalWidth/4,h=m.naturalHeight/5;x.save();x.translate(X,Y);x.rotate(a);x.drawImage(m,f*w+3,i*h+3,w-6,h-4,-148*s,-368*s,296*s,367*s)/* 往內縮一點，歪的時候才不會帶到隔壁格 */;x.restore()};
 /* u：卡片出現後幾秒。12-31 大熊：不要全身排一排。兩位在下面半身往上推，一位從左邊歪著探進來，兩位從卡片後面探頭 */
 const card=(x,vw,vh,o,u,still)=>{if(u<=0)return;const P=paper(o),cx=vw/2,ok1=good('team'),up=1-Math.pow(1-clamp(u/.95,0,1),3),b=still?1:backO((u-1.05)/.5,2.4)*(u>1.05?1:0),v=u>2.6&&!still?Math.pow(Math.max(0,Math.sin((u-2.6)*2.618)),6):0,lift=still?1:b-v*.35,
  off=(1-up)*(P.h+320),cb=vh-104-lift*56+off,ct=cb-P.h,sw=(q,k)=>still?0:Math.sin(u*q+k),f=clamp(Math.round(clamp(lift,0,1)*3),0,2);x.save();
  let g=x.createLinearGradient(0,vh-330,0,vh);g.addColorStop(0,'rgba(8,10,34,0)');g.addColorStop(1,'rgba(8,10,34,.9)');x.globalAlpha=up;x.fillStyle=g;x.fillRect(0,vh-330,vw,330);x.globalAlpha=1;
+ /* 寬螢幕左邊沒有邊可以躲，改躲在卡片後面，不要露出全身 */if(vw>=800&&ok1&&(still||u>1.45))team(x,1,2,cx-262-(still?0:(1-backO((u-1.45)/.6,1.3))*-200),cb-86,.92,-.34+sw(2.3,1.5)*.03);
  /* 卡片後面 */if(ok1){const p1=still?1:backO((u-1.75)/.55),p2=still?1:backO((u-2.1)/.55);if(u>1.75)team(x,4,2,cx+200+sw(2.2,1)*4,ct+30+168*.98+(1-p1)*230,.98,.20+sw(2.6,0)*.035);if(u>2.1)team(x,3,1,cx-150,ct+30+186*.92+(1-p2)*230,.92,-.24+sw(2.1,2)*.03)}
  x.save();x.translate(cx,cb);x.rotate(still?-.012:-.012+Math.sin(u*2.618)*.008);x.shadowColor='rgba(255,196,96,.55)';x.shadowBlur=still?40:0;x.drawImage(P.c,-P.w/2,-P.h,P.w,P.h);x.restore();
- if(ok1){/* 左邊探進來 */const p3=still?1:backO((u-1.45)/.6,1.3);if(u>1.45)team(x,1,1,cx-392-(1-p3)*260,cb+2,.90,.50+sw(2.3,1.5)*.03);
+ const left=()=>{const p3=still?1:backO((u-1.45)/.6,1.3);if(ok1&&u>1.45)team(x,1,1,cx-392-(1-p3)*260,cb+2,.90,.50+sw(2.3,1.5)*.03)};
+ if(ok1){if(vw<800)left();
   /* 下面兩位：半身、一大一小、各歪各的 */const y0=vh+(1-up)*420-(lift-.5)*26;team(x,2,f,cx-62,y0+168+sw(5.2,0)*3,1.24,-.09+sw(2.6,0)*.015);team(x,0,f,cx+206,y0+128+sw(5.2,1)*3,1.06,.15+sw(2.6,.5)*.015)}
  g=x.createLinearGradient(0,vh-96,0,vh);g.addColorStop(0,'rgba(8,10,34,0)');g.addColorStop(.55,'rgba(8,10,34,.82)');g.addColorStop(1,'rgba(8,10,34,.96)');x.globalAlpha=up;x.fillStyle=g;x.fillRect(0,vh-96,vw,96);
  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#f0cf8c';x.font=`600 23px ${SF}`;x.fillText('Otto2 ARTCLUB藝術工作室　老師們一起祝福你',cx,vh-26,vw-50);x.restore()};
@@ -453,7 +456,7 @@ function tour(o){live.forEach(x=>{x.go=null;x.t=99});after.length=0;SC.length=0;
   /* 中 */[4.0,air('kiku',28,104,-98,28)],[4.7,air('yae',-32,108,-118,32)],/* 大：穿過去 */[5.4,air('shaku',-12,102,-84,46)],[6.3,air('kiku',34,98,-132,34)],[7.0,air('yae',-36,116,-150,34)],[7.6,air('kiku',52,120,-200,28)],
   /* 自己畫的 */[Tme-1.5,()=>{rise(me.clone(),1.5);mine=shape(o.st,me,fit(RR)*(long1?.62:.78),5.0)}],[Tme,()=>mine()],[12.2,air('kiku',-96,318,-420,26)],[13.4,air('yae',100,326,-420,26)],
   /* 最後一發：日本的超大玉 */[Tbig-1.7,()=>rise(big.clone(),1.7)],[Tbig,()=>{const z=fit(200)*1.22*pw;burst(big,'shaku',z,0,1);burst(big,'kamuro',z*1.12,1,1);boom(1.15,1)}],...(pw===1?[[Tbig+.7,air('senrin',0,150,-330,fit(200)*.9)]]:[]),
-  ...(/2027/.test(o.w)?[]:[[T27,()=>word('2027',job&&asp<.8?.88:.84,9.6)]]),[Tw,()=>word(o.w,job&&asp<.8?.50:.40,8.6,1)],
+  /* 字多排成兩行時不另外放 2027，會疊到；祝福卡上也有 */...(/2027/.test(o.w)||long2(o.w)?[]:[[T27,()=>word('2027',job&&asp<.8?.88:.84,9.6)]]),[Tw,()=>word(o.w,job&&asp<.8?(long2(o.w)?.74:.50):long2(o.w)?.6:.40,8.6,1)],
   /* 字和祝福卡出來以後，天上不要空：左右輪流開，中間夾一發金柳 */[17.7,air('kiku',-60,436,-350,42)],[18.2,air('yae',62,442,-350,44)],...[...Array(8)].map((_,i)=>[20.4+i*1.04,air(i%4===2?'kamuro':i%2?'yae':'kiku',...(i%4===2?[(i%8===2?-1:1)*46,196,-330,50]:i%2?[(i%4===1?-1:1)*rn(80,34),rn(450,428),-360,rn(46,40)]:[(i%8===0?1:-1)*rn(96,60),rn(186,166),-350,rn(36,29)]))])].sort((a,b)=>a[0]-b[0]);
  fly=dt=>{t+=dt;lens.value.z=0;const k=cam1();CP.set(k[1],k[2],k[3]);yaw=k[4];pitch=k[5];basis();while(E.length&&E[0][0]<=t)E.shift()[1]()};fly(0);return()=>t}
 /* 施放時的日式配樂：接在煙火聲的總輸出上，所以也會錄進影片。畫面慢下來就把音樂拉回對的位置 */
@@ -461,7 +464,7 @@ let tn=null,tb=null,tab=null,tp=null;const getTune=()=>tp=tp||fetch('cny-bgm/fir
  deco=async()=>{await getTune();if(tab&&!tb&&ac){const a=tab.slice(0);try{tb=await new Promise((k,n)=>{const p=ac.decodeAudioData(a,k,n);p&&p.catch&&p.catch(n)})}catch(e){}}},
  cut=()=>{if(!tn)return;const n=tn,t=ac.currentTime;tn=null;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.v,t);n.g.gain.linearRampToValueAtTime(0,t+.12);try{n.s.stop(t+.15)}catch(e){}},
  tune=v=>{try{window.CnyBgm&&CnyBgm.hush&&CnyBgm.hush(!!v)}catch(e){}if(!v)cut();else deco()},
- tuneAt=t=>{if(!ac||!tb||!mix)return;if(!son()||ac.state!=='running'||t>tb.duration-.3){cut();return}if(tn&&Math.abs(ac.currentTime-tn.t0-t)<.3)return;const late=!!tn;cut();const s=ac.createBufferSource(),g=ac.createGain(),n=ac.currentTime,v=.62;s.buffer=tb;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+(late||t>.4?.12:.01));s.connect(g).connect(mix);s.start(n,t);s.onended=()=>g.disconnect();tn={s,g,v,t0:n-t}};
+ tuneAt=t=>{if(!ac||!tb||!mix)return;if(!son()||ac.state!=='running'||t>tb.duration-.3){cut();return}if(tn&&Math.abs(ac.currentTime-tn.t0-t)<(q<.8?.9:.6))return;const late=!!tn;cut();const s=ac.createBufferSource(),g=ac.createGain(),n=ac.currentTime,v=.62;s.buffer=tb;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+(late||t>.4?.12:.01));s.connect(g).connect(mix);s.start(n,t);s.onended=()=>g.disconnect();tn={s,g,v,t0:n-t}};
 const land1=()=>{tune(0);fly=null;NP.value=0;CP.set(0,0,0);SC.length=0;smoke.forEach(s=>s.w=99);yaw=0;size();pitch=P0;live.forEach(x=>{x.go=null;x.t=99});after.length=0};
 async function make(o){if(job||ending)return;show=null;hint1='';vy=vp=0;moved=0;o.day=new Date(Date.now()+off).toLocaleDateString('sv',{timeZone:'Asia/Taipei'}).replace(/-/g,'.');
  let dead=false,started=false,rec=null,parts=[],still=null,bad=false,sm1=null,au=null,T0=()=>0;const clean=()=>{try{sm1&&sm1.getTracks().forEach(a=>a.stop());au&&mix.disconnect(au)}catch(e){}au=null};const k=q<.9||pr<1.3?.75:1,w=720*k,h=1280*k,cv2=document.createElement('canvas');cv2.width=w;cv2.height=h;const x=cv2.getContext('2d',{alpha:false});x.fillStyle='#04061a';x.fillRect(0,0,w,h);
