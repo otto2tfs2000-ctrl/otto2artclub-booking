@@ -438,7 +438,7 @@ $('bg').querySelector('.bd').innerHTML=BNS.map(([i,n,t,u])=>`<a href="${u}"><img
 const DK=[['b_isle','我的小島',()=>CnyCover.go('my-island-sketch.html')],['b_game','加碼遊戲',()=>$('bg').showModal()],['b_street','老街走走',()=>CnyCover.go('gacha-cny-sketch.html')],['b_tree','大樹相簿',()=>CnyWall.album(ALBUM)]],
  gateH=()=>'<div class="dk">'+DK.map(([i,n])=>`<button type="button"><img src="cny-art/${i}.webp?v=3" alt="">${n}</button>`).join('')+'</div>';
 /* 12-31 大熊：家長可以到島上放煙火（cny-fire.html） */
-const FIRE=()=>`<a class="gd fire" href="cny-fire.html"><img src="cny-art/fire.webp?v=2" alt=""><span><b>島上放煙火</b><small>${Date.now()<Date.parse('2027-01-04T00:00:00+08:00')?'畫一個煙火，傳給朋友':'畫一個煙火，送給他'}</small></span><i aria-hidden="true">›</i></a>`;
+const FIRE=()=>`<a class="gd fire" href="cny-fire.html"><img src="cny-art/fire.webp?v=2" alt=""><span><b>島上放煙火</b><small>${Date.now()<Date.parse('2027-01-04T00:00:00+08:00')?'傳給朋友，送小島擺設':'畫一個煙火，送給他'}</small></span><i aria-hidden="true">›</i></a>`;
 function home(){AR.hold(artO=null);sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card(FIRE()+(!CnyBag.GARDEN?'':'<a class="gd" href="garden.html"><img src="cny-art/narc-s.webp" alt=""><span><b>花信深處</b><small>每天澆水，過年就開花</small></span><i aria-hidden="true">›</i></a>')+gateH());const c=$('card');c.querySelectorAll('.dk button').forEach((b,n)=>b.onclick=DK[n][2]);c.classList.add('mini','gate');resize()}
 /* 公告三則、分開講：歡迎介紹、紅利怎麼拿、最優惠兌換。只在第一次來自動跳，右上「公告」隨時能看 */
 const NW=[()=>['歡迎來'+TOWN,'','每一家都有<b>自己的小島</b>。<br>點一座島，就能過去逛逛。'],
@@ -448,7 +448,7 @@ let nwI=0;
 function nwShow(){const d=$('nw'),[h,im,t]=NW[nwI]();d.querySelector('h2').textContent=h;d.querySelector('.pic').innerHTML=im;d.querySelector('p').innerHTML=t;d.querySelector('button').textContent=nwI===NW.length-1?'去逛逛':'下一則';if(d.showModal&&!d.open)d.showModal()}
 function news(i){nwI=i;nwShow()}
 $('nwB').onclick=()=>news(0);$('nw').onclick=e=>{if(e.target===$('nw'))$('nw').close();else if(e.target.tagName==='BUTTON'){if(nwI===NW.length-1)$('nw').close();else news(nwI+1)}};
-function newsOnce(){if(goal.x||goal.z)return;try{if(localStorage.getItem('otto2-hi'))return;localStorage.setItem('otto2-hi',1)}catch(e){return}news(0)}
+function newsOnce(){if(goal.x||goal.z||window.CnyFbagOn)return;try{if(localStorage.getItem('otto2-hi'))return;localStorage.setItem('otto2-hi',1)}catch(e){return}news(0)}
 function find(){card('<h2>找小屋</h2><div class="list"><div class="row"></div></div>');const r=$('card').querySelector('.row');HOMES.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=m.name;b.onclick=()=>visit(i);r.append(b)});const b=document.createElement('button');b.type='button';b.textContent='回全景';b.onclick=home;b.style.cssText='width:100%;margin-top:8px';$('card').append(b);resize()}
 /* 站在哪個方向看才不會被鄰居的高樓擋住：從正面開始往兩邊找 */
 function clearYaw(h,d,top){const f=Math.atan2(h.x,h.z);let best=f,bc=1e9;for(let q=0;q<22;q++){const a=f+(q%2?1:-1)*Math.ceil(q/2)*.12,sx=Math.sin(a),sz=Math.cos(a);let c=Math.abs(a-f)*2.5;
@@ -536,5 +536,6 @@ Cover.to(.6);up();requestAnimationFrame(()=>requestAnimationFrame(()=>Cover.open
 })();
 </script>
 <script src="cny-nav.js?v=20261230a" data-home="0"></script>
+<script src="cny-fbag.js?v=20261231a"></script>
 </body>
 </html>

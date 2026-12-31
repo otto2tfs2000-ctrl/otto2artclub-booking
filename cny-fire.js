@@ -517,41 +517,31 @@ function result(o,img,vid,old){last1={o,img,vid};sure1=0;if(!old)keep1({o,img,vi
  if(inApp){const q=new FileReader();q.onload=()=>$('ri').src=q.result;q.readAsDataURL(img)}else $('ri').src=url1=URL.createObjectURL(img);$('sv').textContent=vid?(mob&&!inApp&&navigator.canShare?'存影片':'存影片'):inLine?'存影片':'';$('sv').hidden=!vid&&!inLine;
  tip(vid||inLine?'':'這支手機不能錄影片，圖片可以存。');slT();known();open(rs)}
 $('si').onclick=()=>save('img');$('sv').onclick=()=>save('vid');$('rx').onclick=()=>shut(rs);$('ra').onclick=()=>{shut(rs);st=[];undo=[];ui();setMode('draw')};
-/* 小島擺設「2027 限定煙火」：一人一座，做過一場就能領。要登入 LINE 才會存到他的小島 */
-const FL='otto2-fire-claim';let busy1=false;
-async function claim(){if(busy1||!window.CnyBag)return;busy1=true;$('rg').disabled=true;const say1=s=>{tip(s);if(!rs.open){$('cd').innerHTML='';const h=$('hint');h.textContent=s;h.classList.remove('off');setTimeout(()=>h.classList.add('off'),7000)}};
- try{if(!CnyBag.tok()){try{sessionStorage.setItem(FL,'1')}catch(e){}const c=await CnyBag.sync();try{sessionStorage.removeItem(FL)}catch(e){}if(c&&'err'in c)throw Error(c.err||'LINE 沒有連上，擺設還沒領到。等一下再按一次。')}
-  const inn=!!CnyBag.tok();if(inn)await CnyBag.call('/cny/gift',{from:'game',k:'fire27'});else if(!CnyBag.get().have.fw27)CnyBag.gain('fw27');
-  if(!inn){say1('先放在這支手機上。登入 LINE 再領一次，才會存進你的小島。');$('rg').disabled=false;busy1=false;return}
-  say1('拿到「2027 限定煙火」了！到我的小島就能擺。');$('rg').textContent='已放進小島背包'}
- catch(e){if(e.code==='DONE'){say1('你已經有「2027 限定煙火」了，在小島背包裡。');$('rg').textContent='已放進小島背包'}else{say1(e.message||'沒有領成功，再按一次');$('rg').disabled=false}}
- busy1=false}
-$('rg').onclick=()=>claim();
-/* 伺服器會發這個擺設了才出現領取按鈕 */
-fetch('https://otto2-notify-production.up.railway.app/health').then(r=>r.json()).then(j=>{if(String(j.version||'')>='2026-12-31-fire27')$('rgw').hidden=false;if(j.fbag&&!bagUp){bagUp=1;slT()}}).catch(()=>{});
+/* 小島擺設「2027 限定煙火」：一人一座，傳給朋友才有，回小島跟福袋一起領（cny-fbag.js） */
+const FL='otto2-fire-claim';
+
+fetch('https://otto2-notify-production.up.railway.app/health').then(r=>r.json()).then(j=>{if(j.fbag&&!bagUp){bagUp=1;slT()}}).catch(()=>{});
 /* ───── 傳給 LINE 朋友，開煙火福袋（2026-12-31 大熊）：賀卡存在伺服器，朋友點開就放；傳出去的人開一包，一人一包 ───── */
 const DN={"hill2":"青山","drum":"大鼓","lstring":"燈籠串","coin":"貔貅錢幣","candy":"糖葫蘆攤","lstall":"燈籠攤","cstall":"春聯攤","tang":"湯圓攤","yam":"烤地瓜攤","nian":"年糕攤","flow":"鮮花攤","fruit":"水果攤","paint":"畫具攤","wind":"風車攤","tea":"奶茶攤","cotton":"棉花糖攤","toy":"玩具攤","bun":"包子攤","fish":"撈金魚攤","gui":"桂花樹","plum":"梅花樹","maple":"紅楓","daff":"水仙","orange":"年桔盆栽","bed":"花圃","bamboo":"竹子","bonsai":"松樹盆景","willow":"柳樹","sunf":"向日葵","tulip":"鬱金香","mush":"蘑菇","cact":"仙人掌","persim":"柿子樹","hongbao":"大紅包","fu":"福字立牌","mtree":"搖錢樹","sheep":"招福小羊","cake":"年糕塔","tbox":"糖果全盒","pine":"旺來鳳梨","gong":"大鑼","desk":"寫春聯桌","lamp":"燈籠","stone":"石燈","persiml":"柿子燈","bunny":"兔子燈","fishl":"鯉魚燈","starl":"星星燈","lotus":"蓮花燈","ltree":"燈籠樹","street":"街燈","cloudl":"雲朵燈","moon":"月亮燈","campf":"營火","jar":"螢火蟲罐","arch":"彩燈拱門","bench":"長椅","swing":"鞦韆","pond":"小池塘","picnic":"野餐墊","parasol":"遮陽傘桌","hammock":"吊床","slide":"溜滑梯","seesaw":"蹺蹺板","rock":"搖搖木馬","tent":"小帳篷","fount":"噴水池","well":"水井","boat":"小木船","gotab":"棋桌石椅","easel":"畫架","peony":"牡丹","hill3":"瀑布山"},bagOn=()=>bagUp&&new Date(Date.now()+off).toLocaleDateString('sv',{timeZone:'Asia/Taipei'})<='2027-01-03',HERE=location.origin+location.pathname;
 let busy2=0,bagGot=0,bagUp=0;/* bagUp：伺服器說福袋開了（或員工在試） */const zh=e=>/[\u4e00-\u9fff]/.test(e&&e.message||'')?e.message:'網路不太穩，再按一次';
 /* 以前開過福袋的人，按鈕就不寫開福袋 */
 const known=()=>{if(bagGot||!window.CnyBag||!CnyBag.tok())return Promise.resolve();return CnyBag.call('/cny/state').then(j=>{const f=j.fbag;if(!f)return;bagUp=f.on?1:0;if(f.got&&!j.sim)bagGot=1;slT()}).catch(()=>{})};
-const slT=()=>{const o=last1&&last1.o;if(!last1)return;$('sl').textContent=o&&o.sent&&bagOn()&&!bagGot?'開煙火福袋':bagOn()&&!bagGot?'傳給 LINE 朋友，開福袋':'傳給 LINE 朋友'};
+const slT=()=>{const o=last1&&last1.o;if(!last1)return;$('sl').textContent=o&&o.sent?'回小島開福袋':bagOn()&&!bagGot?'傳給 LINE 朋友，開福袋':'傳給 LINE 朋友';if(!(o&&o.sent)&&(!$('rt').textContent||/^傳出去就送/.test($('rt').textContent)))$('rt').textContent=bagOn()&&!bagGot?'傳出去就送：煙火福袋＋小島擺設':'傳出去就送小島擺設「2027 限定煙火」'};
 async function signIn(){try{sessionStorage.setItem(FL,'bag')}catch(e){}const c=await CnyBag.sync();try{sessionStorage.removeItem(FL)}catch(e){}if(c&&'err'in c)throw Error(c.err||'LINE 沒有連上，等一下再按一次');if(!CnyBag.tok())throw Error('要登入 LINE 才能傳給朋友');return c}
 async function send(){if(busy2||!last1||!window.CnyBag)return;busy2=1;$('sl').disabled=true;const L=last1,o=L.o,save1=()=>keep1({o:L.o,img:L.img,vid:L.vid,at:Date.now()});
- try{if(o.sent&&bagOn()&&!bagGot){await openBag(o);return}
+ try{if(o.sent){isle(o);return}
   if(!CnyBag.tok()){tip('正在連 LINE…');await signIn();await known()}
   const cl=await ext1().then(()=>!!(window.liff&&liff.isInClient&&liff.isInClient()));
   if(!o.cid){tip('正在準備…');const j=await CnyBag.call('/cny/card/save',{w:o.w,to:o.to,msg:o.msg,by:o.by,d:pack(o.st)});o.cid=j.id;save1();/* 手機瀏覽器要馬上跳出視窗才不會被擋，所以再按一次 */if(!cl){tip('準備好了，再按一次選朋友');return}}
   const url=HERE+'?c='+o.cid,who=o.by||'你的朋友',hi=`${who}畫了一個煙火給你`,can=window.liff&&liff.isApiAvailable&&liff.isApiAvailable('shareTargetPicker');
   if(can){tip('');const act={type:'uri',label:'點火，看我畫什麼',uri:url},r=await liff.shareTargetPicker([{type:'flex',altText:hi+'，點開來放',contents:{type:'bubble',hero:{type:'image',url:HERE.replace(/[^/]*$/,'')+'cny-art/fire-og.jpg',size:'full',aspectRatio:'1200:630',aspectMode:'cover',action:act},body:{type:'box',layout:'vertical',backgroundColor:'#0d1433',contents:[{type:'text',text:hi,weight:'bold',size:'lg',color:'#ffe9bd',wrap:true},{type:'text',text:'按住點火，放開就升空',size:'sm',color:'#d9cfba',margin:'md',wrap:true}]},footer:{type:'box',layout:'vertical',backgroundColor:'#0d1433',contents:[{type:'button',style:'primary',color:'#c4553b',action:act}]}}}],{isMultiple:true});
    if(!r){tip('還沒傳出去，再按一次選朋友');return}o.sent=1;save1()}
-  else{/* 這台不能直接選朋友：開 LINE 的分享畫面，回來再開福袋 */o.sent=1;await save1();slT();tip(bagOn()&&!bagGot?'傳好了再回來按「開煙火福袋」':'選好朋友就能傳');const u='https://line.me/R/share?text='+encodeURIComponent(hi+'，點開來放：\n'+url);if(!window.open(u,'_blank')){try{sessionStorage.setItem(FL,'sent')}catch(e){}location.href=u}return}
-  if(bagOn()&&!bagGot)await openBag(o);else tip('傳出去了！')}
+  else{/* 這台不能直接選朋友：開 LINE 的分享畫面，回來再開福袋 */o.sent=1;await save1();slT();tip('傳好了，按「回小島開福袋」');/* 傳完切回來就直接回小島 */const back2=()=>{if(!document.hidden)isle(o)};setTimeout(()=>document.addEventListener('visibilitychange',back2),600);const u='https://line.me/R/share?text='+encodeURIComponent(hi+'，點開來放：\n'+url);if(!window.open(u,'_blank')){try{sessionStorage.setItem(FL,'sent')}catch(e){}location.href=u}return}
+  isle(o)}
  catch(e){tip(zh(e))}finally{busy2=0;$('sl').disabled=false;slT()}}
-async function openBag(o){tip('傳出去了！正在開福袋…');let j;const go=()=>CnyBag.call('/cny/card/bag',{id:o.cid});
- try{try{j=await go()}catch(e){if(e.code==='BAD_TOKEN'||e.code==='NO_PHONE'||e.code==='NEED_PHONE'){await signIn();j=await go()}else throw e}}
- catch(e){if(e.code==='DONE'||e.code==='OFF'){bagGot=1;tip(e.code==='DONE'?'傳出去了！你的福袋已經開過囉':'傳出去了！');return}throw e}
- bagGot=1;tip('傳出去了！');const p=j.prize,n=p.type==='decor'?DN[p.id]||'小島擺設':p.nm.replace(/（.*$/,''),s=p.type==='decor'?'擺在你的小島上':p.type==='bonus'?'已經存進你的紅利':(p.nm.match(/（(.*)）/)||[,''])[1]+(p.exp?`，${p.exp.replace(/-/g,'/')} 前`:'');
- $('bt').textContent=j.again?'你開到的是':'煙火福袋';$('bn').textContent=n;$('bs').textContent=s+(j.sim?'（員工測試，不會入帳）':'');const a=$('bg1');a.textContent=p.type==='decor'?'去擺在我的小島':'進島逛逛';a.href=p.type==='decor'?'my-island-sketch.html':'cny-28.html';$('bd').classList.remove('open');open($('bd'));setTimeout(()=>{$('bd').classList.add('open');boom(.5,1)},1150)}
+/* 傳出去了：回主要島嶼，福袋和擺設在那邊跳出來領（cny-fbag.js） */
+let gone=0;function isle(o){if(gone)return;gone=1;try{sessionStorage.setItem('otto2-fbag',o.cid)}catch(e){}tip('傳出去了！回小島開福袋…');const u='cny-28.html?fbag=1';window.CnyCover?CnyCover.go(u):location.href=u}
+addEventListener('pageshow',e=>{if(e.persisted)gone=0});
 $('sl').onclick=()=>send();$('bx').onclick=()=>shut($('bd'));
 /* ── 朋友點開：不用登入，直接看他畫的煙火 ── */
 /* 12-31 大熊：發給會員的，是我們先畫好的一張（小羊）。看完接著畫自己的，傳給朋友。內容在這裡改，不用連伺服器。連結：?go=fire → cny-fire.html?c=otto2 */
@@ -560,7 +550,7 @@ const OURS=()=>{const k=(c,p)=>({c,p}),fl=(cx,cy,a,b,n,d,s,e)=>{const p=[];for(l
 async function friend(id){if(id==='otto2'){if(job||mode!=='draw'||st.length)return;O=OURS();hint1='Otto2 的老師們畫了一個煙火給你\n按住點火，對準紅點放開';setMode('ready');return}tip2('正在拿朋友的煙火…');body.classList.add('wait');let j=null;const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),7000);try{j=await fetch('https://otto2-notify-production.up.railway.app/cny/card/get',{method:'POST',headers:{'Content-Type':'application/json'},signal:ab.signal,body:JSON.stringify({id})}).then(r=>r.json())}catch(e){}clearTimeout(tm);body.classList.remove('wait');
  const x=j&&j.card,S=x&&typeof x.d==='string'?unpack(x.d):[];if(job||mode!=='draw'||st.length)return;if(!S.length){tip2(j&&j.code==='GONE'?'這張煙火放完了，換你畫一個':'網路不太穩，重新打開再試一次');return}
  O={st:S,w:plain(x.w||'')||'新年快樂',to:one1(x.to||'',20),msg:one1(x.msg||'',40)||SAY[0][1],by:one1(x.by||'',16),view:1};tip2('畫什麼，天上就炸開什麼');hint1=`${O.by||'朋友'}畫了一個煙火給你\n按住點火，對準紅點放開`;setMode('ready')}
-const seen=()=>{$('vt').textContent=O.ours?'換你畫一個':`${O.by||'朋友'}畫給你的`;$('vm').textContent=O.ours?(bagOn()?'畫一個你的煙火，傳給想到的人，傳出去就能開福袋。':'畫一個你的煙火，傳給想到的人。'):O.msg;$('va').textContent=O.ours?'開始畫我的煙火':'我也畫一個送他';open($('vd'))};
+const seen=()=>{$('vt').textContent=O.ours?'換你畫一個':`${O.by||'朋友'}畫給你的`;$('vm').textContent=O.ours?(bagOn()?'畫一個你的煙火，傳給想到的人，傳出去就送福袋和小島擺設。':'畫一個你的煙火，傳給想到的人。'):O.msg;$('va').textContent=O.ours?'開始畫我的煙火':'我也畫一個送他';open($('vd'))};
 $('va').onclick=()=>{ny=0;const by=O.ours?'':O.by;shut($('vd'));O=null;try{history.replaceState(null,'',location.pathname)}catch(e){}$('to').value=by;st=[];undo=[];ui();setMode('draw')};$('vr').onclick=()=>shut($('vd'));
 
 /* ── 開場點一下（12-31 大熊：一點開就要有音樂）：手機規定網頁要先被碰一下才能出聲，按住點火要放開才算，所以先請他點一下。音樂先抓好，點了馬上播 ── */
@@ -570,7 +560,7 @@ $('va').onclick=()=>{ny=0;const by=O.ours?'':O.by;shut($('vd'));O=null;try{histo
  fetch('cny-bgm/fire.m4a?v=2').catch(()=>{});getTune()}
 addEventListener('load',async()=>{let c='';try{c=sessionStorage.getItem(FL)||''}catch(e){}const m=location.hash.match(/^#m=(.{1,9000})$/);
  /* 登入回來：成品打開接著領；按了取消就只打開成品 */
- if(c){try{sessionStorage.removeItem(FL)}catch(e){}const v=await back1();if(v&&!job){if(v.o&&Array.isArray(v.o.st)){O=v.o;st=v.o.st;ui();$('tx').value=O.w;$('to').value=O.to;$('ms').value=O.msg;$('by').value=O.by;setMode('ready')}result(v.o,v.img,v.vid,1)}if(!/[?&]error=/.test(location.search))if(c==='bag')tip('登入好了，再按一次傳給朋友');else if(c==='sent')tip('傳好了嗎？按「開煙火福袋」');else claim();/* 按過取消的網址會讓之後都登不進去，清掉 */if(/[?&](error|code)=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}return}
+ if(c){try{sessionStorage.removeItem(FL)}catch(e){}const v=await back1();if(v&&!job){if(v.o&&Array.isArray(v.o.st)){O=v.o;st=v.o.st;ui();$('tx').value=O.w;$('to').value=O.to;$('ms').value=O.msg;$('by').value=O.by;setMode('ready')}result(v.o,v.img,v.vid,1)}if(!/[?&]error=/.test(location.search))if(c==='bag')tip('登入好了，再按一次傳給朋友');else if(c==='sent'&&last1&&last1.o.cid)isle(last1.o);/* 按過取消的網址會讓之後都登不進去，清掉 */if(/[?&](error|code)=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}return}
  const cq=new URLSearchParams(location.search).get('c')||(()=>{try{return new URLSearchParams(new URLSearchParams(location.search).get('liff.state')||'').get('c')}catch(e){return ''}})();if(cq&&!m){friend(cq);return}
  if(m)try{const[w,to,msg,by,d]=JSON.parse(decodeURIComponent(m[1]));history.replaceState(null,'',location.pathname);if([w,to,msg,by,d].some(v=>typeof v!=='string'))return;const S=unpack(d);if(!S.length)return;$('tx').value=plain(w);$('to').value=one1(to,20);$('ms').value=one1(msg,40);$('by').value=one1(by,16);st=S;undo=[];ui();dirty=1;
   /* 還在 LINE 裡，沒有真的換過去：把成品還給他，教他自己開 */

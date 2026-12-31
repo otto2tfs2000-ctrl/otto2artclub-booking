@@ -46,7 +46,7 @@ const how=id=>{if(START.includes(id))return{t:'start'};if(SKY.includes(id))retur
 const KEEPER={cloth:'布莊老闆',tea:'茶樓掌櫃',lantern:'燈籠師傅',candy:'年貨行老闆'},md2=d=>{const[,m,a]=d.split('-');return`${+m} 月 ${+a} 日`};
 const way=(id,cloud)=>{const h=how(id),g=k=>'cny-games.html?g='+k;
   if(h.t==='trio')return{tag:'遊戲限定',text:`玩<b>${h.n}</b>，${h.how}就送你。<br>這是過年限定，扭蛋沒有。`,btn:'去玩'+h.n,url:g(h.k)};
-  if(id==='fw27')return{tag:'放煙火拿',text:'到<b>島上放煙火</b>，做一場「我的煙火」就送你。<br>元宵前限定，一人一座。',btn:'去放煙火',url:'cny-fire.html'};
+  if(id==='fw27')return{tag:'放煙火拿',text:'到<b>島上放煙火</b>，做一場「我的煙火」傳給朋友就送你。<br>元宵前限定，一人一座。',btn:'去放煙火',url:'cny-fire.html'};
   if(h.t==='game'){const from=h.k==='riddle'&&(cloud&&cloud.riddle?cloud.riddle.from:'2027-02-14'),soon=from&&today()<from;return{tag:soon?md2(from):'玩遊戲拿',text:`玩<b>${h.n}</b>拿到紅包，就會送你。${soon?`<br>元宵才有的遊戲，<b>${md2(from)}</b>開始。`:''}`,btn:soon?'先去遊戲島':'去玩'+h.n,url:soon?'cny-games.html':g(h.k)}}
   if(h.t==='boss'){const k=Object.keys(BOSS).find(k=>BOSS[k].includes(id));return{tag:'老闆送',text:`<b>${KEEPER[k]}</b>會送你。<br>他在過年老街散步，點他一下就有。`,btn:'去老街找他',url:'gacha-cny-sketch.html?boss='+k}}
   /* 天宮誰都能上（12-26 大熊：拿掉預約限制和走格子），求一支籤送一樣 */
