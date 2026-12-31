@@ -287,7 +287,7 @@ const SF='"Noto Serif TC","Songti TC","Otto Play",serif',ss=v=>{v=clamp(v,0,1);r
 let mode='',mt=0,hint1='';/* draw 畫圖、load 師傅裝煙火、ready 等人點火、fly 放煙火、free 自由放 */
 let mAt=0;/* 剛換畫面的半秒不收，免得連點按到底下新出現的按鈕 */const ok1=()=>performance.now()-mAt>500;
 const body=document.body,setMode=m=>{if(mode)body.classList.remove('m-'+mode);mode=m;mt=0;mAt=performance.now();body.classList.add('m-'+m);if(m==='free'||m==='fly')OX.clearRect(0,0,ov.width,ov.height);if(m==='draw')lay();if(m==='ready'){body.classList.toggle('gift',!!(O&&O.view));aim1();if(O&&!prep1)prep()}if(m==='draw')prep1=null};
-const IM={};for(const k of['p','n','team']){IM[k]=new Image();IM[k].src='cny-art/fire-'+k+'.webp?v=3'}/* p 黃昏、n 入夜 */
+const IM={};for(const k of['p','n','team','pets']){IM[k]=new Image();IM[k].src='cny-art/fire-'+k+'.webp?v=3'}/* p 黃昏、n 入夜 */
 const good=k=>IM[k].complete&&IM[k].naturalWidth;
 /* 場景圖蓋滿畫面，回傳「圖上的點 → 畫面上的點」 */
 const plate=(x,k,vw,vh,z=1,dy=0,a=1)=>{const s=Math.max(vw/900,vh/1350)*z,w=900*s,h=1350*s,X=clamp(vw/2-w*.475,vw-w,0),Y=vh-h+(h-vh)*(z>1?.3:0)+dy;if(good(k)&&a>0){x.globalAlpha=a;x.drawImage(IM[k],X,Y,w,h);if(Y+h<vh){const g=x.createLinearGradient(0,Y+h-vh*.10,0,Y+h);g.addColorStop(0,'rgba(5,7,10,0)');g.addColorStop(1,'#05070a');x.fillStyle=g;x.fillRect(0,Y+h-vh*.10,vw,vh*.10+1);x.fillStyle='#05070a';x.fillRect(0,Y+h,vw,vh)}x.globalAlpha=1}return(u,v)=>[X+u*w,Y+v*h]};
@@ -340,7 +340,7 @@ $('fire').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.r
 /* 字型先抓好，放開才不會等 */
 $('fire').addEventListener('blur',()=>{if(hold.on&&hold.id==='k'){aim1();hint1='再按一次，紅線碰到紅點就放開'}});
 const unhold=()=>{if(hold.on){aim1();hint1='再按一次，紅線碰到紅點就放開'}};
-let prep1=null;const prep=()=>{const o=O,s=o.to+o.msg+o.by+'給送你敬上福老師們一起祝福快樂新年2027滿分超大煙火差一點很發放出去了這是我為你畫的百島春燈・Otto2 ARTCLUB藝術工作室';prep1=Promise.race([Promise.all([...(document.fonts?[document.fonts.load('600 38px "Noto Serif TC"',s),document.fonts.load('108px "Otto Play"',o.w)]:[]),IM.n.decode?IM.n.decode():0,IM.team.decode?IM.team.decode().catch(()=>{}):0,deco()]).catch(()=>{}),new Promise(k=>setTimeout(k,2500))])};
+let prep1=null;const prep=()=>{const o=O,s=o.w+o.to+o.msg+o.by+'給送你敬上福老師們一起祝福快樂新年2027滿分超大煙火差一點很發放出去了這是我為你畫的百島春燈・Otto2 ARTCLUB藝術工作室';prep1=Promise.race([Promise.all([...(document.fonts?[document.fonts.load('600 38px "Noto Serif TC"',s),document.fonts.load('108px "Otto Play"',o.w)]:[]),IM.n.decode?IM.n.decode():0,IM.team.decode?IM.team.decode().catch(()=>{}):0,IM.pets.decode?IM.pets.decode().catch(()=>{}):0,deco()]).catch(()=>{}),new Promise(k=>setTimeout(k,2500))])};
 /* ── 島上的場景（畫圖、裝煙火、等點火都在這裡畫；放煙火時煙火引擎接手） ── */
 let sc=1;const ovs=()=>{const p=Math.min(devicePixelRatio||1,2),w=Math.round(innerWidth*p),h=Math.round(innerHeight*p);if(ov.width!==w||ov.height!==h){ov.width=w;ov.height=h}sc=p};
 const rs1=(i,t)=>{const v=Math.sin(i*91.7+t*13.1)*43758.5;return v-Math.floor(v)};
@@ -409,6 +409,8 @@ const PC=new WeakMap(),paper=o=>{let P=PC.get(o);if(P)return P;const k=1.5,w=588
 const backO=(v,k=1.7)=>{v=clamp(v,0,1)-1;return 1+(k+1)*v*v*v+k*v*v};
 /* 一位老師：平面圖（12-31 大熊給 GPT 的羊年老師圖，再請 GPT 畫成半身），下緣中間在 (X,Y)、寬高 z、歪 a 度 */
 const team=(x,i,X,Y,z,a,flip)=>{const m=IM.team,h=m.naturalHeight;x.save();x.translate(X,Y);x.rotate(a);if(flip)x.scale(-1,1);x.drawImage(m,i*h+1,0,h-2,h,-z/2,-z,z,z);x.restore()};
+/* 鼠鼠四隻和青蛙：0 灰米、1 金黃、2 黑長毛、3 棕白、4 青蛙。一隻一隻跳出來，之後輪流蹦一下 */
+const pal1=(x,i,X,Y,z,a,u,t0,still)=>{const m=IM.pets;if(!good('pets')||!still&&u<=t0)return;const h=m.naturalHeight,e=still?1:backO((u-t0)/.45,2.2),v=still?0:Math.pow(Math.max(0,Math.sin(u*2.1+i*1.7)),8)*z*.13;x.save();x.translate(X,Y-v);x.rotate(a);x.scale(e,e);x.drawImage(m,i*h+1,0,h-2,h,-z/2,-z,z,z);x.restore()};
 /* u：卡片出現後幾秒。兩位在下面半身往上推，一位從左邊歪著探進來揮手，兩位趴在卡片上緣探頭，不要排一排 */
 const card=(x,vw,vh,o,u,still)=>{if(u<=0)return;const P=paper(o),cx=vw/2,ok1=good('team'),up=1-Math.pow(1-clamp(u/.95,0,1),3),b=still?1:backO((u-1.05)/.5,2.4)*(u>1.05?1:0),v=u>2.6&&!still?Math.pow(Math.max(0,Math.sin((u-2.6)*2.618)),6):0,lift=still?1:b-v*.35,
  off=(1-up)*(P.h+300),cb=vh-70-lift*50+off,ct=cb-P.h+30,sw=(q,k)=>still?0:Math.sin(u*q+k),side=()=>{const e=still?1:backO((u-1.45)/.6,1.3);if(ok1&&(still||u>1.45))team(x,3,vw<800?cx-322-(1-e)*200:cx-326+(1-e)*230,vw<800?cb+6:cb-70,196,(vw<800?.36:-.10)+sw(2.3,1.5)*.04,vw<800)};x.save();
@@ -416,9 +418,9 @@ const card=(x,vw,vh,o,u,still)=>{if(u<=0)return;const P=paper(o),cx=vw/2,ok1=goo
  /* 寬螢幕沒有邊可以躲，從卡片後面探出來 */if(vw>=800)side();
  x.save();x.translate(cx,cb);x.rotate(still?-.012:-.012+Math.sin(u*2.618)*.008);x.shadowColor='rgba(255,196,96,.55)';x.shadowBlur=still?40:0;x.drawImage(P.c,-P.w/2,-P.h,P.w,P.h);x.shadowBlur=0;
  /* 趴在卡片上緣：手指勾在紙上，往上冒的時候身體被卡片擋住 */if(ok1){const T=-P.h+30,peek=(i,t0,X,z,w,k)=>{if(!still&&u<=t0)return;const e=still?1:backO((u-t0)/.55);x.save();x.beginPath();x.rect(X-z,T-z*1.6,z*2,z*1.6+z*.042);x.clip();team(x,i,X,T+z*.040+(1-e)*z*1.1+sw(2.4,k)*1.5,z,sw(2.1,k)*.015);x.restore()};peek(2,1.75,204,158,0,1);peek(4,2.1,-206,152,0,2.4)}
- x.restore();
+ pal1(x,1,0,-P.h+13,98,.012,u,2.5,still);x.restore();
  if(ok1){if(vw<800)side();const y0=vh+14+(1-up)*300-(lift-1)*30;team(x,0,cx+166,y0+sw(5.2,1)*2.5,204,.07+sw(2.6,.5)*.012);team(x,1,cx-62,y0+sw(5.2,0)*2.5,226,-.04+sw(2.6,0)*.012)}
- g=x.createLinearGradient(0,vh-74,0,vh);g.addColorStop(0,'rgba(8,10,34,0)');g.addColorStop(.5,'rgba(8,10,34,.80)');g.addColorStop(1,'rgba(8,10,34,.95)');x.globalAlpha=up;x.fillStyle=g;x.fillRect(0,vh-74,vw,74);
+ g=x.createLinearGradient(0,vh-74,0,vh);g.addColorStop(0,'rgba(8,10,34,0)');g.addColorStop(.5,'rgba(8,10,34,.80)');g.addColorStop(1,'rgba(8,10,34,.95)');x.globalAlpha=up;x.fillStyle=g;x.fillRect(0,vh-74,vw,74);x.globalAlpha=1;pal1(x,0,cx+306,cb-44,108,-.16,u,2.75,still);pal1(x,2,cx-218,vh-42,122,.05,u,2.9,still);pal1(x,3,cx+296,vh-42,120,-.05,u,3.05,still);pal1(x,4,cx+56,vh-42,82,0,u,3.2,still);x.globalAlpha=up;
  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#f6d998';x.font=`600 23px ${SF}`;x.fillText('Otto2 ARTCLUB藝術工作室　老師們一起祝福你',cx,vh-24,vw-50);x.restore()};
 function over(x,vw,vh,t,o,still){
  if(still){card(x,vw,vh,o,9,1);return}
@@ -428,7 +430,10 @@ function over(x,vw,vh,t,o,still){
   if(o.say&&t<1.7){x.globalAlpha=clamp(t/.12,0,1)*(1-ss((t-1.2)/.5));x.textAlign='center';x.textBaseline='middle';x.font=`600 ${46*(1+.25*Math.exp(-t*9))}px ${SF}`;x.shadowColor='rgba(2,4,20,.9)';x.shadowBlur=16;x.fillStyle=o.pw===1?'#ffd36a':'#fff3dc';x.fillText(o.say,vw/2,vh*.27,vw-80);x.shadowBlur=0;x.globalAlpha=1}}
  const a=clamp((t-1.7)/.5,0,1)*clamp((5.2-t)/.7,0,1);if(a>0){x.globalAlpha=a;x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(2,4,20,.9)';x.shadowBlur=16;x.fillStyle='#ffe9bd';x.font=`600 50px ${SF}`;x.fillText(o.to?'給 '+o.to:'送給你',vw/2,vh*.115,vw-90);x.fillStyle='#fff3dc';x.font=`600 26px ${SF}`;x.fillText('這是我為你畫的煙火',vw/2,vh*.115+58,vw-90);x.shadowBlur=0;x.globalAlpha=1}
  card(x,vw,vh,o,t-Tc)}
-const grab=(x,w,h,o,t,still)=>{const c=R.domElement,cw=c.width,ch=c.height;let sx=0,sy=0,sw=cw,sh=cw*16/9;if(sh>ch){sh=ch;sw=ch*9/16;sx=(cw-sw)/2}else sy=(ch-sh)*.35;if(still){/* 紀念圖：自己畫的煙火往上挪，不要被祝福卡擋住 */x.fillStyle='#080a22';x.fillRect(0,0,w,h);const sy2=sy+sh*.165,m=Math.min(sh,ch-sy2);x.drawImage(c,sx,sy2,sw,m,0,0,w,h*m/sh);const g=x.createLinearGradient(0,h*m/sh-h*.14,0,h*m/sh);g.addColorStop(0,'rgba(8,10,34,0)');g.addColorStop(1,'#080a22');x.fillStyle=g;x.fillRect(0,h*m/sh-h*.14,w,h*.14+2)}else x.drawImage(c,sx,sy,sw,sh,0,0,w,h);x.save();x.scale(w/720,w/720);over(x,720,1280,t,o,still);x.restore()};
+const grab=(x,w,h,o,t,still)=>{const c=R.domElement,cw=c.width,ch=c.height;let sx=0,sy=0,sw=cw,sh=cw*16/9;if(sh>ch){sh=ch;sw=ch*9/16;sx=(cw-sw)/2}else sy=(ch-sh)*.35;if(still){/* 紀念圖：上面大字「2027 新年快樂」、中間自己畫的煙火、下面祝福卡，三樣都要看得到（12-31 大熊）。背景用同一片夜空糊開鋪滿 */
+  const b=document.createElement('canvas');b.width=9;b.height=16;b.getContext('2d').drawImage(c,sx,sy,sw,sh,0,0,9,16);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(b,0,0,w,h);x.fillStyle='rgba(8,10,34,.12)';x.fillRect(0,0,w,h);
+  const q1=.80,W2=Math.round(w*q1),H2=Math.round(h*q1),m=document.createElement('canvas');m.width=W2;m.height=H2;const y=m.getContext('2d');y.drawImage(c,sx,sy,sw,sh,0,0,W2,H2);y.globalCompositeOperation='destination-in';let g=y.createLinearGradient(0,0,W2,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.03,'rgba(0,0,0,.25)');g.addColorStop(.10,'#000');g.addColorStop(.90,'#000');g.addColorStop(.97,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,0)');y.fillStyle=g;y.fillRect(0,0,W2,H2);g=y.createLinearGradient(0,0,0,H2);g.addColorStop(.08,'rgba(0,0,0,0)');g.addColorStop(.2,'#000');g.addColorStop(.68,'#000');g.addColorStop(.86,'rgba(0,0,0,0)');y.fillStyle=g;y.fillRect(0,0,W2,H2);x.drawImage(m,(w-W2)/2,h*-.022);
+  x.save();x.scale(w/720,w/720);x.textAlign='center';x.textBaseline='middle';const T1=/2027/.test(o.w)?[[o.w,104,92,640]]:[['2027',122,76,600],[o.w,66,172,640]];for(const[v,f,Y,mw]of T1){x.font=`600 ${f}px ${SF}`;const G=x.createLinearGradient(0,Y-f*.5,0,Y+f*.5);G.addColorStop(0,'#fff3c4');G.addColorStop(.5,'#ffd06a');G.addColorStop(1,'#e59a35');x.shadowColor='rgba(255,150,50,.85)';x.shadowBlur=26;x.fillStyle=G;x.fillText(v,360,Y,mw);x.shadowColor='rgba(40,10,0,.9)';x.shadowBlur=5;x.fillText(v,360,Y,mw)}x.restore()}else x.drawImage(c,sx,sy,sw,sh,0,0,w,h);x.save();x.scale(w/720,w/720);over(x,720,1280,t,o,still);x.restore()};
 /* 自己畫的煙火是立體的：把畫的外框裡面鼓起來（圓就變球），線條貼在鼓起來的表面，身體再用一圈一圈的細星撐出厚度 */
 function puffy(S){const N=84,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true}),k=N/2.5,G=v=>(v+1.25)*k;x.lineWidth=k*.085;x.lineCap=x.lineJoin='round';S.forEach(s=>{x.beginPath();s.p.forEach((p,i)=>x[i?'lineTo':'moveTo'](G(p[0]),G(p[1])));if(Math.hypot(s.p[0][0]-s.p[s.p.length-1][0],s.p[0][1]-s.p[s.p.length-1][1])<.5)x.closePath();x.stroke()});
  /* 手指畫的圈常常沒接好：缺口小就幫他接起來，才鼓得起來 */const E=[];S.slice(0,120).forEach((s,i)=>E.push([...s.p[0],i],[...s.p[s.p.length-1],i]));x.beginPath();for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++)if(E[i][2]!==E[j][2]&&Math.hypot(E[i][0]-E[j][0],E[i][1]-E[j][1])<.28){x.moveTo(G(E[i][0]),G(E[i][1]));x.lineTo(G(E[j][0]),G(E[j][1]))}x.stroke();
@@ -494,7 +499,7 @@ async function save(kind){const b=last1&&last1[kind];if(!b)return kind==='vid'?o
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);tip('存好了，到「下載」裡面找。')}
 function result(o,img,vid,old){last1={o,img,vid};sure1=0;if(!old)keep1({o,img,vid,at:Date.now()});if(url1)URL.revokeObjectURL(url1);url1='';
  /* App 裡的瀏覽器長按存圖，用圖片本身的資料比較存得到 */
- if(inApp){const q=new FileReader();q.onload=()=>$('ri').src=q.result;q.readAsDataURL(img)}else $('ri').src=url1=URL.createObjectURL(img);$('sv').textContent=vid?(mob&&!inApp&&navigator.canShare?'分享或存影片':'存影片'):inLine?'換瀏覽器存影片':'';$('sv').hidden=!vid&&!inLine;
+ if(inApp){const q=new FileReader();q.onload=()=>$('ri').src=q.result;q.readAsDataURL(img)}else $('ri').src=url1=URL.createObjectURL(img);$('sv').textContent=vid?(mob&&!inApp&&navigator.canShare?'存影片':'存影片'):inLine?'存影片':'';$('sv').hidden=!vid&&!inLine;
  tip(vid||inLine?'':'這支手機不能錄影片，圖片可以存。');slT();known();open(rs)}
 $('si').onclick=()=>save('img');$('sv').onclick=()=>save('vid');$('rx').onclick=()=>shut(rs);$('ra').onclick=()=>{shut(rs);st=[];undo=[];ui();setMode('draw')};
 /* 小島擺設「2027 限定煙火」：一人一座，做過一場就能領。要登入 LINE 才會存到他的小島 */
