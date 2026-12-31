@@ -5,7 +5,7 @@
    換曲：CnyBgm.scene('run')。檔案前後各多 0.25 秒，循環點設在裡面，各家瀏覽器解碼差幾毫秒也接得平 */
 (()=>{if(window.CnyBgm)return;
 const P=location.pathname,FIRST=/cny-28|my-island|garden|newyear-room|cny-assets/.test(P)?'town':/gacha-cny|cny-lotto/.test(P)?'street':/cny-fire/.test(P)?'fire':/cny-sky/.test(P)?'sky':/cny-games/.test(P)?'play':'';if(!FIRST)return;
-const DIR=new URL('cny-bgm/',document.currentScript.src).href,LEN={town:75.78948,street:68.57143,sky:68.57143,run:68.57143,play:64,fire:32},PAD=.25,VOL=.5,FIRE=/cny-fire/.test(P),KEY=FIRE?'otto2-fire-music':'otto2-cny-music',POS='otto2-cny-music-pos';
+const DIR=new URL('cny-bgm/',document.currentScript.src).href,LEN={town:75.78948,street:68.57143,sky:68.57143,run:68.57143,play:64,fire:32},PAD=.25,VOL=/cny-fire/.test(P)?.36:.5,FIRE=/cny-fire/.test(P),KEY=FIRE?'otto2-fire-music':'otto2-cny-music',POS='otto2-cny-music-pos';
 /* 放煙火：每次進來聲音都是開的，別頁關過也一樣；在這頁關掉只管這一次（12-31 大熊） */if(FIRE)try{localStorage.removeItem(KEY)}catch(e){}
 let on=true;try{on=localStorage.getItem(KEY)!=='0'}catch(e){}
 let quiet=false,ac=null,want=FIRST,cur=null,seq=0,touched=false;
