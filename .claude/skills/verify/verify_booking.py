@@ -245,6 +245,12 @@ def _(b):
     must("聊花" not in h[0], "首頁還看得到坐下聊花"); must("下一場活動" in h[0] and h[1] == "tripOpen(1)", "別場活動的按鈕不見或點到別場")
     must("/party/p/evold1?sv=1" in h[2], "問卷連結壞了"); r.shot("首頁活動按鈕"); must(not r.errors, r.errors)
 
+@check("跨年煙火連結 ?go=fire：直接進放煙火（LINE 包過的網址也認得）；一般預約連結不會被帶走")
+def _(b):
+    for u in ("?go=fire", "?liff.state=%3Fgo%3Dfire"):
+        r = Run(b, u); r.p.wait_for_url("**/cny-fire.html?c=otto2*", wait_until="commit")
+    r = Run(b, "?go=book"); r.p.locator('[data-store="flagship"]').wait_for(); must("cny-fire" not in r.p.url and not r.errors, "預約連結被帶走了")
+
 @check("首頁：百島春燈的圖上看得到「進島放煙火」，點煙火圖也是進主要島嶼；圖載不到字還在，不會擋到預約")
 def _(b):
     r = Run(b, "?go=book"); r.p.locator('[data-store="flagship"]').wait_for()
