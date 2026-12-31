@@ -413,6 +413,8 @@ async function claim(){if(busy1||!window.CnyBag)return;busy1=true;$('rg').disabl
  catch(e){if(e.code==='DONE'){say1('你已經有「2027 限定煙火」了，在小島背包裡。');$('rg').textContent='已放進小島背包'}else{say1(e.message||'沒有領成功，再按一次');$('rg').disabled=false}}
  busy1=false}
 $('rg').onclick=()=>claim();
+/* 伺服器會發這個擺設了才出現領取按鈕 */
+fetch('https://otto2-notify-production.up.railway.app/health').then(r=>r.json()).then(j=>{if(String(j.version||'')>='2026-12-31-fire27')$('rgw').hidden=false}).catch(()=>{});
 addEventListener('load',async()=>{let c='';try{c=sessionStorage.getItem(FL)||''}catch(e){}const m=location.hash.match(/^#m=(.{1,9000})$/);
  /* 登入回來：成品打開接著領；按了取消就只打開成品 */
  if(c){try{sessionStorage.removeItem(FL)}catch(e){}const v=await back1();if(v&&!job){if(v.o&&Array.isArray(v.o.st)){O=v.o;st=v.o.st;ui();$('tx').value=O.w;$('to').value=O.to;$('ms').value=O.msg;$('by').value=O.by;setMode('ready')}result(v.o,v.img,v.vid,1)}if(!/[?&]error=/.test(location.search))claim();return}
