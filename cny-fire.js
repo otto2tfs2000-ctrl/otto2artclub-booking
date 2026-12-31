@@ -282,7 +282,7 @@ const open=d=>{d.showModal?d.showModal():d.setAttribute('open','')},shut=d=>{d.c
 const SF='"Noto Serif TC","Songti TC","Otto Play",serif',ss=v=>{v=clamp(v,0,1);return v*v*(3-2*v)},mx=(a,b,k)=>a+(b-a)*k;
 let mode='',mt=0,hint1='';/* draw 畫圖、load 師傅裝煙火、ready 等人點火、fly 放煙火、free 自由放 */
 let mAt=0;/* 剛換畫面的半秒不收，免得連點按到底下新出現的按鈕 */const ok1=()=>performance.now()-mAt>500;
-const body=document.body,setMode=m=>{if(mode)body.classList.remove('m-'+mode);mode=m;mt=0;mAt=performance.now();body.classList.add('m-'+m);if(m==='free'||m==='fly')OX.clearRect(0,0,ov.width,ov.height);if(m==='draw')lay();if(m==='ready'){aim1();if(O&&!prep1)prep()}if(m==='draw')prep1=null};
+const body=document.body,setMode=m=>{if(mode)body.classList.remove('m-'+mode);mode=m;mt=0;mAt=performance.now();body.classList.add('m-'+m);if(m==='free'||m==='fly')OX.clearRect(0,0,ov.width,ov.height);if(m==='draw')lay();if(m==='ready'){body.classList.toggle('gift',!!(O&&O.view));aim1();if(O&&!prep1)prep()}if(m==='draw')prep1=null};
 const IM={};for(const k of'pn'){IM[k]=new Image();IM[k].src='cny-art/fire-'+k+'.webp?v=1'}/* p 黃昏、n 入夜 */
 const good=k=>IM[k].complete&&IM[k].naturalWidth;
 /* 場景圖蓋滿畫面，回傳「圖上的點 → 畫面上的點」 */
@@ -381,7 +381,7 @@ function scene(dt){mt+=dt;sceneT+=dt;ovs();const x=OX,vw=innerWidth,vh=innerHeig
  const s1=t<TL.A?'你畫的線條，變成一顆煙火':t<TL.W?'師傅拿去裝了':t<TL.D+.3?'放進筒裡':rdy?hint1||'按住，紅線碰到紅點就放開':'接上引線',G=x.createLinearGradient(0,0,0,vh*.3);G.addColorStop(0,'rgba(2,4,14,.6)');G.addColorStop(1,'rgba(2,4,14,0)');x.fillStyle=G;x.fillRect(0,0,vw,vh*.3);if($('ld').textContent!==s1)$('ld').textContent=s1;
  if(rdy)gauge(x,dt);else if(mt>TL.C)setMode('ready')}
 const UA=navigator.userAgent,inLine=/\bLine\//i.test(UA),inApp=inLine||/FBAN|FBAV|Instagram|MicroMessenger/i.test(UA),mob=/Android|iPhone|iPad|iPod/i.test(UA)||/Mac/.test(UA)&&navigator.maxTouchPoints>1;
-let last1=null,url1='',ending=0,ny=0;const busyJ=()=>!!(job||ending||rs.open||wd.open||mode==='load'||mode==='ready'||mode==='draw'&&st.length),later=()=>{if(ny&&!busyJ()){ny=0;show=null;if(mode!=='free')setMode('free');grand()}};rs.addEventListener('close',()=>{mAt=performance.now();setTimeout(()=>{if(ny&&mode==='ready'&&!job&&!ending&&!rs.open){ny=0;setMode('free');grand()}else later()},400)});
+let last1=null,url1='',ending=0,ny=0;const busyJ=()=>!!(job||ending||rs.open||wd.open||$('vd').open||$('bd').open||mode==='load'||mode==='ready'||mode==='draw'&&st.length),later=()=>{if(ny&&!busyJ()){ny=0;show=null;if(mode!=='free')setMode('free');grand()}};for(const d of[rs,$('vd'),$('bd')])d.addEventListener('close',()=>{mAt=performance.now();setTimeout(()=>{if(ny&&mode==='ready'&&!job&&!ending&&!rs.open&&!$('vd').open&&!$('bd').open){ny=0;setMode('free');grand()}else later()},400)});
 /* 成品先放在手機裡，換頁登入回來還在 */
 const idb=(m,f)=>new Promise((ok,no)=>{const q=indexedDB.open('otto2-fire',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=no;q.onsuccess=()=>{try{const t=q.result.transaction('k',m),a=f(t.objectStore('k'));t.oncomplete=()=>{q.result.close();ok(a&&a.result)};t.onerror=t.onabort=no}catch(e){no(e)}}}),keep1=v=>idb('readwrite',k=>k.put(v,'last')).catch(()=>{}),back1=()=>Promise.race([idb('readonly',k=>k.get('last')),new Promise(k=>setTimeout(k,2500))]).then(v=>v&&v.img&&Date.now()-v.at<36e5?v:null).catch(()=>null);
 /* 疊在煙火上面的東西：場景、開頭的名字、最後的賀卡。手機畫面跟影片用同一套，寬都當 720 */
@@ -431,10 +431,10 @@ const land1=()=>{fly=null;NP.value=0;CP.set(0,0,0);SC.length=0;smoke.forEach(s=>
 async function make(o){if(job||ending)return;show=null;hint1='';vy=vp=0;moved=0;o.day=new Date(Date.now()+off).toLocaleDateString('sv',{timeZone:'Asia/Taipei'}).replace(/-/g,'.');
  let dead=false,started=false,rec=null,parts=[],still=null,bad=false,sm1=null,au=null,T0=()=>0;const clean=()=>{try{sm1&&sm1.getTracks().forEach(a=>a.stop());au&&mix.disconnect(au)}catch(e){}au=null};const k=q<.9||pr<1.3?.75:1,w=720*k,h=1280*k,cv2=document.createElement('canvas');cv2.width=w;cv2.height=h;const x=cv2.getContext('2d',{alpha:false});x.fillStyle='#04061a';x.fillRect(0,0,w,h);
  job={step(){if(started&&T0()>=Tend)this.end()},
-  frame(){if(!started)return;const t=T0();grab(x,w,h,o,t);ovs();OX.setTransform(1,0,0,1,0,0);OX.clearRect(0,0,ov.width,ov.height);const u=ov.width/ov.height>.72?ov.height/1280:ov.width/720;OX.scale(u,u);over(OX,ov.width/u,ov.height/u,t,o);
-   if(!still&&t>=Tst){const c=document.createElement('canvas');c.width=1080;c.height=1920;grab(c.getContext('2d'),1080,1920,o,t,1);still=c}},
-  stop(msg){if(dead)return;dead=true;job=null;try{rec&&rec.state!=='inactive'&&rec.stop()}catch(e){}clean();land1();hint1=msg||'';setMode(msg?'ready':'draw')},
-  async end(){if(dead)return;dead=true;ending=1;job=null;
+  frame(){if(!started)return;const t=T0();if(!o.view)grab(x,w,h,o,t);ovs();OX.setTransform(1,0,0,1,0,0);OX.clearRect(0,0,ov.width,ov.height);const u=ov.width/ov.height>.72?ov.height/1280:ov.width/720;OX.scale(u,u);over(OX,ov.width/u,ov.height/u,t,o);
+   if(!o.view&&!still&&t>=Tst){const c=document.createElement('canvas');c.width=1080;c.height=1920;grab(c.getContext('2d'),1080,1920,o,t,1);still=c}},
+  stop(msg){if(dead)return;dead=true;job=null;try{rec&&rec.state!=='inactive'&&rec.stop()}catch(e){}clean();land1();hint1=msg||'';setMode(msg||o.view?'ready':'draw')},
+  async end(){if(dead)return;dead=true;if(o.view){job=null;clean();land1();setMode('ready');seen();return}ending=1;job=null;
    const img=await new Promise(k=>still.toBlob(k,'image/jpeg',.92));let vid=null;
    if(rec)try{if(rec.state!=='inactive')await Promise.race([new Promise(k=>{rec.onstop=k;rec.stop()}),new Promise(k=>setTimeout(k,5000))]);const ty=(rec.mimeType||'video/mp4').split(';')[0];if(parts.length)vid=new Blob(parts,{type:ty});if(bad||vid&&vid.size<2e4)vid=null}catch(e){vid=null}
    clean();ending=0;land1();setMode('ready');result(o,img,vid)}};
@@ -442,7 +442,7 @@ async function make(o){if(job||ending)return;show=null;hint1='';vy=vp=0;moved=0;
  /* 聲音如果被手機暫停，一起錄會讓影片只剩幾秒：先叫醒，叫不醒就錄沒聲音的 */
  try{if(ac&&ac.state!=='running'&&son())await Promise.race([ac.resume(),new Promise(k=>setTimeout(k,700))])}catch(e){}
  if(dead)return;
- try{if(window.MediaRecorder&&cv2.captureStream){sm1=cv2.captureStream(30);if(ac&&ac.state==='running'&&mix&&son()){const d=au=ac.createMediaStreamDestination();mix.connect(d);d.stream.getAudioTracks().forEach(a=>sm1.addTrack(a))}
+ try{if(!o.view&&window.MediaRecorder&&cv2.captureStream){sm1=cv2.captureStream(30);if(ac&&ac.state==='running'&&mix&&son()){const d=au=ac.createMediaStreamDestination();mix.connect(d);d.stream.getAudioTracks().forEach(a=>sm1.addTrack(a))}
   const ty=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));rec=new MediaRecorder(sm1,{...(ty?{mimeType:ty}:{}),videoBitsPerSecond:5e6});rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};rec.onerror=()=>{bad=true};rec.start()}}catch(e){console.warn('不能錄影',e);rec=null}
  setMode('fly');T0=tour(o);started=true;if(inLine)ext1()}
 /* ───── 存檔：能叫出手機的分享選單就用它（存到相簿、傳 LINE、發限動都在裡面）；LINE 裡不給存影片，就換手機瀏覽器打開 ───── */
@@ -457,7 +457,7 @@ async function save(kind){const b=last1&&last1[kind];if(!b)return kind==='vid'?o
 function result(o,img,vid,old){last1={o,img,vid};sure1=0;if(!old)keep1({o,img,vid,at:Date.now()});if(url1)URL.revokeObjectURL(url1);url1='';
  /* App 裡的瀏覽器長按存圖，用圖片本身的資料比較存得到 */
  if(inApp){const q=new FileReader();q.onload=()=>$('ri').src=q.result;q.readAsDataURL(img)}else $('ri').src=url1=URL.createObjectURL(img);$('sv').textContent=vid?(mob&&!inApp&&navigator.canShare?'分享或存影片':'存影片'):inLine?'換瀏覽器存影片':'';$('sv').hidden=!vid&&!inLine;
- tip(vid?(mob&&!inApp?'按下面，選臉書或 LINE 就能送出':'' ):inLine?'':'這支手機不能錄影片，圖片可以存。');open(rs)}
+ tip(vid||inLine?'':'這支手機不能錄影片，圖片可以存。');slT();known();open(rs)}
 $('si').onclick=()=>save('img');$('sv').onclick=()=>save('vid');$('rx').onclick=()=>shut(rs);$('ra').onclick=()=>{shut(rs);st=[];undo=[];ui();setMode('draw')};
 /* 小島擺設「2027 限定煙火」：一人一座，做過一場就能領。要登入 LINE 才會存到他的小島 */
 const FL='otto2-fire-claim';let busy1=false;
@@ -470,10 +470,41 @@ async function claim(){if(busy1||!window.CnyBag)return;busy1=true;$('rg').disabl
  busy1=false}
 $('rg').onclick=()=>claim();
 /* 伺服器會發這個擺設了才出現領取按鈕 */
-fetch('https://otto2-notify-production.up.railway.app/health').then(r=>r.json()).then(j=>{if(String(j.version||'')>='2026-12-31-fire27')$('rgw').hidden=false}).catch(()=>{});
+fetch('https://otto2-notify-production.up.railway.app/health').then(r=>r.json()).then(j=>{if(String(j.version||'')>='2026-12-31-fire27')$('rgw').hidden=false;if(j.fbag&&!bagUp){bagUp=1;slT()}}).catch(()=>{});
+/* ───── 傳給 LINE 朋友，開煙火福袋（2026-12-31 大熊）：賀卡存在伺服器，朋友點開就放；傳出去的人開一包，一人一包 ───── */
+const DN={"hill2":"青山","drum":"大鼓","lstring":"燈籠串","coin":"貔貅錢幣","candy":"糖葫蘆攤","lstall":"燈籠攤","cstall":"春聯攤","tang":"湯圓攤","yam":"烤地瓜攤","nian":"年糕攤","flow":"鮮花攤","fruit":"水果攤","paint":"畫具攤","wind":"風車攤","tea":"奶茶攤","cotton":"棉花糖攤","toy":"玩具攤","bun":"包子攤","fish":"撈金魚攤","gui":"桂花樹","plum":"梅花樹","maple":"紅楓","daff":"水仙","orange":"年桔盆栽","bed":"花圃","bamboo":"竹子","bonsai":"松樹盆景","willow":"柳樹","sunf":"向日葵","tulip":"鬱金香","mush":"蘑菇","cact":"仙人掌","persim":"柿子樹","hongbao":"大紅包","fu":"福字立牌","mtree":"搖錢樹","sheep":"招福小羊","cake":"年糕塔","tbox":"糖果全盒","pine":"旺來鳳梨","gong":"大鑼","desk":"寫春聯桌","lamp":"燈籠","stone":"石燈","persiml":"柿子燈","bunny":"兔子燈","fishl":"鯉魚燈","starl":"星星燈","lotus":"蓮花燈","ltree":"燈籠樹","street":"街燈","cloudl":"雲朵燈","moon":"月亮燈","campf":"營火","jar":"螢火蟲罐","arch":"彩燈拱門","bench":"長椅","swing":"鞦韆","pond":"小池塘","picnic":"野餐墊","parasol":"遮陽傘桌","hammock":"吊床","slide":"溜滑梯","seesaw":"蹺蹺板","rock":"搖搖木馬","tent":"小帳篷","fount":"噴水池","well":"水井","boat":"小木船","gotab":"棋桌石椅","easel":"畫架","peony":"牡丹","hill3":"瀑布山"},bagOn=()=>bagUp&&new Date(Date.now()+off).toLocaleDateString('sv',{timeZone:'Asia/Taipei'})<='2027-01-03',HERE=location.origin+location.pathname;
+let busy2=0,bagGot=0,bagUp=0;/* bagUp：伺服器說福袋開了（或員工在試） */const zh=e=>/[\u4e00-\u9fff]/.test(e&&e.message||'')?e.message:'網路不太穩，再按一次';
+/* 以前開過福袋的人，按鈕就不寫開福袋 */
+const known=()=>{if(bagGot||!window.CnyBag||!CnyBag.tok())return Promise.resolve();return CnyBag.call('/cny/state').then(j=>{const f=j.fbag;if(!f)return;bagUp=f.on?1:0;if(f.got&&!j.sim)bagGot=1;slT()}).catch(()=>{})};
+const slT=()=>{const o=last1&&last1.o;if(!last1)return;$('sl').textContent=o&&o.sent&&bagOn()&&!bagGot?'開煙火福袋':bagOn()&&!bagGot?'傳給 LINE 朋友，開福袋':'傳給 LINE 朋友'};
+async function signIn(){try{sessionStorage.setItem(FL,'bag')}catch(e){}const c=await CnyBag.sync();try{sessionStorage.removeItem(FL)}catch(e){}if(c&&'err'in c)throw Error(c.err||'LINE 沒有連上，等一下再按一次');if(!CnyBag.tok())throw Error('要登入 LINE 才能傳給朋友');return c}
+async function send(){if(busy2||!last1||!window.CnyBag)return;busy2=1;$('sl').disabled=true;const L=last1,o=L.o,save1=()=>keep1({o:L.o,img:L.img,vid:L.vid,at:Date.now()});
+ try{if(o.sent&&bagOn()&&!bagGot){await openBag(o);return}
+  if(!CnyBag.tok()){tip('正在連 LINE…');await signIn();await known()}
+  const cl=await ext1().then(()=>!!(window.liff&&liff.isInClient&&liff.isInClient()));
+  if(!o.cid){tip('正在準備…');const j=await CnyBag.call('/cny/card/save',{w:o.w,to:o.to,msg:o.msg,by:o.by,d:pack(o.st)});o.cid=j.id;save1();/* 手機瀏覽器要馬上跳出視窗才不會被擋，所以再按一次 */if(!cl){tip('準備好了，再按一次選朋友');return}}
+  const url=HERE+'?c='+o.cid,who=o.by||'你的朋友',hi=`${who}畫了一個煙火給你`,can=window.liff&&liff.isApiAvailable&&liff.isApiAvailable('shareTargetPicker');
+  if(can){tip('');const act={type:'uri',label:'點火，看我畫什麼',uri:url},r=await liff.shareTargetPicker([{type:'flex',altText:hi+'，點開來放',contents:{type:'bubble',hero:{type:'image',url:HERE.replace(/[^/]*$/,'')+'cny-art/fire-og.jpg',size:'full',aspectRatio:'1200:630',aspectMode:'cover',action:act},body:{type:'box',layout:'vertical',backgroundColor:'#0d1433',contents:[{type:'text',text:hi,weight:'bold',size:'lg',color:'#ffe9bd',wrap:true},{type:'text',text:'按住點火，放開就升空',size:'sm',color:'#d9cfba',margin:'md',wrap:true}]},footer:{type:'box',layout:'vertical',backgroundColor:'#0d1433',contents:[{type:'button',style:'primary',color:'#c4553b',action:act}]}}}],{isMultiple:true});
+   if(!r){tip('還沒傳出去，再按一次選朋友');return}o.sent=1;save1()}
+  else{/* 這台不能直接選朋友：開 LINE 的分享畫面，回來再開福袋 */o.sent=1;await save1();slT();tip(bagOn()&&!bagGot?'傳好了再回來按「開煙火福袋」':'選好朋友就能傳');const u='https://line.me/R/share?text='+encodeURIComponent(hi+'，點開來放：\n'+url);if(!window.open(u,'_blank')){try{sessionStorage.setItem(FL,'sent')}catch(e){}location.href=u}return}
+  if(bagOn()&&!bagGot)await openBag(o);else tip('傳出去了！')}
+ catch(e){tip(zh(e))}finally{busy2=0;$('sl').disabled=false;slT()}}
+async function openBag(o){tip('傳出去了！正在開福袋…');let j;const go=()=>CnyBag.call('/cny/card/bag',{id:o.cid});
+ try{try{j=await go()}catch(e){if(e.code==='BAD_TOKEN'||e.code==='NO_PHONE'||e.code==='NEED_PHONE'){await signIn();j=await go()}else throw e}}
+ catch(e){if(e.code==='DONE'||e.code==='OFF'){bagGot=1;tip(e.code==='DONE'?'傳出去了！你的福袋已經開過囉':'傳出去了！');return}throw e}
+ bagGot=1;tip('傳出去了！');const p=j.prize,n=p.type==='decor'?DN[p.id]||'小島擺設':p.nm.replace(/（.*$/,''),s=p.type==='decor'?'擺在你的小島上':p.type==='bonus'?'已經存進你的紅利':(p.nm.match(/（(.*)）/)||[,''])[1]+(p.exp?`，${p.exp.replace(/-/g,'/')} 前`:'');
+ $('bt').textContent=j.again?'你開到的是':'煙火福袋';$('bn').textContent=n;$('bs').textContent=s+(j.sim?'（員工測試，不會入帳）':'');const a=$('bg1');a.textContent=p.type==='decor'?'去擺在我的小島':'進島逛逛';a.href=p.type==='decor'?'my-island-sketch.html':'cny-28.html';$('bd').classList.remove('open');open($('bd'));setTimeout(()=>{$('bd').classList.add('open');boom(.5,1)},1150)}
+$('sl').onclick=()=>send();$('bx').onclick=()=>shut($('bd'));
+/* ── 朋友點開：不用登入，直接看他畫的煙火 ── */
+async function friend(id){tip2('正在拿朋友的煙火…');body.classList.add('wait');let j=null;const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),7000);try{j=await fetch('https://otto2-notify-production.up.railway.app/cny/card/get',{method:'POST',headers:{'Content-Type':'application/json'},signal:ab.signal,body:JSON.stringify({id})}).then(r=>r.json())}catch(e){}clearTimeout(tm);body.classList.remove('wait');
+ const x=j&&j.card,S=x&&typeof x.d==='string'?unpack(x.d):[];if(job||mode!=='draw'||st.length)return;if(!S.length){tip2(j&&j.code==='GONE'?'這張煙火放完了，換你畫一個':'網路不太穩，重新打開再試一次');return}
+ O={st:S,w:plain(x.w||'')||'新年快樂',to:one1(x.to||'',20),msg:one1(x.msg||'',40)||SAY[0][1],by:one1(x.by||'',16),view:1};tip2('畫什麼，天上就炸開什麼');hint1=`${O.by||'朋友'}畫了一個煙火給你\n按住點火，對準紅點放開`;setMode('ready')}
+const seen=()=>{$('vt').textContent=`${O.by||'朋友'}畫給你的`;$('vm').textContent=O.msg;open($('vd'))};
+$('va').onclick=()=>{ny=0;const by=O.by;shut($('vd'));O=null;try{history.replaceState(null,'',location.pathname)}catch(e){}$('to').value=by;st=[];undo=[];ui();setMode('draw')};$('vr').onclick=()=>shut($('vd'));
 addEventListener('load',async()=>{let c='';try{c=sessionStorage.getItem(FL)||''}catch(e){}const m=location.hash.match(/^#m=(.{1,9000})$/);
  /* 登入回來：成品打開接著領；按了取消就只打開成品 */
- if(c){try{sessionStorage.removeItem(FL)}catch(e){}const v=await back1();if(v&&!job){if(v.o&&Array.isArray(v.o.st)){O=v.o;st=v.o.st;ui();$('tx').value=O.w;$('to').value=O.to;$('ms').value=O.msg;$('by').value=O.by;setMode('ready')}result(v.o,v.img,v.vid,1)}if(!/[?&]error=/.test(location.search))claim();return}
+ if(c){try{sessionStorage.removeItem(FL)}catch(e){}const v=await back1();if(v&&!job){if(v.o&&Array.isArray(v.o.st)){O=v.o;st=v.o.st;ui();$('tx').value=O.w;$('to').value=O.to;$('ms').value=O.msg;$('by').value=O.by;setMode('ready')}result(v.o,v.img,v.vid,1)}if(!/[?&]error=/.test(location.search))if(c==='bag')tip('登入好了，再按一次傳給朋友');else if(c==='sent')tip('傳好了嗎？按「開煙火福袋」');else claim();/* 按過取消的網址會讓之後都登不進去，清掉 */if(/[?&](error|code)=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}return}
+ const cq=new URLSearchParams(location.search).get('c')||(()=>{try{return new URLSearchParams(new URLSearchParams(location.search).get('liff.state')||'').get('c')}catch(e){return ''}})();if(cq&&!m){friend(cq);return}
  if(m)try{const[w,to,msg,by,d]=JSON.parse(decodeURIComponent(m[1]));history.replaceState(null,'',location.pathname);if([w,to,msg,by,d].some(v=>typeof v!=='string'))return;const S=unpack(d);if(!S.length)return;$('tx').value=plain(w);$('to').value=one1(to,20);$('ms').value=one1(msg,40);$('by').value=one1(by,16);st=S;undo=[];ui();dirty=1;
   /* 還在 LINE 裡，沒有真的換過去：把成品還給他，教他自己開 */
   if(inLine){const v=await back1();if(v){result(v.o,v.img,v.vid,1);tip('沒有換成功。按 LINE 右上角或右下角的選單，選「在瀏覽器開啟」，再放一次就能存影片。');return}}
