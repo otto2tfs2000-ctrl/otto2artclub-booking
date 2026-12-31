@@ -245,15 +245,17 @@ def _(b):
     must("聊花" not in h[0], "首頁還看得到坐下聊花"); must("下一場活動" in h[0] and h[1] == "tripOpen(1)", "別場活動的按鈕不見或點到別場")
     must("/party/p/evold1?sv=1" in h[2], "問卷連結壞了"); r.shot("首頁活動按鈕"); must(not r.errors, r.errors)
 
-@check("首頁：「放煙火」符號看得到、點得進去；圖載不到字還在，也不會擋到預約")
+@check("首頁：百島春燈的圖上看得到「進島放煙火」，點煙火圖也是進主要島嶼；圖載不到字還在，不會擋到預約")
 def _(b):
     r = Run(b, "?go=book"); r.p.locator('[data-store="flagship"]').wait_for()
-    r.p.evaluate("setStep(0)"); f = r.p.locator("#hmFw"); f.wait_for(); r.shot("首頁放煙火")
-    k, h, w = f.bounding_box(), r.p.locator("#hmBook").bounding_box(), r.p.locator(".ht-g").bounding_box()
-    must(k["y"] >= h["y"] + h["height"], "放煙火蓋到「我要預約課程」"); must(abs(k["width"] - w["width"]) < 2, "放煙火沒有佔滿一排")
-    r.p.evaluate("document.querySelector('.fw-ic').style.backgroundImage='url(nope.webp)'"); must("放煙火" in f.inner_text() and f.is_visible(), "圖壞掉就看不到放煙火")
+    r.p.evaluate("setStep(0)"); f = r.p.locator("#hmNy .ny-fw"); f.wait_for(); r.shot("首頁放煙火")
+    must(r.p.locator("#hmFw").count() == 0, "多出一格放煙火")
+    k, t, n = f.bounding_box(), r.p.locator("#hmNyT").bounding_box(), r.p.locator("#hmNy").bounding_box()
+    must(k["x"] >= n["x"] and k["x"] + k["width"] <= n["x"] + n["width"], "煙火圖超出格子")
+    rg = r.p.evaluate("(()=>{const q=document.createRange();q.selectNodeContents(document.getElementById('hmNyT'));return q.getBoundingClientRect().right})()"); must(rg <= k["x"] + 8, "煙火圖蓋到活動名稱")
+    r.p.evaluate("document.querySelector('.ny-fw i').style.backgroundImage='url(nope.webp)'"); must("進島放煙火" in f.inner_text() and f.is_visible(), "圖壞掉就看不到字")
     r.p.locator("#hmBook").click(); r.p.locator('[data-store="flagship"]').wait_for(); must(not r.errors, r.errors)
-    r.p.evaluate("setStep(0)"); f.click(); r.p.wait_for_url("**/cny-fire.html*", wait_until="commit")
+    r.p.evaluate("setStep(0)"); f = r.p.locator("#hmNy .ny-fw").bounding_box(); r.p.mouse.click(f["x"] + 40, f["y"] + 40); r.p.wait_for_url("**/cny-28.html*", wait_until="commit")
 
 def main():
     bad = 0

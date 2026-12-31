@@ -550,11 +550,11 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
 .ht-ny.lock .ny-soon{margin-top:4px;font-size:23px;font-weight:900;letter-spacing:.06em;line-height:1.3;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}
 .ht-ny.lock:active{transform:none}
 .ht-ny.shake{animation:xlShake .4s}
-/* 2026-12-31 大熊：預約頁要有「放煙火」的符號，點了直接到 cny-fire.html */
-.ht-fw{height:88px;flex-direction:row;align-items:center;gap:14px;padding:10px 14px;background:linear-gradient(100deg,#0c1130,#2a1a4a);color:#fff;border-color:#e2a54a}
-.ht-fw .fw-ic{flex:none;width:62px;height:62px;border-radius:50%;border:2px solid #f2c86b;box-sizing:border-box;background:#141a3c url(cny-art/fire.webp?v=2) center/cover;box-shadow:0 0 14px rgba(242,200,107,.55)}
-.ht-fw .ht-t{display:block;font-size:20px}
-.ht-fw small{display:block;margin-top:3px;font-size:13px;max-width:none;opacity:.9}
+/* 2026-12-31 大熊：不要多一格，在百島春燈的圖上放一張煙火圖，告訴大家進島可以放煙火；點下去一樣是進主要島嶼 */
+.ht-ny .ny-fw{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:104px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.ht-ny .ny-fw i{width:84px;height:84px;border-radius:50%;border:2.5px solid #f2c86b;box-sizing:border-box;background:#141a3c url(cny-art/fire.webp?v=2) center/cover;box-shadow:0 0 18px rgba(255,196,96,.75)}
+.ht-ny .ny-fw b{margin-top:-15px;padding:4px 10px;border-radius:13px;background:#c4553b;border:1.5px solid #f2c86b;color:#fff;font-size:13px;line-height:1.3;white-space:nowrap}
+.ht-ny:not(.wide) .ny-fw{display:none}
 .ht-oc{background:#fbf1d6;color:#5a3d0c;border-color:#c99a3c}
 .ht-oc .ht-p{background:#fff;color:#8a6d2b}
 .ht-oc .clap{position:absolute;right:10px;bottom:8px;font-size:58px;transform:rotate(-8deg);z-index:1}
@@ -570,7 +570,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.24</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.25</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -2006,7 +2006,7 @@ async function staffCheck(){ try{ if(!(window.liff&&liff.isLoggedIn&&liff.isLogg
 function hmTilesHtml(g){
   const T=[], bonus=myMember&&myMember.bonus>0&&!g.jp?myMember.bonus:0;
   T.push(nyOpen()||isStaff
-    ? `<button type="button" class="ht ht-ny" id="hmNy"><b class="ht-t" id="hmNyT">${esc(nyTitle())}</b><span class="ht-p">${nyOpen()?(bonus?"紅利累積 "+bonus+" 點":"新年限定"):"工作人員專屬・客人還進不去"}</span><span class="ht-go">${nyOpen()?"🏮 去逛逛":"🔑 打開完整版"}</span></button>`
+    ? `<button type="button" class="ht ht-ny" id="hmNy"><b class="ht-t" id="hmNyT">${esc(nyTitle())}</b><span class="ht-p">${nyOpen()?(bonus?"紅利累積 "+bonus+" 點":"新年限定"):"工作人員專屬・客人還進不去"}</span><span class="ht-go">${nyOpen()?"🏮 去逛逛":"🔑 打開完整版"}</span><span class="ny-fw"><i aria-hidden="true"></i><b>進島放煙火</b></span></button>`
     : `<button type="button" class="ht ht-ny lock" id="hmNy" aria-disabled="true"><b class="ht-t" id="hmNyT">${esc(nyTitle())}</b><span class="ny-soon">尚未開放　即將開啟</span></button>`);
   if(tgOn())T.push(`<button type="button" class="ht ht-tg" id="hmTg"><b class="ht-t">幫梵谷接火雞</b><span class="ht-p" id="tgPct">${tgLast}</span><small id="tgMe">收藏 0 / 4 款</small><span class="ht-go">🦃 去接火雞</span><img src="catch-video/vg/v4.webp?v=20261115b" alt=""></button>`);
   /* 2026-12-27：12/28 小鎮開門後，兩格聖誕（遊樂島、庫斯馬斯小鎮）收起來，不然兩格會通到同一個地方 */
@@ -2017,8 +2017,6 @@ function hmTilesHtml(g){
   T.push(`<button type="button" class="ht ht-hl" id="hmHall"><b class="ht-t">畫框背後</b><span class="ht-p">大師開講</span><small>梵谷展間<br>語音導覽</small><img src="hall/statue/vangogh.webp" alt=""></button>`);
   T.push(`<button type="button" class="ht ht-oc" id="hmOc"><b class="ht-t">在家自己做</b><span class="ht-p">線上課程</span><small>材料包<br>＋影片教學</small><span class="clap">🎬</span></button>`);
   if(T.length%2)T[0]=T[0].replace('class="ht ','class="ht wide ');
-  /* 放煙火自己佔一整排；第一格沒有佔滿時排最前面，才不會空一格 */
-  T.splice(T.length%2,0,`<button type="button" class="ht wide ht-fw" id="hmFw"><span class="fw-ic" aria-hidden="true"></span><span><b class="ht-t">放煙火</b><small>畫一個圖案，放到天上</small></span></button>`);
   return `<div class="ht-g">${T.join("")}</div>`;
 }
 /* ══ 🌷 活動行前資訊（2026-12-11，「坐下，聊花」起用）══
@@ -2288,7 +2286,6 @@ function renderHome(){
     document.getElementById("hmTg").onclick=()=>{ parkToken(); location.href="catch-demo.html?v="+Date.now() };
     tgFill();
   }
-  document.getElementById("hmFw").onclick=()=>{ parkToken(); location.href="cny-fire.html?v="+Date.now() };
   document.getElementById("hmHall").onclick=()=>{ parkToken(); location.href="art.html?v=20261101c&hall=1" };
   document.getElementById("hmOc").onclick=()=>{ parkToken(); location.href="course.html?v="+Date.now() };
   const hx=document.getElementById("hmXl");
