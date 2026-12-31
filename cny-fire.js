@@ -287,7 +287,7 @@ const SF='"Noto Serif TC","Songti TC","Otto Play",serif',ss=v=>{v=clamp(v,0,1);r
 let mode='',mt=0,hint1='';/* draw 畫圖、load 師傅裝煙火、ready 等人點火、fly 放煙火、free 自由放 */
 let mAt=0;/* 剛換畫面的半秒不收，免得連點按到底下新出現的按鈕 */const ok1=()=>performance.now()-mAt>500;
 const body=document.body,setMode=m=>{if(mode)body.classList.remove('m-'+mode);mode=m;mt=0;mAt=performance.now();body.classList.add('m-'+m);if(m==='free'||m==='fly')OX.clearRect(0,0,ov.width,ov.height);if(m==='draw')lay();if(m==='ready'){body.classList.toggle('gift',!!(O&&O.view));aim1();if(O&&!prep1)prep()}if(m==='draw')prep1=null};
-const IM={};for(const k of['p','n','team']){IM[k]=new Image();IM[k].src='cny-art/fire-'+k+'.webp?v=2'}/* p 黃昏、n 入夜 */
+const IM={};for(const k of['p','n','team']){IM[k]=new Image();IM[k].src='cny-art/fire-'+k+'.webp?v=3'}/* p 黃昏、n 入夜 */
 const good=k=>IM[k].complete&&IM[k].naturalWidth;
 /* 場景圖蓋滿畫面，回傳「圖上的點 → 畫面上的點」 */
 const plate=(x,k,vw,vh,z=1,dy=0,a=1)=>{const s=Math.max(vw/900,vh/1350)*z,w=900*s,h=1350*s,X=clamp(vw/2-w*.475,vw-w,0),Y=vh-h+(h-vh)*(z>1?.3:0)+dy;if(good(k)&&a>0){x.globalAlpha=a;x.drawImage(IM[k],X,Y,w,h);if(Y+h<vh){const g=x.createLinearGradient(0,Y+h-vh*.10,0,Y+h);g.addColorStop(0,'rgba(5,7,10,0)');g.addColorStop(1,'#05070a');x.fillStyle=g;x.fillRect(0,Y+h-vh*.10,vw,vh*.10+1);x.fillStyle='#05070a';x.fillRect(0,Y+h,vw,vh)}x.globalAlpha=1}return(u,v)=>[X+u*w,Y+v*h]};
@@ -402,25 +402,24 @@ const PC=new WeakMap(),paper=o=>{let P=PC.get(o);if(P)return P;const k=1.5,w=588
  /* 兩枝梅花 */const mei=(X,Y,s,c1)=>{x.fillStyle=c1;for(let i=0;i<5;i++){const a=i*1.2566-1.57;x.beginPath();x.arc(X+Math.cos(a)*s*.62,Y+Math.sin(a)*s*.62,s*.52,0,7);x.fill()}x.fillStyle='#f6c757';x.beginPath();x.arc(X,Y,s*.3,0,7);x.fill()};
  for(const d of[1,-1]){x.save();if(d<0){x.translate(w,0);x.scale(-1,1)}x.strokeStyle='#7a4a34';x.lineCap='round';x.lineWidth=5;x.beginPath();x.moveTo(-6,T+100);x.quadraticCurveTo(34,T+72,52,T+26);x.stroke();x.lineWidth=3;x.beginPath();x.moveTo(30,T+66);x.quadraticCurveTo(62,T+62,84,T+44);x.stroke();mei(52,T+30,17,'#d9384a');mei(86,T+44,13,'#ef7f86');mei(26,T+76,14,'#ef7f86');mei(66,T+62,7,'#d9384a');x.restore()}x.restore();
  x.strokeStyle='#c0392b';x.lineWidth=4;box(4,T+2,w-8,H-6,18);x.stroke();x.strokeStyle='#cf9f45';x.lineWidth=1.6;box(13,T+11,w-26,H-24,12);x.stroke();
- /* 上面的紅籤 */const q=x.createLinearGradient(0,0,0,60);q.addColorStop(0,'#d8402f');q.addColorStop(1,'#a51f1a');x.fillStyle=q;box(w/2-158,2,316,58,29);x.fill();x.strokeStyle='#f0c668';x.lineWidth=2.4;box(w/2-154,6,308,50,25);x.stroke();x.fillStyle='#ffe9b8';x.font=`600 30px ${SF}`;x.fillText('2027 新年快樂',w/2,32,280);
+ /* 上面的紅籤 */const q=x.createLinearGradient(0,0,0,60);q.addColorStop(0,'#d8402f');q.addColorStop(1,'#a51f1a');x.fillStyle=q;box(w/2-134,2,268,58,29);x.fill();x.strokeStyle='#f0c668';x.lineWidth=2.4;box(w/2-130,6,260,50,25);x.stroke();x.fillStyle='#ffe9b8';x.font=`600 30px ${SF}`;x.fillText('2027 新年快樂',w/2,32,236);
  x.fillStyle='#b02a20';x.font=`600 34px ${SF}`;x.fillText(o.to?'給 '+o.to:'送給你',w/2,T+76,w-230);x.fillStyle='#3d2015';x.font=`600 38px ${SF}`;L.forEach((v,i)=>x.fillText(v,w/2,T+140+i*58,w-70));
  if(o.by){const Y=T+140+L.length*58;x.textAlign='right';x.fillStyle='#7c3a24';x.font=`600 29px ${SF}`;x.fillText(o.by+' 敬上',w-104,Y+4,w-330);x.save();x.translate(w-64,Y+2);x.rotate(-.07);x.fillStyle='#c0291f';box(-23,-23,46,46,7);x.fill();x.textAlign='center';x.fillStyle='#fff3dc';x.font=`600 32px ${SF}`;x.fillText('福',0,1);x.restore()}
  P={c,w,h};PC.set(o,P);return P};
 const backO=(v,k=1.7)=>{v=clamp(v,0,1)-1;return 1+(k+1)*v*v*v+k*v*v};
-/* 一位老師：腳底中間在 (X,Y)、歪 a 度、f 是舉手的格數 0~3 */
-const team=(x,i,f,X,Y,s,a)=>{const m=IM.team,w=m.naturalWidth/4,h=m.naturalHeight/5;x.save();x.translate(X,Y);x.rotate(a);x.drawImage(m,f*w+3,i*h+3,w-6,h-4,-148*s,-368*s,296*s,367*s)/* 往內縮一點，歪的時候才不會帶到隔壁格 */;x.restore()};
-/* u：卡片出現後幾秒。12-31 大熊：不要全身排一排。兩位在下面半身往上推，一位從左邊歪著探進來，兩位從卡片後面探頭 */
+/* 一位老師：平面圖（12-31 大熊給 GPT 的羊年老師圖，再請 GPT 畫成半身），下緣中間在 (X,Y)、寬高 z、歪 a 度 */
+const team=(x,i,X,Y,z,a,flip)=>{const m=IM.team,h=m.naturalHeight;x.save();x.translate(X,Y);x.rotate(a);if(flip)x.scale(-1,1);x.drawImage(m,i*h+1,0,h-2,h,-z/2,-z,z,z);x.restore()};
+/* u：卡片出現後幾秒。兩位在下面半身往上推，一位從左邊歪著探進來揮手，兩位趴在卡片上緣探頭，不要排一排 */
 const card=(x,vw,vh,o,u,still)=>{if(u<=0)return;const P=paper(o),cx=vw/2,ok1=good('team'),up=1-Math.pow(1-clamp(u/.95,0,1),3),b=still?1:backO((u-1.05)/.5,2.4)*(u>1.05?1:0),v=u>2.6&&!still?Math.pow(Math.max(0,Math.sin((u-2.6)*2.618)),6):0,lift=still?1:b-v*.35,
- off=(1-up)*(P.h+320),cb=vh-66-lift*50+off,ct=cb-P.h,sw=(q,k)=>still?0:Math.sin(u*q+k),f=clamp(Math.round(clamp(lift,0,1)*3),0,2);x.save();
- let g=x.createLinearGradient(0,vh-330,0,vh);g.addColorStop(0,'rgba(8,10,34,0)');g.addColorStop(1,'rgba(8,10,34,.9)');x.globalAlpha=up;x.fillStyle=g;x.fillRect(0,vh-330,vw,330);x.globalAlpha=1;
- /* 寬螢幕左邊沒有邊可以躲，改躲在卡片後面，不要露出全身 */if(vw>=800&&ok1&&(still||u>1.45))team(x,1,2,cx-268-(still?0:(1-backO((u-1.45)/.6,1.3))*-200),cb-96,.68,-.34+sw(2.3,1.5)*.03);
- /* 卡片後面 */if(ok1){const p1=still?1:backO((u-1.75)/.55),p2=still?1:backO((u-2.1)/.55);if(u>1.75)team(x,4,2,cx+206+sw(2.2,1)*3,ct+30+138+(1-p1)*170,.68,.20+sw(2.6,0)*.035);if(u>2.1)team(x,3,1,cx-168,ct+30+136+(1-p2)*170,.64,-.24+sw(2.1,2)*.03)}
- x.save();x.translate(cx,cb);x.rotate(still?-.012:-.012+Math.sin(u*2.618)*.008);x.shadowColor='rgba(255,196,96,.55)';x.shadowBlur=still?40:0;x.drawImage(P.c,-P.w/2,-P.h,P.w,P.h);x.restore();
- const left=()=>{const p3=still?1:backO((u-1.45)/.6,1.3);if(ok1&&u>1.45)team(x,1,1,cx-366-(1-p3)*200,cb-6,.66,.44+sw(2.3,1.5)*.03)};
- if(ok1){if(vw<800)left();
-  /* 下面兩位：半身、一大一小、各歪各的 */const y0=vh+(1-up)*420-(lift-.5)*26;team(x,2,f,cx-54,y0+88+sw(5.2,0)*3,.80,-.09+sw(2.6,0)*.015);team(x,0,f,cx+158,y0+80+sw(5.2,1)*3,.70,.15+sw(2.6,.5)*.015)}
- g=x.createLinearGradient(0,vh-96,0,vh);g.addColorStop(0,'rgba(8,10,34,0)');g.addColorStop(.55,'rgba(8,10,34,.82)');g.addColorStop(1,'rgba(8,10,34,.96)');x.globalAlpha=up;x.fillStyle=g;x.fillRect(0,vh-96,vw,96);
- x.textAlign='center';x.textBaseline='middle';x.fillStyle='#f0cf8c';x.font=`600 23px ${SF}`;x.fillText('Otto2 ARTCLUB藝術工作室　老師們一起祝福你',cx,vh-26,vw-50);x.restore()};
+ off=(1-up)*(P.h+300),cb=vh-70-lift*50+off,ct=cb-P.h+30,sw=(q,k)=>still?0:Math.sin(u*q+k),side=()=>{const e=still?1:backO((u-1.45)/.6,1.3);if(ok1&&(still||u>1.45))team(x,3,vw<800?cx-322-(1-e)*200:cx-268+(1-e)*170,vw<800?cb+6:cb-70,196,(vw<800?.36:-.10)+sw(2.3,1.5)*.04,vw<800)};x.save();
+ let g=x.createLinearGradient(0,vh-300,0,vh);g.addColorStop(0,'rgba(8,10,34,0)');g.addColorStop(1,'rgba(8,10,34,.9)');x.globalAlpha=up;x.fillStyle=g;x.fillRect(0,vh-300,vw,300);x.globalAlpha=1;
+ /* 寬螢幕沒有邊可以躲，從卡片後面探出來 */if(vw>=800)side();
+ x.save();x.translate(cx,cb);x.rotate(still?-.012:-.012+Math.sin(u*2.618)*.008);x.shadowColor='rgba(255,196,96,.55)';x.shadowBlur=still?40:0;x.drawImage(P.c,-P.w/2,-P.h,P.w,P.h);x.shadowBlur=0;
+ /* 趴在卡片上緣：手指勾在紙上，往上冒的時候身體被卡片擋住 */if(ok1){const T=-P.h+30,peek=(i,t0,X,z,w,k)=>{if(!still&&u<=t0)return;const e=still?1:backO((u-t0)/.55);x.save();x.beginPath();x.rect(X-z,T-z*1.6,z*2,z*1.6+z*.042);x.clip();team(x,i,X,T+z*.040+(1-e)*z*1.1+sw(2.4,k)*1.5,z,sw(2.1,k)*.015);x.restore()};peek(2,1.75,204,158,0,1);peek(4,2.1,-206,152,0,2.4)}
+ x.restore();
+ if(ok1){if(vw<800)side();const y0=vh+14+(1-up)*300-(lift-1)*30;team(x,0,cx+166,y0+sw(5.2,1)*2.5,204,.07+sw(2.6,.5)*.012);team(x,1,cx-62,y0+sw(5.2,0)*2.5,226,-.04+sw(2.6,0)*.012)}
+ g=x.createLinearGradient(0,vh-74,0,vh);g.addColorStop(0,'rgba(8,10,34,0)');g.addColorStop(.5,'rgba(8,10,34,.80)');g.addColorStop(1,'rgba(8,10,34,.95)');x.globalAlpha=up;x.fillStyle=g;x.fillRect(0,vh-74,vw,74);
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle='#f6d998';x.font=`600 23px ${SF}`;x.fillText('Otto2 ARTCLUB藝術工作室　老師們一起祝福你',cx,vh-24,vw-50);x.restore()};
 function over(x,vw,vh,t,o,still){
  if(still){card(x,vw,vh,o,9,1);return}
  if(t<1.9){/* 放開的那一刻：筒口一閃，鏡頭跟著煙火往上衝，草地往下退 */const u=Math.pow(clamp((t-.12)/1.5,0,1),1.7),a=1-ss((t-.45)/1.1),[z0,y0]=shot(vw,vh,1),P=plate(x,'n',vw,vh,z0,y0+u*vh*1.25,a);if(a>.02){x.globalAlpha=a;const[X,Y]=P(.623,.7245);crew(x,P,99,0,1-ss(t/.5),ss(t/.5));x.globalAlpha=1;x.globalCompositeOperation='lighter';const b=Math.exp(-t*4.2),r=vh*.62,G=x.createRadialGradient(X,Y,0,X,Y,r);G.addColorStop(0,`rgba(255,240,200,${b})`);G.addColorStop(.25,`rgba(255,160,70,${b*.6})`);G.addColorStop(1,'rgba(255,90,30,0)');x.fillStyle=G;x.fillRect(0,0,vw,vh);x.globalCompositeOperation='source-over';
