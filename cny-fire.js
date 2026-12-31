@@ -386,7 +386,10 @@ async function make(o){if(job||ending)return;show=null;hint1='';vy=vp=0;moved=0;
  try{const s=o.to+o.msg+o.by+'給送你敬上這是我為你畫的煙火百島春燈・Otto2 ARTCLUB藝術工作室';await Promise.race([Promise.all([...(document.fonts?[document.fonts.load('600 38px "Noto Serif TC"',s),document.fonts.load('108px "Otto Play"',o.w)]:[]),...'cd'.split('').map(k=>IM[k].decode?IM[k].decode():0)]).catch(()=>{}),new Promise(k=>setTimeout(k,2500))])}catch(e){}
  $('fire').disabled=false;if(dead)return;if(document.hidden){job.stop('裝好了，換你點火');return}
  /* 錄影：畫面用 cv2、聲音用煙火聲。手機不給錄就只有圖片 */
- try{if(window.MediaRecorder&&cv2.captureStream){sm1=cv2.captureStream(30);if(ac&&mix&&son()){const d=au=ac.createMediaStreamDestination();mix.connect(d);d.stream.getAudioTracks().forEach(a=>sm1.addTrack(a))}
+ /* 聲音如果被手機暫停，一起錄會讓影片只剩幾秒：先叫醒，叫不醒就錄沒聲音的 */
+ try{if(ac&&ac.state!=='running'&&son())await Promise.race([ac.resume(),new Promise(k=>setTimeout(k,700))])}catch(e){}
+ if(dead)return;
+ try{if(window.MediaRecorder&&cv2.captureStream){sm1=cv2.captureStream(30);if(ac&&ac.state==='running'&&mix&&son()){const d=au=ac.createMediaStreamDestination();mix.connect(d);d.stream.getAudioTracks().forEach(a=>sm1.addTrack(a))}
   const ty=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));rec=new MediaRecorder(sm1,{...(ty?{mimeType:ty}:{}),videoBitsPerSecond:5e6});rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};rec.onerror=()=>{bad=true};rec.start()}}catch(e){console.warn('不能錄影',e);rec=null}
  setMode('fly');T0=tour(o);started=true;if(inLine)ext1()}
 /* ───── 存檔：能叫出手機的分享選單就用它（存到相簿、傳 LINE、發限動都在裡面）；LINE 裡不給存影片，就換手機瀏覽器打開 ───── */
