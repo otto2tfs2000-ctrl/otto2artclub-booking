@@ -253,7 +253,7 @@ function thumbOf(id){if(thumbs[id])return thumbs[id];if(/^(gx|rc)_/.test(id))ret
   const bb=new T.Box3().setFromObject(o),c=bb.getCenter(new T.Vector3()),r=bb.getSize(new T.Vector3()).length()*.48,q=new T.OrthographicCamera(-r,r,r,-r,.1,60);q.position.copy(c).add(new T.Vector3(5,6,12));q.lookAt(c);
   tR.render(s2,q);const u=tR.domElement.toDataURL();s2.traverse(m=>m.geometry&&m.geometry.dispose());if((!SKY.includes(id)||CnyCloud.ok)&&(!PXI.includes(id)||(window.CnyPixiu||{}).ok)&&(!isCar(id)||(window.CnyCars||{}).ok))thumbs[id]=u;return u}   /* 祥雲、貔貅還沒載到的先不要存 */
 /* ── 加碼遊戲的過年限定（2026-12-25 大熊）：每款三樣＋最大獎，只有玩那款才拿得到，規則在 cny-bag.js 的 TRIO ── */
-const TRIO=['gx_jump1','gx_jump2','gx_jump3','gx_jumpz','gx_brick1','gx_brick2','gx_brick3','gx_brickz','gx_race1','gx_race2','gx_race3','rc_garage',...[0,1,2,3,4,5].map(i=>'rc_car'+i)];
+const TRIO=['gx_jump1','gx_jump2','gx_jump3','gx_jumpz','gx_brick1','gx_brick2','gx_brick3','gx_brickz','gx_race1','gx_race2','gx_race3','rc_garage',...[0,1,2,3,4,5].map(i=>'rc_car'+i),'fw27'];
 {const R=0xd8432f,Y=0xf3b83a,BK=0x3b3638,CR=0xfff3dc,W1=0x7a4a2c,W2=0x9c6238,GD=0xf3c04a,ST=0xbdb8ae,X={r:[PI/2,0,0]},Z={r:[0,0,PI/2]},cone=(r,h,n=14)=>new T.ConeGeometry(r,h,n);
 const addG=(id,n,f)=>{ITEMS[id]={n,make(){const g=new T.Group(),k=kit(.016);f(k,g);g.add(k.done());putPix(k,g);return g}}};
 const eye=(q,x,y,z,r)=>[-1,1].forEach(v=>q.a(sph(r,12,9),0xffffff,v*x,y,z,{line:.006}).a(sph(r*.58,9,7),0x221411,v*x*.96,y,z+r*.62,N0).a(sph(r*.2,6,5),0xffffff,v*x*.96+r*.2,y+r*.25,z+r*1.12,N0));
@@ -296,6 +296,10 @@ ITEMS.gx_brickz={n:'祥龍紅磚門',w:2,hs:[null,null,null,null],make(){const g
 const G=0x4b9a62,B=0x3f7fc6,P=0xb9539a,PT=[R,Y,G,B,P],BK2=0x4b4547;
 const tyre=(k,x,y,z,r,c,o={})=>{k.a(tor(r*.72,r*.3,10,26),BK,x,y,z,{...o,b:BK2}).a(tor(r*.72,r*.045,6,26),c,x,y+(o.r?0:r*.29),z+(o.r?r*.29:0),{...o,line:0})};
 const chk=(k,n,s,x0,y0,z,m=2)=>{for(let i=0;i<n;i++)for(let j=0;j<m;j++)k.a(rbox(s,s,.03,.004),(i+j)%2?BK:CR,x0+i*s,y0+j*s,z,N0)};
+/* 島上放煙火送的（12-31 大熊）：四支彩筒，上面三朵煙火，金牌寫 2027 */
+addG('fw27','2027 限定煙火',(k,g)=>{k.a(rbox(1.1,.12,.6,.04),0x1d2a5a,0,.06,0,{b:0x141c44}).a(rbox(1.0,.04,.5,.02),GD,0,.14,0,N0);[[-.33,.42,B],[-.11,.56,P],[.11,.5,R],[.33,.38,Y]].forEach(([x,h2,c])=>k.a(cyl(.1,.1,h2,16),c,x,.16+h2/2,-.05).a(tor(.1,.018,6,18),GD,x,.16+h2,-.05,{r:[PI/2,0,0],line:0}).a(tor(.1,.018,6,18),GD,x,.16+h2*.35,-.05,{r:[PI/2,0,0],line:0}));
+  const bo=(x,y,r,c,c2,n)=>{for(let i=0;i<n;i++){const v=1-(i+.5)/n*2,q=Math.sqrt(1-v*v),a=i*2.4,d=new T.Vector3(Math.cos(a)*q,v,Math.sin(a)*q),e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d));k.a(cyl(.014,.005,r*.95,5),c2,x+d.x*r*.5,y+d.y*r*.5,d.z*r*.5,{r:[e.x,e.y,e.z],line:0}).a(sph(.04,8,6),c,x+d.x*r,y+d.y*r,d.z*r,{line:0})}k.a(sph(.06,8,6),CR,x,y,0,N0)};bo(-.38,1.3,.34,0x5a8dff,0xffe0a8,20);bo(.14,1.72,.48,0xa45cff,0xffd98a,28);bo(.48,1.12,.27,0xff7ac0,0xffe9c0,16);
+  const m=pic(cvs(256,96,(q,W,H)=>{q.fillStyle='#c8362a';q.fillRect(0,0,W,H);q.strokeStyle='#f3c95a';q.lineWidth=8;q.strokeRect(6,6,W-12,H-12);q.fillStyle='#ffe3a0';q.font=`700 66px ${KAI}`;q.textAlign='center';q.textBaseline='middle';q.fillText('2027',W/2,H/2+4)}),.56,.21,0,.3,.31);g.add(m)});
 /* ── 賽車 ── */
 addG('gx_race1','年獸搖搖車',(k,g)=>{k.a(rbox(1.0,.14,.62,.05),0x3f78ae,0,.07,0).a(rbox(.86,.05,.5,.02),GD,0,.16,0,N0).a(cyl(.1,.14,.2,14),0xcfd3d6,0,.27,0);
   k.at(0,.36,0,PI/2,1,q=>{const N=0xc8362a,N2=0x9d2a22;q.a(sph(.3,16,12),N,0,.28,-.05,{s:[.95,.85,1.4],b:N2}).a(sph(.33,18,14),N,0,.52,.4,{s:[1.1,.92,.85],b:N2});for(let i=0;i<13;i++){const a=-.45+i/12*(PI+.9);q.a(sph(.095,9,7),i%2?0xf6b050:0xf08a3a,Math.cos(a)*.37,.55+Math.sin(a)*.33,.24,{line:.01})}

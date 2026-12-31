@@ -96,10 +96,10 @@ window.Cover=(()=>{const q=s=>document.querySelector('#cov '+s),c=document.getEl
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="folk3d.js?v=20261129a"></script>
 <script src="newyear-room.js?v=20261219h"></script>
-<script src="island-items.js?v=20261226d"></script>
+<script src="island-items.js?v=20261231a"></script>
 <script src="cny-props.js?v=20261226d"></script>
 <script src="cny-folk.js?v=20261226d"></script>
-<script src="cny-bag.js?v=20261230a"></script>
+<script src="cny-bag.js?v=20261231a"></script>
 <script src="cny-godfly.js?v=20261226b"></script>
 <script src="cny-godgift.js?v=20261228b"></script>
 <script src="cny-town.js?v=20261228a"></script>
@@ -438,7 +438,7 @@ $('bg').querySelector('.bd').innerHTML=BNS.map(([i,n,t,u])=>`<a href="${u}"><img
 const DK=[['b_isle','我的小島',()=>CnyCover.go('my-island-sketch.html')],['b_game','加碼遊戲',()=>$('bg').showModal()],['b_street','老街走走',()=>CnyCover.go('gacha-cny-sketch.html')],['b_tree','大樹相簿',()=>CnyWall.album(ALBUM)]],
  gateH=()=>'<div class="dk">'+DK.map(([i,n])=>`<button type="button"><img src="cny-art/${i}.webp?v=3" alt="">${n}</button>`).join('')+'</div>';
 /* 12-31 大熊：家長可以到島上放煙火（cny-fire.html） */
-const FIRE=()=>`<a class="gd fire" href="cny-fire.html"><img src="cny-art/fire.webp?v=2" alt=""><span><b>島上放煙火</b><small>${Date.now()<Date.parse('2027-01-01T00:00:00+08:00')?'今晚 12 點一起跨年':'點天空就能放'}</small></span><i aria-hidden="true">›</i></a>`;
+const FIRE=()=>`<a class="gd fire" href="cny-fire.html"><img src="cny-art/fire.webp?v=2" alt=""><span><b>島上放煙火</b><small>${Date.now()<Date.parse('2027-01-01T00:00:00+08:00')?'畫一個煙火，跨年送給他':'畫一個煙火，送給他'}</small></span><i aria-hidden="true">›</i></a>`;
 function home(){AR.hold(artO=null);sel=-1;goal={x:0,z:0,d:fitD(),p:.8};auto=true;card(FIRE()+(!CnyBag.GARDEN?'':'<a class="gd" href="garden.html"><img src="cny-art/narc-s.webp" alt=""><span><b>花信深處</b><small>每天澆水，過年就開花</small></span><i aria-hidden="true">›</i></a>')+gateH());const c=$('card');c.querySelectorAll('.dk button').forEach((b,n)=>b.onclick=DK[n][2]);c.classList.add('mini','gate');resize()}
 /* 公告三則、分開講：歡迎介紹、紅利怎麼拿、最優惠兌換。只在第一次來自動跳，右上「公告」隨時能看 */
 const NW=[()=>['歡迎來'+TOWN,'','每一家都有<b>自己的小島</b>。<br>點一座島，就能過去逛逛。'],

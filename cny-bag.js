@@ -2,7 +2,7 @@
    登入的人：全部由伺服器決定、存在雲端（cloud）。沒登入（試玩）：記在這支手機（have），不會帶進雲端 */
 window.CnyBag=(()=>{const KEY='otto2_cny_gifts',START=['hill1','lamp','orange','bed','bench','sheep'],   /* 一開始就有：小山丘＋大熊 12-16 選的五樣 */
  OPEN='hill2 hill3 candy lstall cstall gui plum maple gold fire lionh stone persiml swing pond'.split(' '),   /* 開局禮（12-28 大熊）：每個類別前三款各一個，跟伺服器 CNY_OPEN 一致；不放進 START，財神爺和扭蛋的名單才不會變 */
- GAME={jump:['lionh','貔貅跳跳'],nian:['fire','抓貔貅'],catch:['gold','接發財旺'],brick:['fwk','打磚頭'],mj:['mjt','麻將發財旺'],riddle:['ridl','猜燈謎'],scoop:['fish','撈金魚']},
+ GAME={jump:['lionh','貔貅跳跳'],nian:['fire','抓貔貅'],catch:['gold','接發財旺'],brick:['fwk','打磚頭'],mj:['mjt','麻將發財旺'],riddle:['ridl','猜燈謎'],scoop:['fish','撈金魚'],fire27:['fw27','島上放煙火']},
  BOSS={cloth:['g_cloth1','g_cloth2','g_cloth3'],tea:['g_tea1','g_tea2','g_tea3'],lantern:['g_lan1','g_lan2','g_lan3'],candy:['g_candy1','g_candy2','g_candy3']};
 /* 加碼遊戲的過年限定（12-25 大熊）：三樣＋最大獎，一人一個，扭蛋、老闆都沒有。順序、天數跟伺服器 CNY_TRIO 一致；要多一款遊戲就多一行 */
 const TRIO={jump:{n:'貔貅跳跳',ids:['gx_jump1','gx_jump2','gx_jump3','gx_jumpz'],nm:['貔貅騎元寶','天燈許願樹','沖天炮木馬','貔貅小戲台'],how:['第一次過關','玩滿 5 天','第一個咬到春聯','三樣集滿']},
@@ -46,6 +46,7 @@ const how=id=>{if(START.includes(id))return{t:'start'};if(SKY.includes(id))retur
 const KEEPER={cloth:'布莊老闆',tea:'茶樓掌櫃',lantern:'燈籠師傅',candy:'年貨行老闆'},md2=d=>{const[,m,a]=d.split('-');return`${+m} 月 ${+a} 日`};
 const way=(id,cloud)=>{const h=how(id),g=k=>'cny-games.html?g='+k;
   if(h.t==='trio')return{tag:'遊戲限定',text:`玩<b>${h.n}</b>，${h.how}就送你。<br>這是過年限定，扭蛋沒有。`,btn:'去玩'+h.n,url:g(h.k)};
+  if(id==='fw27')return{tag:'放煙火拿',text:'到<b>島上放煙火</b>，做一場「我的煙火」就送你。<br>元宵前限定，一人一座。',btn:'去放煙火',url:'cny-fire.html'};
   if(h.t==='game'){const from=h.k==='riddle'&&(cloud&&cloud.riddle?cloud.riddle.from:'2027-02-14'),soon=from&&today()<from;return{tag:soon?md2(from):'玩遊戲拿',text:`玩<b>${h.n}</b>拿到紅包，就會送你。${soon?`<br>元宵才有的遊戲，<b>${md2(from)}</b>開始。`:''}`,btn:soon?'先去遊戲島':'去玩'+h.n,url:soon?'cny-games.html':g(h.k)}}
   if(h.t==='boss'){const k=Object.keys(BOSS).find(k=>BOSS[k].includes(id));return{tag:'老闆送',text:`<b>${KEEPER[k]}</b>會送你。<br>他在過年老街散步，點他一下就有。`,btn:'去老街找他',url:'gacha-cny-sketch.html?boss='+k}}
   /* 天宮誰都能上（12-26 大熊：拿掉預約限制和走格子），求一支籤送一樣 */
