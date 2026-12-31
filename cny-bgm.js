@@ -1,10 +1,10 @@
 /* 過年小鎮場景音樂（2026-12-27 大熊）：五首原創，cny-bgm/ 裡的 m4a。由 cny-nav.js 帶進每一頁，不用一頁一頁加。
-   town 小鎮地圖、我的小島、花園、房間、資產｜street 老街、開好運｜sky 天宮｜play 遊戲島、打磚頭和小遊戲｜run 貔貅跳跳
+   town 小鎮地圖、我的小島、花園、房間、資產｜street 老街、開好運｜sky 天宮、放煙火｜play 遊戲島、打磚頭和小遊戲｜run 貔貅跳跳
    換頁時同一首會接著播；第一次點畫面才下載（約 1MB）；開關記在 otto2-cny-music（0＝關，賽車也看這個）。
    吉祥物島、萬神殿、選品館有自己的配樂（bgm.js），這裡不管。
    換曲：CnyBgm.scene('run')。檔案前後各多 0.25 秒，循環點設在裡面，各家瀏覽器解碼差幾毫秒也接得平 */
 (()=>{if(window.CnyBgm)return;
-const P=location.pathname,FIRST=/cny-28|my-island|garden|newyear-room|cny-assets/.test(P)?'town':/gacha-cny|cny-lotto/.test(P)?'street':/cny-sky/.test(P)?'sky':/cny-games/.test(P)?'play':'';if(!FIRST)return;
+const P=location.pathname,FIRST=/cny-28|my-island|garden|newyear-room|cny-assets/.test(P)?'town':/gacha-cny|cny-lotto/.test(P)?'street':/cny-sky|cny-fire/.test(P)?'sky':/cny-games/.test(P)?'play':'';if(!FIRST)return;
 const DIR=new URL('cny-bgm/',document.currentScript.src).href,LEN={town:75.78948,street:68.57143,sky:68.57143,run:68.57143,play:64},PAD=.25,VOL=.5,KEY='otto2-cny-music',POS='otto2-cny-music-pos';
 let on=true;try{on=localStorage.getItem(KEY)!=='0'}catch(e){}
 let ac=null,want=FIRST,cur=null,seq=0,touched=false;
