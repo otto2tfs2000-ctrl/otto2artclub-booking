@@ -50,6 +50,7 @@ button:focus-visible{outline:calc(3px*var(--k)) solid #ffd27a;outline-offset:2px
 
 :root{--k:1}@media(min-width:380px) and (min-height:640px){:root{--k:1.1}}@media(min-width:600px) and (min-height:640px){:root{--k:1.3}}@media(min-width:600px) and (min-height:800px){:root{--k:1.42}}@media(min-width:600px) and (min-height:960px){:root{--k:1.65}}
 #rs .r4{gap:calc(6px*var(--k))}#rs .r4 button{padding:0;font-size:calc(15px*var(--k));white-space:nowrap}#rs #sv{width:auto;margin:0}#rs #rg{width:100%}
+#tap{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(26px*var(--k));width:100%;border:0;padding:calc(20px*var(--k));background:radial-gradient(circle at 50% 42%,rgba(60,34,96,.90),rgba(6,8,28,.97) 70%);color:#ffe9bd;font:inherit;cursor:pointer;transition:opacity .4s;touch-action:manipulation}#tap[hidden]{display:none}#tap.off{opacity:0;pointer-events:none}#tt{font-size:calc(28px*var(--k));letter-spacing:.08em;line-height:1.4;text-wrap:balance}#tb{padding:calc(16px*var(--k)) calc(34px*var(--k));border-radius:calc(34px*var(--k));background:linear-gradient(180deg,#f3cf84,#d79a45);color:#2a1606;font-size:calc(22px*var(--k));letter-spacing:.06em;box-shadow:0 0 calc(34px*var(--k)) rgba(255,196,96,.55);animation:tp 1.6s infinite ease-in-out}@keyframes tp{50%{transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){#tb{animation:none}}
 #d1 #du{font-size:calc(16px*var(--k))}
 .pk svg{width:calc(132px*var(--k));height:calc(145px*var(--k))}
 @media(min-width:600px) and (min-height:640px){body>a[href="cny-28.html"]{font-size:calc(14px*var(--k))!important;min-height:calc(36px*var(--k))!important;border-radius:calc(18px*var(--k))!important}body #cnyMu{width:calc(38px*var(--k));height:calc(38px*var(--k));top:calc(env(safe-area-inset-top,0px) + 12px)}#cnyMu svg{width:calc(20px*var(--k));height:calc(20px*var(--k))}.m-free #cnyMu{right:calc(78px*var(--k))}}
@@ -71,10 +72,11 @@ button:focus-visible{outline:calc(3px*var(--k)) solid #ffd27a;outline-offset:2px
 <dialog id="bd" aria-label="煙火福袋"><h2 class="sf" tabindex="-1" autofocus style="outline:0" id="bt">煙火福袋</h2><div class="pk" aria-hidden="true"><i></i><svg viewBox="0 0 120 132" width="132" height="145"><path d="M34 40C12 58 6 82 12 104c5 18 20 24 48 24s43-6 48-24c6-22 0-46-22-64Z" fill="#c8372b"/><path d="M34 40C12 58 6 82 12 104c5 18 20 24 48 24-20-8-30-24-30-44 0-18 6-32 14-44Z" fill="#a52a22"/><path class="lid" d="M30 40c-4-14-8-20-14-30 14 6 22 2 30-6 6 8 12 8 14 8s8 0 14-8c8 8 16 12 30 6-6 10-10 16-14 30Z" fill="#d8473a"/><path d="M28 36h64v10H28Z" fill="#e8c478"/><circle cx="60" cy="86" r="24" fill="#e8c478"/><text x="60" y="97" text-anchor="middle" font-size="31" font-weight="700" fill="#a52a22" class="sf">福</text></svg></div><div class="pz"><b id="bn" class="sf"></b><p id="bs"></p></div><a class="m" id="bg1" href="cny-28.html">進島逛逛</a><button type="button" id="bx">關閉</button></dialog>
 <dialog id="vd" aria-label="朋友送的煙火"><h2 class="sf" tabindex="-1" autofocus style="outline:0" id="vt"></h2><p id="vm"></p><button type="button" class="m" id="va">我也畫一個送他</button><div class="r"><button type="button" id="vr">再放一次</button><a href="cny-28.html">進島逛逛</a></div></dialog>
 <dialog id="rs" aria-label="你的煙火賀卡"><span tabindex="-1" autofocus></span><img id="ri" alt="你的煙火賀卡"><p id="rt" role="status"></p><button type="button" class="m" id="sl">傳給 LINE 朋友，開福袋</button><div class="r" id="rgw" hidden><button type="button" id="rg">領小島擺設「2027 限定煙火」</button></div><div class="r r4"><button type="button" id="sv">存影片</button><button type="button" id="si">存圖片</button><button type="button" id="ra">再一次</button><button type="button" id="rx">關閉</button></div></dialog>
+<button type="button" id="tap" hidden><span class="sf" id="tt"></span><b id="tb"></b></button>
 <div id="no">這支手機開不了煙火畫面。<br>換一支手機，或更新 LINE 再試試。</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="cny-fire.js?v=20261231ze"></script>
-<script src="cny-nav.js?v=20261231d" data-bar="0" data-top="12"></script>
+<script src="cny-fire.js?v=20261231zf"></script>
+<script src="cny-nav.js?v=20261231e" data-bar="0" data-top="12"></script>
 <script src="cny-bag.js?v=20261231a"></script>
 </body>
 </html>

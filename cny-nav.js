@@ -7,7 +7,7 @@ document.body.append(a)}
 /* 「今天還能拿」清單：每一頁都有 */
 if(window.CnyBag){const t=document.createElement('script');t.src=new URL('cny-todo.js?v=20261230a',document.currentScript.src).href;document.head.append(t)}
 /* 場景音樂：每一頁都有（12-27） */
-{const t=document.createElement('script');t.src=new URL('cny-bgm.js?v=20261231d',document.currentScript.src).href;document.head.append(t)}
+{const t=document.createElement('script');t.src=new URL('cny-bgm.js?v=20261231e',document.currentScript.src).href;document.head.append(t)}
 if(d.bar==='0')return;
 /* 12-22 大熊嫌下面太高：這排壓矮；上面那塊（#card、#bar）已經墊在這排上面，不用再留一次手機底部的空白 */
 /* 五顆（12-24 加了遊戲島；12-26 大熊：我的資產移到右上角「白天／晚上」旁邊，每一頁同一個位置）：下面只放「去哪裡」，過年老街、我的小島、大樹相簿從小鎮裡的卡片進去（12-18 大熊）。全部深藍底金字，跟 Logo 同色 */

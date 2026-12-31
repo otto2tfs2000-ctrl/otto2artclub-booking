@@ -562,6 +562,12 @@ async function friend(id){if(id==='otto2'){if(job||mode!=='draw'||st.length)retu
  O={st:S,w:plain(x.w||'')||'新年快樂',to:one1(x.to||'',20),msg:one1(x.msg||'',40)||SAY[0][1],by:one1(x.by||'',16),view:1};tip2('畫什麼，天上就炸開什麼');hint1=`${O.by||'朋友'}畫了一個煙火給你\n按住點火，對準紅點放開`;setMode('ready')}
 const seen=()=>{$('vt').textContent=O.ours?'換你畫一個':`${O.by||'朋友'}畫給你的`;$('vm').textContent=O.ours?(bagOn()?'畫一個你的煙火，傳給想到的人，傳出去就能開福袋。':'畫一個你的煙火，傳給想到的人。'):O.msg;$('va').textContent=O.ours?'開始畫我的煙火':'我也畫一個送他';open($('vd'))};
 $('va').onclick=()=>{ny=0;const by=O.ours?'':O.by;shut($('vd'));O=null;try{history.replaceState(null,'',location.pathname)}catch(e){}$('to').value=by;st=[];undo=[];ui();setMode('draw')};$('vr').onclick=()=>shut($('vd'));
+
+/* ── 開場點一下（12-31 大熊：一點開就要有音樂）：手機規定網頁要先被碰一下才能出聲，按住點火要放開才算，所以先請他點一下。音樂先抓好，點了馬上播 ── */
+{let fl='';try{fl=sessionStorage.getItem(FL)||''}catch(e){}const skip=fl||/^#m=/.test(location.hash)||/[?&](code|error)=/.test(location.search),g=$('tap'),c=/[?&]c=([^&]*)/.exec(location.search);
+ $('tt').textContent=c?c[1]==='otto2'?'老師們送你一個煙火':'有人送你一個煙火':'今晚，換你放煙火';$('tb').textContent=c?'點一下，收下煙火':'點一下，開始';
+ if(skip)g.remove();else{g.hidden=false;const off1=()=>{g.classList.add('off');setTimeout(()=>g.remove(),450)};g.addEventListener('click',off1,{once:true});let n=0;const w=setInterval(()=>{if(window.CnyBgm&&CnyBgm.state.ctx==='running'){clearInterval(w);if(g.isConnected&&!g.classList.contains('off'))off1()}else if(++n>40)clearInterval(w)},150)}
+ fetch('cny-bgm/fire.m4a?v=2').catch(()=>{});getTune()}
 addEventListener('load',async()=>{let c='';try{c=sessionStorage.getItem(FL)||''}catch(e){}const m=location.hash.match(/^#m=(.{1,9000})$/);
  /* 登入回來：成品打開接著領；按了取消就只打開成品 */
  if(c){try{sessionStorage.removeItem(FL)}catch(e){}const v=await back1();if(v&&!job){if(v.o&&Array.isArray(v.o.st)){O=v.o;st=v.o.st;ui();$('tx').value=O.w;$('to').value=O.to;$('ms').value=O.msg;$('by').value=O.by;setMode('ready')}result(v.o,v.img,v.vid,1)}if(!/[?&]error=/.test(location.search))if(c==='bag')tip('登入好了，再按一次傳給朋友');else if(c==='sent')tip('傳好了嗎？按「開煙火福袋」');else claim();/* 按過取消的網址會讓之後都登不進去，清掉 */if(/[?&](error|code)=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}return}

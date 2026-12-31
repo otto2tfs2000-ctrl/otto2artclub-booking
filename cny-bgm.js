@@ -26,7 +26,7 @@ async function go(){
   if(n!==seq||!on||k!==want||document.hidden||cur&&cur.k===k)return;
   let off=0;try{const[p,o,d]=JSON.parse(sessionStorage.getItem(POS))||[];if(p===k&&Date.now()-d<2e4)off=o%LEN[k]||0;sessionStorage.removeItem(POS)}catch(e){}
   drop();const s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+.05;s.buffer=b;s.loop=true;s.loopStart=PAD;s.loopEnd=PAD+LEN[k];
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(quiet?0:VOL,t+1.2);s.connect(g).connect(ac.destination);s.start(t,PAD+off);cur={k,s,g,t,off}}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(quiet?0:VOL,t+(FIRE?.15:1.2));s.connect(g).connect(ac.destination);s.start(t,PAD+off);cur={k,s,g,t,off}}
 /* iPhone 只認 touchend、click；每一頁都要點一下才解得開聲音 */
 const wake=()=>{if(!on)return;touched=true;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='running')go();else{const p=ac.resume();if(p&&p.then)p.then(go,()=>{})}}catch(e){}};
 ['touchend','click','keydown'].forEach(v=>addEventListener(v,wake,{passive:true,capture:true}));
