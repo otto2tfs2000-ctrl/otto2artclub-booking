@@ -5,13 +5,13 @@
    換曲：CnyBgm.scene('run')。檔案前後各多 0.25 秒，循環點設在裡面，各家瀏覽器解碼差幾毫秒也接得平 */
 (()=>{if(window.CnyBgm)return;
 const P=location.pathname,FIRST=/cny-28|my-island|garden|newyear-room|cny-assets/.test(P)?'town':/gacha-cny|cny-lotto/.test(P)?'street':/cny-fire/.test(P)?'fire':/cny-sky/.test(P)?'sky':/cny-games/.test(P)?'play':'';if(!FIRST)return;
-const DIR=new URL('cny-bgm/',document.currentScript.src).href,LEN={town:75.78948,street:68.57143,sky:68.57143,run:68.57143,play:64,fire:38.4},PAD=.25,VOL=.5,KEY='otto2-cny-music',POS='otto2-cny-music-pos';
+const DIR=new URL('cny-bgm/',document.currentScript.src).href,LEN={town:75.78948,street:68.57143,sky:68.57143,run:68.57143,play:64,fire:32},PAD=.25,VOL=.5,KEY='otto2-cny-music',POS='otto2-cny-music-pos';
 let on=true;try{on=localStorage.getItem(KEY)!=='0'}catch(e){}
 let quiet=false,ac=null,want=FIRST,cur=null,seq=0,touched=false;
 const buf={};   /* 只留正在播的那首，手機記憶體才夠 */
 const pend={};   /* 同一首只抓一次：還在載的時候一直點，不會重抓重解 */
 const load=k=>buf[k]?Promise.resolve(buf[k]):pend[k]=pend[k]||grab(k).finally(()=>{delete pend[k]});
-const grab=async k=>{const r=await fetch(DIR+k+'.m4a?v=1');if(!r.ok)throw Error(r.status);const a=await r.arrayBuffer();
+const grab=async k=>{const r=await fetch(DIR+k+'.m4a?v='+(k==='fire'?2:1));if(!r.ok)throw Error(r.status);const a=await r.arrayBuffer();
   /* 解成 32k：音樂聽不出差別，記憶體省三成 */
   const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;let d;try{d=new O(2,1,32000)}catch(e){d=ac}
   const b=await new Promise((ok,no)=>{const p=d.decodeAudioData(a,ok,no);if(p&&p.catch)p.catch(no)});if(k===want){for(const x in buf)delete buf[x];buf[k]=b}return b};
