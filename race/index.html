@@ -579,34 +579,28 @@ function flow(v,pick){if(!me||!spice())return;if(clock-(me.inT??0)>4)v*=.12;/* �
 // 對手想跑在你前面幾格：你手感好，他們就落在後面一點點；你放著不管，就一台一台超過去
 function aim(c){const f=me.fl||0;if(duel&&duel.c==c&&!duel.end)return duel.hold?-5+sin(clock*.7)*6:20-22*f-min(10,duel.t*.4)*f;return AIM[lvl][c.slot??2]+AIM2[lvl]*f}
 // 大傢伙出沒：[第幾格, 站路的哪一邊]；年獸山路、燈會、大浪、翻轉城本來就有會出手的東西
-const PAW={0:{m:'pixiu',k:20,c:'#dfe3ea',p:'#7fb2dc',at:[[105,1],[612,-1]]},1:{m:'kabu',k:21,c:'#b0763c',p:'#f2b3a4',at:[[240,-1],[640,1]]},2:{m:'xiong',k:20,c:'#a97d4e',p:'#f2b3a4',at:[[136,1],[318,-1]]}};
+/* 01-02 大熊：伸長手很噁心、像老鼠長怪東西 → 手拿掉，改成貔貅整隻跳下來坐在路上。天竺鼠、倉鼠放大會像老鼠，不要用 */
+const PAW={0:{m:'pixiuO',at:[[105,1],[612,-1]]},1:{m:'pixiuO',at:[[240,-1],[640,1]]},2:{m:'pixiuO',at:[[136,1],[318,-1]]}};
 function spiceInit(){duel=null;duelLap=-1;duelWait=2.5;paw=null;me.fl=.45;me.stk=0;me.stT=0;cars.filter(c=>!c.me).sort(()=>ran()-.5).forEach((c,n)=>c.slot=n);
  if(!spice())return;duelM=new T.Mesh(key2('dug',()=>{const g=new T.ConeGeometry(.75,1.5,4);g.rotateX(PI);return g}),key2('dum',()=>new T.MeshBasicMaterial({color:'#ffcf4a',depthTest:false,transparent:true})));duelM.renderOrder=5;duelM.visible=false;S.add(duelM);
- const D=PAW[ti];if(!D)return;const g=new T.Group(),b=model(D.m);b.scale.setScalar(D.k);b.traverse(o=>{o.castShadow=false});g.add(b);S.add(g);
- const bx=[[G.s,D.c,0,1.5,0,3.1,1.7,2.9],[G.s,D.p,0,.35,.3,1.5,.5,1.2]];/* 手掌：一大團毛茸茸加四根指頭和肉球，黏成一塊才不吃手機 */for(const x of[-1.9,-.65,.65,1.9])bx.push([G.s,D.c,x,1,2.35-abs(x)*.3,.92,.95,1.15],[G.s,D.p,x,.45,3-abs(x)*.3,.5,.45,.5]);const h=new T.Mesh(merge(bx),new T.MeshToonMaterial({gradientMap:ramp,vertexColors:true}));S.add(h);
- const ag=key2('armg',()=>{const q=new T.CylinderGeometry(1,1.25,1,16);q.translate(0,.5,0);return q}),a=new T.Group();for(const q of[ag,G.s]){const m=new T.InstancedMesh(q,M(D.c),9);m.frustumCulled=false;a.add(m)}S.add(a);
+ const D=PAW[ti];if(!D)return;const g=new T.Group(),b=model(D.m),k=ru.half*1.12;b.scale.setScalar(k);g.add(b);S.add(g);
  const z=new T.Mesh(new T.PlaneGeometry(ru.half-.2,13),new T.MeshBasicMaterial({color:'#ff3b2a',transparent:true,opacity:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7}));z.rotation.order='YXZ';z.visible=false;S.add(z);
- paw={D,g,b,h,a,z,n:0,ph:'wait',t:0,sd:1,u:0};pawSite(1)}/* 剛起跑不嚇人，從第二個地方開始 */
-function pawSite(n){const q=paw,[i,s]=q.D.at[n],p=W.tr.P[i],e=onRoad(i+10,s*(ru.half+17),0);q.n=n;q.i=i;q.s=s;q.ph='wait';q.t=0;q.u=0;q.g.position.set(e[0],p.y-1.5,e[2]);q.g.rotation.y=p.a+PI+s*.62;q.sh=new T.Vector3(...onRoad(i+7,s*(ru.half+12),0));q.sh.y=p.y+q.D.k*.36}
+ paw={D,g,b,k,z,n:0,ph:'wait',t:0,sd:1,u:0};pawSite(1)}/* 剛起跑不嚇人，從第二個地方開始 */
+function pawSite(n){const q=paw,[i,s]=q.D.at[n];q.n=n;q.i=i;q.s=s;q.ph='wait';q.t=0;q.u=0;q.A=onRoad(i+2,s*(ru.half+4.6),0)}
 const pawGap=c=>{const N=W.tr.N;return((c.i-paw.i+N*1.5)%N-N/2)*rd()};// 負的＝還沒到
 function pawLane(c,l){const g=pawGap(c);if(paw.ph!='warn'&&paw.ph!='down'||g>2||g<-42)return l;if(c.pk!=paw.key){c.pk=paw.key;c.pv=ran()<.8}return c.pv?-paw.sd*ru.half*.52:l}
 function pawStep(dt){const q=paw;q.t+=dt;const g=pawGap(me),V=max(me.v,16);
  if(q.ph=='wait'){if(g<0&&g>-(V*2.1+6)&&!me.done&&!me.sc&&!me.fall){q.ph='warn';q.t=0;q.key=(q.key||0)+1;q.hit=q.ok=0;/* 一定拍你現在這一邊，不閃就會中 */q.sd=abs(me.d)<.5?q.s:me.d>0?1:-1;growl(.07);beep(880,.14,'square',.06);setTimeout(()=>state=='race'&&beep(880,.14,'square',.06),220)}}
- else if(q.ph=='warn'){if(me.spin>0)q.hit=1;q.u+=(.25-q.u)*min(1,dt*5);if(g>-(V*.3+2.5)||q.t>4){q.ph='down';q.t=0}}
- else if(q.ph=='down'){const was=q.u;q.u=min(1,q.u+dt*6.5);if(q.u>=1&&was<1){const e=onRoad(q.i,q.sd*ru.half*.5,.3);puff(e[0],e[1],e[2],'#fff6e2',20,15,.6);if(abs(g)<60){shake=max(shake,.7);beep(85,.45,'square',.12,38)}}
-  if(q.u>.72)for(const c of cars){const k=pawGap(c);if(abs(k)<4.2&&c.d*q.sd>-.5&&c.air<2.6&&!c.sc&&!c.fall&&c.pz!=q.key){/* 一次只拍一下；無敵、燈籠擋掉的不算閃過 */if(hurt(c,'被拍到了！')||c.me)c.pz=q.key;if(c.me)q.hit=1}}
+ else if(q.ph=='warn'){if(me.spin>0)q.hit=1;if(g>-(V*.72+2.5)||q.t>4){q.ph='down';q.t=0}}
+ else if(q.ph=='down'){const was=q.u;q.u=min(1,q.u+dt*2.5);if(q.u>=1&&was<1){const e=onRoad(q.i,q.sd*ru.half*.5,.3);puff(e[0],e[1],e[2],'#fff6e2',20,15,.6);if(abs(g)<60){shake=max(shake,.7);beep(85,.45,'square',.12,38)}}
+  if(q.u>.9)for(const c of cars){const k=pawGap(c);if(abs(k)<4.2&&c.d*q.sd>-.5&&c.air<2.6&&!c.sc&&!c.fall&&c.pz!=q.key){/* 一次只拍一下；無敵、燈籠擋掉的不算閃過 */if(hurt(c,'被坐到了！')||c.me)c.pz=q.key;if(c.me)q.hit=1}}
   if(!q.hit&&!q.ok&&g>4.2&&g<20&&!me.fall&&!me.sc&&me.spin<=0&&me.air<2.6){q.ok=1;flow(.22);me.nos=min(1,me.nos+.2);say('閃過了！',.9);[784,1047,1319].forEach((f,n)=>setTimeout(()=>beep(f,.13,'triangle',.09),n*55))}
-  if(q.t>1.1&&(g>6||g<-60||q.t>2.6)){q.ph='up';q.t=0}}
- else{q.u=max(0,q.u-dt*1.6);if(q.t>1.2&&(g>45||g<-120)){pawSite((q.n+1)%q.D.at.length)}}
- const on=q.ph=='warn'||q.ph=='down'&&q.t<.5;q.z.visible=on;if(on){const e=onRoad(q.i,q.sd*(ru.half*.5+.1),.24),p=W.tr.P[q.i];q.z.position.set(...e);q.z.rotation.set(-PI/2-Math.atan(p.s),0,0);q.z.rotation.set(-PI/2-Math.atan(p.s),p.a,0,'YXZ');q.z.material.opacity=.42+.3*sin(clock*17)}
- // 手：平常收在胸前，警告時舉高，拍下來又快又重
- const d=onRoad(q.i,q.sd*ru.half*.5,0),r0=onRoad(q.i+3,q.s*(ru.half+4.5),0),w=q.ph=='wait'?0:q.ph=='up'?min(1,q.u):min(1,q.ph=='warn'?q.t*1.8:1),e=w*w*(3-2*w),hi=q.ph=='warn'?10+sin(clock*9)*.5:10*(1-q.u*q.u*q.u),y=r0[1]+q.D.k*.35;
- const x=r0[0]+(d[0]-r0[0])*e,z=r0[2]+(d[2]-r0[2])*e;q.h.position.set(x,y+(d[1]+hi-y)*e,z);q.h.rotation.set(q.ph=='warn'?-.35:0,W.tr.P[q.i].a+PI,0);
- // 手臂：從肩膀高高繞過來，再從正上方放下去，不會擋到閃開的那一邊
- const A=q.sh,B=q.h.position.clone();B.y+=1.9;const E1=A.clone().lerp(B,.45),E2=B.clone();E1.y=max(A.y,B.y)+2+7*e;E2.y+=2+6.5*e;const bz=(t,o)=>{const k=1-t;return o.set(k*k*k*A.x+3*k*k*t*E1.x+3*k*t*t*E2.x+t*t*t*B.x,k*k*k*A.y+3*k*k*t*E1.y+3*k*t*t*E2.y+t*t*t*B.y,k*k*k*A.z+3*k*k*t*E1.z+3*k*t*t*E2.z+t*t*t*B.z)},P0=new T.Vector3(),P1=new T.Vector3(),up=new T.Vector3(0,1,0);
- for(let n=0;n<9;n++){bz(n/9,P0);bz((n+1)/9,P1);const w0=2.5-n*.1,d=P1.sub(P0),l=d.length()||.01;O.position.copy(P0);O.scale.set(w0,l,w0);O.quaternion.setFromUnitVectors(up,d.multiplyScalar(1/l));O.updateMatrix();q.a.children[0].setMatrixAt(n,O.matrix);O.scale.setScalar(w0*1.2);O.updateMatrix();q.a.children[1].setMatrixAt(n,O.matrix)}
- for(const m of q.a.children)m.instanceMatrix.needsUpdate=true;
- q.b.position.y=sin(clock*1.6)*.3;q.b.rotation.z=sin(clock*1.1)*.03;const far=g<-190||g>45;q.g.visible=q.h.visible=q.a.visible=!far}
+  if(q.t>1.3&&(g>7||g<-60||q.t>2.8)){q.ph='up';q.t=0}}
+ else{q.u=max(0,q.u-dt*1.9);if(q.t>1.2&&(g>45||g<-120)){pawSite((q.n+1)%q.D.at.length)}}
+ const on=q.ph=='warn'||q.ph=='down'&&q.t<.75;q.z.visible=on;if(on){const e=onRoad(q.i,q.sd*(ru.half*.5+.1),.24),p=W.tr.P[q.i];q.z.position.set(...e);q.z.rotation.set(-PI/2-Math.atan(p.s),0,0);q.z.rotation.set(-PI/2-Math.atan(p.s),p.a,0,'YXZ');q.z.material.opacity=.42+.3*sin(clock*17)}
+ // 平常坐在路邊，警告時蹲低抖一抖，跳起來，咚一聲坐下，壓扁再彈回來
+ const A=q.A,d=onRoad(q.i,q.sd*ru.half*.5,0),u=q.u,hop=sin(u*PI)*(q.ph=='up'?4:5.5),ld=q.ph=='down'&&u>=1?q.t-.4:9,cr=q.ph=='warn'?min(1,q.t*3)*(.13+.03*sin(clock*26)):0,sq=ld<9?-.34*Math.exp(-ld*5)*cos(ld*17):u>0&&u<1?.1:-cr+sin(clock*2.2)*.015;
+ q.g.position.set(A[0]+(d[0]-A[0])*u,A[1]+(d[1]-A[1])*u+hop,A[2]+(d[2]-A[2])*u);q.g.rotation.set(0,W.tr.P[q.i].a+PI+q.s*.35*(1-u),0);q.b.scale.set(q.k*(1-sq*.55),q.k*(1+sq),q.k*(1-sq*.55));q.g.visible=g>-190&&g<45}
 function duelStep(dt){const N=W.tr.N;if(duel){duel.t+=dt;if(duel.end){if((duel.end-=dt)<=0)duel=null;return}const c=duel.c,d=(nprog(me)-nprog(c))*rd(),last=me.lap>duel.lap||me.lap==duel.lap&&me.i>N-24;
   if(c.done||me.done)return void(duel=null);if(duel.hold&&d<-3)duel.hold=0,duel.up=0,duel.t=0;duel.up=!duel.hold&&d>4?duel.up+dt:0;
   const win=!duel.hold&&duel.t>5&&duel.up>1.5||last&&d>0;if(win){duel.end=2.4;duel.win=1;me.nos=1;me.coin+=5;flow(.3);say('單挑贏了！',1.2);for(let i=0;i<5;i++)puff(me.x,me.y+1.4,me.z,PAINT[i],4,11,.4);[659,784,988,1319].forEach((f,n)=>setTimeout(()=>beep(f,.16,'triangle',.1),n*70))}else if(last){duel.end=2;duel.win=0;beep(300,.3,'sine',.07,180)}return}
@@ -615,7 +609,7 @@ function spiceStep(dt){if(!spice()||!me)return;/* 飛在空中、掉下去的時
 const setT=(e,s)=>{if(e.textContent!=s)e.textContent=s};
 function spiceHud(){const on=spice()&&state=='race',k=$('stk'),d=$('duel'),p=$('pawt');k.classList.toggle('on',!!(on&&me.stk>2));if(me.stk>2)setT(k,(me.coin>99?'×':'連撿 ')+me.stk);k.style.left=me.coin>99?'88px':'76px';
  d.hidden=!(on&&duel);if(duelM)duelM.visible=!!(on&&duel&&!duel.end&&!duel.c.fall);if(on&&duel){const q=duel,g=Math.round(abs(nprog(q.c)-nprog(me))*rd());d.className='hud play'+(q.end?q.win?' win':' lose':'');setT(d,q.end?q.win?'贏了'+nm(q.c)+'，顏料加滿！':nm(q.c)+'贏了這一圈':(q.hold?'守住！別讓'+nm(q.c)+'超過':'這圈超過'+nm(q.c))+'　'+g+' m');duelM.position.copy(tagAt(q.c,4.6+sin(t*6)*.25));duelM.rotation.y=t*3}
- const w=on&&paw&&paw.ph=='warn';p.hidden=!w;$('msg').style.visibility=w?'hidden':'';if(w)setT(p,paw.sd>0?'◀ 往左閃':'往右閃 ▶')}
+ const w=on&&paw&&(paw.ph=='warn'||paw.ph=='down'&&paw.u<.8&&!paw.ok);p.hidden=!w;$('msg').style.visibility=w?'hidden':'';if(w)setT(p,paw.sd>0?'◀ 往左閃':'往右閃 ▶')}
 function step(dt){t+=dt;if(state=='count'){const a=Math.ceil(cnt);cnt-=dt;if(NET.on&&NET.s0)cnt=min(cnt,3.9-(performance.now()-NET.s0)/1000);/* 大家照同一個時間倒數 */const b=Math.ceil(cnt);if(b!=a&&b>0){signal(b);beep(440,.22,'square',.07)}if(cnt<=0){state='race';NET.t0=NET.on&&NET.s0?min(performance.now(),NET.s0+3900):performance.now();{if(both()){kick(me,1.7,1);shake=.3}signal(0)}beep(880,.6,'square',.08);for(const c of cars)if(!c.me&&ran()<.45)kick(c,1);Music.play(ti);}for(const c of cars){locate(c);c.y=c.gy+.1;pose(c,dt,0)}if(ti==3){const n=W.nian,u=clamp((3.7-cnt)/1.3,0,1);if(cnt>3.6&&!grab){growl(.12);say('年獸醒了！',.8)}n.play(u<1?'dog_run':'dog_idle',1.2);putNian(26-u*15,-1.2,6.6);n.tick(dt)}}
  if(state=='race'||state=='end'){clock+=dt;skidStep();cloudStep(dt);if(wantT>0){wantT-=dt;if(!me.item)wantT=0;else if(rollT<=0&&me.spin<=0&&!me.fall){wantT=0;useItem(me)}}const tr=W.tr,N=tr.N;gadgetStep(dt);skyStep(dt);for(const c of cars)drive(c,dt);spiceStep(dt);
   for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const a=cars[i],b=cars[j];if(a.fall||b.fall||a.sc||b.sc||abs(a.y-b.y)>2)continue;const dx=b.x-a.x,dz=b.z-a.z,sn=sin(a.mv),cs=cos(a.mv),fw2=dx*sn+dz*cs,sd2=dx*cs-dz*sn,l=hypot(fw2/1.55,sd2)||.1,R2=.9*(a.st.rad+b.st.rad);if(l<R2){const o=(R2-l)/l*.6,wa=b.st.m/(a.st.m+b.st.m);if(a.loc){a.x-=dx*o*wa;a.z-=dz*o*wa}if(b.loc){b.x+=dx*o*(1-wa);b.z+=dz*o*(1-wa)}if((a.me||b.me)&&!(bumpT>clock)){bumpT=clock+.35;shake=max(shake,.22);beep(150,.1,'square',.06,70);puff((a.x+b.x)/2,a.y+.7,(a.z+b.z)/2,'#fff3c4',6,7,.22)}for(const[p,q,sg]of[[a,b,-1],[b,a,1]]){/* 重的撞不動，輕的被彈開 */const r=q.st.m/p.st.m;if(!p.loc||r<1.25||p.kt>clock||p.star>0||p.fly>0||badRoad(p.i-2)||badRoad(p.i+9))continue;const n=hypot(dx,dz)||1,g=min(15,6.5*(r-.55));p.kx=sg*dx/n*g;p.kz=sg*dz/n*g;p.kt=clock+.9;p.v*=.93;if(p.me){beep(230,.16,'square',.07,120);shake=max(shake,.35)}else if(q.me)beep(180,.14,'square',.06,300)}if(a.star>0)hurt(b,'被星星撞飛！');if(b.star>0)hurt(a,'被星星撞飛！')}}
