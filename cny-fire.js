@@ -527,7 +527,7 @@ let busy2=0,bagGot=0,bagUp=0;/* bagUp：伺服器說福袋開了（或員工在�
 /* 以前開過福袋的人，按鈕就不寫開福袋 */
 const known=()=>{if(bagGot||!window.CnyBag||!CnyBag.tok())return Promise.resolve();return CnyBag.call('/cny/state').then(j=>{const f=j.fbag;if(!f)return;bagUp=f.on?1:0;if(f.got&&!j.sim)bagGot=1;slT()}).catch(()=>{})};
 const slT=()=>{const o=last1&&last1.o;if(!last1)return;$('sl').textContent=o&&o.sent?'回小島開福袋':bagOn()&&!bagGot?'傳給 LINE 朋友，開福袋':'傳給 LINE 朋友';if(!(o&&o.sent)&&(!$('rt').textContent||/^傳出去就送/.test($('rt').textContent)))$('rt').textContent=bagOn()&&!bagGot?'傳出去就送：煙火福袋＋小島擺設':'傳出去就送小島擺設「2027 限定煙火」'};
-async function signIn(){try{sessionStorage.setItem(FL,'bag')}catch(e){}const c=await CnyBag.sync();try{sessionStorage.removeItem(FL)}catch(e){}if(c&&'err'in c)throw Error(c.err||'LINE 沒有連上，等一下再按一次');if(!CnyBag.tok())throw Error('要登入 LINE 才能傳給朋友');return c}
+async function signIn(){try{sessionStorage.setItem(FL,'bag')}catch(e){}/* 只登入 LINE，不問電話：電話等傳完回小島、開福袋時才問（2027-01-01 大熊） */try{await CnyBag.login()}catch(e){throw Error('LINE 沒有連上，等一下再按一次')}finally{try{sessionStorage.removeItem(FL)}catch(e){}}if(!CnyBag.tok())throw Error('要登入 LINE 才能傳給朋友')}
 async function send(){if(busy2||!last1||!window.CnyBag)return;busy2=1;$('sl').disabled=true;const L=last1,o=L.o,save1=()=>keep1({o:L.o,img:L.img,vid:L.vid,at:Date.now()});
  try{if(o.sent){isle(o);return}
   if(!CnyBag.tok()){tip('正在連 LINE…');await signIn();await known()}

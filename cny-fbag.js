@@ -12,8 +12,8 @@ const BAG=`<i></i><svg viewBox="0 0 120 132" ><path d="M34 40C12 58 6 82 12 104c
 d.addEventListener('click',e=>{if(e.target.closest('[data-x]')){done();d.close()}if(e.target.closest('[data-v]'))try{sessionStorage.setItem('otto2-fire-claim','keep')}catch(x){}});d.addEventListener('close',()=>{window.CnyFbagOn=0});
 const card=(n,t)=>`<div class="g"><b>${n}</b><small>${t}</small></div>`,esc=t=>String(t).replace(/[<>&"]/g,'');
 /* 開福袋：福袋和擺設一起拿。其中一樣拿過了，就只說另一樣 */
-const again=e=>['BAD_TOKEN','NO_PHONE','NEED_PHONE'].includes(e.code);
-async function ask(path,body){try{return await CnyBag.call(path,body)}catch(e){if(!again(e))throw e;const c=await CnyBag.sync();if(c&&'err'in c)throw Error(c.err);return CnyBag.call(path,body)}}
+const again=e=>['BAD_TOKEN','NO_LINE','NO_PHONE','NEED_PHONE'].includes(e.code);
+async function ask(path,body){try{return await CnyBag.call(path,body)}catch(e){if(!again(e))throw e;/* 在 LINE 按過取消，網址會留著 error，之後都登不進去：先清掉 */if(/[?&]error=/.test(location.search)&&!CnyBag.tok())try{history.replaceState(null,'',location.pathname+'?fbag=1')}catch(x){}const c=await CnyBag.sync();if(c&&'err'in c)throw Error(c.err);if(!c)throw Error(CnyBag.tok()?'留一下手機號碼，福袋才知道要送給誰。再按一次就能填':'要登入 LINE 才能開福袋，再按一次');return CnyBag.call(path,body)}}
 let bag=null,dec=null,busy=0;
 async function take(){if(busy)return;busy=1;const b=d.querySelector('.m'),m=d.querySelector('[role=status]');b.disabled=true;d.classList.add('go');m.textContent='開福袋中…';const t0=Date.now();
  try{if(!bag)try{bag=await ask('/cny/card/bag',{id:cid})}catch(e){if(e.code==='OFF'||e.code==='DONE')bag={none:1};else throw e}
