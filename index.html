@@ -2344,7 +2344,16 @@ function renderMine(){
       }
       if(myMember&&myMember.phone===want){ mineLedger=null; myBookings=null; renderMine() }
       else if(r==="error"||r==="stale") err.textContent="網路好像不太穩，查詢沒有成功，請稍等一下再按一次「查詢」。";
-      else err.textContent="查不到這支號碼的會員資料。如果確定有上過課，請私訊小編幫你查。";
+      else{
+        err.textContent="查不到這支號碼的會員資料。如果確定有上過課，請私訊小編幫你查。";
+        /* 2027-01-01 新客來這裡輸入電話想玩福袋，看到「查不到」以為不能玩 → 講清楚不是會員也能玩，直接帶過去。福袋到 1/2 */
+        if(nyOpen()&&Date.now()<Date.parse("2027-01-03T00:00:00+08:00")){
+          const p=document.createElement("div"); p.style.cssText="margin-top:14px;color:#1B2A4A;font-size:15px";
+          p.innerHTML='想玩煙火福袋嗎？<b>第一次來也可以玩</b>，不用有上課紀錄。<button type="button" class="mn-btn" id="mnFire" style="margin-top:10px">🎆 去放煙火、開福袋</button>';
+          err.appendChild(p);
+          document.getElementById("mnFire").onclick=()=>{ parkToken(); location.href="cny-fire.html?c=otto2&v="+Date.now() };
+        }
+      }
     };
     document.getElementById("mnGo").onclick=go;
     document.getElementById("mnPhone").addEventListener("keydown",e=>{if(e.key==="Enter")go()});

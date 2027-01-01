@@ -29,7 +29,7 @@
 .gr button:nth-child(3n+1):last-child:not(:nth-child(4)){grid-column:3/span 2}
 .big:has(.sco){height:auto}.sco{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;height:auto!important}.sco figure{margin:0;width:88px;font-size:14px;line-height:1.3;overflow-wrap:anywhere}.sco img{display:block;width:88px;height:66px;object-fit:cover;border-radius:12px;border:2px solid #2b2320;background:#dff0ee}
 </style></head><body><script src="cny-cover.js?v=20261227a"></script><div id="g"></div><button id="x" type="button" hidden>不玩了</button>
-<script src="cny-bag.js?v=20261231a"></script><script src="cny-nian.js?v=20261219f"></script><script src="cny-jump.js?v=20261228a"></script><script src="cny-jumpnet.js?v=20261226c"></script><script src="cny-mini.js?v=20261224a"></script><script src="cny-fun.js?v=20261226k"></script>
+<script src="cny-bag.js?v=20270101a"></script><script src="cny-nian.js?v=20261219f"></script><script src="cny-jump.js?v=20261228a"></script><script src="cny-jumpnet.js?v=20261226c"></script><script src="cny-mini.js?v=20261224a"></script><script src="cny-fun.js?v=20261226k"></script>
 <script>
 const $=i=>document.getElementById(i),g=$('g'),read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},BK='otto2-cny-best';let best=read(BK)||{},run=0,ac;
 const tone=(f,d,ty='sine',v=.2,sl=0,dl=0)=>{if(!ac)return;const t=ac.currentTime+dl,o=ac.createOscillator(),n=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(Math.max(40,f+sl),t+d);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(n).connect(ac.destination);o.start(t);o.stop(t+d)};
