@@ -570,7 +570,7 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);col
   <div class="brand"><span class="star">★</span><h1>Otto2 ARTCLUB 線上預約</h1></div>
   <div class="steps" id="steps"><i id="st1" class="on"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
   <div class="stepname" id="stepname">步驟 1／4：上課人數</div>
-  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.27</div>
+  <div style="position:absolute;top:6px;right:10px;font-size:10px;opacity:.4">v5.28</div>
 </header>
 
 <div id="balBar" style="display:none"></div>
@@ -639,6 +639,7 @@ const CAP_PER_TEACHER = 5;       // 每位老師可帶人數
 /* 基準週班表：0=日,1=一...6=六（班表工作表填了例外日會覆蓋這裡） */
 const BASE_WEEK = {0:0, 1:2, 2:2, 3:2, 4:2, 5:2, 6:3};
 const SLOTS = ["10:00-12:00","13:30-15:30","16:00-18:00"];
+const GT_SLOTS = ["10:00-12:00","14:00-16:00","16:00-18:00"];   /* 國圖店（2027-01-02 大熊：下午 14:00、16:00），要跟 server.js、後台 guotu.js 一致 */
 /* ══ 晚上時段（v4.7）══════════════════════════════════
    晚上不是固定開，週一有、其他時候看排班。所以它不是第四個
    固定時段，而是「班表那天有排才存在」——沒排的日子客人根本
@@ -811,7 +812,7 @@ const GT_NOTES={
   ],
   detail:[
     {title:"上課地點",body:'台中市南區五權南路167號B1　<a href="https://maps.app.goo.gl/R1H9APuKmwR9F2G78" target="_blank">看地圖</a>'},
-    {title:"上課時間",body:"週二至週六 10:00-12:00、13:30-15:30、16:00-18:00，週日、週一公休。不是每天都有開課，日曆上點得到的日子才有開。"},
+    {title:"上課時間",body:"週二至週六 10:00-12:00、14:00-16:00、16:00-18:00，週日、週一公休，過年 2/4 到 2/10 休假。不是每天都有開課，日曆上點得到的日子才有開。"},
     {title:"上課當天",body:"請提前 10-15 分鐘到櫃檯報到。座位有限，每人低消一件作品。"}
   ]
 };
@@ -1482,19 +1483,19 @@ const capOfPM2=d=>{const v=schedule[d],b=teacherCap(teachersOnPM(d),v&&v.hPM);
 const eveCap=d=>{const v=schedule[d],b=teacherCap(eveOn(d),v&&v.hEv);
   return(v&&typeof v==="object"&&v.capEve!=null)?Math.min(b,v.capEve):b};
 const capOfSlot=(d,s)=> s===EVE_SLOT?eveCap(d):(s==="10:00-12:00"?capOf(d):(s==="16:00-18:00"?capOfPM2(d):capOfPM(d)));
-const leftOf=(d,s)=>isGt()?(gtDays[d]||[5,5,5])[SLOTS.indexOf(s)]:capOfSlot(d,s)-(bookedMap[d+"|"+s]||0);
+const leftOf=(d,s)=>isGt()?(gtDays[d]||[5,5,5])[GT_SLOTS.indexOf(s)]:capOfSlot(d,s)-(bookedMap[d+"|"+s]||0);
 /* 這一天實際有哪些時段。
    上午下午只要有一邊排了老師，白天就列出來，個別時段真正剩幾位
    還是看 capOfSlot——「上午休、只開下午」的日子，上午會自動顯示額滿，
    不會整個白天都被藏起來。晚上有排才多一格。 */
 function slotsOn(d){
-  if(isGt()){const w=new Date(d).getDay();return (w===0||w===1)?[]:SLOTS.filter((s,i)=>(gtDays[d]||[5,5,5])[i]>=0)}   /* 週日、週一休；-1＝沒排課，不列出來（2026-12-26） */
+  if(isGt()){const w=new Date(d).getDay();return (w===0||w===1)?[]:GT_SLOTS.filter((s,i)=>(gtDays[d]||[5,5,5])[i]>=0)}   /* 週日、週一休；-1＝沒排課，不列出來（2026-12-26） */
   const out = (teachersOn(d)>0||teachersOnPM(d)>0) ? SLOTS.slice() : [];
   if(eveOn(d)>0) out.push(EVE_SLOT);
   return out;
 }
 /* 目前正在看的那天的時段清單 */
-function curSlots(){ return selDate?slotsOn(selDate):SLOTS.slice() }
+function curSlots(){ return selDate?slotsOn(selDate):(isGt()?GT_SLOTS:SLOTS).slice() }
 /* 打烊時間跟著時段走 */
 const closeOf=sl=> sl===EVE_SLOT?EVE_CLOSE:CLOSE_TIME;
 /* 時段是否已過：日期在今天之前，或就是今天且時段開始時間已過 */
@@ -1563,16 +1564,17 @@ function planFor(startIdx,list){
   let start=base;
   if(!isEve&&base+mins>myEnd&&EARLY_START){
     const want=Math.min(MAX_EARLY,base+mins-myEnd);
-    const early=Math.max(base-want,prevEnd,toMin(base>=720?PM_OPEN:OPEN_TIME));
+    const early=Math.max(base-want,prevEnd,toMin(base>=720?(isGt()?"14:00":PM_OPEN):OPEN_TIME));
     if(early<base)start=early;
   }
   const end=start+mins;
   if(end>limit)return null;                       // 超過最晚結束時間
 
-  /* 結束時間若壓到後面的時段，那些時段一併佔用名額 */
+  /* 結束時間若壓到後面的時段，那些時段一併佔用名額
+     國圖下午兩場緊接（14:00、16:00），2.5 小時的課只壓到半小時，不算佔掉 16:00 那場（2027-01-02） */
   const occ=[sl];
   let i=startIdx+1;
-  while(list[i]&&!(list[i]===EVE_SLOT&&!isEve)&&end>slotStart(list[i])){occ.push(list[i]);i++}
+  while(list[i]&&!(list[i]===EVE_SLOT&&!isEve)&&end-(isGt()?30:0)>slotStart(list[i])){occ.push(list[i]);i++}
   return {slots:occ,start,end,early:base-start};
 }
 function occupiedSlots(startIdx){const p=planFor(startIdx);return p?p.slots:null}

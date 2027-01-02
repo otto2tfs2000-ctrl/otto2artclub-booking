@@ -15,6 +15,7 @@ SHOTS.mkdir(parents=True, exist_ok=True)
 HOST = "https://booking.test/"
 NOW = datetime.fromisoformat("2027-03-10T10:00:00+08:00")       # 固定成週三早上，結果才不會每天不一樣
 DAY, TODAY, FULLDAY, MON = "2027/03/12", "2027/03/10", "2027/03/16", "2027/03/15"
+GT = "14:00-16:00"                       # 國圖店下午第一場（旗艦是 13:30）
 SLOT = "13:30-15:30"
 FB_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 [FBAN/FBIOS;FBAV/480.0]"
 
@@ -218,7 +219,7 @@ def _(b):
 @check("國圖店：走得完，週一不能約，不會存到旗艦店")
 def _(b):
     r = Run(b, "?go=book"); r.p.locator('[data-store="guotu"]').click(); r.to_calendar(); must(r.day(MON).is_disabled(), "國圖店週一可以約")
-    r.day(DAY).click(); r.slot().click(); r.next(); r.p.wait_for_selector("#fName"); r.fill(); r.p.locator(".dopt", has_text="銀行匯款").click(); r.next()
+    r.day(DAY).click(); r.slot(GT).click(); r.next(); r.p.wait_for_selector("#fName"); r.fill(); r.p.locator(".dopt", has_text="銀行匯款").click(); r.next()
     r.p.wait_for_selector(".done"); must(len(r.writes) == 1 and r.writes[0].get("op") == "book", "國圖預約沒存到國圖預約表")
 
 @check("國圖臉書 AI 的連結 ?go=guotu：直接是國圖店、切不到旗艦，位子只看國圖的預約表，存也只存國圖")
@@ -229,11 +230,20 @@ def _(b):
         must("國圖店" in r.text() and "五權南路" in r.text(), "一打開不是國圖店"); must(r.p.locator("#swStore").count() == 0 and r.p.locator('[data-store="flagship"]').count() == 0, "可以切到旗艦店")
         r.shot("國圖直達"); r.next(); r.p.locator(".card").first.wait_for(); must(r.p.locator(".card", has_text="測試籤詩課").count() == 0, "看得到旗艦才有的課")
         r.course(); r.next(); r.p.wait_for_selector(".calwrap"); must(r.day(MON).is_disabled(), "週一可以約")
-        r.day(FULLDAY).click(); must(r.slot().is_disabled(), "國圖滿了還能約"); r.day(DAY).click(); must(r.slot("16:00-18:00").count() == 0, "沒排課的時段還看得到"); r.shot("國圖直達-時段")
-        r.slot().click(); r.next(); r.p.wait_for_selector("#fName"); r.fill(); r.p.locator(".dopt", has_text="銀行匯款").click(); r.next(); r.p.wait_for_selector(".done")
+        r.day(FULLDAY).click(); must(r.slot(GT).is_disabled(), "國圖滿了還能約"); r.day(DAY).click(); must(r.slot("16:00-18:00").count() == 0, "沒排課的時段還看得到"); r.shot("國圖直達-時段")
+        r.slot(GT).click(); r.next(); r.p.wait_for_selector("#fName"); r.fill(); r.p.locator(".dopt", has_text="銀行匯款").click(); r.next(); r.p.wait_for_selector(".done")
         must(len(r.writes) == 1 and r.writes[0].get("op") == "book" and not r.reqs, "沒有只存到國圖預約表"); must(not r.errors, r.errors)
     r = Run(b, "?go=guotu"); r.p.wait_for_selector('[data-p="a+"]'); r.p.evaluate("setStep(0)"); r.p.locator("#hmBook").click(); must(r.p.locator('[data-store="flagship"]').count() == 0 and "國圖店" in r.text(), "回首頁再進來變成可以選旗艦")
     r = Run(b, "?go=guotu", cat_down=True); r.p.wait_for_function("document.getElementById('view').innerText.includes('讀不到')", timeout=12000); must(r.p.locator(".card").count() == 0, "課程讀不到卻拿旗艦的充數")
+
+@check("國圖下午是 14:00（沒有 13:30），2.5 小時的課不吃掉 16:00 那場，過年那天點不到")
+def _(b):
+    for dur, want in (("2-2.5小時", None), ("3小時", "16:00-18:00")):
+        r = Run(b, "?go=guotu", dur=dur, gt={DAY: [5, 5, 5], FULLDAY: [-1, -1, -1]}); r.p.wait_for_selector('[data-p="a+"]'); r.to_calendar()
+        must(r.day(FULLDAY).is_disabled(), "過年休假那天點得到"); r.day(DAY).click(); must(r.slot("13:30-15:30").count() == 0, "國圖還有 13:30"); r.shot("國圖下午-" + dur)
+        r.slot(GT).click(); r.next(); r.p.wait_for_selector("#fName"); must("13:30" not in r.p.locator("body").inner_text(), "國圖被提早到 13:30")
+        r.fill(); r.p.locator(".dopt", has_text="銀行匯款").click(); r.next(); r.p.wait_for_selector(".done"); w = r.writes[0]
+        must(w["slot"] == GT and (w.get("slot2") or None) == want and "13:30" not in w["note"], str(w))
 
 @check("開運籤帶課進來：翻到那一類、排第一張，一路約得完")
 def _(b):
