@@ -69,17 +69,17 @@ const rollW=(tr,W0,R,th,k)=>warp(tr,W0[0],W0[1],(u,L)=>{const a=th(u);return[u*L
 
 /* ───────── 第 6 個：北齋大浪 ─────────
    整條木棧道架在海上。中段是一個大浪，路貼著浪的內側往上斜到快 90 度再下來。海水每一圈漲高，第三圈 WET 那段淹水，走捷徑飛過去才不會慢 */
-{const TUBE=[384,520],WET=[556,648],TR=25;
-trackDef.push({n:'北齋大浪',a:'高難度：貼著大浪開，海水會漲',b:'第三圈低的路會淹水，飛過去比較快',light:['#fff1d6','#3f6a8c',1.9,'#fff0d0',2.1],fog:['#dfcfa6',120,480],sun:[-40,44,30],warp:[TUBE],gaps:[[66,73]],wet:WET,
+{const TUBE=[384,520],WET=[556,648],SEA=[100,300],TR=25;/* SEA：海水道，車子變成船（water.js） */
+trackDef.push({n:'北齋大浪',a:'高難度：衝進海裡，車子變成船',b:'騎上白色浪頭會加速，穿過大浪上岸',light:['#fff1d6','#3f6a8c',1.9,'#fff0d0',2.1],fog:['#dfcfa6',120,480],sun:[-40,44,30],warp:[TUBE],gaps:[[66,73]],wet:WET,sea:SEA,
  sc:[540,662,13,.25,6.6],pts:[[0,0,-80],[0,0,-20],[2,0,36],[30,0,84],[78,0,84],[104,0,44],[140,0,16],[186,0,30],[222,0,74],[266,0,76],[284,0,30],[284,0,-30],[284,0,-90],[284,0,-150],[272,0,-206],[226,0,-222],[186,0,-188],[150,0,-150],[108,0,-162],[88,0,-206],[44,0,-222],[8,0,-196],[0,0,-140]],f(root){
   const tr=track(this.pts,3),b=(a,z,i)=>sm(a,z,i);
-  hills(tr,i=>5.2+b(92,110,i)*(1-b(296,318,i))*3.4*sin((i-92)/204*PI*2*4)+17*b(300,372,i)*(1-b(400,505,i))-3.9*b(524,552,i)*(1-b(650,684,i))+8*b(700,752,i)*(1-b(780,850,i)));
+  hills(tr,i=>(i<SEA[0]?5.2+2.3*b(80,SEA[0]-1,i):i<SEA[1]?3.6+max(0,1-(i-SEA[0])/3)*3.9+1.5*b(116,136,i)*(1-b(276,SEA[1],i))*sin((i-SEA[0])/200*PI*2*4):3.6+1.6*b(SEA[1],322,i))+17*b(300,372,i)*(1-b(400,505,i))-3.9*b(524,552,i)*(1-b(650,684,i))+8*b(700,752,i)*(1-b(780,850,i)));
   tr.warp=[];tr.k=1;const amp=u=>sm(.01,.38,u)*(1-sm(.6,1,u)),th=u=>amp(u)*1.75;rollW(tr,TUBE,TR,th,.8);tr.lift=lift;flyPath(tr,this.sc);
   const k=new Kit(),N=tr.N,L0=tr.len/N,c1='#173a5e',c2='#2f6d9e',c3='#f3ead6';
   sky(root,(x,w,h)=>{grad(x,w,h,[[0,'#a9a88f'],[.22,'#cfc29b'],[.47,'#efe0ba'],[.5,'#f1e3c0'],[1,'#dfcfa6']]);LS.clouds(x,w,h,['#c6b890','#dccda6','#eee1bf'],9,5)});
   // 海：起伏的浪，一條一條白邊，整片一起漲
   const sea=new T.Group();{const g=new T.PlaneGeometry(900,900,190,190);g.rotateX(-PI/2);g.translate(120,0,-60);const p=g.attributes.position,c=[],C=new T.Color(),a1=new T.Color(c1),a2=new T.Color(c2),a3=new T.Color(c3);for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=tr.far(x,z),far=sm(26,90,d),v=sin(x*.055+z*.03+sin(z*.04))*1+sin(x*.03-z*.07)*.8;p.setY(i,v*(.22+far*5));const s=(sin(x*.12+z*.05+sin(z*.09)*1.7)+1)/2;C.copy(s>.6?a2:a1);if(v>1.25)C.copy(a3);c.push(C.r,C.g,C.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));m.receiveShadow=true;sea.add(m);root.add(sea)}
-  const skip=i=>inW(tr,i)||this.gaps.some(g=>i>=g[0]&&i<g[1]),wood=LS.slab('#8a5a3a',['#c98a5a','#bd7f50','#d29665','#b87848'],2,22,3,'rgba(255,240,210,.16)'),rw=wood.clone();rw.emissive=new T.Color('#fff');rw.emissiveMap=wood.map;rw.emissiveIntensity=.25;
+  const inS=(i,g=0)=>i>=SEA[0]-g&&i<SEA[1]+g,skip=i=>inW(tr,i)||inS(i)||this.gaps.some(g=>i>=g[0]&&i<g[1]),wood=LS.slab('#8a5a3a',['#c98a5a','#bd7f50','#d29665','#b87848'],2,22,3,'rgba(255,240,210,.16)'),rw=wood.clone();rw.emissive=new T.Color('#fff');rw.emissiveMap=wood.map;rw.emissiveIntensity=.25;
   ribbon(root,tr,0,6.4,.1,wood,8,skip,1);const ed=new T.MeshLambertMaterial({color:'#fff3d6'});for(const s of[-1,1])ribbon(root,tr,s*6.1,.2,.16,ed,8,skip);
   warpRoad(root,tr,6.4*WK,rw,8,.8,M('#c4553b'),'#ffe9b0');
   const land=()=>-5;legs(k,tr,6.4,land,'#8a5a3a','#a5443a',skip,9);
@@ -92,8 +92,8 @@ trackDef.push({n:'北齋大浪',a:'高難度：貼著大浪開，海水會漲',b
    // 浪花爪子
    e.forEach(([p,A,r],j)=>{if(A<.12)return;const cl=Math.pow(abs(sin(j*.42)),3);for(let i=0;i<8;i++){const f=rnd(),z=rr(.5,1.5)*(1.15-f*.6)*(.4+A*.6),dn=f*cl*7*A;k.a('s',K.n,p[0]-r.x*dn*.3+rr(-1,1),p[1]-dn+rr(-.8,.8),p[2]-r.z*dn*.3+rr(-1,1),z,z*.9,z,0,0,0,pick(['#fffaf0','#f3ead6','#dfe8ea']))}});
    for(let i=0;i<150;i++){const q=pick(e.filter(x=>x[1]>.5))[0];k.a('s',K.n,q[0]+rr(-9,9),q[1]+rr(-16,6),q[2]+rr(-9,9),rr(.12,.36),rr(.12,.36),rr(.12,.36),0,0,0,'#fffaf0')}}
-  // 富士山和遠遠的小浪
-  k.a('k',K.n,-190,40,-330,120,96,120,0,0,0,'#5a7a98').a('k',K.n,-190,72,-330,40.500,32,40.500,0,0,0,'#fffaf0');
+  Water.build(root,tr,SEA,6.4*WK);
+  // 遠遠的小浪
   for(let i=0;i<300&&k.nw!==16;i++){const x=rr(-120,400),z=rr(-330,190),d=tr.far(x,z);if(d<24||d>110)continue;k.nw=(k.nw||0)+1;const R0=rr(6,13),a=rr(0,7);for(let u=0;u<9;u++){const t=u/8*2.7-.4;k.a('s',K.n,x+cos(a)*sin(t)*R0*1.25,-1+R0*(1-cos(t))*.62,z+sin(a)*sin(t)*R0*1.25,R0*(.62-u*.045),R0*(.4-u*.03),R0*(.95-u*.06),0,-a,0,u>6?c3:u%2?c1:c2);if(u>5)for(let j=0;j<4;j++)k.a('s',K.n,x+cos(a)*sin(t)*R0*1.25+rr(-2,2),1+R0*(1-cos(t))*.62+rr(-1,2),z+sin(a)*sin(t)*R0*1.25+rr(-2,2),rr(.6,1.4),rr(.6,1.3),rr(.6,1.4),0,0,0,'#fffaf0')}}
   // 小船
   const boats=[];for(let i=0;i<260&&boats.length<12;i++){const x=rr(-90,370),z=rr(-300,170),d=tr.far(x,z);if(d<16||d>60||boats.some(q=>hypot(q[0]-x,q[1]-z)<34))continue;boats.push([x,z]);const r=rnd()*7;k.a('s',K.n,x,.4,z,2.6,1.5,10,0,r,0,'#d9b27a').a('s',K.n,x,1.2,z,2,1.1,8.600,0,r,0,'#8a5a3a');for(let u=-2;u<3;u++)LS.man(k,x+sin(r)*u*2.500,1.300,z+cos(r)*u*2.500,'#2f5d8a','#33272a')}
